@@ -9,8 +9,11 @@ import {
   type LucideIcon,
   ScrollText,
   ShieldAlert,
+  Sun,
   X,
 } from 'lucide-react';
+import { useWakeLock } from '../lib/useWakeLock';
+import { preloadTab } from '../lib/module-loaders';
 import { SyncStatusBadge } from './SyncStatusBadge';
 import { useCampaign } from '../lib/store';
 import type { AppTab } from '../types';
@@ -52,6 +55,8 @@ export const AppShell: React.FC<AppShellProps> = ({ activeTab, onSelectTab, chil
   } = useCampaign();
 
   const [accessOpen, setAccessOpen] = useState(false);
+  // Celular não apaga enquanto a ficha ou o escudo estão na tela
+  const wakeLock = useWakeLock(activeTab === 'sheets' || activeTab === 'dm');
 
   const visibleNavItems = NAV_ITEMS.filter((item) => !item.dmOnly || effectiveRole === 'dm');
 
@@ -133,6 +138,8 @@ export const AppShell: React.FC<AppShellProps> = ({ activeTab, onSelectTab, chil
                   key={item.id}
                   type="button"
                   onClick={() => onSelectTab(item.id)}
+                  onPointerEnter={() => preloadTab(item.id)}
+                  onFocus={() => preloadTab(item.id)}
                   aria-current={active ? 'page' : undefined}
                   className={`nav-tab-btn relative inline-flex items-center gap-2 px-3.5 text-[14px] ${
                     active ? 'font-medium text-ink' : 'font-normal text-ink-muted'
@@ -161,6 +168,27 @@ export const AppShell: React.FC<AppShellProps> = ({ activeTab, onSelectTab, chil
           {/* Controles de papel e acesso */}
           <div className="flex shrink-0 items-center gap-2.5">
             <SyncStatusBadge sync={sync} saving={saving} />
+
+            {wakeLock.supported ? (
+              <button
+                type="button"
+                onClick={wakeLock.toggle}
+                aria-pressed={wakeLock.enabled}
+                aria-label="Manter a tela acesa durante a sessão"
+                title={
+                  wakeLock.enabled
+                    ? wakeLock.holding
+                      ? 'Tela acesa enquanto a ficha ou o escudo estão abertos (clique para desligar)'
+                      : 'Tela acesa ligada: vale na ficha e no escudo'
+                    : 'Tela pode apagar sozinha (clique para manter acesa)'
+                }
+                className={`btn-ghost inline-flex h-8 w-8 items-center justify-center rounded-[2px] ${
+                  wakeLock.enabled ? 'text-brass' : 'text-ink-muted'
+                }`}
+              >
+                <Sun className="h-3.5 w-3.5 shrink-0" aria-hidden={true} />
+              </button>
+            ) : null}
 
             {/* Indicador seco de papel */}
             <div
@@ -243,6 +271,7 @@ export const AppShell: React.FC<AppShellProps> = ({ activeTab, onSelectTab, chil
                 key={item.id}
                 type="button"
                 onClick={() => onSelectTab(item.id)}
+                onTouchStart={() => preloadTab(item.id)}
                 aria-current={active ? 'page' : undefined}
                 className={`relative inline-flex min-h-[44px] shrink-0 items-center gap-1.5 px-3 text-[13px] ${
                   active ? 'font-medium text-ink' : 'font-normal text-ink-muted'

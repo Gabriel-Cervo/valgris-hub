@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
+import { useHotkeys } from '../../lib/hotkeys';
 import { FileCode2, Plus, Search, X } from 'lucide-react';
 import type {
   CardData,
@@ -83,6 +84,13 @@ export const CardsGalleryView: React.FC<CardsGalleryViewProps> = ({
   const [elementFilter, setElementFilter] = useState<'all' | ElementType>('all');
   const [visibilityFilter, setVisibilityFilter] = useState<VisibilityFilter>('all');
   const [search, setSearch] = useState('');
+  const searchRef = useRef<HTMLInputElement>(null);
+  useHotkeys({
+    '/': () => searchRef.current?.focus(),
+    n: () => {
+      if (isDmView && onCreateCard) onCreateCard();
+    },
+  });
   const [inspectingId, setInspectingId] = useState<string | null>(null);
 
   const targetSheetId = playerSheetId || (isDmView ? dmSelectedPjId : null);
@@ -179,10 +187,12 @@ export const CardsGalleryView: React.FC<CardsGalleryViewProps> = ({
                 className="absolute left-2.5 top-1/2 -translate-y-1/2 text-ink-muted pointer-events-none"
               />
               <input
-                type="text"
+                ref={searchRef}
+                type="search"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 aria-label="Buscar carta"
+                aria-keyshortcuts="/"
                 placeholder="Buscar carta, regra ou origem…"
                 className="dossier-input w-full pl-8 pr-7 py-1.5 text-[13px]"
               />

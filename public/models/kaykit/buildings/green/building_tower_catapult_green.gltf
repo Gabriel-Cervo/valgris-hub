@@ -1,304 +1,477 @@
 {
-    "asset" : {
-        "generator" : "Khronos glTF Blender I/O v3.4.50",
-        "version" : "2.0"
+  "asset": {
+    "generator": "glTF-Transform v4.5.1",
+    "version": "2.0"
+  },
+  "accessors": [
+    {
+      "type": "SCALAR",
+      "componentType": 5123,
+      "count": 1200,
+      "normalized": false,
+      "byteOffset": 0,
+      "bufferView": 0
     },
-    "scene" : 0,
-    "scenes" : [
-        {
-            "name" : "Scene",
-            "nodes" : [
-                2
-            ]
+    {
+      "type": "SCALAR",
+      "componentType": 5123,
+      "count": 2778,
+      "normalized": false,
+      "byteOffset": 2400,
+      "bufferView": 0
+    },
+    {
+      "type": "SCALAR",
+      "componentType": 5123,
+      "count": 4614,
+      "normalized": false,
+      "byteOffset": 7956,
+      "bufferView": 0
+    },
+    {
+      "type": "VEC3",
+      "componentType": 5122,
+      "count": 376,
+      "max": [
+        10969,
+        6000,
+        32767
+      ],
+      "min": [
+        -10969,
+        -6000,
+        -32767
+      ],
+      "normalized": true,
+      "byteOffset": 0,
+      "bufferView": 1
+    },
+    {
+      "type": "VEC2",
+      "componentType": 5123,
+      "count": 376,
+      "normalized": true,
+      "byteOffset": 0,
+      "bufferView": 2
+    },
+    {
+      "type": "VEC3",
+      "componentType": 5122,
+      "count": 376,
+      "normalized": true,
+      "byteOffset": 0,
+      "bufferView": 3
+    },
+    {
+      "type": "VEC3",
+      "componentType": 5122,
+      "count": 1359,
+      "max": [
+        32767,
+        26015,
+        29083
+      ],
+      "min": [
+        -32767,
+        -26015,
+        -29083
+      ],
+      "normalized": true,
+      "byteOffset": 0,
+      "bufferView": 4
+    },
+    {
+      "type": "VEC2",
+      "componentType": 5123,
+      "count": 1359,
+      "normalized": true,
+      "byteOffset": 0,
+      "bufferView": 5
+    },
+    {
+      "type": "VEC3",
+      "componentType": 5122,
+      "count": 1359,
+      "normalized": true,
+      "byteOffset": 0,
+      "bufferView": 6
+    },
+    {
+      "type": "VEC3",
+      "componentType": 5122,
+      "count": 2265,
+      "max": [
+        20310,
+        32767,
+        24270
+      ],
+      "min": [
+        -20310,
+        -32767,
+        -24270
+      ],
+      "normalized": true,
+      "byteOffset": 0,
+      "bufferView": 7
+    },
+    {
+      "type": "VEC2",
+      "componentType": 5123,
+      "count": 2265,
+      "normalized": true,
+      "byteOffset": 0,
+      "bufferView": 8
+    },
+    {
+      "type": "VEC3",
+      "componentType": 5122,
+      "count": 2265,
+      "normalized": true,
+      "byteOffset": 0,
+      "bufferView": 9
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 1,
+      "byteOffset": 0,
+      "byteLength": 17184,
+      "target": 34963,
+      "extensions": {
+        "EXT_meshopt_compression": {
+          "buffer": 0,
+          "byteOffset": 0,
+          "byteLength": 3029,
+          "mode": "TRIANGLES",
+          "byteStride": 2,
+          "count": 8592
         }
-    ],
-    "nodes" : [
-        {
-            "mesh" : 0,
-            "name" : "catapult_arm_green",
-            "translation" : [
-                0,
-                0.3999999761581421,
-                -0.07000017166137695
-            ]
-        },
-        {
-            "children" : [
-                0
-            ],
-            "mesh" : 1,
-            "name" : "catapult_turret_green",
-            "translation" : [
-                0,
-                1.399999976158142,
-                0
-            ]
-        },
-        {
-            "children" : [
-                1
-            ],
-            "mesh" : 2,
-            "name" : "building_tower_catapult_green"
+      }
+    },
+    {
+      "buffer": 1,
+      "byteOffset": 17184,
+      "byteLength": 3008,
+      "target": 34962,
+      "byteStride": 8,
+      "extensions": {
+        "EXT_meshopt_compression": {
+          "buffer": 0,
+          "byteOffset": 3032,
+          "byteLength": 2007,
+          "mode": "ATTRIBUTES",
+          "byteStride": 8,
+          "count": 376
         }
-    ],
-    "materials" : [
-        {
-            "name" : "hexagons_medieval",
-            "pbrMetallicRoughness" : {
-                "baseColorTexture" : {
-                    "index" : 0
-                },
-                "metallicFactor" : 0,
-                "roughnessFactor" : 0.5
-            }
+      }
+    },
+    {
+      "buffer": 1,
+      "byteOffset": 20192,
+      "byteLength": 1504,
+      "target": 34962,
+      "byteStride": 4,
+      "extensions": {
+        "EXT_meshopt_compression": {
+          "buffer": 0,
+          "byteOffset": 5040,
+          "byteLength": 1039,
+          "mode": "ATTRIBUTES",
+          "byteStride": 4,
+          "count": 376
         }
-    ],
-    "meshes" : [
-        {
-            "name" : "catapult_arm_green",
-            "primitives" : [
-                {
-                    "attributes" : {
-                        "POSITION" : 0,
-                        "TEXCOORD_0" : 1,
-                        "NORMAL" : 2
-                    },
-                    "indices" : 3,
-                    "material" : 0
-                }
-            ]
-        },
-        {
-            "name" : "catapult_turret_green",
-            "primitives" : [
-                {
-                    "attributes" : {
-                        "POSITION" : 4,
-                        "TEXCOORD_0" : 5,
-                        "NORMAL" : 6
-                    },
-                    "indices" : 7,
-                    "material" : 0
-                }
-            ]
-        },
-        {
-            "name" : "building_tower_catapult_green",
-            "primitives" : [
-                {
-                    "attributes" : {
-                        "POSITION" : 8,
-                        "TEXCOORD_0" : 9,
-                        "NORMAL" : 10
-                    },
-                    "indices" : 11,
-                    "material" : 0
-                }
-            ]
+      }
+    },
+    {
+      "buffer": 1,
+      "byteOffset": 21696,
+      "byteLength": 3008,
+      "target": 34962,
+      "byteStride": 8,
+      "extensions": {
+        "EXT_meshopt_compression": {
+          "buffer": 0,
+          "byteOffset": 6080,
+          "byteLength": 1906,
+          "mode": "ATTRIBUTES",
+          "byteStride": 8,
+          "count": 376
         }
-    ],
-    "textures" : [
-        {
-            "sampler" : 0,
-            "source" : 0
+      }
+    },
+    {
+      "buffer": 1,
+      "byteOffset": 24704,
+      "byteLength": 10872,
+      "target": 34962,
+      "byteStride": 8,
+      "extensions": {
+        "EXT_meshopt_compression": {
+          "buffer": 0,
+          "byteOffset": 7988,
+          "byteLength": 6561,
+          "mode": "ATTRIBUTES",
+          "byteStride": 8,
+          "count": 1359
         }
-    ],
-    "images" : [
-        {
-            "mimeType" : "image/png",
-            "name" : "hexagons_medieval",
-            "uri" : "hexagons_medieval.png"
+      }
+    },
+    {
+      "buffer": 1,
+      "byteOffset": 35576,
+      "byteLength": 5436,
+      "target": 34962,
+      "byteStride": 4,
+      "extensions": {
+        "EXT_meshopt_compression": {
+          "buffer": 0,
+          "byteOffset": 14552,
+          "byteLength": 3182,
+          "mode": "ATTRIBUTES",
+          "byteStride": 4,
+          "count": 1359
         }
-    ],
-    "accessors" : [
-        {
-            "bufferView" : 0,
-            "componentType" : 5126,
-            "count" : 376,
-            "max" : [
-                0.14807480573654175,
-                0.04426554962992668,
-                0.231373593211174
-            ],
-            "min" : [
-                -0.14808054268360138,
-                -0.11772698163986206,
-                -0.6533305644989014
-            ],
-            "type" : "VEC3"
-        },
-        {
-            "bufferView" : 1,
-            "componentType" : 5126,
-            "count" : 376,
-            "type" : "VEC2"
-        },
-        {
-            "bufferView" : 2,
-            "componentType" : 5126,
-            "count" : 376,
-            "type" : "VEC3"
-        },
-        {
-            "bufferView" : 3,
-            "componentType" : 5123,
-            "count" : 1200,
-            "type" : "SCALAR"
-        },
-        {
-            "bufferView" : 4,
-            "componentType" : 5126,
-            "count" : 1359,
-            "max" : [
-                0.3955053687095642,
-                0.5640908479690552,
-                0.3150000274181366
-            ],
-            "min" : [
-                -0.3150000274181366,
-                -1.1920928955078125e-07,
-                -0.31562188267707825
-            ],
-            "type" : "VEC3"
-        },
-        {
-            "bufferView" : 5,
-            "componentType" : 5126,
-            "count" : 1359,
-            "type" : "VEC2"
-        },
-        {
-            "bufferView" : 6,
-            "componentType" : 5126,
-            "count" : 1359,
-            "type" : "VEC3"
-        },
-        {
-            "bufferView" : 7,
-            "componentType" : 5123,
-            "count" : 2778,
-            "type" : "SCALAR"
-        },
-        {
-            "bufferView" : 8,
-            "componentType" : 5126,
-            "count" : 2265,
-            "max" : [
-                0.4648962616920471,
-                1.5,
-                0.5800000429153442
-            ],
-            "min" : [
-                -0.4648962616920471,
-                0,
-                -0.5311260223388672
-            ],
-            "type" : "VEC3"
-        },
-        {
-            "bufferView" : 9,
-            "componentType" : 5126,
-            "count" : 2265,
-            "type" : "VEC2"
-        },
-        {
-            "bufferView" : 10,
-            "componentType" : 5126,
-            "count" : 2265,
-            "type" : "VEC3"
-        },
-        {
-            "bufferView" : 11,
-            "componentType" : 5123,
-            "count" : 4614,
-            "type" : "SCALAR"
+      }
+    },
+    {
+      "buffer": 1,
+      "byteOffset": 41012,
+      "byteLength": 10872,
+      "target": 34962,
+      "byteStride": 8,
+      "extensions": {
+        "EXT_meshopt_compression": {
+          "buffer": 0,
+          "byteOffset": 17736,
+          "byteLength": 4280,
+          "mode": "ATTRIBUTES",
+          "byteStride": 8,
+          "count": 1359
         }
-    ],
-    "bufferViews" : [
-        {
-            "buffer" : 0,
-            "byteLength" : 4512,
-            "byteOffset" : 0,
-            "target" : 34962
-        },
-        {
-            "buffer" : 0,
-            "byteLength" : 3008,
-            "byteOffset" : 4512,
-            "target" : 34962
-        },
-        {
-            "buffer" : 0,
-            "byteLength" : 4512,
-            "byteOffset" : 7520,
-            "target" : 34962
-        },
-        {
-            "buffer" : 0,
-            "byteLength" : 2400,
-            "byteOffset" : 12032,
-            "target" : 34963
-        },
-        {
-            "buffer" : 0,
-            "byteLength" : 16308,
-            "byteOffset" : 14432,
-            "target" : 34962
-        },
-        {
-            "buffer" : 0,
-            "byteLength" : 10872,
-            "byteOffset" : 30740,
-            "target" : 34962
-        },
-        {
-            "buffer" : 0,
-            "byteLength" : 16308,
-            "byteOffset" : 41612,
-            "target" : 34962
-        },
-        {
-            "buffer" : 0,
-            "byteLength" : 5556,
-            "byteOffset" : 57920,
-            "target" : 34963
-        },
-        {
-            "buffer" : 0,
-            "byteLength" : 27180,
-            "byteOffset" : 63476,
-            "target" : 34962
-        },
-        {
-            "buffer" : 0,
-            "byteLength" : 18120,
-            "byteOffset" : 90656,
-            "target" : 34962
-        },
-        {
-            "buffer" : 0,
-            "byteLength" : 27180,
-            "byteOffset" : 108776,
-            "target" : 34962
-        },
-        {
-            "buffer" : 0,
-            "byteLength" : 9228,
-            "byteOffset" : 135956,
-            "target" : 34963
+      }
+    },
+    {
+      "buffer": 1,
+      "byteOffset": 51884,
+      "byteLength": 18120,
+      "target": 34962,
+      "byteStride": 8,
+      "extensions": {
+        "EXT_meshopt_compression": {
+          "buffer": 0,
+          "byteOffset": 22016,
+          "byteLength": 10816,
+          "mode": "ATTRIBUTES",
+          "byteStride": 8,
+          "count": 2265
         }
-    ],
-    "samplers" : [
-        {
-            "magFilter" : 9729,
-            "minFilter" : 9987
+      }
+    },
+    {
+      "buffer": 1,
+      "byteOffset": 70004,
+      "byteLength": 9060,
+      "target": 34962,
+      "byteStride": 4,
+      "extensions": {
+        "EXT_meshopt_compression": {
+          "buffer": 0,
+          "byteOffset": 32832,
+          "byteLength": 4491,
+          "mode": "ATTRIBUTES",
+          "byteStride": 4,
+          "count": 2265
         }
-    ],
-    "buffers" : [
-        {
-            "byteLength" : 145184,
-            "uri" : "building_tower_catapult_green.bin"
+      }
+    },
+    {
+      "buffer": 1,
+      "byteOffset": 79064,
+      "byteLength": 18120,
+      "target": 34962,
+      "byteStride": 8,
+      "extensions": {
+        "EXT_meshopt_compression": {
+          "buffer": 0,
+          "byteOffset": 37324,
+          "byteLength": 6097,
+          "mode": "ATTRIBUTES",
+          "byteStride": 8,
+          "count": 2265
         }
-    ]
+      }
+    }
+  ],
+  "samplers": [
+    {
+      "magFilter": 9729,
+      "minFilter": 9987,
+      "wrapS": 10497,
+      "wrapT": 10497
+    }
+  ],
+  "textures": [
+    {
+      "source": 0,
+      "sampler": 0
+    }
+  ],
+  "images": [
+    {
+      "name": "hexagons_medieval",
+      "mimeType": "image/png",
+      "uri": "hexagons_medieval.png"
+    }
+  ],
+  "buffers": [
+    {
+      "uri": "building_tower_catapult_green.bin",
+      "byteLength": 43424
+    },
+    {
+      "byteLength": 97184,
+      "extensions": {
+        "EXT_meshopt_compression": {
+          "fallback": true
+        }
+      }
+    }
+  ],
+  "materials": [
+    {
+      "name": "hexagons_medieval",
+      "pbrMetallicRoughness": {
+        "roughnessFactor": 0.5,
+        "metallicFactor": 0,
+        "baseColorTexture": {
+          "index": 0
+        }
+      }
+    }
+  ],
+  "meshes": [
+    {
+      "name": "catapult_arm_green",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 3,
+            "TEXCOORD_0": 4,
+            "NORMAL": 5
+          },
+          "mode": 4,
+          "material": 0,
+          "indices": 0
+        }
+      ]
+    },
+    {
+      "name": "catapult_turret_green",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 6,
+            "TEXCOORD_0": 7,
+            "NORMAL": 8
+          },
+          "mode": 4,
+          "material": 0,
+          "indices": 1
+        }
+      ]
+    },
+    {
+      "name": "building_tower_catapult_green",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 9,
+            "TEXCOORD_0": 10,
+            "NORMAL": 11
+          },
+          "mode": 4,
+          "material": 0,
+          "indices": 2
+        }
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "name": "catapult_arm_green",
+      "translation": [
+        -0.000002868473529815674,
+        0.3632692601531744,
+        -0.28097865730524063
+      ],
+      "scale": [
+        0.4423520788550377,
+        0.4423520788550377,
+        0.4423520788550377
+      ],
+      "mesh": 0
+    },
+    {
+      "name": "catapult_turret_green",
+      "translation": [
+        0,
+        1.399999976158142,
+        0
+      ],
+      "children": [
+        0,
+        3
+      ]
+    },
+    {
+      "name": "building_tower_catapult_green",
+      "children": [
+        1,
+        4
+      ]
+    },
+    {
+      "translation": [
+        0.040252670645713806,
+        0.2820453643798828,
+        -0.0003109276294708252
+      ],
+      "scale": [
+        0.3552526980638504,
+        0.3552526980638504,
+        0.3552526980638504
+      ],
+      "mesh": 1
+    },
+    {
+      "translation": [
+        0,
+        0.75,
+        0.024437010288238525
+      ],
+      "scale": [
+        0.75,
+        0.75,
+        0.75
+      ],
+      "mesh": 2
+    }
+  ],
+  "scenes": [
+    {
+      "name": "Scene",
+      "nodes": [
+        2
+      ]
+    }
+  ],
+  "scene": 0,
+  "extensionsUsed": [
+    "EXT_meshopt_compression",
+    "KHR_mesh_quantization"
+  ],
+  "extensionsRequired": [
+    "EXT_meshopt_compression",
+    "KHR_mesh_quantization"
+  ]
 }

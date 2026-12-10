@@ -1,220 +1,344 @@
 {
-    "asset" : {
-        "generator" : "Khronos glTF Blender I/O v3.4.50",
-        "version" : "2.0"
+  "asset": {
+    "generator": "glTF-Transform v4.5.1",
+    "version": "2.0"
+  },
+  "accessors": [
+    {
+      "type": "SCALAR",
+      "componentType": 5123,
+      "count": 240,
+      "normalized": false,
+      "byteOffset": 0,
+      "bufferView": 0
     },
-    "scene" : 0,
-    "scenes" : [
-        {
-            "name" : "Scene",
-            "nodes" : [
-                1
-            ]
+    {
+      "type": "SCALAR",
+      "componentType": 5123,
+      "count": 648,
+      "normalized": false,
+      "byteOffset": 480,
+      "bufferView": 0
+    },
+    {
+      "type": "VEC3",
+      "componentType": 5122,
+      "count": 132,
+      "max": [
+        10569,
+        25075,
+        32767
+      ],
+      "min": [
+        -10569,
+        -25075,
+        -32767
+      ],
+      "normalized": true,
+      "byteOffset": 0,
+      "bufferView": 1
+    },
+    {
+      "type": "VEC2",
+      "componentType": 5123,
+      "count": 132,
+      "normalized": true,
+      "byteOffset": 0,
+      "bufferView": 2
+    },
+    {
+      "type": "VEC3",
+      "componentType": 5122,
+      "count": 132,
+      "normalized": true,
+      "byteOffset": 0,
+      "bufferView": 3
+    },
+    {
+      "type": "VEC3",
+      "componentType": 5122,
+      "count": 316,
+      "max": [
+        5676,
+        7632,
+        32767
+      ],
+      "min": [
+        -5676,
+        -7632,
+        -32767
+      ],
+      "normalized": true,
+      "byteOffset": 0,
+      "bufferView": 4
+    },
+    {
+      "type": "VEC2",
+      "componentType": 5123,
+      "count": 316,
+      "normalized": true,
+      "byteOffset": 0,
+      "bufferView": 5
+    },
+    {
+      "type": "VEC3",
+      "componentType": 5122,
+      "count": 316,
+      "normalized": true,
+      "byteOffset": 0,
+      "bufferView": 6
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 1,
+      "byteOffset": 0,
+      "byteLength": 1776,
+      "target": 34963,
+      "extensions": {
+        "EXT_meshopt_compression": {
+          "buffer": 0,
+          "byteOffset": 0,
+          "byteLength": 319,
+          "mode": "TRIANGLES",
+          "byteStride": 2,
+          "count": 888
         }
-    ],
-    "nodes" : [
-        {
-            "mesh" : 0,
-            "name" : "fence_stone_straight_door",
-            "translation" : [
-                -1,
-                -0.0499999076128006,
-                -0.18282794952392578
-            ]
-        },
-        {
-            "children" : [
-                0
-            ],
-            "mesh" : 1,
-            "name" : "fence_stone_straight_gate"
+      }
+    },
+    {
+      "buffer": 1,
+      "byteOffset": 1776,
+      "byteLength": 1056,
+      "target": 34962,
+      "byteStride": 8,
+      "extensions": {
+        "EXT_meshopt_compression": {
+          "buffer": 0,
+          "byteOffset": 320,
+          "byteLength": 712,
+          "mode": "ATTRIBUTES",
+          "byteStride": 8,
+          "count": 132
         }
-    ],
-    "materials" : [
-        {
-            "name" : "hexagons_medieval",
-            "pbrMetallicRoughness" : {
-                "baseColorTexture" : {
-                    "index" : 0
-                },
-                "metallicFactor" : 0,
-                "roughnessFactor" : 0.5
-            }
+      }
+    },
+    {
+      "buffer": 1,
+      "byteOffset": 2832,
+      "byteLength": 528,
+      "target": 34962,
+      "byteStride": 4,
+      "extensions": {
+        "EXT_meshopt_compression": {
+          "buffer": 0,
+          "byteOffset": 1032,
+          "byteLength": 346,
+          "mode": "ATTRIBUTES",
+          "byteStride": 4,
+          "count": 132
         }
-    ],
-    "meshes" : [
-        {
-            "name" : "fence_stone_straight_door",
-            "primitives" : [
-                {
-                    "attributes" : {
-                        "POSITION" : 0,
-                        "TEXCOORD_0" : 1,
-                        "NORMAL" : 2
-                    },
-                    "indices" : 3,
-                    "material" : 0
-                }
-            ]
-        },
-        {
-            "name" : "fence_stone_straight_gate",
-            "primitives" : [
-                {
-                    "attributes" : {
-                        "POSITION" : 4,
-                        "TEXCOORD_0" : 5,
-                        "NORMAL" : 6
-                    },
-                    "indices" : 7,
-                    "material" : 0
-                }
-            ]
+      }
+    },
+    {
+      "buffer": 1,
+      "byteOffset": 3360,
+      "byteLength": 1056,
+      "target": 34962,
+      "byteStride": 8,
+      "extensions": {
+        "EXT_meshopt_compression": {
+          "buffer": 0,
+          "byteOffset": 1380,
+          "byteLength": 304,
+          "mode": "ATTRIBUTES",
+          "byteStride": 8,
+          "count": 132
         }
-    ],
-    "textures" : [
-        {
-            "sampler" : 0,
-            "source" : 0
+      }
+    },
+    {
+      "buffer": 1,
+      "byteOffset": 4416,
+      "byteLength": 2528,
+      "target": 34962,
+      "byteStride": 8,
+      "extensions": {
+        "EXT_meshopt_compression": {
+          "buffer": 0,
+          "byteOffset": 1684,
+          "byteLength": 1700,
+          "mode": "ATTRIBUTES",
+          "byteStride": 8,
+          "count": 316
         }
-    ],
-    "images" : [
-        {
-            "mimeType" : "image/png",
-            "name" : "hexagons_medieval",
-            "uri" : "hexagons_medieval.png"
+      }
+    },
+    {
+      "buffer": 1,
+      "byteOffset": 6944,
+      "byteLength": 1264,
+      "target": 34962,
+      "byteStride": 4,
+      "extensions": {
+        "EXT_meshopt_compression": {
+          "buffer": 0,
+          "byteOffset": 3384,
+          "byteLength": 969,
+          "mode": "ATTRIBUTES",
+          "byteStride": 4,
+          "count": 316
         }
-    ],
-    "accessors" : [
-        {
-            "bufferView" : 0,
-            "componentType" : 5126,
-            "count" : 132,
-            "max" : [
-                0.06244158744812012,
-                0.2962718605995178,
-                0.37642931938171387
-            ],
-            "min" : [
-                -0.06244158744812012,
-                -1.4901161193847656e-08,
-                -0.010755553841590881
-            ],
-            "type" : "VEC3"
-        },
-        {
-            "bufferView" : 1,
-            "componentType" : 5126,
-            "count" : 132,
-            "type" : "VEC2"
-        },
-        {
-            "bufferView" : 2,
-            "componentType" : 5126,
-            "count" : 132,
-            "type" : "VEC3"
-        },
-        {
-            "bufferView" : 3,
-            "componentType" : 5123,
-            "count" : 240,
-            "type" : "SCALAR"
-        },
-        {
-            "bufferView" : 4,
-            "componentType" : 5126,
-            "count" : 316,
-            "max" : [
-                -0.8999997973442078,
-                0.21899424493312836,
-                0.5773496031761169
-            ],
-            "min" : [
-                -1.1000001430511475,
-                -0.04999999329447746,
-                -0.577350378036499
-            ],
-            "type" : "VEC3"
-        },
-        {
-            "bufferView" : 5,
-            "componentType" : 5126,
-            "count" : 316,
-            "type" : "VEC2"
-        },
-        {
-            "bufferView" : 6,
-            "componentType" : 5126,
-            "count" : 316,
-            "type" : "VEC3"
-        },
-        {
-            "bufferView" : 7,
-            "componentType" : 5123,
-            "count" : 648,
-            "type" : "SCALAR"
+      }
+    },
+    {
+      "buffer": 1,
+      "byteOffset": 8208,
+      "byteLength": 2528,
+      "target": 34962,
+      "byteStride": 8,
+      "extensions": {
+        "EXT_meshopt_compression": {
+          "buffer": 0,
+          "byteOffset": 4356,
+          "byteLength": 1125,
+          "mode": "ATTRIBUTES",
+          "byteStride": 8,
+          "count": 316
         }
-    ],
-    "bufferViews" : [
-        {
-            "buffer" : 0,
-            "byteLength" : 1584,
-            "byteOffset" : 0,
-            "target" : 34962
-        },
-        {
-            "buffer" : 0,
-            "byteLength" : 1056,
-            "byteOffset" : 1584,
-            "target" : 34962
-        },
-        {
-            "buffer" : 0,
-            "byteLength" : 1584,
-            "byteOffset" : 2640,
-            "target" : 34962
-        },
-        {
-            "buffer" : 0,
-            "byteLength" : 480,
-            "byteOffset" : 4224,
-            "target" : 34963
-        },
-        {
-            "buffer" : 0,
-            "byteLength" : 3792,
-            "byteOffset" : 4704,
-            "target" : 34962
-        },
-        {
-            "buffer" : 0,
-            "byteLength" : 2528,
-            "byteOffset" : 8496,
-            "target" : 34962
-        },
-        {
-            "buffer" : 0,
-            "byteLength" : 3792,
-            "byteOffset" : 11024,
-            "target" : 34962
-        },
-        {
-            "buffer" : 0,
-            "byteLength" : 1296,
-            "byteOffset" : 14816,
-            "target" : 34963
+      }
+    }
+  ],
+  "samplers": [
+    {
+      "magFilter": 9729,
+      "minFilter": 9987,
+      "wrapS": 10497,
+      "wrapT": 10497
+    }
+  ],
+  "textures": [
+    {
+      "source": 0,
+      "sampler": 0
+    }
+  ],
+  "images": [
+    {
+      "name": "hexagons_medieval",
+      "mimeType": "image/png",
+      "uri": "hexagons_medieval.png"
+    }
+  ],
+  "buffers": [
+    {
+      "uri": "fence_stone_straight_gate.bin",
+      "byteLength": 5484
+    },
+    {
+      "byteLength": 10736,
+      "extensions": {
+        "EXT_meshopt_compression": {
+          "fallback": true
         }
-    ],
-    "samplers" : [
-        {
-            "magFilter" : 9729,
-            "minFilter" : 9987
+      }
+    }
+  ],
+  "materials": [
+    {
+      "name": "hexagons_medieval",
+      "pbrMetallicRoughness": {
+        "roughnessFactor": 0.5,
+        "metallicFactor": 0,
+        "baseColorTexture": {
+          "index": 0
         }
-    ],
-    "buffers" : [
+      }
+    }
+  ],
+  "meshes": [
+    {
+      "name": "fence_stone_straight_door",
+      "primitives": [
         {
-            "byteLength" : 16112,
-            "uri" : "fence_stone_straight_gate.bin"
+          "attributes": {
+            "POSITION": 2,
+            "TEXCOORD_0": 3,
+            "NORMAL": 4
+          },
+          "mode": 4,
+          "material": 0,
+          "indices": 0
         }
-    ]
+      ]
+    },
+    {
+      "name": "fence_stone_straight_gate",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 5,
+            "TEXCOORD_0": 6,
+            "NORMAL": 7
+          },
+          "mode": 4,
+          "material": 0,
+          "indices": 1
+        }
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "name": "fence_stone_straight_door",
+      "translation": [
+        -1,
+        0.09813601523637772,
+        0.00000893324613571167
+      ],
+      "scale": [
+        0.19359243661165237,
+        0.19359243661165237,
+        0.19359243661165237
+      ],
+      "mesh": 0
+    },
+    {
+      "name": "fence_stone_straight_gate",
+      "children": [
+        0,
+        2
+      ]
+    },
+    {
+      "translation": [
+        -0.9999999701976776,
+        0.08449712581932545,
+        -3.8743019104003906e-7
+      ],
+      "scale": [
+        0.577349990606308,
+        0.577349990606308,
+        0.577349990606308
+      ],
+      "mesh": 1
+    }
+  ],
+  "scenes": [
+    {
+      "name": "Scene",
+      "nodes": [
+        1
+      ]
+    }
+  ],
+  "scene": 0,
+  "extensionsUsed": [
+    "EXT_meshopt_compression",
+    "KHR_mesh_quantization"
+  ],
+  "extensionsRequired": [
+    "EXT_meshopt_compression",
+    "KHR_mesh_quantization"
+  ]
 }

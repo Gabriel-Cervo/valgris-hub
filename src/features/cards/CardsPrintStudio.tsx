@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useHotkeys } from '../../lib/hotkeys';
 import {
   Check,
   CheckSquare,
@@ -323,6 +324,13 @@ export const CardsPrintStudio: React.FC<CardsPrintStudioProps> = ({
       Math.max(0.45, Math.min(1.25, Math.round((z + delta) * 100) / 100))
     );
   }, []);
+
+  useHotkeys({
+    '+': () => stepZoom(0.08),
+    '=': () => stepZoom(0.08),
+    '-': () => stepZoom(-0.08),
+    '0': () => handleFitZoom(),
+  });
 
   const handleCardRowClick = (card: CardData, e: React.MouseEvent) => {
     if (e.shiftKey && lastClickedId) {

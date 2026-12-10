@@ -1,9 +1,57 @@
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig(({ mode }) => ({
-  plugins: [react()],
+  plugins: [
+    react(),
+    // App instalável e offline: o app, as fontes e os versos ficam em cache; os modelos 3D entram
+    // no cache na primeira vez que o mapa é aberto. Supabase nunca é cacheado (sempre rede).
+    VitePWA({
+      registerType: 'autoUpdate',
+      injectRegister: 'auto',
+      includeAssets: ['icons/apple-touch-icon.png'],
+      manifest: {
+        name: 'Valgris Hub — França Medieval',
+        short_name: 'Valgris',
+        description: 'Fichas, cartas, castelo, mapa e escudo da campanha França Medieval (Ordem Paranormal 2).',
+        lang: 'pt-BR',
+        theme_color: '#09080A',
+        background_color: '#09080A',
+        display: 'standalone',
+        start_url: '/',
+        scope: '/',
+        icons: [
+          { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+          { src: '/icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        ],
+      },
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,woff2,webp,svg}', 'icons/*.png'],
+        globIgnores: ['models/**'],
+        maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
+        navigateFallback: '/index.html',
+        runtimeCaching: [
+          {
+            urlPattern: ({ url }) => url.pathname.startsWith('/models/'),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'valgris-models-3d',
+              expiration: { maxEntries: 600, maxAgeSeconds: 60 * 60 * 24 * 90 },
+            },
+          },
+          {
+            urlPattern: ({ url }) => url.pathname.startsWith('/assets/card-backs/') && url.pathname.endsWith('.png'),
+            handler: 'CacheFirst',
+            options: { cacheName: 'valgris-card-backs-png' },
+          },
+        ],
+      },
+      devOptions: { enabled: false },
+    }),
+  ],
   resolve: {
     alias: {
       // Build publicado (`--mode public`): só a semente sanitizada. Dev e testes: snapshot completo do vault.

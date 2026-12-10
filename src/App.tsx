@@ -1,31 +1,28 @@
-import React, { Suspense, lazy, useEffect, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
+import { ShortcutsDialog } from './components/ShortcutsDialog';
+import { TAB_ORDER, setTabInUrl, tabFromUrl, useHotkeys } from './lib/hotkeys';
 import { AppShell } from './components/AppShell';
+import { MODULE_LOADERS, preloadTab } from './lib/module-loaders';
 import { CampaignProvider, useCampaign } from './lib/store';
 import type { AppTab } from './types';
 
-// Cada módulo vira um chunk próprio, baixado só quando a aba é aberta.
-// Import direto do arquivo da página (não do barrel) para não arrastar o módulo inteiro.
-const SheetsPage = lazy(() =>
-  import('./features/sheets/SheetsPage').then((mod) => ({ default: mod.SheetsPage }))
-);
-const CardsPage = lazy(() =>
-  import('./features/cards/CardsPage').then((mod) => ({ default: mod.CardsPage }))
-);
-const CastlePage = lazy(() =>
-  import('./features/castle/CastlePage').then((mod) => ({ default: mod.CastlePage }))
-);
-const DmScreenPage = lazy(() =>
-  import('./features/dm/DmScreenPage').then((mod) => ({ default: mod.DmScreenPage }))
-);
-const HexcrawlPage = lazy(() =>
-  import('./features/hexcrawl/HexcrawlPage').then((mod) => ({ default: mod.HexcrawlPage }))
-);
+// Cada módulo vira um chunk próprio, baixado só quando a aba é aberta (ou pré-carregado antes)
+const SheetsPage = lazy(() => MODULE_LOADERS.sheets().then((mod) => ({ default: mod.SheetsPage })));
+const CardsPage = lazy(() => MODULE_LOADERS.cards().then((mod) => ({ default: mod.CardsPage })));
+const CastlePage = lazy(() => MODULE_LOADERS.castle().then((mod) => ({ default: mod.CastlePage })));
+const DmScreenPage = lazy(() => MODULE_LOADERS.dm().then((mod) => ({ default: mod.DmScreenPage })));
+const HexcrawlPage = lazy(() => MODULE_LOADERS.hexcrawl().then((mod) => ({ default: mod.HexcrawlPage })));
 
-// Pré-carrega as abas restantes quando o navegador estiver ocioso, para a troca seguir instantânea
-function preloadModules(): void {
-  void import('./features/sheets/SheetsPage');
-  void import('./features/cards/CardsPage');
-  void import('./features/castle/CastlePage');
+// Pré-carrega as abas leves quando o navegador estiver ocioso. O mestre também recebe o
+// Mapa 3D (pesado, ~1 MB) de antemão, porque costuma abri-lo durante a sessão.
+function preloadModules(isDm: boolean): void {
+  preloadTab('sheets');
+  preloadTab('cards');
+  preloadTab('castle');
+  if (isDm) {
+    preloadTab('dm');
+    preloadTab('hexcrawl');
+  }
 }
 
 const ModuleFallback: React.FC = () => (
@@ -58,20 +55,39 @@ const ThreeDFallback: React.FC = () => (
 
 const ValgrisWorkspace: React.FC = () => {
   const { effectiveRole, loading } = useCampaign();
-  const [activeTab, setActiveTab] = useState<AppTab>('sheets');
+  const [activeTab, setActiveTabState] = useState<AppTab>(() => tabFromUrl() ?? 'sheets');
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
+
+  const setActiveTab = useCallback((tab: AppTab) => {
+    setActiveTabState(tab);
+    setTabInUrl(tab);
+  }, []);
+
+  // Alt+1…5 troca de aba; ? mostra a lista de atalhos
+  useHotkeys({
+    ...Object.fromEntries(
+      TAB_ORDER.map((tab, index) => [
+        `alt+${index + 1}`,
+        () => {
+          if (tab !== 'dm' || effectiveRole === 'dm') setActiveTab(tab);
+        },
+      ])
+    ),
+    '?': () => setShortcutsOpen(true),
+  });
 
   useEffect(() => {
     if (loading) return;
     const idle = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 1500));
-    idle(() => preloadModules());
-  }, [loading]);
+    idle(() => preloadModules(effectiveRole === 'dm'));
+  }, [loading, effectiveRole]);
 
   // Impede que um jogador (ou DM em prévia) permaneça na aba Escudo DM
   useEffect(() => {
     if (effectiveRole !== 'dm' && activeTab === 'dm') {
       setActiveTab('sheets');
     }
-  }, [effectiveRole, activeTab]);
+  }, [effectiveRole, activeTab, setActiveTab]);
 
   const renderActiveModule = () => {
     switch (activeTab) {
@@ -107,6 +123,9 @@ const ValgrisWorkspace: React.FC = () => {
       ) : (
         <Suspense fallback={<ModuleFallback />}>{renderActiveModule()}</Suspense>
       )}
+      {shortcutsOpen ? (
+        <ShortcutsDialog isDm={effectiveRole === 'dm'} onClose={() => setShortcutsOpen(false)} />
+      ) : null}
     </AppShell>
   );
 };

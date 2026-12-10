@@ -1,0 +1,78 @@
+import { useEffect, useRef } from 'react';
+import type { AppTab } from '../types';
+
+/** Atalho não dispara enquanto se digita, nem com um modal aberto por cima. */
+export function isTypingTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  if (target.isContentEditable) return true;
+  const tag = target.tagName;
+  return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+}
+
+function hasOpenDialog(): boolean {
+  return Boolean(document.querySelector('[role="dialog"][aria-modal="true"], dialog[open]'));
+}
+
+export type HotkeyMap = Record<string, (event: KeyboardEvent) => void>;
+
+/**
+ * Registra atalhos de tecla única. A chave do mapa é `event.key` (`'/'`, `'n'`, `'+'`)
+ * ou `alt+<dígito>` (usa `event.code`, porque no Mac Option+1 vira outro caractere).
+ */
+export function useHotkeys(map: HotkeyMap, enabled = true): void {
+  const mapRef = useRef(map);
+  mapRef.current = map;
+
+  useEffect(() => {
+    if (!enabled) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.metaKey || event.ctrlKey) return;
+      if (isTypingTarget(event.target) || hasOpenDialog()) return;
+      const digit = /^Digit(\d)$/.exec(event.code)?.[1];
+      const key = event.altKey ? (digit ? `alt+${digit}` : null) : event.key.toLowerCase();
+      if (!key) return;
+      const handler = mapRef.current[key];
+      if (!handler) return;
+      event.preventDefault();
+      handler(event);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [enabled]);
+}
+
+// --- Aba e ficha no endereço (?aba=cartas&ficha=pj-louis): F5 e "voltar" não perdem o lugar ---
+
+const TAB_SLUGS: Record<AppTab, string> = {
+  sheets: 'fichas',
+  cards: 'cartas',
+  castle: 'castelo',
+  hexcrawl: 'mapa',
+  dm: 'escudo',
+};
+
+export function tabFromUrl(search: string = window.location.search): AppTab | null {
+  const slug = new URLSearchParams(search).get('aba');
+  const entry = Object.entries(TAB_SLUGS).find(([, value]) => value === slug);
+  return entry ? (entry[0] as AppTab) : null;
+}
+
+export function sheetFromUrl(search: string = window.location.search): string | null {
+  return new URLSearchParams(search).get('ficha');
+}
+
+/** Atualiza um parâmetro sem recarregar nem empilhar histórico a cada clique. */
+export function setUrlParam(name: 'aba' | 'ficha', value: string | null): void {
+  const url = new URL(window.location.href);
+  if (value) url.searchParams.set(name, value);
+  else url.searchParams.delete(name);
+  if (url.toString() !== window.location.href) {
+    history.replaceState(history.state, '', url.toString());
+  }
+}
+
+export function setTabInUrl(tab: AppTab): void {
+  setUrlParam('aba', tab === 'sheets' ? null : TAB_SLUGS[tab]);
+}
+
+export const TAB_ORDER: readonly AppTab[] = ['sheets', 'cards', 'castle', 'hexcrawl', 'dm'];

@@ -30,6 +30,11 @@ export function getCardBackAssetUrl(
   return `${normalized}assets/card-backs/${elemento}-${variant}.png`;
 }
 
+/** Mesma arte em WebP (cerca de metade do peso), gerada por `npm run optimize:images`. */
+export function getCardBackWebpUrl(elemento: IllustratedElement, variant: CardBackVariant = 1): string {
+  return getCardBackAssetUrl(elemento, variant).replace(/\.png$/, '.webp');
+}
+
 interface RitualCardBackProps {
   elemento: ElementType;
   variant?: BackStyleChoice;
@@ -144,6 +149,7 @@ export const RitualCardBack: React.FC<RitualCardBackProps> = ({
 
   const illustrated = isIllustratedElement(elemento);
   const artSrc = illustrated ? getCardBackAssetUrl(elemento, variant) : null;
+  const artWebp = illustrated ? getCardBackWebpUrl(elemento, variant) : null;
 
   return (
     <div
@@ -227,15 +233,21 @@ export const RitualCardBack: React.FC<RitualCardBackProps> = ({
         }}
       >
         {artSrc ? (
-          <img
-            src={artSrc}
-            alt={`Verso ${palette.label} (Arte ${variant})`}
-            draggable={false}
-            className="w-full h-full object-contain block"
-            style={{
-              mixBlendMode: 'multiply',
-            }}
-          />
+          <picture className="contents">
+            {artWebp ? <source srcSet={artWebp} type="image/webp" /> : null}
+            <img
+              src={artSrc}
+              alt={`Verso ${palette.label} (Arte ${variant})`}
+              width={551}
+              height={700}
+              decoding="async"
+              draggable={false}
+              className="w-full h-full object-contain block"
+              style={{
+                mixBlendMode: 'multiply',
+              }}
+            />
+          </picture>
         ) : elemento === 'medo' ? (
           <MedoEngravedArtwork uid={uid} />
         ) : (

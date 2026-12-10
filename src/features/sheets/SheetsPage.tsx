@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { setUrlParam, sheetFromUrl } from '../../lib/hotkeys';
 import {
   Activity,
   Brain,
@@ -54,9 +55,16 @@ export const SheetsPage: React.FC = () => {
     appendRoll,
   } = useCampaign();
 
-  const [selectedSheetId, setSelectedSheetId] = useState<string | null>(() =>
-    resolveInitialSheetId(state.sheets, session, null)
+  const [selectedSheetId, setSelectedSheetIdState] = useState<string | null>(() =>
+    resolveInitialSheetId(state.sheets, session, sheetFromUrl())
   );
+  const setSelectedSheetId: React.Dispatch<React.SetStateAction<string | null>> = (value) => {
+    setSelectedSheetIdState((prev) => {
+      const next = typeof value === 'function' ? value(prev) : value;
+      if (next !== prev) setUrlParam('ficha', next);
+      return next;
+    });
+  };
   const [side, setSide] = useState<SheetSide>('front');
   const [rollerOpen, setRollerOpen] = useState(false);
   const [rollDraft, setRollDraft] = useState<DiceRollDraft | null>(null);

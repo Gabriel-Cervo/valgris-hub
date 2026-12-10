@@ -1,5 +1,9 @@
 import React, { useState } from 'react';
+import { useHotkeys } from '../../lib/hotkeys';
+import { buildSessionSummaryMarkdown, localDateKey } from './session-summary';
 import {
+  Check,
+  ClipboardCopy,
   Compass,
   Dices,
   EyeOff,
@@ -92,6 +96,12 @@ export const DmScreenPage: React.FC = () => {
   const [obsidianOpen, setObsidianOpen] = useState<boolean>(false);
   const [pinsOpen, setPinsOpen] = useState<boolean>(false);
   const [lastRoll, setLastRoll] = useState<RollResult | null>(null);
+  const [summaryCopied, setSummaryCopied] = useState(false);
+  useHotkeys({
+    '1': () => setActiveSubTab('threats'),
+    '2': () => setActiveSubTab('challenges'),
+    '3': () => setActiveSubTab('encounter'),
+  });
 
   // Guarda estrita de papel: nunca expõe dados do DM para jogadores ou em modo prévia
   if (!isDm || session.previewAsPlayer || effectiveRole !== 'dm' || !state.dm) {
@@ -104,6 +114,24 @@ export const DmScreenPage: React.FC = () => {
   }
 
   const dm = state.dm;
+
+  const handleExportSummary = async () => {
+    const markdown = buildSessionSummaryMarkdown(state);
+    try {
+      await navigator.clipboard.writeText(markdown);
+    } catch {
+      // Sem permissão de área de transferência: o download abaixo ainda entrega o arquivo
+    }
+    const blob = new Blob([markdown], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `${localDateKey(new Date())} - Registro do Valgris Hub.md`;
+    link.click();
+    URL.revokeObjectURL(url);
+    setSummaryCopied(true);
+    window.setTimeout(() => setSummaryCopied(false), 1800);
+  };
   const currentPhaseObj =
     COMBAT_PHASES.find((p) => p.id === dm.encounter.currentPhase) ?? COMBAT_PHASES[0];
 
@@ -286,6 +314,23 @@ export const DmScreenPage: React.FC = () => {
             >
               <FileCode2 className="h-4 w-4 shrink-0 text-brass" aria-hidden="true" />
               Obsidian (.md)
+            </button>
+
+            <button
+              type="button"
+              onClick={() => void handleExportSummary()}
+              className="btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-[13px] font-medium"
+              title="Copia PV/PD dos PJs, recursos, encontro e rolagens de hoje em Markdown, para colar em ## 2. Ao Vivo, e baixa o .md"
+            >
+              {summaryCopied ? (
+                <Check className="h-4 w-4 shrink-0 text-[#4E9F6E]" aria-hidden="true" />
+              ) : (
+                <ClipboardCopy className="h-4 w-4 shrink-0 text-brass" aria-hidden="true" />
+              )}
+              <span className="btn-swap-label">
+                <span className={summaryCopied ? 'invisible' : ''}>Resumo da sessão</span>
+                <span className={summaryCopied ? '' : 'invisible'}>Copiado</span>
+              </span>
             </button>
 
             <button

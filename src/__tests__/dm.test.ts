@@ -442,3 +442,23 @@ contexto: >
     expect(bundle).toContain('## Castelo de Valgris');
   });
 });
+
+describe('resumo da sessão para o Obsidian', async () => {
+  const { buildSessionSummaryMarkdown } = await import('../features/dm/session-summary');
+  const { createInitialCampaignState } = await import('../lib/seed-campaign');
+
+  it('lista os PJs, os recursos e só as rolagens do dia', () => {
+    const state = createInitialCampaignState();
+    const now = new Date('2026-12-13T22:00:00');
+    state.rollHistory = [
+      { id: 'a', timestamp: new Date('2026-12-13T20:15:00').toISOString(), actorName: 'Louis', label: 'Ocultismo', dice: [], total: 14, ra: 8, rb: 6, dt: 12, success: true, isCritSuccess: false, isCritFailure: false },
+      { id: 'b', timestamp: new Date('2026-11-28T20:15:00').toISOString(), actorName: 'Jacques', label: 'Luta', dice: [], total: 3, ra: 2, rb: 1, isCritSuccess: false, isCritFailure: false },
+    ];
+    const md = buildSessionSummaryMarkdown(state, now);
+    expect(md).toContain('### Registro do Valgris Hub (2026-12-13)');
+    for (const sheet of state.sheets) expect(md).toContain(sheet.name);
+    expect(md).toContain('moedas de prata');
+    expect(md).toContain('Louis: Ocultismo = 14 (DT 12) · sucesso');
+    expect(md).not.toContain('Jacques: Luta');
+  });
+});
