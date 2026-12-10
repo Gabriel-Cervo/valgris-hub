@@ -270,7 +270,7 @@ Cada agente abaixo tem diretrizes exatas e sem ambiguidade. **Nenhum módulo cri
      - `.dossier-frame`: variante com 4 cantoneiras sutis de registro (`6px` em `var(--line-strong)` via pseudo-elementos) para painéis focais.
      - `.dossier-rule`: `height: 1px; background: var(--line-default);` (fio seco, sem gradiente azul!).
      - `.btn-primary` (plano `#B5262E`, texto `#F8F3EE`, `rounded-[2px]`, `:active { scale(0.97) }`, sem gradiente nem glow), `.btn-secondary` (transparente/superfície `#151418`, `border: 1px solid var(--line-default)`, texto `#ECE6DA`, `rounded-[2px]`), `.btn-ghost` (texto `#C5BEB2`, hover `#1C1A20`, `rounded-[2px]`).
-     - Manter aliases `.grimoire-*` apontando para as novas classes `.dossier-*` / `.btn-*` durante a transição para que o build nunca quebre.
+     - Aliases `.grimoire-*` removidos em dez/2026: use só `.dossier-*` e `.btn-*`.
 3. **`AppShell.tsx`:**
    - Adicionar skip-link acessível (`Pular para o conteúdo`) no topo.
    - **Topbar editorial seca e imóvel** (`h-14`, fundo opaco `#09080A`, `border-b border-line`, **sem `backdrop-blur`** e sem salto no scroll).

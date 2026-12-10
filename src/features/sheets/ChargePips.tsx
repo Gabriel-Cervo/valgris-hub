@@ -1,0 +1,51 @@
+import React from 'react';
+
+interface ChargePipsProps {
+  /** Nome da carta, para os rótulos de leitor de tela */
+  title: string;
+  max: number;
+  used: number;
+  editable: boolean;
+  onToggle: (pipIndex: number) => void;
+  /** `ink` nas cartas do PJ, `brass` nas cartas do grupo */
+  tone?: 'ink' | 'brass';
+  className?: string;
+}
+
+/** Bolinhas de carga clicáveis ○ ○ ○ (gasta = preenchida). */
+export const ChargePips: React.FC<ChargePipsProps> = ({
+  title,
+  max,
+  used,
+  editable,
+  onToggle,
+  tone = 'ink',
+  className = '',
+}) => {
+  if (max <= 0) return null;
+  const filled = tone === 'brass' ? 'border-brass bg-brass' : 'border-ink bg-ink';
+  const hover = tone === 'brass' ? '[@media(hover:hover)]:hover:border-brass' : '[@media(hover:hover)]:hover:border-ink';
+  return (
+    <div className={`flex shrink-0 items-center gap-1.5 ${className}`} role="group" aria-label={`Cargas de ${title}`}>
+      {Array.from({ length: max }, (_, idx) => {
+        const spent = idx < used;
+        return (
+          <button
+            key={idx}
+            type="button"
+            disabled={!editable}
+            onClick={() => onToggle(idx)}
+            title={
+              editable ? (spent ? 'Carga gasta — clique para restaurar' : 'Carga disponível — clique para gastar') : undefined
+            }
+            aria-label={`Carga ${idx + 1} de ${max} (${spent ? 'gasta' : 'disponível'})`}
+            aria-pressed={spent}
+            className={`h-4 w-4 rounded-full border ${spent ? filled : `border-line-strong bg-transparent ${hover}`} ${
+              editable ? 'cursor-pointer' : 'cursor-default'
+            }`}
+          />
+        );
+      })}
+    </div>
+  );
+};

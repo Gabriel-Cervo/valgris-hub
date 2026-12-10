@@ -251,6 +251,8 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       }
     };
     return () => ch.close();
+    // Lê a sessão atual por `cur`; só reabre o canal quando campanha, papel ou modo mudam
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session.slug, session.role, session.mode]);
 
   // Fila de gravação do mestre no Supabase (agrupa cliques e resolve conflito com os jogadores)
@@ -279,6 +281,8 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       void queue.flushNow().finally(() => queue.dispose());
       if (gmQueueRef.current === queue) gmQueueRef.current = null;
     };
+    // A fila depende só destes campos; recriá-la a cada mudança da sessão perderia edições pendentes
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loading, session.mode, session.role, session.slug, session.gmSecret]);
 
   const flushPlayerPatches = useCallback(async () => {

@@ -94,7 +94,7 @@ const PJTentCard: React.FC<{ character: CharacterTentData }> = ({ character }) =
           }}
         >
           <div className="py-1" style={{ borderColor: 'rgba(140, 132, 120, 0.32)' }}>
-            <div className="font-sans text-[6.4px] uppercase tracking-[0.12em] text-[#64615A] font-semibold leading-tight">
+            <div className="font-sans text-[6.4px] uppercase tracking-[0.12em] text-[#64615A] font-medium leading-tight">
               Físico
             </div>
             <div className="font-display font-bold text-[10.5px] text-[#16171A] leading-tight mt-0.5 tabular-nums">
@@ -102,7 +102,7 @@ const PJTentCard: React.FC<{ character: CharacterTentData }> = ({ character }) =
             </div>
           </div>
           <div className="py-1" style={{ borderColor: 'rgba(140, 132, 120, 0.32)' }}>
-            <div className="font-sans text-[6.4px] uppercase tracking-[0.12em] text-[#64615A] font-semibold leading-tight">
+            <div className="font-sans text-[6.4px] uppercase tracking-[0.12em] text-[#64615A] font-medium leading-tight">
               Mente
             </div>
             <div className="font-display font-bold text-[10.5px] text-[#16171A] leading-tight mt-0.5 tabular-nums">
@@ -110,7 +110,7 @@ const PJTentCard: React.FC<{ character: CharacterTentData }> = ({ character }) =
             </div>
           </div>
           <div className="py-1" style={{ borderColor: 'rgba(140, 132, 120, 0.32)' }}>
-            <div className="font-sans text-[6.4px] uppercase tracking-[0.12em] text-[#64615A] font-semibold leading-tight">
+            <div className="font-sans text-[6.4px] uppercase tracking-[0.12em] text-[#64615A] font-medium leading-tight">
               Emoção
             </div>
             <div className="font-display font-bold text-[10.5px] text-[#16171A] leading-tight mt-0.5 tabular-nums">
@@ -141,7 +141,7 @@ const PJTentCard: React.FC<{ character: CharacterTentData }> = ({ character }) =
         </div>
 
         <div
-          className="relative z-10 flex justify-between font-sans font-semibold text-[6.4px] uppercase tracking-[0.12em] text-[#64615A] pt-1"
+          className="relative z-10 flex justify-between font-sans font-medium text-[6.4px] uppercase tracking-[0.12em] text-[#64615A] pt-1"
           style={{ borderTop: '0.5px solid rgba(140, 132, 120, 0.35)' }}
         >
           <span>Lado do Mestre (180°)</span>
@@ -185,7 +185,7 @@ const PJTentCard: React.FC<{ character: CharacterTentData }> = ({ character }) =
         <div className="absolute bottom-[1.6mm] left-[1.6mm] scale-y-[-1]"><CornerMicroTick /></div>
         <div className="absolute bottom-[1.6mm] right-[1.6mm] scale-[-1]"><CornerMicroTick /></div>
 
-        <div className="relative z-10 font-sans uppercase tracking-[0.22em] text-[6.7px] font-semibold text-[#9A6728]">
+        <div className="relative z-10 font-sans uppercase tracking-[0.22em] text-[6.7px] font-medium text-[#9A6728]">
           Castelo de Valgris · Século XIII
         </div>
 
@@ -203,13 +203,13 @@ const PJTentCard: React.FC<{ character: CharacterTentData }> = ({ character }) =
             <span className="text-[9px] leading-none text-[#9A6728]">✦</span>
             <span className="w-8 h-px bg-[#9A6728]/55" />
           </div>
-          <div className="font-sans font-semibold text-[8px] uppercase tracking-[0.16em] text-[#4E4C47]">
+          <div className="font-sans font-medium text-[8px] uppercase tracking-[0.16em] text-[#4E4C47]">
             {character.vocacao} · {character.perfil}
           </div>
         </div>
 
         <div className="relative z-10 flex items-center justify-between w-full px-2 font-sans text-[7.4px] text-[#52504A]">
-          <span className="font-semibold">Nível {character.nivel}</span>
+          <span className="font-medium">Nível {character.nivel}</span>
           <span className="text-[#9A6728]">✦</span>
           <span>
             {character.jogador ? `Jogador: ${character.jogador}` : 'França Medieval'}
@@ -339,7 +339,7 @@ const MembranaCountdownTentCard: React.FC = () => {
                   {n}
                 </span>
                 <span
-                  className="font-sans font-semibold text-[6.4px] uppercase tracking-wider mt-0.5"
+                  className="font-sans font-medium text-[6.4px] uppercase tracking-wider mt-0.5"
                   style={{ color: n === 5 ? '#6B151B' : '#4D6C80' }}
                 >
                   {n === 5 ? 'Clímax' : `M${n}`}

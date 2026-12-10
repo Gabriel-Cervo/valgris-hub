@@ -82,14 +82,14 @@ export const CastleBaseBoardSheet: React.FC<CastleBaseBoardSheetProps> = ({
                 </h1>
               </div>
               <div className="text-right">
-                <div className="font-sans font-semibold text-[7px] uppercase tracking-[0.16em] text-[#64615A]">
+                <div className="font-sans font-medium text-[7px] uppercase tracking-[0.16em] text-[#64615A]">
                   Alas Ativas
                 </div>
                 <div className="flex flex-wrap gap-1 mt-1 justify-end max-w-[80mm]">
                   {base.alasAtivas.map((ala) => (
                     <span
                       key={ala}
-                      className="px-2 py-0.5 rounded-[2px] text-[7.5px] font-semibold bg-[#1E2024] text-[#FAF8F4]"
+                      className="px-2 py-0.5 rounded-[2px] text-[7.5px] font-medium bg-[#1E2024] text-[#FAF8F4]"
                     >
                       {ala}
                     </span>
@@ -159,7 +159,7 @@ export const CastleBaseBoardSheet: React.FC<CastleBaseBoardSheetProps> = ({
                     <span className="font-display font-bold text-[10px] tracking-[0.02em] text-[#1A1B1E]">
                       Tesouro — Moedas de Prata
                     </span>
-                    <span className="font-sans text-[7px] font-semibold px-1.5 py-0.5 rounded-[2px] bg-[#F2EFE9] text-[#262421] tabular-nums">
+                    <span className="font-sans text-[7px] font-medium px-1.5 py-0.5 rounded-[2px] bg-[#F2EFE9] text-[#262421] tabular-nums">
                       Atual: {base.pratasAtuais} pratas
                     </span>
                   </div>
@@ -167,7 +167,7 @@ export const CastleBaseBoardSheet: React.FC<CastleBaseBoardSheetProps> = ({
                     {Array.from({ length: 5 }).map((_, i) => (
                       <div
                         key={i}
-                        className="h-[8mm] rounded-[0.8mm] bg-[#FFFFFF] flex items-end justify-end p-1 text-[7.5px] font-semibold text-[#52504A] tabular-nums"
+                        className="h-[8mm] rounded-[0.8mm] bg-[#FFFFFF] flex items-end justify-end p-1 text-[7.5px] font-medium text-[#52504A] tabular-nums"
                         style={{ border: '0.7px solid #D8D3C9' }}
                       >
                         {i === 0 ? `${base.pratasAtuais}` : ''}

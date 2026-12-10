@@ -166,7 +166,7 @@ export const CardFace: React.FC<CardFaceProps> = ({
           <div className="shrink-0 flex flex-col items-end">
             {card.tipo === 'ritual' && card.circulo && (
               <span
-                className="font-sans font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-[2px]"
+                className="font-sans font-medium uppercase tracking-wider px-1.5 py-0.5 rounded-[2px]"
                 style={{
                   fontSize: '6.6px',
                   backgroundColor: 'rgba(255,255,255,0.10)',
@@ -193,7 +193,7 @@ export const CardFace: React.FC<CardFaceProps> = ({
             )}
             {card.tipo === 'condicao' && card.codigo && (
               <span
-                className="font-sans font-semibold px-1.5 py-0.5 rounded-[2px] tabular-nums"
+                className="font-sans font-medium px-1.5 py-0.5 rounded-[2px] tabular-nums"
                 style={{
                   fontSize: '6.6px',
                   backgroundColor: 'rgba(255,255,255,0.10)',
@@ -205,7 +205,7 @@ export const CardFace: React.FC<CardFaceProps> = ({
             )}
             {card.tipo === 'item' && (
               <span
-                className="font-sans font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-[2px]"
+                className="font-sans font-medium uppercase tracking-wider px-1.5 py-0.5 rounded-[2px]"
                 style={{
                   fontSize: '6.6px',
                   backgroundColor: 'rgba(255,255,255,0.10)',
@@ -233,7 +233,7 @@ export const CardFace: React.FC<CardFaceProps> = ({
             >
               <div className="py-1 px-1" style={{ borderColor: `${palette.border}45` }}>
                 <div
-                  className="uppercase tracking-wider text-[6.2px] font-semibold leading-tight"
+                  className="uppercase tracking-wider text-[6.2px] font-medium leading-tight"
                   style={{ color: '#64615A' }}
                 >
                   Elemento
@@ -247,7 +247,7 @@ export const CardFace: React.FC<CardFaceProps> = ({
               </div>
               <div className="py-1 px-1" style={{ borderColor: `${palette.border}45` }}>
                 <div
-                  className="uppercase tracking-wider text-[6.2px] font-semibold leading-tight"
+                  className="uppercase tracking-wider text-[6.2px] font-medium leading-tight"
                   style={{ color: '#64615A' }}
                 >
                   Custo · DT
@@ -261,7 +261,7 @@ export const CardFace: React.FC<CardFaceProps> = ({
               </div>
               <div className="py-1 px-1" style={{ borderColor: `${palette.border}45` }}>
                 <div
-                  className="uppercase tracking-wider text-[6.2px] font-semibold leading-tight"
+                  className="uppercase tracking-wider text-[6.2px] font-medium leading-tight"
                   style={{ color: '#64615A' }}
                 >
                   Alcance
@@ -418,7 +418,7 @@ export const CardFace: React.FC<CardFaceProps> = ({
             >
               <div className="flex-1 min-w-0">
                 <div
-                  className="font-sans uppercase font-semibold text-[6.5px] tracking-[0.12em]"
+                  className="font-sans uppercase font-medium text-[6.5px] tracking-[0.12em]"
                   style={{ color: '#64615A' }}
                 >
                   Morador Residente
@@ -430,7 +430,7 @@ export const CardFace: React.FC<CardFaceProps> = ({
               </div>
               <div className="shrink-0 text-right">
                 <div
-                  className="font-sans uppercase font-semibold text-[6.5px] tracking-[0.12em] mb-1.5"
+                  className="font-sans uppercase font-medium text-[6.5px] tracking-[0.12em] mb-1.5"
                   style={{ color: '#64615A' }}
                 >
                   Relógio de Treino
@@ -534,7 +534,7 @@ export const CardFace: React.FC<CardFaceProps> = ({
           </div>
         ) : (
           <div
-            className="flex items-center justify-between pt-1 font-sans font-semibold uppercase tracking-[0.12em]"
+            className="flex items-center justify-between pt-1 font-sans font-medium uppercase tracking-[0.12em]"
             style={{
               borderTop: `0.5px solid ${palette.border}45`,
               fontSize: isMini ? '6.4px' : '6.6px',

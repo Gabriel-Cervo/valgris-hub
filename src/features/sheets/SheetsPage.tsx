@@ -74,7 +74,8 @@ export const SheetsPage: React.FC = () => {
 
   // Sincroniza a seleção inicial quando o jogador muda de vínculo ou a lista carrega
   useEffect(() => {
-    setSelectedSheetId((prev) => resolveInitialSheetId(state.sheets, session, prev));
+    const playerSheetId = session.playerSheetId;
+    setSelectedSheetIdState((prev) => resolveInitialSheetId(state.sheets, { playerSheetId }, prev));
   }, [state.sheets, session.playerSheetId]);
 
   // Se o usuário entrar como um PJ específico, foca imediatamente no seu personagem

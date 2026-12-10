@@ -178,14 +178,12 @@ textarea:focus-visible,
    SUPERFÍCIES DE DOSSIÊ (máximo 2 níveis, zero dot-grid, zero glow em repouso)
    ========================================================================== */
 
-.dossier-backdrop,
-.grimoire-backdrop {
+.dossier-backdrop {
   position: relative;
   background-color: var(--bg-canvas);
 }
 
-.dossier-backdrop::before,
-.grimoire-backdrop::before {
+.dossier-backdrop::before {
   content: '';
   position: fixed;
   inset: 0;
@@ -197,14 +195,12 @@ textarea:focus-visible,
   background-size: 180px 180px;
 }
 
-.dossier-backdrop > *,
-.grimoire-backdrop > * {
+.dossier-backdrop > * {
   position: relative;
   z-index: 1;
 }
 
-.dossier-surface,
-.grimoire-panel {
+.dossier-surface {
   background-color: var(--bg-surface);
   border: 1px solid var(--line-default);
   border-radius: var(--radius-sm);
@@ -212,8 +208,7 @@ textarea:focus-visible,
 }
 
 /* Painel focal com 4 cantoneiras sutis de registro (6px × 6px) */
-.dossier-frame,
-.grimoire-panel-filigree {
+.dossier-frame {
   position: relative;
   background-color: var(--bg-surface);
   border: 1px solid var(--line-default);
@@ -221,8 +216,7 @@ textarea:focus-visible,
   box-shadow: inset 0 1px 0 var(--line-top-highlight);
 }
 
-.dossier-frame::before,
-.grimoire-panel-filigree::before {
+.dossier-frame::before {
   content: '';
   position: absolute;
   inset: -1px;
@@ -239,8 +233,7 @@ textarea:focus-visible,
     linear-gradient(to top, var(--line-strong) 6px, transparent 6px) 100% 100% / 1px 8px no-repeat;
 }
 
-.dossier-rule,
-.grimoire-divider {
+.dossier-rule {
   height: 1px;
   width: 100%;
   background-color: var(--line-default);
@@ -250,8 +243,7 @@ textarea:focus-visible,
    ENTRADAS & BOTÕES (plano, seco, feedback tátil scale(0.97), hover protegido)
    ========================================================================== */
 
-.dossier-input,
-.grimoire-input {
+.dossier-input {
   background-color: var(--bg-input);
   border: 1px solid var(--line-default);
   border-radius: var(--radius-xs);
@@ -261,25 +253,21 @@ textarea:focus-visible,
     background-color 140ms ease;
 }
 
-.dossier-input::placeholder,
-.grimoire-input::placeholder {
+.dossier-input::placeholder {
   color: var(--ink-faint);
 }
 
-.dossier-input:focus,
-.grimoire-input:focus {
+.dossier-input:focus {
   border-color: var(--accent-line);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .dossier-input:hover:not(:disabled),
-  .grimoire-input:hover:not(:disabled) {
+  .dossier-input:hover:not(:disabled) {
     border-color: var(--line-strong);
   }
 }
 
-.btn-primary,
-.grimoire-btn-primary {
+.btn-primary {
   background-color: var(--accent);
   border: 1px solid var(--accent-line);
   border-radius: var(--radius-xs);
@@ -292,19 +280,16 @@ textarea:focus-visible,
     opacity 140ms ease;
 }
 
-.btn-primary:active:not(:disabled),
-.grimoire-btn-primary:active:not(:disabled) {
+.btn-primary:active:not(:disabled) {
   transform: scale(0.97);
 }
 
-.btn-primary:disabled,
-.grimoire-btn-primary:disabled {
+.btn-primary:disabled {
   opacity: 0.45;
   cursor: not-allowed;
 }
 
-.btn-secondary,
-.grimoire-btn-secondary {
+.btn-secondary {
   background-color: var(--bg-surface);
   border: 1px solid var(--line-default);
   border-radius: var(--radius-xs);
@@ -317,19 +302,16 @@ textarea:focus-visible,
     color 140ms ease;
 }
 
-.btn-secondary:active:not(:disabled),
-.grimoire-btn-secondary:active:not(:disabled) {
+.btn-secondary:active:not(:disabled) {
   transform: scale(0.97);
 }
 
-.btn-secondary:disabled,
-.grimoire-btn-secondary:disabled {
+.btn-secondary:disabled {
   opacity: 0.45;
   cursor: not-allowed;
 }
 
-.btn-ghost,
-.grimoire-btn-ghost {
+.btn-ghost {
   background-color: transparent;
   border: 1px solid transparent;
   border-radius: var(--radius-xs);
@@ -341,13 +323,11 @@ textarea:focus-visible,
     color 140ms ease;
 }
 
-.btn-ghost:active:not(:disabled),
-.grimoire-btn-ghost:active:not(:disabled) {
+.btn-ghost:active:not(:disabled) {
   transform: scale(0.97);
 }
 
-.btn-ghost:disabled,
-.grimoire-btn-ghost:disabled {
+.btn-ghost:disabled {
   opacity: 0.45;
   cursor: not-allowed;
 }
@@ -365,21 +345,18 @@ textarea:focus-visible,
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .btn-primary:hover:not(:disabled),
-  .grimoire-btn-primary:hover:not(:disabled) {
+  .btn-primary:hover:not(:disabled) {
     background-color: var(--accent-hover);
     border-color: var(--accent-text);
   }
 
-  .btn-secondary:hover:not(:disabled),
-  .grimoire-btn-secondary:hover:not(:disabled) {
+  .btn-secondary:hover:not(:disabled) {
     background-color: var(--bg-surface-hover);
     border-color: var(--line-strong);
     color: var(--ink);
   }
 
-  .btn-ghost:hover:not(:disabled),
-  .grimoire-btn-ghost:hover:not(:disabled) {
+  .btn-ghost:hover:not(:disabled) {
     background-color: var(--bg-surface-hover);
     color: var(--ink);
   }
@@ -453,25 +430,19 @@ textarea:focus-visible,
   }
 }
 
-.animate-dossier-in,
-.animate-grimoire-in {
+.animate-dossier-in {
   animation: dossierSurfaceReveal 180ms var(--ease-out) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-dossier-in,
-  .animate-grimoire-in {
+  .animate-dossier-in {
     animation: none;
   }
 
   .dossier-input,
-  .grimoire-input,
   .btn-primary,
-  .grimoire-btn-primary,
   .btn-secondary,
-  .grimoire-btn-secondary,
   .btn-ghost,
-  .grimoire-btn-ghost,
   [data-pressable],
   .dossier-modal-surface,
   .dossier-drawer-surface {
@@ -479,11 +450,8 @@ textarea:focus-visible,
   }
 
   .btn-primary:active:not(:disabled),
-  .grimoire-btn-primary:active:not(:disabled),
   .btn-secondary:active:not(:disabled),
-  .grimoire-btn-secondary:active:not(:disabled),
   .btn-ghost:active:not(:disabled),
-  .grimoire-btn-ghost:active:not(:disabled),
   [data-pressable]:active:not(:disabled) {
     transform: none;
   }

@@ -167,6 +167,8 @@ export function GmDrawer({
     return () => {
       flushPending();
     };
+    // Só reinicia o rascunho ao trocar de hex; mudanças remotas do mesmo hex não apagam o que se digita
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hexCoordKey]);
 
   // Se o mapa foi restaurado/substituído externamente sem mudar o hex selecionado

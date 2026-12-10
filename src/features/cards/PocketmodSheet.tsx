@@ -53,7 +53,7 @@ const PanelBox: React.FC<{
               >
                 {title}
               </span>
-              <span className="font-sans text-[6.8px] font-semibold tabular-nums text-[#64615A] shrink-0">
+              <span className="font-sans text-[6.8px] font-medium tabular-nums text-[#64615A] shrink-0">
                 {pageNum}/8
               </span>
             </div>
@@ -65,7 +65,7 @@ const PanelBox: React.FC<{
         </div>
 
         <div
-          className="relative z-10 pt-0.5 flex justify-between font-sans font-semibold text-[6.4px] text-[#64615A] uppercase tracking-[0.12em] shrink-0"
+          className="relative z-10 pt-0.5 flex justify-between font-sans font-medium text-[6.4px] text-[#64615A] uppercase tracking-[0.12em] shrink-0"
           style={{ borderTop: '0.5px solid rgba(140, 132, 120, 0.35)' }}
         >
           <span>OP2 Beta 1.2 · Valgris</span>
@@ -144,7 +144,7 @@ export const PocketmodSheet: React.FC<PocketmodSheetProps> = ({ previewZoom }) =
                     <h1 className="font-display text-[15.5px] font-bold text-[#16171A] leading-[1.08]">
                       Ordem Paranormal 2
                     </h1>
-                    <div className="font-sans text-[7.4px] font-semibold uppercase tracking-[0.14em] text-[#6B151B] mt-1">
+                    <div className="font-sans text-[7.4px] font-medium uppercase tracking-[0.14em] text-[#6B151B] mt-1">
                       Guia de Bolso · Beta 1.2
                     </div>
                   </div>

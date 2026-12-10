@@ -45,7 +45,7 @@ export const AccessGate: React.FC<AccessGateProps> = ({ open, onClose }) => {
   const [feedback, setFeedback] = useState<string | null>(null);
   const [feedbackKind, setFeedbackKind] = useState<'info' | 'error'>('info');
 
-  const playerPins = rawState.dm?.playerPins ?? {};
+  const playerPins = useMemo(() => rawState.dm?.playerPins ?? {}, [rawState.dm?.playerPins]);
 
   const links = useMemo(
     () =>
