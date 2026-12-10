@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { LocateFixed } from 'lucide-react';
-import { getDefaultVosgesMap } from '../../lib/seed-campaign';
+import { getDefaultVosgesMap } from '@campaign-seed';
 import { useCampaign } from '../../lib/store';
 import type { AtmospherePreset, AxialCoord, HexMapData, HexTile } from '../../types';
 import { hexDistance, hexKey } from './hexMath';

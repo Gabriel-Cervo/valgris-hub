@@ -5,10 +5,13 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "npm run seed:public && tsc --noEmit && vite build --mode public && npm run check:dist",
+    "build:full": "tsc --noEmit && vite build",
+    "preview": "vite preview --mode public",
     "test": "vitest run",
-    "preview": "vite preview",
-    "sync:vault": "tsx scripts/sync-vault.ts"
+    "sync:vault": "tsx scripts/sync-vault.ts && npm run seed:public",
+    "seed:public": "vite-node scripts/build-public-seed.ts",
+    "check:dist": "vite-node scripts/check-public-dist.ts"
   },
   "dependencies": {
     "@react-three/drei": "^9.120.4",

@@ -17,7 +17,8 @@ import {
   sanitizeCampaignForPlayer,
   sanitizePublicRollEntry,
 } from './sanitize';
-import { createInitialCampaignState, getLoadedVaultSnapshot } from './seed-campaign';
+import { createInitialCampaignState, getLoadedVaultSnapshot } from '@campaign-seed';
+import { IS_PUBLIC_BUILD } from './build-flags';
 import {
   appendRollLogRemote,
   createCampaignRemote,
@@ -360,6 +361,12 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const publishToSupabase = useCallback(async (desiredSlug?: string) => {
     const cur = sessionRef.current;
+    if (IS_PUBLIC_BUILD && cur.mode !== 'supabase') {
+      // O build publicado só tem a semente pública: publicar daqui apagaria ameaças, desafios e segredos.
+      throw new Error(
+        'Publique pela versão local (npm run dev), que tem os dados completos do mestre. Este endereço só tem a parte pública.'
+      );
+    }
     const slug = (desiredSlug || cur.slug || 'franca-medieval')
       .toLowerCase()
       .replace(/[^a-z0-9-]+/g, '-')
@@ -390,7 +397,11 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const resetFromVaultSnapshot = useCallback(async () => {
     const snap = getLoadedVaultSnapshot();
     if (!snap) {
-      setNotice('Nenhum snapshot do vault encontrado ainda. Rode `npm run sync:vault`.');
+      setNotice(
+        IS_PUBLIC_BUILD
+          ? 'O endereço publicado não traz o vault. Recarregue pela versão local (npm run dev) e publique de lá.'
+          : 'Nenhum snapshot do vault encontrado ainda. Rode `npm run sync:vault`.'
+      );
       return;
     }
     await updateCampaign((prev) => ({

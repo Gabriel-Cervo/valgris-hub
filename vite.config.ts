@@ -1,8 +1,17 @@
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   plugins: [react()],
+  resolve: {
+    alias: {
+      // Build publicado (`--mode public`): só a semente sanitizada. Dev e testes: snapshot completo do vault.
+      '@campaign-seed': fileURLToPath(
+        new URL(mode === 'public' ? './src/lib/seed-public.ts' : './src/lib/seed-campaign.ts', import.meta.url)
+      ),
+    },
+  },
   server: {
     port: 5175,
   },
@@ -26,4 +35,4 @@ export default defineConfig({
       },
     },
   },
-});
+}));
