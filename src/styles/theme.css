@@ -1,0 +1,509 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ==========================================================================
+   DOSSIÊ DE FERRO E LACRE (v2.0) — Sistema de Design do Valgris Hub
+   Ordem Paranormal 2 (Beta 1.2) · A Vigília · Hexatombe · França Medieval
+   90–95% neutro em preto-tinta obsidiana + osso + fios 1px + Lacre Carmesim.
+   Azul-Real Gravura reservado ao Castelo de Valgris, PD e Energia.
+   ========================================================================== */
+
+:root {
+  color-scheme: dark;
+
+  /* ── Superfícies (Preto-tinta obsidiana neutro-quente — ZERO slate azulado) ── */
+  --bg-void: #09080A;
+  --bg-canvas: #0E0D10;
+  --bg-surface: #151418;
+  --bg-surface-hover: #1C1A20;
+  --bg-input: #0B0A0D;
+  --bg-paper: #EFE9DC;
+  --ink-paper: #171412;
+
+  /* ── Tinta & Contraste (Corpo ≥ 7:1 | Metadados ≥ 4.5:1) ── */
+  --ink: #ECE6DA;
+  --ink-secondary: #C5BEB2;
+  --ink-muted: #968F84;
+  --ink-faint: #6E685F;
+
+  /* ── Hairlines & Fios de Ferro (1px seco) ── */
+  --line-subtle: rgba(236, 230, 218, 0.09);
+  --line-default: rgba(236, 230, 218, 0.15);
+  --line-strong: rgba(236, 230, 218, 0.28);
+  --line-top-highlight: rgba(255, 250, 240, 0.06);
+
+  /* ── Acento Dominante: Lacre Carmesim (Hexatombe / A Vigília) ── */
+  --accent: #B5262E;
+  --accent-hover: #C93039;
+  --accent-ink: #F8F3EE;
+  --accent-text: #E87479;
+  --accent-wash: rgba(181, 38, 46, 0.14);
+  --accent-line: rgba(214, 68, 76, 0.48);
+
+  /* ── Assinatura Reservada: Azul-Real Gravura (SOMENTE Castelo, PD e Energia) ── */
+  --valgris-blue: #2864E6;
+  --valgris-blue-bright: #6096FF;
+  --valgris-blue-deep: #102454;
+  --valgris-blue-wash: rgba(40, 100, 230, 0.13);
+  --valgris-blue-line: rgba(96, 150, 255, 0.45);
+
+  /* ── Selo de Relíquia: Latão Envelhecido (Conhecimento, Prata, DM-only) ── */
+  --brass: #C49B48;
+  --brass-wash: rgba(196, 155, 72, 0.13);
+  --brass-line: rgba(196, 155, 72, 0.38);
+
+  /* ── Semântica & Elementos OP2 (ZERO violeta/lavanda) ── */
+  --elem-mundano: #968F84;
+  --elem-sangue: #C92A33;
+  --elem-morte: #A6A099;
+  --elem-conhecimento: #C49B48;
+  --elem-energia: #3A96E8;
+  --elem-medo: #ECE6DA;
+
+  --status-ok: #4E9F6E;
+  --status-ok-wash: rgba(78, 159, 110, 0.14);
+  --status-warn: #C49B48;
+  --status-warn-wash: rgba(196, 155, 72, 0.14);
+  --status-danger: #D1434B;
+  --status-danger-wash: rgba(209, 67, 75, 0.15);
+
+  /* ── Raios Sharp Editorial (família única coerente) ── */
+  --radius-none: 0px;
+  --radius-xs: 2px;
+  --radius-sm: 3px;
+
+  /* ── Curvas de Motion (emilkowalski/skills — PROIBIDO ease-in) ── */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* ── Tipografia (2 famílias, 4 arquivos) ── */
+  --font-display: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --font-sans: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* ── Aliases legados de compatibilidade (migrados para paleta neutra/carmesim) ── */
+  --bg-obsidian: var(--bg-canvas);
+  --bg-surface-elevated: var(--bg-surface);
+  --border-subtle: var(--line-subtle);
+  --border-filigree: var(--line-default);
+  --border-filigree-strong: var(--line-strong);
+  --text-primary: var(--ink);
+  --text-secondary: var(--ink-secondary);
+  --text-muted: var(--ink-muted);
+  --text-dim: var(--ink-faint);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: dark;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  scrollbar-gutter: stable;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100%;
+  background-color: var(--bg-canvas);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2 {
+  text-wrap: balance;
+}
+
+button,
+a,
+[role='button'] {
+  touch-action: manipulation;
+}
+
+button,
+[role='button'] {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+select,
+option {
+  background-color: var(--bg-input);
+  color: var(--ink);
+}
+
+@media (max-width: 767px) {
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
+}
+
+/* Foco visível imediato (zero transição no outline; proibido outline-none nu) */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--accent-line);
+  outline-offset: 2px;
+}
+
+/* Tipografia utilitária */
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.015em;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   SUPERFÍCIES DE DOSSIÊ (máximo 2 níveis, zero dot-grid, zero glow em repouso)
+   ========================================================================== */
+
+.dossier-backdrop,
+.grimoire-backdrop {
+  position: relative;
+  background-color: var(--bg-canvas);
+}
+
+.dossier-backdrop::before,
+.grimoire-backdrop::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.032;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 180px 180px;
+}
+
+.dossier-backdrop > *,
+.grimoire-backdrop > * {
+  position: relative;
+  z-index: 1;
+}
+
+.dossier-surface,
+.grimoire-panel {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--line-default);
+  border-radius: var(--radius-sm);
+  box-shadow: inset 0 1px 0 var(--line-top-highlight);
+}
+
+/* Painel focal com 4 cantoneiras sutis de registro (6px × 6px) */
+.dossier-frame,
+.grimoire-panel-filigree {
+  position: relative;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--line-default);
+  border-radius: var(--radius-sm);
+  box-shadow: inset 0 1px 0 var(--line-top-highlight);
+}
+
+.dossier-frame::before,
+.grimoire-panel-filigree::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  border-radius: inherit;
+  background:
+    linear-gradient(to right, var(--line-strong) 6px, transparent 6px) 0 0 / 8px 1px no-repeat,
+    linear-gradient(to bottom, var(--line-strong) 6px, transparent 6px) 0 0 / 1px 8px no-repeat,
+    linear-gradient(to left, var(--line-strong) 6px, transparent 6px) 100% 0 / 8px 1px no-repeat,
+    linear-gradient(to bottom, var(--line-strong) 6px, transparent 6px) 100% 0 / 1px 8px no-repeat,
+    linear-gradient(to right, var(--line-strong) 6px, transparent 6px) 0 100% / 8px 1px no-repeat,
+    linear-gradient(to top, var(--line-strong) 6px, transparent 6px) 0 100% / 1px 8px no-repeat,
+    linear-gradient(to left, var(--line-strong) 6px, transparent 6px) 100% 100% / 8px 1px no-repeat,
+    linear-gradient(to top, var(--line-strong) 6px, transparent 6px) 100% 100% / 1px 8px no-repeat;
+}
+
+.dossier-rule,
+.grimoire-divider {
+  height: 1px;
+  width: 100%;
+  background-color: var(--line-default);
+}
+
+/* ==========================================================================
+   ENTRADAS & BOTÕES (plano, seco, feedback tátil scale(0.97), hover protegido)
+   ========================================================================== */
+
+.dossier-input,
+.grimoire-input {
+  background-color: var(--bg-input);
+  border: 1px solid var(--line-default);
+  border-radius: var(--radius-xs);
+  color: var(--ink);
+  transition:
+    border-color 140ms ease,
+    background-color 140ms ease;
+}
+
+.dossier-input::placeholder,
+.grimoire-input::placeholder {
+  color: var(--ink-faint);
+}
+
+.dossier-input:focus,
+.grimoire-input:focus {
+  border-color: var(--accent-line);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dossier-input:hover:not(:disabled),
+  .grimoire-input:hover:not(:disabled) {
+    border-color: var(--line-strong);
+  }
+}
+
+.btn-primary,
+.grimoire-btn-primary {
+  background-color: var(--accent);
+  border: 1px solid var(--accent-line);
+  border-radius: var(--radius-xs);
+  color: var(--accent-ink);
+  box-shadow: none;
+  transition:
+    transform 160ms var(--ease-out),
+    background-color 140ms ease,
+    border-color 140ms ease,
+    opacity 140ms ease;
+}
+
+.btn-primary:active:not(:disabled),
+.grimoire-btn-primary:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.btn-primary:disabled,
+.grimoire-btn-primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-secondary,
+.grimoire-btn-secondary {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--line-default);
+  border-radius: var(--radius-xs);
+  color: var(--ink);
+  box-shadow: none;
+  transition:
+    transform 160ms var(--ease-out),
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+}
+
+.btn-secondary:active:not(:disabled),
+.grimoire-btn-secondary:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.btn-secondary:disabled,
+.grimoire-btn-secondary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-ghost,
+.grimoire-btn-ghost {
+  background-color: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-xs);
+  color: var(--ink-secondary);
+  transition:
+    transform 160ms var(--ease-out),
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+}
+
+.btn-ghost:active:not(:disabled),
+.grimoire-btn-ghost:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.btn-ghost:disabled,
+.grimoire-btn-ghost:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+[data-pressable] {
+  transition:
+    transform 160ms var(--ease-out),
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+}
+
+[data-pressable]:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary:hover:not(:disabled),
+  .grimoire-btn-primary:hover:not(:disabled) {
+    background-color: var(--accent-hover);
+    border-color: var(--accent-text);
+  }
+
+  .btn-secondary:hover:not(:disabled),
+  .grimoire-btn-secondary:hover:not(:disabled) {
+    background-color: var(--bg-surface-hover);
+    border-color: var(--line-strong);
+    color: var(--ink);
+  }
+
+  .btn-ghost:hover:not(:disabled),
+  .grimoire-btn-ghost:hover:not(:disabled) {
+    background-color: var(--bg-surface-hover);
+    color: var(--ink);
+  }
+}
+
+/* ==========================================================================
+   ZERO CLS — Estabilidade de abas e rótulos alternáveis
+   ========================================================================== */
+
+.nav-tab-stable {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.nav-tab-stable::after {
+  content: attr(data-text);
+  font-weight: 500;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  user-select: none;
+  pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nav-tab-btn:hover {
+    color: var(--ink);
+  }
+}
+
+.btn-swap-label {
+  display: inline-grid;
+  align-items: center;
+  justify-items: center;
+}
+
+.btn-swap-label > * {
+  grid-area: 1 / 1;
+}
+
+/* ==========================================================================
+   MOTION CONTROLADO (overlays ocasionais; nunca de scale(0); sem ease-in)
+   ========================================================================== */
+
+.dossier-modal-surface {
+  overscroll-behavior: contain;
+  transform-origin: center;
+  box-shadow: 0 24px 48px -20px rgba(0, 0, 0, 0.85);
+  transition:
+    transform 200ms var(--ease-out),
+    opacity 180ms var(--ease-out);
+}
+
+.dossier-drawer-surface {
+  overscroll-behavior: contain;
+  box-shadow: 0 24px 48px -20px rgba(0, 0, 0, 0.85);
+  transition:
+    transform 240ms var(--ease-drawer),
+    opacity 180ms var(--ease-out);
+}
+
+@keyframes dossierSurfaceReveal {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-dossier-in,
+.animate-grimoire-in {
+  animation: dossierSurfaceReveal 180ms var(--ease-out) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-dossier-in,
+  .animate-grimoire-in {
+    animation: none;
+  }
+
+  .dossier-input,
+  .grimoire-input,
+  .btn-primary,
+  .grimoire-btn-primary,
+  .btn-secondary,
+  .grimoire-btn-secondary,
+  .btn-ghost,
+  .grimoire-btn-ghost,
+  [data-pressable],
+  .dossier-modal-surface,
+  .dossier-drawer-surface {
+    transition-duration: 0ms;
+  }
+
+  .btn-primary:active:not(:disabled),
+  .grimoire-btn-primary:active:not(:disabled),
+  .btn-secondary:active:not(:disabled),
+  .grimoire-btn-secondary:active:not(:disabled),
+  .btn-ghost:active:not(:disabled),
+  .grimoire-btn-ghost:active:not(:disabled),
+  [data-pressable]:active:not(:disabled) {
+    transform: none;
+  }
+}
+
+/* Scrollbar discreta no tema escuro */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(236, 230, 218, 0.18);
+  border-radius: 2px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(236, 230, 218, 0.34);
+}

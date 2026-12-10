@@ -1,0 +1,3789 @@
+{
+  "generatedAt": "2026-12-10T19:46:06.486Z",
+  "vaultPath": "/Users/gabrielcervo/Documents/Obsidian/RPG/Ordem-2",
+  "sheets": [
+    {
+      "id": "pj-celine",
+      "name": "Céline",
+      "playerName": "Cris",
+      "profile": "Vigilante",
+      "vocation": "Princesa",
+      "level": 3,
+      "tier": "iniciante",
+      "status": "ativo",
+      "rpgpediaUrl": "https://rpgpedia.com/ficha/ordem-paranormal-2/nYI8wrI2mvewkUfJEEWJ",
+      "pv": {
+        "current": 18,
+        "max": 18
+      },
+      "pd": {
+        "current": 14,
+        "max": 14
+      },
+      "pa": {
+        "current": 0,
+        "max": 0
+      },
+      "dreadDie": null,
+      "lesionTestsInScene": 0,
+      "traumaTestsInScene": 0,
+      "attributes": {
+        "fisico": "d6",
+        "mente": "d4",
+        "emocao": "d12"
+      },
+      "skills": {
+        "acrobacia": "d4",
+        "animais": "d10",
+        "aptidao": "d10",
+        "atletismo": "d4",
+        "bruxaria": "d4",
+        "crime": "d4",
+        "disciplina": "d6",
+        "enganacao": "d8",
+        "furtividade": "d4",
+        "inspecionar": "d4",
+        "intimidar": "d4",
+        "intuicao": "d4",
+        "luta": "d4",
+        "medicina": "d4",
+        "oficio": "d4",
+        "percepcao": "d4",
+        "persuasao": "d8",
+        "pontaria": "d8",
+        "sobrevivencia": "d4",
+        "vigor": "d4"
+      },
+      "aptitudes": [
+        {
+          "name": "Nobreza",
+          "die": "d10"
+        },
+        {
+          "name": "Erudição",
+          "die": "d8"
+        },
+        {
+          "name": "Artes",
+          "die": "d6"
+        }
+      ],
+      "crafts": [],
+      "attacks": [
+        {
+          "id": "atk-1-arco-a-distancia",
+          "name": "Arco (À distância)",
+          "attribute": "fisico",
+          "skill": "pontaria",
+          "damageFormula": "RA + 1",
+          "range": "curto",
+          "phase": "distancia",
+          "element": "mundano",
+          "desc": "Teste d6 + d8 (Físico + Pontaria) · Dano RA + 1."
+        },
+        {
+          "id": "atk-2-ataque-corpo-a-corpo-com-espectro-o-lobo",
+          "name": "Ataque corpo a corpo com Espectro, o Lobo",
+          "attribute": "fisico",
+          "skill": "luta",
+          "extraDice": [
+            "d6"
+          ],
+          "damageFormula": "RA + 1",
+          "range": "corpo-a-corpo",
+          "phase": "corpo-a-corpo",
+          "element": "mundano",
+          "desc": "Teste d6 + d4 + d6 (Físico + Luta + lobo) · Se o dado do lobo rolar 1, ele se machuca e não ajuda mais na cena."
+        }
+      ],
+      "abilities": [
+        {
+          "id": "hab-1-prontidao-perfil",
+          "name": "Prontidão (Perfil)",
+          "source": "perfil",
+          "costPd": 2,
+          "desc": "1x/rodada, gasta 2 PD para rerrolar um dado (resultado diferente de 1) de um teste seu ou de outro ser em alcance curto. Em combate, pode agir na fase da ação ou em fases posteriores, após qualquer ação daquela fase já ter sido rolada."
+        },
+        {
+          "id": "hab-2-espectro-o-lobo",
+          "name": "Espectro, o Lobo",
+          "source": "parceiro",
+          "desc": "Parceiro lobo fornece +d6 em testes de ataque corpo a corpo. Se o dado do lobo rolar 1, ele se machuca e não pode mais ajudar pelo resto da cena."
+        },
+        {
+          "id": "hab-3-amor-pela-descoberta",
+          "name": "Amor pela Descoberta",
+          "source": "vocacao",
+          "desc": "Recupera 1 PD ao examinar um ponto de interesse e receber uma informação nova."
+        }
+      ],
+      "conditions": [],
+      "lesions": [],
+      "traumas": [],
+      "relations": [],
+      "clocks": [],
+      "assignedCardIds": [
+        "item-espectro-o-lobo",
+        "item-arco-de-celine"
+      ],
+      "cardChargesUsed": {},
+      "equipmentNotes": "Arco (`RA + 1`), parceiro Espectro (lobo).",
+      "publicNotes": "- **Jogadora:** Cris *(estreia na sessão 3 — A Noite de Yule)*. - **Motivo da chegada ao Castelo de Valgris:** ouviu boatos nos vales sobre uma antiga **Torre de Conhecimento** onde os livros se escrevem sozinhos (a Biblioteca Infinita). Subiu a colina no Solstício de Inverno em busca de respostas — e de uma cura. - **Vínculo com Espectro:** o lobo silencioso que a acompanha nunca se afasta dela por um motivo que poucos suspeitam.",
+      "secretNotes": "- **Quem é Espectro:** o namorado de Céline, transformado em lobo por uma maldição/manifestação paranormal anterior à campanha. Ela percorreu estradas de inverno até o Castelo de Valgris na esperança de encontrar na **Biblioteca Infinita** um meio de reverter a transformação e devolvê-lo à forma humana. - **Ritmo de revelação na mesa:** deixe 100% nas mãos da Cris decidir se conta esse segredo ao grupo já na primeira noite de Yule ou se o guarda por mais sessões. Sinais sutis (como as abelhas do Pomar reagindo a Espectro como a um homem, ou a frase poética *\"um lobo de dois corações\"* na Página da Biblioteca Infinita) servem apenas como isca opcional para ela puxar — ou desconversar — quando quiser.",
+      "sourceFile": "01 - O Grupo/Céline.md"
+    },
+    {
+      "id": "pj-jacques",
+      "name": "Jacques",
+      "profile": "Executor",
+      "vocation": "Mercenário",
+      "level": 3,
+      "tier": "iniciante",
+      "status": "ativo",
+      "rpgpediaUrl": "https://rpgpedia.com/ficha/ordem-paranormal-2/OXJ6GyfELVRS13HKPHOt",
+      "pv": {
+        "current": 14,
+        "max": 14
+      },
+      "pd": {
+        "current": 18,
+        "max": 18
+      },
+      "pa": {
+        "current": 2,
+        "max": 2
+      },
+      "dreadDie": null,
+      "lesionTestsInScene": 0,
+      "traumaTestsInScene": 0,
+      "attributes": {
+        "fisico": "d8",
+        "mente": "d8",
+        "emocao": "d6"
+      },
+      "skills": {
+        "acrobacia": "d4",
+        "animais": "d4",
+        "aptidao": "d10",
+        "atletismo": "d6",
+        "bruxaria": "d4",
+        "crime": "d6",
+        "disciplina": "d6",
+        "enganacao": "d6",
+        "furtividade": "d8",
+        "inspecionar": "d6",
+        "intimidar": "d4",
+        "intuicao": "d4",
+        "luta": "d8",
+        "medicina": "d4",
+        "oficio": "d4",
+        "percepcao": "d4",
+        "persuasao": "d4",
+        "pontaria": "d6",
+        "sobrevivencia": "d4",
+        "vigor": "d4"
+      },
+      "aptitudes": [
+        {
+          "name": "Guerra",
+          "die": "d10"
+        },
+        {
+          "name": "Erudição",
+          "die": "d6"
+        }
+      ],
+      "crafts": [],
+      "attacks": [
+        {
+          "id": "atk-1-lanca-corpo-a-corpo",
+          "name": "Lança (Corpo a corpo)",
+          "attribute": "fisico",
+          "skill": "luta",
+          "damageFormula": "RA + 2",
+          "range": "corpo-a-corpo",
+          "phase": "corpo-a-corpo",
+          "element": "mundano",
+          "desc": "Teste d8 + d8 (Físico + Luta) · Dano RA + 2 · +1 passo no 1º ataque contra inimigo que ainda não o atacou."
+        },
+        {
+          "id": "atk-2-faca-de-guerra-corpo-a-corpo",
+          "name": "Faca de guerra (Corpo a corpo)",
+          "attribute": "fisico",
+          "skill": "luta",
+          "damageFormula": "RA + 1",
+          "range": "corpo-a-corpo",
+          "phase": "corpo-a-corpo",
+          "element": "mundano",
+          "desc": "Teste d8 + d8 (Físico + Luta) · Dano RA + 1."
+        }
+      ],
+      "abilities": [
+        {
+          "id": "hab-1-impeto-perfil-5-espacos",
+          "name": "Ímpeto (Perfil — 5 espaços)",
+          "source": "perfil",
+          "desc": "Preenche 1 espaço ao falhar em um teste (esvazia no fim da cena). Ação livre: 1 espaço = +d4 em um teste; 3 espaços = +1 passo em um atributo até o fim da cena; 3 espaços = ação extra em cena de conflito."
+        },
+        {
+          "id": "hab-2-plano-estrategico",
+          "name": "Plano Estratégico",
+          "source": "vocacao",
+          "costPd": 3,
+          "desc": "Gasta 1 ação e 3 PD para testar Aptidão (Guerra) DT 7 (d8 + d10). Se passar, você e aliados recebem d6 (+d6 a cada 3 pontos acima da DT) para gastar em testes até o fim da cena."
+        },
+        {
+          "id": "hab-3-sorrateiro",
+          "name": "Sorrateiro",
+          "source": "vocacao",
+          "costPd": 3,
+          "desc": "Pode gastar 3 PD para receber +d8 em um teste de Crime ou Furtividade."
+        }
+      ],
+      "conditions": [],
+      "lesions": [],
+      "traumas": [],
+      "relations": [],
+      "clocks": [],
+      "assignedCardIds": [
+        "item-lanca-de-mercenario",
+        "item-faca-de-guerra",
+        "item-armadura-simples-francesa",
+        "item-bencao-de-odile"
+      ],
+      "cardChargesUsed": {},
+      "equipmentNotes": "Lança (`RA + 2`, +1 passo no 1º ataque), Faca de guerra (`RA + 1`), Armadura simples francesa (`2 PA`, –1 passo em Furtividade), Bênção de Odile (1 uso: recupera `d10` PV ou PD).",
+      "publicNotes": "",
+      "sourceFile": "01 - O Grupo/Jacques.md"
+    },
+    {
+      "id": "pj-louis",
+      "name": "Louis",
+      "profile": "Vigilante",
+      "vocation": "Feiticeiro",
+      "level": 3,
+      "tier": "iniciante",
+      "status": "ativo",
+      "rpgpediaUrl": "https://rpgpedia.com/ficha/ordem-paranormal-2/pjkByA71iSAmzmP7WagE",
+      "pv": {
+        "current": 16,
+        "max": 16
+      },
+      "pd": {
+        "current": 16,
+        "max": 16
+      },
+      "pa": {
+        "current": 0,
+        "max": 0
+      },
+      "dreadDie": null,
+      "lesionTestsInScene": 0,
+      "traumaTestsInScene": 0,
+      "attributes": {
+        "fisico": "d8",
+        "mente": "d8",
+        "emocao": "d6"
+      },
+      "skills": {
+        "acrobacia": "d4",
+        "animais": "d4",
+        "aptidao": "d8",
+        "atletismo": "d6",
+        "bruxaria": "d8",
+        "crime": "d4",
+        "disciplina": "d4",
+        "enganacao": "d4",
+        "furtividade": "d4",
+        "inspecionar": "d4",
+        "intimidar": "d4",
+        "intuicao": "d6",
+        "luta": "d6",
+        "medicina": "d10",
+        "oficio": "d6",
+        "percepcao": "d6",
+        "persuasao": "d4",
+        "pontaria": "d4",
+        "sobrevivencia": "d6",
+        "vigor": "d4"
+      },
+      "aptitudes": [
+        {
+          "name": "Folclore",
+          "die": "d8"
+        },
+        {
+          "name": "Religião",
+          "die": "d6"
+        }
+      ],
+      "crafts": [
+        {
+          "name": "Alquimia",
+          "die": "d6"
+        }
+      ],
+      "attacks": [
+        {
+          "id": "atk-1-faca-corpo-a-corpo",
+          "name": "Faca (Corpo a corpo)",
+          "attribute": "fisico",
+          "skill": "luta",
+          "damageFormula": "RA + 1",
+          "range": "corpo-a-corpo",
+          "phase": "corpo-a-corpo",
+          "element": "mundano",
+          "desc": "Teste d8 + d6 (Físico + Luta) · Dano RA + 1 (+1 passo em Sobrevivência para cortar ervas)."
+        },
+        {
+          "id": "atk-2-pote-de-vespa-a-distancia-arsenal-de-herborista",
+          "name": "Pote de vespa (À distância — Arsenal de Herborista)",
+          "attribute": "mente",
+          "skill": "sobrevivencia",
+          "damageFormula": "RA + 1",
+          "range": "curto",
+          "phase": "distancia",
+          "element": "mundano",
+          "desc": "Teste d8 + d6 (Mente + Sobrevivência) · Dano RA + 1 · Se o alvo sobreviver, perde a próxima ação espantando as vespas (uso único)."
+        }
+      ],
+      "abilities": [
+        {
+          "id": "hab-1-prontidao-perfil",
+          "name": "Prontidão (Perfil)",
+          "source": "perfil",
+          "costPd": 2,
+          "desc": "1x/rodada, gasta 2 PD para rerrolar um dado (resultado diferente de 1) de um teste seu ou de outro ser em alcance curto. Em combate, pode agir na fase da ação ou em fases posteriores, após qualquer ação daquela fase já ter sido rolada."
+        },
+        {
+          "id": "hab-2-arsenal-de-herborista",
+          "name": "Arsenal de Herborista",
+          "source": "vocacao",
+          "desc": "Gasta uma ação para usar 1 preparado (uso único cada): Tônico de urtiga-feroz (+1 passo em Físico na cena); Bálsamo de confrei (recupera 2d4 PV; outro alvo precisa ficar parado na rodada); Pote de vespa (ataque à distância com Sobrevivência)."
+        },
+        {
+          "id": "hab-3-instinto-de-sobrevivencia",
+          "name": "Instinto de Sobrevivência",
+          "source": "vocacao",
+          "desc": "Com metade ou menos dos PV máximos (8 PV ou menos), recebe +1 passo em todos os testes."
+        }
+      ],
+      "conditions": [],
+      "lesions": [],
+      "traumas": [],
+      "relations": [],
+      "clocks": [],
+      "assignedCardIds": [
+        "item-faca-de-herborista",
+        "item-runas-pagas-de-louis",
+        "item-pote-de-vespa",
+        "item-tonico-de-urtiga-feroz",
+        "item-balsamo-de-confrei"
+      ],
+      "cardChargesUsed": {},
+      "equipmentNotes": "Faca (`RA + 1`), preparados do *Arsenal de Herborista*, Runas pagãs.",
+      "publicNotes": "",
+      "sourceFile": "01 - O Grupo/Louis.md"
+    },
+    {
+      "id": "pj-vivienne-de-lioncourt",
+      "name": "Vivienne de Lioncourt",
+      "alias": "Pierre",
+      "profile": "Vigilante",
+      "vocation": "Ex-nobre e senhor de armas",
+      "level": 3,
+      "tier": "iniciante",
+      "status": "ativo",
+      "rpgpediaUrl": "https://rpgpedia.com/ficha/ordem-paranormal-2/o9234V8vtYqruJawpW4P",
+      "pv": {
+        "current": 17,
+        "max": 17
+      },
+      "pd": {
+        "current": 15,
+        "max": 15
+      },
+      "pa": {
+        "current": 3,
+        "max": 3
+      },
+      "dreadDie": null,
+      "lesionTestsInScene": 0,
+      "traumaTestsInScene": 0,
+      "attributes": {
+        "fisico": "d8",
+        "mente": "d8",
+        "emocao": "d6"
+      },
+      "skills": {
+        "acrobacia": "d6",
+        "animais": "d4",
+        "aptidao": "d6",
+        "atletismo": "d8",
+        "bruxaria": "d4",
+        "crime": "d4",
+        "disciplina": "d8",
+        "enganacao": "d10",
+        "furtividade": "d4",
+        "inspecionar": "d4",
+        "intimidar": "d4",
+        "intuicao": "d4",
+        "luta": "d8",
+        "medicina": "d4",
+        "oficio": "d4",
+        "percepcao": "d4",
+        "persuasao": "d4",
+        "pontaria": "d4",
+        "sobrevivencia": "d6",
+        "vigor": "d6"
+      },
+      "aptitudes": [
+        {
+          "name": "Erudição",
+          "die": "d6"
+        },
+        {
+          "name": "Nobreza",
+          "die": "d6"
+        }
+      ],
+      "crafts": [],
+      "attacks": [
+        {
+          "id": "atk-1-espada-do-castelo-corpo-a-corpo",
+          "name": "Espada do castelo (Corpo a corpo)",
+          "attribute": "fisico",
+          "skill": "luta",
+          "damageFormula": "RA + 3",
+          "range": "corpo-a-corpo",
+          "phase": "corpo-a-corpo",
+          "element": "mundano",
+          "desc": "Teste d8 + d8 (Físico + Luta) · Dano RA + 3 · Sucesso crítico com dois resultados 5 ou mais."
+        }
+      ],
+      "abilities": [
+        {
+          "id": "hab-1-prontidao-perfil",
+          "name": "Prontidão (Perfil)",
+          "source": "perfil",
+          "costPd": 2,
+          "desc": "1x/rodada, gasta 2 PD para rerrolar um dado (resultado diferente de 1) de um teste seu ou de outro ser em alcance curto. Em combate, pode agir na fase da ação ou em fases posteriores, após qualquer ação daquela fase já ter sido rolada."
+        },
+        {
+          "id": "hab-2-segredo-do-aco",
+          "name": "Segredo do Aço",
+          "source": "vocacao",
+          "desc": "Sabe usar equipamentos marciais. Qualquer item vestido que forneça pontos de armadura fornece +1 PA adicional."
+        },
+        {
+          "id": "hab-3-instinto-de-sobrevivencia",
+          "name": "Instinto de Sobrevivência",
+          "source": "vocacao",
+          "desc": "Com metade ou menos dos PV máximos (8 PV ou menos), recebe +1 passo em todos os testes."
+        }
+      ],
+      "conditions": [],
+      "lesions": [],
+      "traumas": [],
+      "relations": [],
+      "clocks": [],
+      "assignedCardIds": [
+        "item-espada-do-castelo",
+        "item-armadura-de-pierre",
+        "item-cavalo-de-pierre"
+      ],
+      "cardChargesUsed": {},
+      "equipmentNotes": "Espada do castelo (`RA + 3`, crítico 5+), Armadura (`2 PA` + `1 PA` de *Segredo do Aço* = `3 PA`, –1 passo em Furtividade), Cavalo.",
+      "publicNotes": "",
+      "sourceFile": "01 - O Grupo/Vivienne de Lioncourt.md"
+    }
+  ],
+  "cards": [
+    {
+      "id": "item-astrolabio-de-membrana",
+      "tipo": "item",
+      "titulo": "Astrolábio de Membrana",
+      "subtitulo": "Artefato Paranormal",
+      "elemento": "conhecimento",
+      "icone": "compass",
+      "custo": "1 ação · exige `Bruxaria | Ocultismo` ≥ d6",
+      "efeito": "Avalia o estado atual da **Membrana local** (*Estável, Danificada, Arruinada*) e indica o risco de manifestações na área. Não garante com certeza se a criatura ainda está ali.",
+      "flavor": "latão, mercúrio e sigilos de Conhecimento",
+      "tamanho": "poker",
+      "visibility": "public",
+      "origem": "Ferramentas e Itens Paranormais (Homebrew)",
+      "sourceFile": "06 - Sistema/Ferramentas e Itens Paranormais (Homebrew).md"
+    },
+    {
+      "id": "item-lente-de-aura",
+      "tipo": "item",
+      "titulo": "Lente de Aura",
+      "subtitulo": "Artefato Paranormal",
+      "elemento": "conhecimento",
+      "icone": "eye",
+      "custo": "1 ação + **1 PD**",
+      "efeito": "Ao observar através da lente (ou fixar a imagem numa lâmina tratada), revela a **presença e a cor da aura elemental** (Sangue, Morte, Conhecimento ou Energia) em pessoas, locais ou objetos.",
+      "flavor": "ou Espelho de Prata Gravado; Energia + sigilos de Conhecimento",
+      "tamanho": "poker",
+      "visibility": "public",
+      "origem": "Ferramentas e Itens Paranormais (Homebrew)",
+      "sourceFile": "06 - Sistema/Ferramentas e Itens Paranormais (Homebrew).md"
+    },
+    {
+      "id": "item-bussola-de-elemento",
+      "tipo": "item",
+      "titulo": "Bússola de (Elemento)",
+      "subtitulo": "Artefato Paranormal",
+      "elemento": "mundano",
+      "icone": "compass",
+      "custo": "1 ação + **1 PD por cena**",
+      "efeito": "Enquanto ativa, indica sempre a **direção** de todas as manifestações ativas daquele elemento (criaturas, rituais, itens amaldiçoados) em alcance longo, inclusive como elemento complementar.",
+      "flavor": "agulha ligada a um fragmento amaldiçoado",
+      "tamanho": "poker",
+      "visibility": "public",
+      "origem": "Ferramentas e Itens Paranormais (Homebrew)",
+      "sourceFile": "06 - Sistema/Ferramentas e Itens Paranormais (Homebrew).md"
+    },
+    {
+      "id": "item-sino-turibulo-de-pulsos",
+      "tipo": "item",
+      "titulo": "Sino / Turíbulo de Pulsos",
+      "subtitulo": "Artefato Paranormal",
+      "elemento": "mundano",
+      "icone": "bell",
+      "custo": "1 ação (fase geral) + **1 PD**",
+      "efeito": "Emite um pulso focado num elemento escolhido: **atrai** criaturas do mesmo elemento e **afasta** criaturas do elemento **oprimido** (teste oposto de `Disciplina` da criatura para resistir).",
+      "flavor": "metal gravado, sintonizado ao ativar",
+      "tamanho": "poker",
+      "visibility": "public",
+      "origem": "Ferramentas e Itens Paranormais (Homebrew)",
+      "sourceFile": "06 - Sistema/Ferramentas e Itens Paranormais (Homebrew).md"
+    },
+    {
+      "id": "item-corneta-de-ecos",
+      "tipo": "item",
+      "titulo": "Corneta de Ecos",
+      "subtitulo": "Artefato Paranormal",
+      "elemento": "mundano",
+      "icone": "sparkles",
+      "custo": "Deixar no local (1 cena ou noite) + **2 PD**",
+      "efeito": "Registra ruídos e ecos do Outro Lado por até 24h. Ao analisar depois, concede **+1 aumento de passo** em `Bruxaria | Ocultismo` para identificar a criatura e seus padrões.",
+      "flavor": "ou Frasco de Cera Rúnica em bronze gravado",
+      "tamanho": "poker",
+      "visibility": "public",
+      "origem": "Ferramentas e Itens Paranormais (Homebrew)",
+      "sourceFile": "06 - Sistema/Ferramentas e Itens Paranormais (Homebrew).md"
+    },
+    {
+      "id": "item-correntes-runicas-de-elemento",
+      "tipo": "item",
+      "titulo": "Correntes Rúnicas de (Elemento)",
+      "subtitulo": "Artefato Paranormal",
+      "elemento": "mundano",
+      "icone": "swords",
+      "custo": "1 ação + **1 ou 2 PD**",
+      "efeito": "Contenção paranormal. **Armadilha (2 PD):** prepara uma área; criatura que passa testa `Acrobacia` (DT 10) ou fica *Imóvel*. **Laçar (1 PD):** teste oposto de ataque vs. `Acrobacia` ou `Luta` para paralisar por 1 rodada. Criaturas do elemento **oprimido** sofrem **–1 passo** para resistir.",
+      "flavor": "correntes ou cordas marcadas",
+      "tamanho": "poker",
+      "visibility": "public",
+      "origem": "Ferramentas e Itens Paranormais (Homebrew)",
+      "sourceFile": "06 - Sistema/Ferramentas e Itens Paranormais (Homebrew).md"
+    },
+    {
+      "id": "item-utensilio",
+      "tipo": "item",
+      "titulo": "Utensílio",
+      "subtitulo": "Equipamento Operacional",
+      "elemento": "mundano",
+      "icone": "hammer",
+      "custo": "Precisa estar **empunhado**",
+      "efeito": "Concede **+1 aumento de passo** em 1 perícia escolhida na obtenção (exceto `Luta` e `Pontaria`).",
+      "flavor": "lupa, kit de arrombamento, grimório de campo, alaúde",
+      "tamanho": "poker",
+      "visibility": "public",
+      "origem": "Ferramentas e Itens Paranormais (Homebrew)",
+      "sourceFile": "06 - Sistema/Ferramentas e Itens Paranormais (Homebrew).md"
+    },
+    {
+      "id": "item-vestimenta",
+      "tipo": "item",
+      "titulo": "Vestimenta",
+      "subtitulo": "Equipamento Operacional",
+      "elemento": "mundano",
+      "icone": "shield",
+      "custo": "Precisa estar **vestida** (máx. 2 ativas por personagem)",
+      "efeito": "Concede **+1 aumento de passo** em 1 perícia escolhida na obtenção (exceto `Luta` e `Pontaria`). Não acumula com Utensílio na mesma perícia.",
+      "flavor": "manto de viagem, botas reforçadas, hábito religioso, luvas",
+      "tamanho": "poker",
+      "visibility": "public",
+      "origem": "Ferramentas e Itens Paranormais (Homebrew)",
+      "sourceFile": "06 - Sistema/Ferramentas e Itens Paranormais (Homebrew).md"
+    },
+    {
+      "id": "item-balsamo-cicatrizante",
+      "tipo": "item",
+      "titulo": "Bálsamo cicatrizante",
+      "subtitulo": "Consumível Medieval",
+      "elemento": "mundano",
+      "icone": "flask",
+      "custo": "1 ação, uso único",
+      "cargas": "unico",
+      "efeito": "Cura **2d4 PV** em si mesmo ou num aliado em alcance curto.",
+      "flavor": "confrei, ervas e resina",
+      "tamanho": "poker",
+      "visibility": "public",
+      "origem": "Ferramentas e Itens Paranormais (Homebrew)",
+      "sourceFile": "06 - Sistema/Ferramentas e Itens Paranormais (Homebrew).md"
+    },
+    {
+      "id": "item-balsamo-de-ervas-secas",
+      "tipo": "item",
+      "titulo": "Bálsamo de Ervas Secas",
+      "subtitulo": "Consumível do Grupo",
+      "elemento": "mundano",
+      "icone": "flask",
+      "custo": "1 ação · Alcance curto",
+      "cargas": "unico",
+      "efeito": "Recupera **2d4 PV** em si mesmo ou em um aliado em alcance curto.",
+      "flavor": "Encontrado nos aposentos do mordomo Henri, no Castelo de Valgris.",
+      "tamanho": "poker",
+      "visibility": "public",
+      "origem": "Recursos e Relações do Grupo",
+      "sourceFile": "01 - O Grupo/Recursos e Relações do Grupo.md"
+    },
+    {
+      "id": "item-medalha-de-wissembach",
+      "tipo": "item",
+      "titulo": "Medalha de Wissembach",
+      "subtitulo": "Insígnia · Cidadão Honorário",
+      "elemento": "mundano",
+      "icone": "crown",
+      "custo": "Passivo · Social",
+      "efeito": "Símbolo público de reconhecimento por salvar as crianças de Wissembach. Abre portas, facilita **escambo** e concede credibilidade diante de autoridades e aldeões dos Vosges.",
+      "flavor": "Um peso leve no peito — e a lembrança silenciosa de Anneli.",
+      "tamanho": "poker",
+      "visibility": "public",
+      "origem": "Recursos e Relações do Grupo",
+      "sourceFile": "01 - O Grupo/Recursos e Relações do Grupo.md"
+    },
+    {
+      "id": "item-bencao-de-odile",
+      "tipo": "item",
+      "titulo": "Bênção de Odile",
+      "subtitulo": "Amuleto · Jacques",
+      "elemento": "conhecimento",
+      "icone": "sun",
+      "custo": "1 ação · Uso único",
+      "cargas": "unico",
+      "efeito": "Ao invocar a bênção em um momento crítico, recupera **1d10 PV** ou **1d10 PD**.",
+      "flavor": "A vidente cega tocou o ombro de Jacques antes da partida na praça.",
+      "tamanho": "poker",
+      "visibility": "public",
+      "ownerSheetId": "pj-jacques",
+      "origem": "Jacques",
+      "sourceFile": "01 - O Grupo/Jacques.md"
+    },
+    {
+      "id": "item-pote-de-vespa",
+      "tipo": "item",
+      "titulo": "Pote de Vespa",
+      "subtitulo": "Arsenal de Herborista · Louis",
+      "elemento": "mundano",
+      "icone": "flame",
+      "custo": "1 ação (À distância)",
+      "cargas": "unico",
+      "efeito": "Ataque à distância com **Mente + Sobrevivência** (`d8 + d6`), dano **RA + 1**. Se o alvo sobreviver, **perde a próxima ação** espantando as vespas.",
+      "flavor": "Barro selado com cera de abelha e um zumbido furioso lá dentro.",
+      "tamanho": "poker",
+      "visibility": "public",
+      "ownerSheetId": "pj-louis",
+      "origem": "Louis",
+      "sourceFile": "01 - O Grupo/Louis.md"
+    },
+    {
+      "id": "item-tonico-de-urtiga-feroz",
+      "tipo": "item",
+      "titulo": "Tônico de Urtiga-Feroz",
+      "subtitulo": "Arsenal de Herborista · Louis",
+      "elemento": "mundano",
+      "icone": "leaf",
+      "custo": "1 ação · Uso único",
+      "cargas": "unico",
+      "efeito": "Ao beber o preparado amargo, recebe **+1 aumento de passo em Físico** até o fim da cena.",
+      "flavor": "Queima a garganta como fogo frio e acorda músculos exaustos.",
+      "tamanho": "poker",
+      "visibility": "public",
+      "ownerSheetId": "pj-louis",
+      "origem": "Louis",
+      "sourceFile": "01 - O Grupo/Louis.md"
+    },
+    {
+      "id": "item-balsamo-de-confrei",
+      "tipo": "item",
+      "titulo": "Bálsamo de Confrei",
+      "subtitulo": "Arsenal de Herborista · Louis",
+      "elemento": "mundano",
+      "icone": "bandage",
+      "custo": "1 ação · Uso único",
+      "cargas": "unico",
+      "efeito": "Recupera **2d4 PV** em si mesmo ou num aliado (outro alvo precisa permanecer parado nesta rodada).",
+      "flavor": "Folhas maceradas em banha e resina de pinheiro dos Vosges.",
+      "tamanho": "poker",
+      "visibility": "public",
+      "ownerSheetId": "pj-louis",
+      "origem": "Louis",
+      "sourceFile": "01 - O Grupo/Louis.md"
+    },
+    {
+      "id": "condicao-moribundo",
+      "tipo": "condicao",
+      "titulo": "Moribundo",
+      "subtitulo": "Condição Crítica · 0 PV",
+      "elemento": "sangue",
+      "icone": "skull",
+      "custo": "Fim de toda rodada",
+      "codigo": "DT 7 (+3/teste)",
+      "categoriaCondicao": "essencial",
+      "efeito": "Inconsciente com **0 PV**. No fim de cada rodada (exceto naquela em que caiu), faz **Teste de Lesão** (`Físico + Vigor`, DT 7 +3 por teste anterior). **Primeiros Socorros** (`Medicina DT 7`) estabiliza e devolve **1 PV**.",
+      "flavor": "O frio sobe pelas mãos enquanto o som da batalha fica distante.",
+      "tamanho": "poker",
+      "visibility": "public",
+      "origem": "Dano, Lesões e Traumas",
+      "sourceFile": "06 - Sistema/Dano, Lesões e Traumas.md"
+    },
+    {
+      "id": "condicao-dano-continuo",
+      "tipo": "condicao",
+      "titulo": "Dano contínuo",
+      "subtitulo": "Condição Essencial",
+      "elemento": "sangue",
+      "icone": "flame",
+      "codigo": "Acumulável",
+      "categoriaCondicao": "essencial",
+      "efeito": "sofre `d4` por rodada (fogo, veneno, sangramento; ignora armadura, só reduz por RD passiva). Novo acúmulo sobe o dado 1 passo e soma +1 rodada (padrão 3 rodadas).",
+      "tamanho": "poker",
+      "visibility": "public",
+      "origem": "Criação de Ameaças (Homebrew)",
+      "sourceFile": "06 - Sistema/Criação de Ameaças (Homebrew).md"
+    },
+    {
+      "id": "condicao-vulneravel",
+      "tipo": "condicao",
+      "titulo": "Vulnerável",
+      "subtitulo": "Condição Essencial",
+      "elemento": "sangue",
+      "icone": "shield",
+      "codigo": "Acumulável",
+      "categoriaCondicao": "essencial",
+      "efeito": "sofre `+d4` de dano de todos os efeitos (cada acúmulo sobe 1 passo).",
+      "tamanho": "poker",
+      "visibility": "public",
+      "origem": "Criação de Ameaças (Homebrew)",
+      "sourceFile": "06 - Sistema/Criação de Ameaças (Homebrew).md"
+    },
+    {
+      "id": "condicao-cansado",
+      "tipo": "condicao",
+      "titulo": "Cansado",
+      "subtitulo": "Condição Essencial",
+      "elemento": "morte",
+      "icone": "hourglass",
+      "codigo": "Desgaste",
+      "categoriaCondicao": "essencial",
+      "efeito": "habilidades e esforços custam `+2 PD`.",
+      "tamanho": "poker",
+      "visibility": "public",
+      "origem": "Criação de Ameaças (Homebrew)",
+      "sourceFile": "06 - Sistema/Criação de Ameaças (Homebrew).md"
+    },
+    {
+      "id": "condicao-desprevenido",
+      "tipo": "condicao",
+      "titulo": "Desprevenido",
+      "subtitulo": "Condição Essencial",
+      "elemento": "conhecimento",
+      "icone": "eye",
+      "codigo": "Surpresa",
+      "categoriaCondicao": "essencial",
+      "efeito": "`–3` na DT para ser acertado; `–1 passo` em testes opostos e resistências.",
+      "tamanho": "poker",
+      "visibility": "public",
+      "origem": "Criação de Ameaças (Homebrew)",
+      "sourceFile": "06 - Sistema/Criação de Ameaças (Homebrew).md"
+    },
+    {
+      "id": "condicao-doente",
+      "tipo": "condicao",
+      "titulo": "Doente",
+      "subtitulo": "Condição Essencial",
+      "elemento": "morte",
+      "icone": "droplet",
+      "codigo": "Graus 1–4",
+      "categoriaCondicao": "essencial",
+      "efeito": "pragas, febres e infecções (graus 1 a 4). A cada descanso longo, testa `Vigor`: sucesso reduz 1 grau (`0` cura); falha sobe 1 grau (efeitos variam conforme a doença).",
+      "tamanho": "poker",
+      "visibility": "public",
+      "origem": "Criação de Ameaças (Homebrew)",
+      "sourceFile": "06 - Sistema/Criação de Ameaças (Homebrew).md"
+    },
+    {
+      "id": "lesao-laceracao-profunda",
+      "tipo": "condicao",
+      "titulo": "Laceração profunda",
+      "subtitulo": "Lesão Permanente",
+      "elemento": "sangue",
+      "icone": "heart",
+      "codigo": "d20: 10",
+      "categoriaCondicao": "lesao",
+      "efeito": "Perde 2 PV. Acumula.",
+      "flavor": "Pode ser adaptada no Castelo (Relógio de 3–4 fatias em Superar Lesão).",
+      "tamanho": "poker",
+      "visibility": "public",
+      "origem": "Dano, Lesões e Traumas",
+      "sourceFile": "06 - Sistema/Dano, Lesões e Traumas.md"
+    },
+    {
+      "id": "lesao-sem-olho",
+      "tipo": "condicao",
+      "titulo": "Sem olho",
+      "subtitulo": "Lesão Permanente",
+      "elemento": "sangue",
+      "icone": "eye",
+      "codigo": "d20: 11",
+      "categoriaCondicao": "lesao",
+      "efeito": "–1 em Percepção e Pontaria.",
+      "flavor": "Pode ser adaptada no Castelo (Relógio de 3–4 fatias em Superar Lesão).",
+      "tamanho": "poker",
+      "visibility": "public",
+      "origem": "Dano, Lesões e Traumas",
+      "sourceFile": "06 - Sistema/Dano, Lesões e Traumas.md"
+    },
+    {
+      "id": "lesao-sem-mao",
+      "tipo": "condicao",
+      "titulo": "Sem mão",
+      "subtitulo": "Lesão Permanente",
+      "elemento": "sangue",
+      "icone": "heart",
+      "codigo": "d20: 12",
+      "categoriaCondicao": "lesao",
+      "efeito": "Só empunha um item; tarefas de duas mãos sofrem redução de passo ou falham, a critério do mestre.",
+      "flavor": "Pode ser adaptada no Castelo (Relógio de 3–4 fatias em Superar Lesão).",
+      "tamanho": "poker",
+      "visibility": "public",
+      "origem": "Dano, Lesões e Traumas",
+      "sourceFile": "06 - Sistema/Dano, Lesões e Traumas.md"
+    },
+    {
+      "id": "lesao-sem-pe",
+      "tipo": "condicao",
+      "titulo": "Sem pé",
+      "subtitulo": "Lesão Permanente",
+      "elemento": "sangue",
+      "icone": "heart",
+      "codigo": "d20: 13",
+      "categoriaCondicao": "lesao",
+      "efeito": "Duas reduções de passo em testes de movimentar-se e em perseguições a pé.",
+      "flavor": "Pode ser adaptada no Castelo (Relógio de 3–4 fatias em Superar Lesão).",
+      "tamanho": "poker",
+      "visibility": "public",
+      "origem": "Dano, Lesões e Traumas",
+      "sourceFile": "06 - Sistema/Dano, Lesões e Traumas.md"
+    },
+    {
+      "id": "lesao-tendao-comprometido",
+      "tipo": "condicao",
+      "titulo": "Tendão comprometido",
+      "subtitulo": "Lesão Permanente",
+      "elemento": "sangue",
+      "icone": "heart",
+      "codigo": "d20: 14",
+      "categoriaCondicao": "lesao",
+      "efeito": "–2 em Acrobacia.",
+      "flavor": "Pode ser adaptada no Castelo (Relógio de 3–4 fatias em Superar Lesão).",
+      "tamanho": "poker",
+      "visibility": "public",
+      "origem": "Dano, Lesões e Traumas",
+      "sourceFile": "06 - Sistema/Dano, Lesões e Traumas.md"
+    },
+    {
+      "id": "lesao-musculo-comprometido",
+      "tipo": "condicao",
+      "titulo": "Músculo comprometido",
+      "subtitulo": "Lesão Permanente",
+      "elemento": "sangue",
+      "icone": "heart",
+      "codigo": "d20: 15",
+      "categoriaCondicao": "lesao",
+      "efeito": "–2 em Atletismo.",
+      "flavor": "Pode ser adaptada no Castelo (Relógio de 3–4 fatias em Superar Lesão).",
+      "tamanho": "poker",
+      "visibility": "public",
+      "origem": "Dano, Lesões e Traumas",
+      "sourceFile": "06 - Sistema/Dano, Lesões e Traumas.md"
+    },
+    {
+      "id": "lesao-orgao-interno-comprometido",
+      "tipo": "condicao",
+      "titulo": "Órgão interno comprometido",
+      "subtitulo": "Lesão Permanente",
+      "elemento": "sangue",
+      "icone": "heart",
+      "codigo": "d20: 16",
+      "categoriaCondicao": "lesao",
+      "efeito": "–2 em Vigor.",
+      "flavor": "Pode ser adaptada no Castelo (Relógio de 3–4 fatias em Superar Lesão).",
+      "tamanho": "poker",
+      "visibility": "public",
+      "origem": "Dano, Lesões e Traumas",
+      "sourceFile": "06 - Sistema/Dano, Lesões e Traumas.md"
+    },
+    {
+      "id": "lesao-orgao-sensorial-comprometido",
+      "tipo": "condicao",
+      "titulo": "Órgão sensorial comprometido",
+      "subtitulo": "Lesão Permanente",
+      "elemento": "sangue",
+      "icone": "heart",
+      "codigo": "d20: 17",
+      "categoriaCondicao": "lesao",
+      "efeito": "–2 em Percepção.",
+      "flavor": "Pode ser adaptada no Castelo (Relógio de 3–4 fatias em Superar Lesão).",
+      "tamanho": "poker",
+      "visibility": "public",
+      "origem": "Dano, Lesões e Traumas",
+      "sourceFile": "06 - Sistema/Dano, Lesões e Traumas.md"
+    },
+    {
+      "id": "lesao-cicatriz-assustadora",
+      "tipo": "condicao",
+      "titulo": "Cicatriz assustadora",
+      "subtitulo": "Lesão Permanente",
+      "elemento": "sangue",
+      "icone": "heart",
+      "codigo": "d20: 18",
+      "categoriaCondicao": "lesao",
+      "efeito": "–2 em Persuasão, +1 em Intimidar.",
+      "flavor": "Pode ser adaptada no Castelo (Relógio de 3–4 fatias em Superar Lesão).",
+      "tamanho": "poker",
+      "visibility": "public",
+      "origem": "Dano, Lesões e Traumas",
+      "sourceFile": "06 - Sistema/Dano, Lesões e Traumas.md"
+    },
+    {
+      "id": "lesao-contusao",
+      "tipo": "condicao",
+      "titulo": "Contusão",
+      "subtitulo": "Lesão (Cena)",
+      "elemento": "sangue",
+      "icone": "bandage",
+      "codigo": "d20: 19",
+      "categoriaCondicao": "lesao",
+      "efeito": "Físico –1 passo até o fim da cena.",
+      "flavor": "Passa ao fim da cena.",
+      "tamanho": "poker",
+      "visibility": "public",
+      "origem": "Dano, Lesões e Traumas",
+      "sourceFile": "06 - Sistema/Dano, Lesões e Traumas.md"
+    },
+    {
+      "id": "trauma-transtorno-de-estresse-pos-traumatico",
+      "tipo": "condicao",
+      "titulo": "Transtorno de estresse pós-traumático",
+      "subtitulo": "Trauma (Até Curar)",
+      "elemento": "conhecimento",
+      "icone": "brain",
+      "codigo": "d20: 5-6",
+      "categoriaCondicao": "trauma",
+      "efeito": "Dano emocional sofrido +1.",
+      "flavor": "Pode ser tratado durante a Fase de Abrigo no Castelo de Valgris.",
+      "tamanho": "poker",
+      "visibility": "public",
+      "origem": "Dano, Lesões e Traumas",
+      "sourceFile": "06 - Sistema/Dano, Lesões e Traumas.md"
+    },
+    {
+      "id": "trauma-degradacao-cognitiva",
+      "tipo": "condicao",
+      "titulo": "Degradação cognitiva",
+      "subtitulo": "Trauma (Até Curar)",
+      "elemento": "conhecimento",
+      "icone": "brain",
+      "codigo": "d20: 7-8",
+      "categoriaCondicao": "trauma",
+      "efeito": "–1 em Mente.",
+      "flavor": "Pode ser tratado durante a Fase de Abrigo no Castelo de Valgris.",
+      "tamanho": "poker",
+      "visibility": "public",
+      "origem": "Dano, Lesões e Traumas",
+      "sourceFile": "06 - Sistema/Dano, Lesões e Traumas.md"
+    },
+    {
+      "id": "trauma-macula-psiquica",
+      "tipo": "condicao",
+      "titulo": "Mácula psíquica",
+      "subtitulo": "Trauma (Até Curar)",
+      "elemento": "conhecimento",
+      "icone": "brain",
+      "codigo": "d20: 9-10",
+      "categoriaCondicao": "trauma",
+      "efeito": "–1 em Emoção.",
+      "flavor": "Pode ser tratado durante a Fase de Abrigo no Castelo de Valgris.",
+      "tamanho": "poker",
+      "visibility": "public",
+      "origem": "Dano, Lesões e Traumas",
+      "sourceFile": "06 - Sistema/Dano, Lesões e Traumas.md"
+    },
+    {
+      "id": "trauma-chaga-da-alma",
+      "tipo": "condicao",
+      "titulo": "Chaga da alma",
+      "subtitulo": "Trauma (Até Curar)",
+      "elemento": "conhecimento",
+      "icone": "brain",
+      "codigo": "d20: 11-12",
+      "categoriaCondicao": "trauma",
+      "efeito": "Perde 2 PD.",
+      "flavor": "Pode ser tratado durante a Fase de Abrigo no Castelo de Valgris.",
+      "tamanho": "poker",
+      "visibility": "public",
+      "origem": "Dano, Lesões e Traumas",
+      "sourceFile": "06 - Sistema/Dano, Lesões e Traumas.md"
+    },
+    {
+      "id": "trauma-retracao-defensiva",
+      "tipo": "condicao",
+      "titulo": "Retração defensiva",
+      "subtitulo": "Trauma (Até Curar)",
+      "elemento": "conhecimento",
+      "icone": "brain",
+      "codigo": "d20: 13-14",
+      "categoriaCondicao": "trauma",
+      "efeito": "–2 em Persuasão e Intuição.",
+      "flavor": "Pode ser tratado durante a Fase de Abrigo no Castelo de Valgris.",
+      "tamanho": "poker",
+      "visibility": "public",
+      "origem": "Dano, Lesões e Traumas",
+      "sourceFile": "06 - Sistema/Dano, Lesões e Traumas.md"
+    },
+    {
+      "id": "trauma-panico",
+      "tipo": "condicao",
+      "titulo": "Pânico",
+      "subtitulo": "Trauma (Cena)",
+      "elemento": "medo",
+      "icone": "ghost",
+      "codigo": "d20: 15-17",
+      "categoriaCondicao": "trauma",
+      "efeito": "Recebe um dado de pavor. Veja Medo e Dado de Pavor.",
+      "flavor": "Efeito agudo durante o confronto.",
+      "tamanho": "poker",
+      "visibility": "public",
+      "origem": "Dano, Lesões e Traumas",
+      "sourceFile": "06 - Sistema/Dano, Lesões e Traumas.md"
+    },
+    {
+      "id": "trauma-estupor-catatonico",
+      "tipo": "condicao",
+      "titulo": "Estupor catatônico",
+      "subtitulo": "Trauma (Cena)",
+      "elemento": "conhecimento",
+      "icone": "brain",
+      "codigo": "d20: 18-19",
+      "categoriaCondicao": "trauma",
+      "efeito": "Perde a ação na próxima rodada.",
+      "flavor": "Efeito agudo durante o confronto.",
+      "tamanho": "poker",
+      "visibility": "public",
+      "origem": "Dano, Lesões e Traumas",
+      "sourceFile": "06 - Sistema/Dano, Lesões e Traumas.md"
+    },
+    {
+      "id": "ritual-exemplo-sussurro-da-membrana",
+      "tipo": "ritual",
+      "titulo": "Sussurro da Membrana",
+      "subtitulo": "Exemplo Editável · Moldura OP2",
+      "elemento": "conhecimento",
+      "icone": "eye",
+      "circulo": "1º Círculo",
+      "dt": "DT 7",
+      "custo": "3 PD",
+      "execucao": "2 ações (1 c/ símbolo)",
+      "alcance": "Curto",
+      "duracao": "Cena",
+      "efeito": "Traça sigilos dourados sobre um objeto ou soleira. Recebe **+1 aumento de passo** em `Inspecionar` ou `Bruxaria` na cena e ouve um eco breve da última emoção forte ligada ao lugar.",
+      "flavor": "Exemplo editável aguardando seu catálogo homebrew. Duplique ou edite livremente.",
+      "tamanho": "tarot",
+      "visibility": "public",
+      "exemplo": true,
+      "origem": "Exemplo Editável (Rituais Homebrew)"
+    },
+    {
+      "id": "ritual-exemplo-toque-de-cinza-fria",
+      "tipo": "ritual",
+      "titulo": "Toque de Cinza Fria",
+      "subtitulo": "Exemplo Editável · Moldura OP2",
+      "elemento": "morte",
+      "icone": "hourglass",
+      "circulo": "1º Círculo",
+      "dt": "DT 7",
+      "custo": "3 PD",
+      "execucao": "2 ações (1 c/ símbolo)",
+      "alcance": "Toque",
+      "duracao": "Instantânea",
+      "efeito": "A entropia murcha carne e ferro. Causa **RA + 2 de dano de Morte** em 1 ser tocado (`Físico + Vigor` oposto reduz à metade). Contra criaturas de **Sangue**, recebe **+1 passo** e ignora RD paranormal.",
+      "flavor": "Exemplo editável aguardando seu catálogo homebrew. Duplique ou edite livremente.",
+      "tamanho": "tarot",
+      "visibility": "public",
+      "exemplo": true,
+      "origem": "Exemplo Editável (Rituais Homebrew)"
+    },
+    {
+      "id": "ritual-exemplo-chama-de-sao-elmo",
+      "tipo": "ritual",
+      "titulo": "Chama de São Elmo",
+      "subtitulo": "Exemplo Editável · Moldura OP2",
+      "elemento": "energia",
+      "icone": "zap",
+      "circulo": "2º Círculo",
+      "dt": "DT 10",
+      "custo": "5 PD",
+      "execucao": "2 ações (1 c/ símbolo)",
+      "alcance": "Longo",
+      "duracao": "Cena",
+      "efeito": "Faíscas azul-violeta saltam em até 2 armas ou tochas. Causam **+d4 de dano de Energia** e iluminam a névoa sobrenatural (contra **Morte**, ignora RD paranormal). Requer Membrana *Danificada* ou pior.",
+      "flavor": "Exemplo editável aguardando seu catálogo homebrew. Duplique ou edite livremente.",
+      "tamanho": "tarot",
+      "visibility": "public",
+      "exemplo": true,
+      "origem": "Exemplo Editável (Rituais Homebrew)"
+    },
+    {
+      "id": "ala-biblioteca-infinita",
+      "tipo": "ala",
+      "titulo": "A Biblioteca Infinita",
+      "subtitulo": "Torre Pequena · Ala Descoberta",
+      "elemento": "conhecimento",
+      "icone": "book",
+      "custo": "Descoberta · Ativa",
+      "ativa": true,
+      "beneficio": "Consulta de **Tarot (22 Arcanos Maiores · Push Your Luck)** limitada pelo passo de **Bruxaria** (`d4: 1 · d6: 2 · d8: 3 · d10: 4 · d12: 5`). Guarda verdades sobre o Castelo, o Outro Lado e os Vosges.",
+      "preparo": "Consulta rápida antes da jornada: revela 1 pista, atalho ou perigo no mapa (sujeita à Escalada de Preço nas cartas de Perda).",
+      "relogio": 4,
+      "efeito": "Manifestação de Conhecimento ligada ao Castelo de Valgris. Quanto mais fundo se entra, maior o preço cobrado.",
+      "flavor": "\"Saber tudo é perder tudo.\"",
+      "tamanho": "tarot",
+      "visibility": "public",
+      "origem": "Gerenciamento de Base (Homebrew)",
+      "sourceFile": "06 - Sistema/Gerenciamento de Base (Homebrew).md"
+    },
+    {
+      "id": "ala-cozinha-e-despensa",
+      "tipo": "ala",
+      "titulo": "Cozinha e Despensa",
+      "subtitulo": "Ala Restaurada (Pierre)",
+      "elemento": "mundano",
+      "icone": "flame",
+      "custo": "`4–6 pratas` *ou* limpar e equipar a ala com utensílios/provisões",
+      "ativa": true,
+      "beneficio": "Garante comida quente e abrigo seco; o grupo parte com **Dado de Suprimento `d6`** mesmo a pé",
+      "preparo": "**Refeição reforçada:** `+d4` em 1 teste de `Vigor` ou `Sobrevivência` na viagem *(ou recupera `+1d4 PV` extra no 1º acampamento)*",
+      "relogio": 4,
+      "efeito": "Garante comida quente e abrigo seco; o grupo parte com **Dado de Suprimento `d6`** mesmo a pé",
+      "flavor": "Fogo aceso, caldo quente e cheiro de pão de mel no coração das ruínas.",
+      "tamanho": "tarot",
+      "visibility": "public",
+      "origem": "Gerenciamento de Base (Homebrew)",
+      "sourceFile": "06 - Sistema/Gerenciamento de Base (Homebrew).md"
+    },
+    {
+      "id": "ala-horta-e-galinheiro",
+      "tipo": "ala",
+      "titulo": "Horta e Galinheiro",
+      "subtitulo": "Instalação do Castelo",
+      "elemento": "mundano",
+      "icone": "wheat",
+      "custo": "`5 pratas` *ou* sementes/mudas e ajuda de camponeses locais",
+      "ativa": false,
+      "beneficio": "Sustento constante para moradores (sem gasto de prata para manter a casa); fornece ervas comuns",
+      "preparo": "**Provisões frescas:** `1x` na viagem, ignora uma queda de passo do Dado de Suprimento",
+      "relogio": 4,
+      "efeito": "Sustento constante para moradores (sem gasto de prata para manter a casa); fornece ervas comuns",
+      "tamanho": "tarot",
+      "visibility": "public",
+      "origem": "Gerenciamento de Base (Homebrew)",
+      "sourceFile": "06 - Sistema/Gerenciamento de Base (Homebrew).md"
+    },
+    {
+      "id": "ala-estabulo-nv-1",
+      "tipo": "ala",
+      "titulo": "Estábulo (Nv. 1)",
+      "subtitulo": "Instalação do Castelo",
+      "elemento": "mundano",
+      "icone": "paw",
+      "custo": "`12 pratas` *ou* consertar o telhado + conseguir montarias comuns",
+      "ativa": false,
+      "beneficio": "Montarias comuns: reduz **–1 ponto** no tempo de viagem *(mín. 1)* e sobe o Dado de Suprimento em **+1 passo** (`d6 → d8` com Cozinha ativa)",
+      "preparo": "**Montaria cuidada:** `+d4` em 1 teste de `Animais`, `Atletismo` ou perseguição montada",
+      "relogio": 4,
+      "efeito": "Montarias comuns: reduz **–1 ponto** no tempo de viagem *(mín. 1)* e sobe o Dado de Suprimento em **+1 passo** (`d6 → d8` com Cozinha ativa)",
+      "tamanho": "tarot",
+      "visibility": "public",
+      "origem": "Gerenciamento de Base (Homebrew)",
+      "sourceFile": "06 - Sistema/Gerenciamento de Base (Homebrew).md"
+    },
+    {
+      "id": "ala-estabulo-nv-2",
+      "tipo": "ala",
+      "titulo": "Estábulo (Nv. 2)",
+      "subtitulo": "Instalação do Castelo",
+      "elemento": "mundano",
+      "icone": "paw",
+      "custo": "`20 pratas` *ou* adquirir cavalos de linhagem / contratar cavalariço",
+      "ativa": false,
+      "beneficio": "Cavalos velozes: reduz **–2 pontos** no tempo de viagem *(mín. 1)*",
+      "preparo": "**Arrancada:** **`+d6`** no 1º Teste de Viagem ou fuga a cavalo da jornada",
+      "relogio": 4,
+      "efeito": "Cavalos velozes: reduz **–2 pontos** no tempo de viagem *(mín. 1)*",
+      "tamanho": "tarot",
+      "visibility": "dm_only",
+      "origem": "Gerenciamento de Base (Homebrew)",
+      "sourceFile": "06 - Sistema/Gerenciamento de Base (Homebrew).md"
+    },
+    {
+      "id": "ala-forja",
+      "tipo": "ala",
+      "titulo": "Forja",
+      "subtitulo": "Instalação do Castelo",
+      "elemento": "mundano",
+      "icone": "hammer",
+      "custo": "`15 pratas` *ou* trazer bigorna/fole + convidar um ferreiro (ex.: Raoul da Tabela de Encontros)",
+      "ativa": false,
+      "beneficio": "Recupera **Pontos de Armadura (PA)** no descanso do Castelo; permite `Ofício (Metalurgia)` no Tempo no Castelo",
+      "preparo": "**Aço afiado / reforçado:** `+1` de dano no 1º combate da jornada **ou** `+1 PA` temporário até o 1º uso",
+      "relogio": 4,
+      "efeito": "Recupera **Pontos de Armadura (PA)** no descanso do Castelo; permite `Ofício (Metalurgia)` no Tempo no Castelo",
+      "tamanho": "tarot",
+      "visibility": "dm_only",
+      "origem": "Gerenciamento de Base (Homebrew)",
+      "sourceFile": "06 - Sistema/Gerenciamento de Base (Homebrew).md"
+    },
+    {
+      "id": "ala-enfermaria-boticario",
+      "tipo": "ala",
+      "titulo": "Enfermaria / Boticário",
+      "subtitulo": "Instalação do Castelo",
+      "elemento": "mundano",
+      "icone": "bandage",
+      "custo": "`10 pratas` *ou* trazer ervas, frascos e ajuda de uma erveira/abadia",
+      "ativa": false,
+      "beneficio": "`+1 passo` em `Medicina` para tratar lesões e doenças no abrigo; acelera recuperação de sequelas",
+      "preparo": "**1 bálsamo cicatrizante (`2d4 PV`):** uso único, 1 ação na jornada",
+      "relogio": 4,
+      "efeito": "`+1 passo` em `Medicina` para tratar lesões e doenças no abrigo; acelera recuperação de sequelas",
+      "tamanho": "tarot",
+      "visibility": "dm_only",
+      "origem": "Gerenciamento de Base (Homebrew)",
+      "sourceFile": "06 - Sistema/Gerenciamento de Base (Homebrew).md"
+    },
+    {
+      "id": "ala-capela",
+      "tipo": "ala",
+      "titulo": "Capela",
+      "subtitulo": "Instalação do Castelo",
+      "elemento": "medo",
+      "icone": "sun",
+      "custo": "`8 pratas` *ou* restaurar o altar e obter bênção de um padre/abadessa (ex.: Odile)",
+      "ativa": false,
+      "beneficio": "Descanso no Castelo passa a recuperar **PD total** *(em vez de metade)*; `+1 passo` para **Tratar trauma**",
+      "preparo": "**Prece antes da estrada:** `+d4` em 1 teste de `Disciplina` contra Presença Perturbadora ou Dado de Pavor",
+      "relogio": 4,
+      "efeito": "Descanso no Castelo passa a recuperar **PD total** *(em vez de metade)*; `+1 passo` para **Tratar trauma**",
+      "tamanho": "tarot",
+      "visibility": "public",
+      "origem": "Gerenciamento de Base (Homebrew)",
+      "sourceFile": "06 - Sistema/Gerenciamento de Base (Homebrew).md"
+    },
+    {
+      "id": "ala-salao-comunal-e-alojamentos",
+      "tipo": "ala",
+      "titulo": "Salão Comunal e Alojamentos",
+      "subtitulo": "Instalação do Castelo",
+      "elemento": "mundano",
+      "icone": "crown",
+      "custo": "`10 pratas` *ou* consertar telhado/lareira + mobília local",
+      "ativa": false,
+      "beneficio": "Permite abrigar até 6 moradores/convidados com conforto; `+1 passo` ao **Fortalecer relação**",
+      "preparo": "**Moral do grupo:** `+d4` em 1 teste de `Ajuda` ou `Persuasão` durante a jornada",
+      "relogio": 4,
+      "efeito": "Permite abrigar até 6 moradores/convidados com conforto; `+1 passo` ao **Fortalecer relação**",
+      "tamanho": "tarot",
+      "visibility": "public",
+      "origem": "Gerenciamento de Base (Homebrew)",
+      "sourceFile": "06 - Sistema/Gerenciamento de Base (Homebrew).md"
+    },
+    {
+      "id": "ala-oficina-estudio",
+      "tipo": "ala",
+      "titulo": "Oficina / Estúdio",
+      "subtitulo": "Instalação do Castelo",
+      "elemento": "conhecimento",
+      "icone": "compass",
+      "custo": "`10 pratas` *ou* ferramentas de carpintaria, pergaminho e tinta de qualidade",
+      "ativa": false,
+      "beneficio": "Bancada para `Ofício (Carpintaria/Alquimia)`, copiar rituais e manter itens paranormais",
+      "preparo": "**Utensílio revisado:** `+d4` em 1 teste de `Inspecionar`, `Crime`, `Ofício` ou `Bruxaria | Ocultismo`",
+      "relogio": 4,
+      "efeito": "Bancada para `Ofício (Carpintaria/Alquimia)`, copiar rituais e manter itens paranormais",
+      "tamanho": "tarot",
+      "visibility": "public",
+      "origem": "Gerenciamento de Base (Homebrew)",
+      "sourceFile": "06 - Sistema/Gerenciamento de Base (Homebrew).md"
+    },
+    {
+      "id": "ala-muralha-e-portao",
+      "tipo": "ala",
+      "titulo": "Muralha e Portão",
+      "subtitulo": "Instalação do Castelo",
+      "elemento": "mundano",
+      "icone": "shield",
+      "custo": "`20 pratas` *ou* pedreiros e madeira pesada do vale",
+      "ativa": false,
+      "beneficio": "Protege o Castelo contra invasões e salteadores; concede cobertura e vantagem tática em defesas da base; reduz risco de complicações hostis",
+      "preparo": "**Vigia preparada:** o grupo não pode ser surpreendido no 1º encontro da jornada e ganha **`+d6`** no 1º teste de `Percepção` ou `Luta` defendendo posição",
+      "relogio": 4,
+      "efeito": "Protege o Castelo contra invasões e salteadores; concede cobertura e vantagem tática em defesas da base; reduz risco de complicações hostis",
+      "tamanho": "tarot",
+      "visibility": "dm_only",
+      "origem": "Gerenciamento de Base (Homebrew)",
+      "sourceFile": "06 - Sistema/Gerenciamento de Base (Homebrew).md"
+    },
+    {
+      "id": "boato-estrada-1",
+      "tipo": "boato",
+      "titulo": "O Cobrador Sumido",
+      "subtitulo": "Boato dos Vosges",
+      "elemento": "mundano",
+      "icone": "scroll",
+      "efeito": "Um cobrador de impostos do barão vizinho desapareceu com toda a escolta depois de acampar perto de ruínas antigas.",
+      "flavor": "Ouvido entre taças e carvoeiros — metade superstição, metade aviso.",
+      "tamanho": "mini",
+      "visibility": "public",
+      "origem": "Tabela de Encontros",
+      "sourceFile": "05 - Biblioteca/Tabela de Encontros.md"
+    },
+    {
+      "id": "boato-estrada-2",
+      "tipo": "boato",
+      "titulo": "Sinos Calados",
+      "subtitulo": "Boato dos Vosges",
+      "elemento": "mundano",
+      "icone": "scroll",
+      "efeito": "Um mosteiro / abadia num vale próximo trancou os portões e parou de tocar os sinos há duas semanas.",
+      "flavor": "Ouvido entre taças e carvoeiros — metade superstição, metade aviso.",
+      "tamanho": "mini",
+      "visibility": "public",
+      "origem": "Tabela de Encontros",
+      "sourceFile": "05 - Biblioteca/Tabela de Encontros.md"
+    },
+    {
+      "id": "boato-estrada-3",
+      "tipo": "boato",
+      "titulo": "Água Escura na Encosta",
+      "subtitulo": "Boato dos Vosges",
+      "elemento": "morte",
+      "icone": "scroll",
+      "efeito": "Os lenhadores e carvoeiros dos bosques juram que os animais fugiram todos de uma encosta onde a água escureceu.",
+      "flavor": "Ouvido entre taças e carvoeiros — metade superstição, metade aviso.",
+      "tamanho": "mini",
+      "visibility": "public",
+      "origem": "Tabela de Encontros",
+      "sourceFile": "05 - Biblioteca/Tabela de Encontros.md"
+    },
+    {
+      "id": "boato-estrada-4",
+      "tipo": "boato",
+      "titulo": "Moedas Velhas Demais",
+      "subtitulo": "Boato dos Vosges",
+      "elemento": "mundano",
+      "icone": "scroll",
+      "efeito": "Um bando de desertores e mercenários anda pagando bebidas em moedas antigas demais e com marcas estranhas.",
+      "flavor": "Ouvido entre taças e carvoeiros — metade superstição, metade aviso.",
+      "tamanho": "mini",
+      "visibility": "public",
+      "origem": "Tabela de Encontros",
+      "sourceFile": "05 - Biblioteca/Tabela de Encontros.md"
+    },
+    {
+      "id": "boato-estrada-5",
+      "tipo": "boato",
+      "titulo": "Carga Selada de Estrasburgo",
+      "subtitulo": "Boato dos Vosges",
+      "elemento": "mundano",
+      "icone": "scroll",
+      "efeito": "Uma família de mercadores vindos de Estrasburgo oferece boa prata a quem escoltar uma carga fechada que ninguém pode abrir.",
+      "flavor": "Ouvido entre taças e carvoeiros — metade superstição, metade aviso.",
+      "tamanho": "mini",
+      "visibility": "public",
+      "origem": "Tabela de Encontros",
+      "sourceFile": "05 - Biblioteca/Tabela de Encontros.md"
+    },
+    {
+      "id": "boato-estrada-6",
+      "tipo": "boato",
+      "titulo": "A Cantiga do Juramento",
+      "subtitulo": "Boato dos Vosges",
+      "elemento": "conhecimento",
+      "icone": "scroll",
+      "efeito": "A velha cantiga / história de uma aldeia vizinha voltou a ser sussurrada à noite depois que alguém quebrou um juramento antigo.",
+      "flavor": "Ouvido entre taças e carvoeiros — metade superstição, metade aviso.",
+      "tamanho": "mini",
+      "visibility": "public",
+      "origem": "Tabela de Encontros",
+      "sourceFile": "05 - Biblioteca/Tabela de Encontros.md"
+    },
+    {
+      "id": "boato-yule-1",
+      "tipo": "boato",
+      "titulo": "A Linha na Torre",
+      "subtitulo": "A Noite de Yule · Pista",
+      "elemento": "conhecimento",
+      "icone": "book",
+      "efeito": "No Castelo de Valgris, o livro aberto na Torre Pequena escreveu hoje uma linha nova sobre *\"a quarta hóspede\"* e *\"um lobo de dois corações\"*.",
+      "flavor": "Solstício de Inverno · 21 de dezembro.",
+      "tamanho": "mini",
+      "visibility": "dm_only",
+      "origem": "A Noite de Yule",
+      "sourceFile": "02 - Casos/A Noite de Yule/A Noite de Yule.md"
+    },
+    {
+      "id": "boato-yule-2",
+      "tipo": "boato",
+      "titulo": "Carvalho de Raio",
+      "subtitulo": "A Noite de Yule · Pista",
+      "elemento": "mundano",
+      "icone": "feather",
+      "efeito": "O verdadeiro **Tronco de Yule** segundo os velhos dos Vosges deve vir de um carvalho atingido por raio — há um caído no **Bosque do Visco** `(-2, 0)`.",
+      "flavor": "Solstício de Inverno · 21 de dezembro.",
+      "tamanho": "mini",
+      "visibility": "dm_only",
+      "origem": "A Noite de Yule",
+      "sourceFile": "02 - Casos/A Noite de Yule/A Noite de Yule.md"
+    },
+    {
+      "id": "boato-yule-3",
+      "tipo": "boato",
+      "titulo": "A Regra do Visco",
+      "subtitulo": "A Noite de Yule · Pista",
+      "elemento": "mundano",
+      "icone": "feather",
+      "efeito": "Quem colhe **visco** para a noite de solstício nunca pode deixá-lo tocar a terra, ou perde o resguardo da casa.",
+      "flavor": "Solstício de Inverno · 21 de dezembro.",
+      "tamanho": "mini",
+      "visibility": "dm_only",
+      "origem": "A Noite de Yule",
+      "sourceFile": "02 - Casos/A Noite de Yule/A Noite de Yule.md"
+    },
+    {
+      "id": "boato-yule-4",
+      "tipo": "boato",
+      "titulo": "Contar às Abelhas",
+      "subtitulo": "A Noite de Yule · Pista",
+      "elemento": "mundano",
+      "icone": "feather",
+      "efeito": "No **Pomar Velho** `(2, 0)`, as abelhas não dormiram completamente no frio — os antigos dizem que é preciso *\"contar as notícias da casa às abelhas\"* antes de tocar nos cortiços.",
+      "flavor": "Solstício de Inverno · 21 de dezembro.",
+      "tamanho": "mini",
+      "visibility": "dm_only",
+      "origem": "A Noite de Yule",
+      "sourceFile": "02 - Casos/A Noite de Yule/A Noite de Yule.md"
+    },
+    {
+      "id": "boato-yule-5",
+      "tipo": "boato",
+      "titulo": "O Olhar dos Animais",
+      "subtitulo": "A Noite de Yule · Pista",
+      "elemento": "conhecimento",
+      "icone": "feather",
+      "efeito": "Quando **Espectro** se aproxima de abelhas, cavalos ou do cervo na cachoeira, os animais não recuam como diante de um lobo selvagem — ficam parados, olhando-o nos olhos.",
+      "flavor": "Solstício de Inverno · 21 de dezembro.",
+      "tamanho": "mini",
+      "visibility": "dm_only",
+      "origem": "A Noite de Yule",
+      "sourceFile": "02 - Casos/A Noite de Yule/A Noite de Yule.md"
+    },
+    {
+      "id": "boato-yule-6",
+      "tipo": "boato",
+      "titulo": "Laranjas e Especiarias",
+      "subtitulo": "A Noite de Yule · Pista",
+      "elemento": "mundano",
+      "icone": "feather",
+      "efeito": "Em **Saint-Benoît-des-Bois** `(-4, 4)` parou um mascate vindo do sul com raras laranjas; já cravos e canela só se acham com os monges do **Priorado de Saint-Laurent** `(4, -4)` — ou nas adegas esquecidas de Monet.",
+      "flavor": "Solstício de Inverno · 21 de dezembro.",
+      "tamanho": "mini",
+      "visibility": "dm_only",
+      "origem": "A Noite de Yule",
+      "sourceFile": "02 - Casos/A Noite de Yule/A Noite de Yule.md"
+    },
+    {
+      "id": "boato-yule-7",
+      "tipo": "boato",
+      "titulo": "Fumaça na Mina Velha",
+      "subtitulo": "A Noite de Yule · Pista",
+      "elemento": "mundano",
+      "icone": "feather",
+      "efeito": "Fumaça recente sai da **Mina Velha de Ferro** `(-1, -3)` — não são mineiros do barão, mas homens armados que roubam estradas e guardam o ferro.",
+      "flavor": "Solstício de Inverno · 21 de dezembro.",
+      "tamanho": "mini",
+      "visibility": "dm_only",
+      "origem": "A Noite de Yule",
+      "sourceFile": "02 - Casos/A Noite de Yule/A Noite de Yule.md"
+    },
+    {
+      "id": "boato-yule-8",
+      "tipo": "boato",
+      "titulo": "Acampamento na Fazenda",
+      "subtitulo": "A Noite de Yule · Pista",
+      "elemento": "sangue",
+      "icone": "feather",
+      "efeito": "Na **Fazenda Queimada** `(-2, 3)`, alguém acampou há poucas semanas vigiando a encosta de Monet e deixou anotações escondidas sob o barro.",
+      "flavor": "Solstício de Inverno · 21 de dezembro.",
+      "tamanho": "mini",
+      "visibility": "dm_only",
+      "origem": "A Noite de Yule",
+      "sourceFile": "02 - Casos/A Noite de Yule/A Noite de Yule.md"
+    },
+    {
+      "id": "boato-yule-9",
+      "tipo": "boato",
+      "titulo": "O Sino de Monet",
+      "subtitulo": "A Noite de Yule · Pista",
+      "elemento": "sangue",
+      "icone": "skull",
+      "efeito": "Há quarenta anos, **Monet** `(1, 3)` não foi apenas saqueada: o sino da igreja rachou antes de tocar o dobre de finados e ninguém nunca voltou para enterrar os mortos.",
+      "flavor": "Solstício de Inverno · 21 de dezembro.",
+      "tamanho": "mini",
+      "visibility": "dm_only",
+      "origem": "A Noite de Yule",
+      "sourceFile": "02 - Casos/A Noite de Yule/A Noite de Yule.md"
+    },
+    {
+      "id": "boato-yule-10",
+      "tipo": "boato",
+      "titulo": "Cinza Fria contra Carne",
+      "subtitulo": "A Noite de Yule · Pista",
+      "elemento": "morte",
+      "icone": "skull",
+      "efeito": "Cinza fria de fogueira apagada e o frio de cemitério fazem a carne vermelha das criaturas de Monet murchar e recuar.",
+      "flavor": "Solstício de Inverno · 21 de dezembro.",
+      "tamanho": "mini",
+      "visibility": "dm_only",
+      "origem": "A Noite de Yule",
+      "sourceFile": "02 - Casos/A Noite de Yule/A Noite de Yule.md"
+    },
+    {
+      "id": "item-espectro-o-lobo",
+      "tipo": "item",
+      "titulo": "Espectro, o Lobo",
+      "subtitulo": "Parceiro · Céline",
+      "elemento": "mundano",
+      "icone": "paw",
+      "custo": "Ataque corpo a corpo",
+      "efeito": "Concede **`+d6`** em ataques corpo a corpo (`Físico + Luta + d6`). Se o dado do lobo rolar **`1`**, ele se machuca e não ajuda mais na cena.",
+      "flavor": "Silencioso demais para um lobo comum; nunca se afasta de Céline.",
+      "tamanho": "poker",
+      "visibility": "public",
+      "ownerSheetId": "pj-celine",
+      "origem": "01 - O Grupo/Céline.md",
+      "sourceFile": "01 - O Grupo/Céline.md"
+    },
+    {
+      "id": "item-arco-de-celine",
+      "tipo": "item",
+      "titulo": "Arco de Céline",
+      "subtitulo": "Arma à Distância · Céline",
+      "elemento": "mundano",
+      "icone": "feather",
+      "custo": "1 ação (Fase Distância)",
+      "efeito": "Ataque à distância com **Físico + Pontaria** (`d6 + d8`). Dano **`RA + 1`**.",
+      "flavor": "Madeira curva e bem cuidada, corda encerada contra a neve.",
+      "tamanho": "poker",
+      "visibility": "public",
+      "ownerSheetId": "pj-celine",
+      "origem": "01 - O Grupo/Céline.md",
+      "sourceFile": "01 - O Grupo/Céline.md"
+    },
+    {
+      "id": "item-lanca-de-mercenario",
+      "tipo": "item",
+      "titulo": "Lança de Mercenário",
+      "subtitulo": "Arma Corpo a Corpo · Jacques",
+      "elemento": "mundano",
+      "icone": "swords",
+      "custo": "1 ação (Corpo a corpo)",
+      "efeito": "**Físico + Luta** (`d8 + d8`) · Dano **`RA + 2`**. Recebe **`+1 passo`** no 1º ataque contra inimigo que ainda não o atacou.",
+      "flavor": "Haste de freixo gasta nas mãos de quem aprendeu a manter distância.",
+      "tamanho": "poker",
+      "visibility": "public",
+      "ownerSheetId": "pj-jacques",
+      "origem": "01 - O Grupo/Jacques.md",
+      "sourceFile": "01 - O Grupo/Jacques.md"
+    },
+    {
+      "id": "item-faca-de-guerra",
+      "tipo": "item",
+      "titulo": "Faca de Guerra",
+      "subtitulo": "Arma Corpo a Corpo · Jacques",
+      "elemento": "mundano",
+      "icone": "swords",
+      "custo": "1 ação (Corpo a corpo)",
+      "efeito": "**Físico + Luta** (`d8 + d8`) · Dano **`RA + 1`**. Leve, rápida e fácil de ocultar sob a capa ou na bota.",
+      "flavor": "Aço curto e sem enfeites — o último recurso de um mercenário.",
+      "tamanho": "poker",
+      "visibility": "public",
+      "ownerSheetId": "pj-jacques",
+      "origem": "01 - O Grupo/Jacques.md",
+      "sourceFile": "01 - O Grupo/Jacques.md"
+    },
+    {
+      "id": "item-armadura-simples-francesa",
+      "tipo": "item",
+      "titulo": "Armadura Simples Francesa",
+      "subtitulo": "Armadura · Jacques",
+      "elemento": "mundano",
+      "icone": "shield",
+      "custo": "Vestida · –1 passo em Furtividade",
+      "cargas": 2,
+      "efeito": "**2 Pontos de Armadura**. Marque **1 PA** para reduzir **10 de dano físico** de um ataque.",
+      "flavor": "Couro reforçado e anéis de ferro marcados por estradas antigas.",
+      "tamanho": "poker",
+      "visibility": "public",
+      "ownerSheetId": "pj-jacques",
+      "origem": "01 - O Grupo/Jacques.md",
+      "sourceFile": "01 - O Grupo/Jacques.md"
+    },
+    {
+      "id": "item-faca-de-herborista",
+      "tipo": "item",
+      "titulo": "Faca de Herborista",
+      "subtitulo": "Arma e Ferramenta · Louis",
+      "elemento": "mundano",
+      "icone": "leaf",
+      "custo": "1 ação (Corpo a corpo)",
+      "efeito": "**Físico + Luta** (`d8 + d6`) · Dano **`RA + 1`**. Concede **`+1 passo`** em `Sobrevivência` para cortar ervas, raízes e ramos.",
+      "flavor": "Lâmina curva com cheiro persistente de seiva, terra e confrei.",
+      "tamanho": "poker",
+      "visibility": "public",
+      "ownerSheetId": "pj-louis",
+      "origem": "01 - O Grupo/Louis.md",
+      "sourceFile": "01 - O Grupo/Louis.md"
+    },
+    {
+      "id": "item-runas-pagas-de-louis",
+      "tipo": "item",
+      "titulo": "Runas Pagãs de Louis",
+      "subtitulo": "Foco Ritual · Louis",
+      "elemento": "mundano",
+      "icone": "sparkles",
+      "custo": "Foco · Uso narrativo/ritual",
+      "efeito": "Pedras e marcas antigas dos Vosges. Servem como componente ou foco para gravar símbolos de proteção e auxiliar em `Bruxaria` ou `Folclore`.",
+      "flavor": "Seixos frios entalhados à mão, pesados de memórias anteriores à cruz.",
+      "tamanho": "poker",
+      "visibility": "public",
+      "ownerSheetId": "pj-louis",
+      "origem": "01 - O Grupo/Louis.md",
+      "sourceFile": "01 - O Grupo/Louis.md"
+    },
+    {
+      "id": "item-espada-do-castelo",
+      "tipo": "item",
+      "titulo": "Espada do Castelo",
+      "subtitulo": "Arma Corpo a Corpo · Pierre",
+      "elemento": "mundano",
+      "icone": "swords",
+      "custo": "1 ação (Corpo a corpo)",
+      "efeito": "**Físico + Luta** (`d8 + d8`) · Dano **`RA + 3`**. **Sucesso crítico** ao obter dois resultados **`5` ou mais**.",
+      "flavor": "Lâmina longa equilibrada para quem conhece o peso da guerra.",
+      "tamanho": "poker",
+      "visibility": "public",
+      "ownerSheetId": "pj-vivienne-de-lioncourt",
+      "origem": "01 - O Grupo/Vivienne de Lioncourt.md",
+      "sourceFile": "01 - O Grupo/Vivienne de Lioncourt.md"
+    },
+    {
+      "id": "item-armadura-de-pierre",
+      "tipo": "item",
+      "titulo": "Armadura de Pierre",
+      "subtitulo": "Armadura · Segredo do Aço",
+      "elemento": "mundano",
+      "icone": "shield",
+      "custo": "Vestida · –1 passo em Furtividade",
+      "cargas": 3,
+      "efeito": "**3 Pontos de Armadura** (`2 PA` + `1 PA` de *Segredo do Aço*). Marque **1 PA** para reduzir **10 de dano físico**.",
+      "flavor": "Cota e placas ajustadas com precisão sob a capa de viagem.",
+      "tamanho": "poker",
+      "visibility": "public",
+      "ownerSheetId": "pj-vivienne-de-lioncourt",
+      "origem": "01 - O Grupo/Vivienne de Lioncourt.md",
+      "sourceFile": "01 - O Grupo/Vivienne de Lioncourt.md"
+    },
+    {
+      "id": "item-cavalo-de-pierre",
+      "tipo": "item",
+      "titulo": "Cavalo de Pierre",
+      "subtitulo": "Montaria · Pierre",
+      "elemento": "mundano",
+      "icone": "compass",
+      "custo": "Viagem e Exploração",
+      "efeito": "Reduz viagens a locais distantes (`9–12 km`) de **2 para 1 Bloco de Luz** para `1–2` pessoas e dá vantagem em deslocamento aberto.",
+      "flavor": "Passo firme na estrada gelada; confia apenas nas rédeas de Pierre.",
+      "tamanho": "poker",
+      "visibility": "public",
+      "ownerSheetId": "pj-vivienne-de-lioncourt",
+      "origem": "01 - O Grupo/Vivienne de Lioncourt.md",
+      "sourceFile": "01 - O Grupo/Vivienne de Lioncourt.md"
+    },
+    {
+      "id": "item-pao-de-mel-de-yule",
+      "tipo": "item",
+      "titulo": "Pão de Mel de Yule",
+      "subtitulo": "Banquete · A Noite de Yule",
+      "elemento": "mundano",
+      "icone": "flame",
+      "custo": "1º acampamento · Preparo",
+      "cargas": "unico",
+      "efeito": "**Vantagem de Preparação:** na próxima jornada, ganhe **`+d6`** em `Disciplina` ou `Sobrevivência`, **ou** recupere **`+1d4 PD`** no 1º acampamento.",
+      "flavor": "Assado na cozinha de Pierre com mel dos Vosges, canela e cravo.",
+      "tamanho": "poker",
+      "visibility": "dm_only",
+      "origem": "02 - Casos/A Noite de Yule/Itens e Recompensas de Yule.md",
+      "sourceFile": "02 - Casos/A Noite de Yule/Itens e Recompensas de Yule.md"
+    },
+    {
+      "id": "item-cinzas-do-tronco-de-yule",
+      "tipo": "item",
+      "titulo": "Cinzas do Tronco de Yule",
+      "subtitulo": "Resguardo · A Noite de Yule",
+      "elemento": "mundano",
+      "icone": "flame",
+      "custo": "1 ação · Uso único",
+      "cargas": "unico",
+      "efeito": "Guardadas após a Noite Mais Longa. Tradição de resguardo da casa: espalhadas no ar ou na soleira, apagam a fúria do frio e do sangue.",
+      "flavor": "Pó cinzento de carvalho partido por raio, frio ao toque.",
+      "tamanho": "poker",
+      "visibility": "dm_only",
+      "origem": "02 - Casos/A Noite de Yule/Itens e Recompensas de Yule.md",
+      "sourceFile": "02 - Casos/A Noite de Yule/Itens e Recompensas de Yule.md"
+    },
+    {
+      "id": "item-ramo-de-visco-de-yule",
+      "tipo": "item",
+      "titulo": "Ramo de Visco de Yule",
+      "subtitulo": "Proteção · A Noite de Yule",
+      "elemento": "mundano",
+      "icone": "leaf",
+      "custo": "Pendurado na soleira",
+      "efeito": "Colhido sem tocar o chão. Protege a soleira da casa e, junto aos enfeites de Yule, reduz em **`–4 pratas`** o custo futuro do **Salão Comunal**.",
+      "flavor": "Bagas brancas presas em fita vermelha acima da porta de Valgris.",
+      "tamanho": "poker",
+      "visibility": "dm_only",
+      "origem": "02 - Casos/A Noite de Yule/Itens e Recompensas de Yule.md",
+      "sourceFile": "02 - Casos/A Noite de Yule/Itens e Recompensas de Yule.md"
+    },
+    {
+      "id": "item-agua-do-solsticio",
+      "tipo": "item",
+      "titulo": "Água do Solstício",
+      "subtitulo": "Consumível · A Noite de Yule",
+      "elemento": "mundano",
+      "icone": "droplet",
+      "custo": "1 ação · Uso único",
+      "cargas": "unico",
+      "efeito": "Colhida na queda d'água que não congela. Purifica a soleira com Louis ou acalma o ânimo: **`+1 passo`** em 1 teste de `Disciplina` ou `Folclore`.",
+      "flavor": "Límpida e fria, mesmo cercada pelo gelo dos Vosges.",
+      "tamanho": "poker",
+      "visibility": "dm_only",
+      "origem": "02 - Casos/A Noite de Yule/Itens e Recompensas de Yule.md",
+      "sourceFile": "02 - Casos/A Noite de Yule/Itens e Recompensas de Yule.md"
+    },
+    {
+      "id": "item-pomander-solar",
+      "tipo": "item",
+      "titulo": "Pomander Solar",
+      "subtitulo": "Amuleto · A Noite de Yule",
+      "elemento": "mundano",
+      "icone": "sun",
+      "custo": "Passivo · Social",
+      "efeito": "Laranja espetada com cravos, símbolo do retorno do sol. Facilita **escambo** e hospitalidade e alivia o desconforto de frio e odores pesados.",
+      "flavor": "Perfume quente e cítrico que atravessa o ar gelado do inverno.",
+      "tamanho": "poker",
+      "visibility": "dm_only",
+      "origem": "02 - Casos/A Noite de Yule/Itens e Recompensas de Yule.md",
+      "sourceFile": "02 - Casos/A Noite de Yule/Itens e Recompensas de Yule.md"
+    },
+    {
+      "id": "item-couro-grosso-do-javali-de-yule",
+      "tipo": "item",
+      "titulo": "Couro Grosso do Javali de Yule",
+      "subtitulo": "Material · A Noite de Yule",
+      "elemento": "mundano",
+      "icone": "shield",
+      "custo": "Escambo ou Reforma",
+      "efeito": "Pele espessa da fera dos Vosges. Vale bom **escambo** em Saint-Benoît ou serve como material para reforçar equipamentos e reformas em Valgris.",
+      "flavor": "Cerdas escuras e rígidas que ainda cheiram a pinho e neve.",
+      "tamanho": "poker",
+      "visibility": "dm_only",
+      "origem": "02 - Casos/A Noite de Yule/Itens e Recompensas de Yule.md",
+      "sourceFile": "02 - Casos/A Noite de Yule/Itens e Recompensas de Yule.md"
+    },
+    {
+      "id": "item-ervas-medicinais-do-priorado",
+      "tipo": "item",
+      "titulo": "Ervas Medicinais do Priorado",
+      "subtitulo": "Suprimento · A Noite de Yule",
+      "elemento": "mundano",
+      "icone": "flask",
+      "custo": "1 ação ou Obra da Base",
+      "cargas": 2,
+      "efeito": "Secas pelos monges de Saint-Laurent. Rendem **`+1 passo`** em `Medicina` para primeiros cuidados **ou** adiantam a futura **Enfermaria** de Valgris.",
+      "flavor": "Maços amarrados em linho com cheiro seco de sálvia e incenso.",
+      "tamanho": "poker",
+      "visibility": "dm_only",
+      "origem": "02 - Casos/A Noite de Yule/Itens e Recompensas de Yule.md",
+      "sourceFile": "02 - Casos/A Noite de Yule/Itens e Recompensas de Yule.md"
+    },
+    {
+      "id": "item-especiarias-raras",
+      "tipo": "item",
+      "titulo": "Especiarias Raras",
+      "subtitulo": "Ingrediente · A Noite de Yule",
+      "elemento": "mundano",
+      "icone": "sparkles",
+      "custo": "Cozinha ou Escambo",
+      "cargas": "unico",
+      "efeito": "Canela e cravo vindos de longe. Essenciais para assar o **Pão de Mel de Yule** ou negociar como artigo valioso de **escambo** nos vales.",
+      "flavor": "Pequeno embrulho de pano encerado que perfuma a bolsa inteira.",
+      "tamanho": "poker",
+      "visibility": "dm_only",
+      "origem": "02 - Casos/A Noite de Yule/Itens e Recompensas de Yule.md",
+      "sourceFile": "02 - Casos/A Noite de Yule/Itens e Recompensas de Yule.md"
+    },
+    {
+      "id": "item-ferramentas-de-forja-de-monet",
+      "tipo": "item",
+      "titulo": "Ferramentas de Forja de Monet",
+      "subtitulo": "Equipamento · A Noite de Yule",
+      "elemento": "mundano",
+      "icone": "hammer",
+      "custo": "Obra da Base ou Escambo",
+      "efeito": "Tenazes, martelos e limas resgatados na borda de Monet. Adiantam a futura **Forja** do Castelo de Valgris ou rendem boa prata em **escambo**.",
+      "flavor": "Ferro pesado marcado de fuligem antiga, ainda firme no cabo.",
+      "tamanho": "poker",
+      "visibility": "dm_only",
+      "origem": "02 - Casos/A Noite de Yule/Itens e Recompensas de Yule.md",
+      "sourceFile": "02 - Casos/A Noite de Yule/Itens e Recompensas de Yule.md"
+    }
+  ],
+  "castle": {
+    "name": "Castelo de Valgris",
+    "silver": 10,
+    "attention": 0,
+    "supplyDie": "d6",
+    "membraneState": "estavel",
+    "nodes": [
+      {
+        "id": "castelo-coracao",
+        "title": "Castelo de Valgris",
+        "subtitle": "Sede do Grupo · Chaves de Ferro",
+        "branch": "nucleo",
+        "icon": "castle",
+        "status": "active",
+        "parentIds": [],
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "costSilver": 0,
+        "costText": "Conquistado (Sessão 2)",
+        "description": "Ruína empoleirada nos Vosges do Norte, entregue ao grupo por Mestre Henri após a libertação de Arnaud e Marguerite.",
+        "benefit": "Abrigo seguro entre jornadas. Membrana Estável fora da Torre Pequena; ponto de partida para reconstrução e Tempo no Castelo.",
+        "prepAdvantage": "Base ativa: cada PJ escolhe 1 Vantagem de Preparação de uma ala ativa.",
+        "resident": "Grupo (Céline, Jacques, Louis, Pierre)"
+      },
+      {
+        "id": "ala-biblioteca-infinita",
+        "title": "A Biblioteca Infinita",
+        "subtitle": "Torre Pequena · Manifestação de Conhecimento",
+        "branch": "arcano",
+        "icon": "book",
+        "status": "active",
+        "parentIds": [
+          "castelo-coracao"
+        ],
+        "position": {
+          "x": -160,
+          "y": -130
+        },
+        "costSilver": 0,
+        "costText": "Descoberta · Ativa (Sessão 2)",
+        "description": "Corredores de estantes de carvalho muito maiores por dentro do que a torre permite por fora. Um volume aberto no atril se escreve sozinho em tinta dourada.",
+        "benefit": "Consulta de **Tarot (22 Arcanos Maiores · Push Your Luck)** limitada pelo passo de **Bruxaria** (`d4: 1 · d6: 2 · d8: 3 · d10: 4 · d12: 5`). Guarda verdades sobre o Castelo, o Outro Lado e os Vosges.",
+        "prepAdvantage": "Consulta rápida antes da jornada: revela 1 pista, atalho ou perigo no mapa (sujeita à Escalada de Preço nas cartas de Perda).",
+        "element": "conhecimento",
+        "secretNotes": "Aberta brevemente por Louis e Jacques na Sessão 2. Guarda os mistérios da criação do Castelo e pistas para o segredo de Céline e Espectro."
+      },
+      {
+        "id": "ala-cozinha-e-despensa",
+        "title": "Cozinha e Despensa",
+        "subtitle": "Ala Restaurada (Pierre)",
+        "branch": "sustento",
+        "icon": "flame",
+        "status": "active",
+        "parentIds": [
+          "castelo-coracao"
+        ],
+        "position": {
+          "x": -200,
+          "y": 20
+        },
+        "costSilver": 4,
+        "costText": "`4–6 pratas` *ou* limpar e equipar a ala com utensílios/provisões",
+        "description": "Lareira acesa, despensa limpa e caldeirões prontos no coração das ruínas.",
+        "benefit": "Garante comida quente e abrigo seco; o grupo parte com **Dado de Suprimento `d6`** mesmo a pé",
+        "prepAdvantage": "**Refeição reforçada:** `+d4` em 1 teste de `Vigor` ou `Sobrevivência` na viagem *(ou recupera `+1d4 PV` extra no 1º acampamento)*",
+        "resident": "Arrumada por Pierre (Sessão 2)"
+      },
+      {
+        "id": "ala-horta-e-galinheiro",
+        "title": "Horta e Galinheiro",
+        "subtitle": "Instalação de Valgris",
+        "branch": "sustento",
+        "icon": "wheat",
+        "status": "available",
+        "parentIds": [
+          "ala-cozinha-e-despensa"
+        ],
+        "position": {
+          "x": -390,
+          "y": -35
+        },
+        "costSilver": 5,
+        "costText": "`5 pratas` *ou* sementes/mudas e ajuda de camponeses locais",
+        "description": "Canteiros cercados e aves domésticas para sustentar moradores sem gastar prata.",
+        "benefit": "Sustento constante para moradores (sem gasto de prata para manter a casa); fornece ervas comuns",
+        "prepAdvantage": "**Provisões frescas:** `1x` na viagem, ignora uma queda de passo do Dado de Suprimento"
+      },
+      {
+        "id": "ala-estabulo-nv-1",
+        "title": "Estábulo (Nv. 1)",
+        "subtitle": "Instalação de Valgris",
+        "branch": "guerra",
+        "icon": "paw",
+        "status": "available",
+        "level": 1,
+        "parentIds": [
+          "castelo-coracao"
+        ],
+        "position": {
+          "x": 200,
+          "y": 20
+        },
+        "costSilver": 12,
+        "costText": "`12 pratas` *ou* consertar o telhado + conseguir montarias comuns",
+        "description": "Telhado firme e baias secas para montarias comuns que encurtam qualquer jornada.",
+        "benefit": "Montarias comuns: reduz **–1 ponto** no tempo de viagem *(mín. 1)* e sobe o Dado de Suprimento em **+1 passo** (`d6 → d8` com Cozinha ativa)",
+        "prepAdvantage": "**Montaria cuidada:** `+d4` em 1 teste de `Animais`, `Atletismo` ou perseguição montada"
+      },
+      {
+        "id": "ala-estabulo-nv-2",
+        "title": "Estábulo (Nv. 2)",
+        "subtitle": "Instalação de Valgris",
+        "branch": "guerra",
+        "icon": "paw",
+        "status": "locked",
+        "level": 2,
+        "parentIds": [
+          "ala-estabulo-nv-1"
+        ],
+        "position": {
+          "x": 400,
+          "y": -40
+        },
+        "costSilver": 20,
+        "costText": "`20 pratas` *ou* adquirir cavalos de linhagem / contratar cavalariço",
+        "description": "Cavalos velozes de linhagem e cavalariço dedicado para atravessar os vales em metade do tempo.",
+        "benefit": "Cavalos velozes: reduz **–2 pontos** no tempo de viagem *(mín. 1)*",
+        "prepAdvantage": "**Arrancada:** **`+d6`** no 1º Teste de Viagem ou fuga a cavalo da jornada"
+      },
+      {
+        "id": "ala-forja",
+        "title": "Forja",
+        "subtitle": "Instalação de Valgris",
+        "branch": "guerra",
+        "icon": "hammer",
+        "status": "locked",
+        "parentIds": [
+          "ala-estabulo-nv-1"
+        ],
+        "position": {
+          "x": 390,
+          "y": 95
+        },
+        "costSilver": 15,
+        "costText": "`15 pratas` *ou* trazer bigorna/fole + convidar um ferreiro (ex.: Raoul da Tabela de Encontros)",
+        "description": "Bigorna, fole e fornalha capazes de reparar armaduras e forjar aço nos Vosges.",
+        "benefit": "Recupera **Pontos de Armadura (PA)** no descanso do Castelo; permite `Ofício (Metalurgia)` no Tempo no Castelo",
+        "prepAdvantage": "**Aço afiado / reforçado:** `+1` de dano no 1º combate da jornada **ou** `+1 PA` temporário até o 1º uso",
+        "secretNotes": "Ferramentas de Forja de Monet ou limpar a Mina Velha de Ferro (-1, -3) oferecem grande desconto."
+      },
+      {
+        "id": "ala-enfermaria-boticario",
+        "title": "Enfermaria / Boticário",
+        "subtitle": "Instalação de Valgris",
+        "branch": "sustento",
+        "icon": "bandage",
+        "status": "locked",
+        "parentIds": [
+          "ala-cozinha-e-despensa"
+        ],
+        "position": {
+          "x": -380,
+          "y": 120
+        },
+        "costSilver": 10,
+        "costText": "`10 pratas` *ou* trazer ervas, frascos e ajuda de uma erveira/abadia",
+        "description": "Bancada de unguentos, bandagens limpas e leitos secos para tratar lesões e febres.",
+        "benefit": "`+1 passo` em `Medicina` para tratar lesões e doenças no abrigo; acelera recuperação de sequelas",
+        "prepAdvantage": "**1 bálsamo cicatrizante (`2d4 PV`):** uso único, 1 ação na jornada",
+        "secretNotes": "Pode ser adiantada com as Ervas Medicinais do Priorado de Saint-Laurent (Sessão 3)."
+      },
+      {
+        "id": "ala-capela",
+        "title": "Capela",
+        "subtitle": "Instalação de Valgris",
+        "branch": "arcano",
+        "icon": "sun",
+        "status": "available",
+        "parentIds": [
+          "castelo-coracao"
+        ],
+        "position": {
+          "x": 160,
+          "y": -130
+        },
+        "costSilver": 8,
+        "costText": "`8 pratas` *ou* restaurar o altar e obter bênção de um padre/abadessa (ex.: Odile)",
+        "description": "Altar limpo onde Arnaud e Marguerite foram libertos — refúgio de paz para a mente cansada.",
+        "benefit": "Descanso no Castelo passa a recuperar **PD total** *(em vez de metade)*; `+1 passo` para **Tratar trauma**",
+        "prepAdvantage": "**Prece antes da estrada:** `+d4` em 1 teste de `Disciplina` contra Presença Perturbadora ou Dado de Pavor",
+        "element": "medo"
+      },
+      {
+        "id": "ala-salao-comunal-e-alojamentos",
+        "title": "Salão Comunal e Alojamentos",
+        "subtitle": "Instalação de Valgris",
+        "branch": "abrigo",
+        "icon": "crown",
+        "status": "available",
+        "parentIds": [
+          "castelo-coracao"
+        ],
+        "position": {
+          "x": 0,
+          "y": 165
+        },
+        "costSilver": 10,
+        "costText": "`10 pratas` *ou* consertar telhado/lareira + mobília local",
+        "description": "Grande mesa restaurada, lareira comunal e quartos secos para abrigar até 6 moradores.",
+        "benefit": "Permite abrigar até 6 moradores/convidados com conforto; `+1 passo` ao **Fortalecer relação**",
+        "prepAdvantage": "**Moral do grupo:** `+d4` em 1 teste de `Ajuda` ou `Persuasão` durante a jornada",
+        "secretNotes": "Enfeites de solstício e o Ramo de Visco de Yule reduzem o custo em –4 pratas."
+      },
+      {
+        "id": "ala-oficina-estudio",
+        "title": "Oficina / Estúdio",
+        "subtitle": "Instalação de Valgris",
+        "branch": "arcano",
+        "icon": "compass",
+        "status": "available",
+        "parentIds": [
+          "ala-biblioteca-infinita"
+        ],
+        "position": {
+          "x": -340,
+          "y": -185
+        },
+        "costSilver": 10,
+        "costText": "`10 pratas` *ou* ferramentas de carpintaria, pergaminho e tinta de qualidade",
+        "description": "Bancada de carpintaria, alquimia, pergaminho e tinta para manter ferramentas e copiar rituais.",
+        "benefit": "Bancada para `Ofício (Carpintaria/Alquimia)`, copiar rituais e manter itens paranormais",
+        "prepAdvantage": "**Utensílio revisado:** `+d4` em 1 teste de `Inspecionar`, `Crime`, `Ofício` ou `Bruxaria | Ocultismo`",
+        "element": "conhecimento"
+      },
+      {
+        "id": "ala-muralha-e-portao",
+        "title": "Muralha e Portão",
+        "subtitle": "Instalação de Valgris",
+        "branch": "guerra",
+        "icon": "shield",
+        "status": "locked",
+        "parentIds": [
+          "ala-capela",
+          "ala-estabulo-nv-1"
+        ],
+        "position": {
+          "x": 320,
+          "y": -195
+        },
+        "costSilver": 20,
+        "costText": "`20 pratas` *ou* pedreiros e madeira pesada do vale",
+        "description": "Ameias reparadas e portão de ferro reforçado contra salteadores, feras e olhos hostis.",
+        "benefit": "Protege o Castelo contra invasões e salteadores; concede cobertura e vantagem tática em defesas da base; reduz risco de complicações hostis",
+        "prepAdvantage": "**Vigia preparada:** o grupo não pode ser surpreendido no 1º encontro da jornada e ganha **`+d6`** no 1º teste de `Percepção` ou `Luta` defendendo posição"
+      }
+    ],
+    "residents": [
+      {
+        "id": "contact-gautier-o-carvoeiro",
+        "name": "Gautier, o Carvoeiro",
+        "role": "Contato local",
+        "status": "contato",
+        "notes": "Encontrado nos bosques abaixo do castelo; fizeram escambo e ouviram o boato de Valgris"
+      },
+      {
+        "id": "contact-vidente-odile",
+        "name": "Vidente Odile",
+        "role": "Aliada / guia",
+        "status": "contato",
+        "notes": "Escolheu o grupo na praça"
+      }
+    ],
+    "tarotArcana": [
+      {
+        "id": "arcano-o-louco",
+        "numero": 0,
+        "nome": "O Louco",
+        "grupo": "ambigua",
+        "foco": "Pista verdadeira misturada a um passo no escuro: mostra o destino, mas omite o risco do caminho."
+      },
+      {
+        "id": "arcano-o-mago",
+        "numero": 1,
+        "nome": "O Mago",
+        "grupo": "luz",
+        "foco": "Resposta prática e direta: ferramenta, método ou fraqueza utilizável agora."
+      },
+      {
+        "id": "arcano-a-sacerdotisa",
+        "numero": 2,
+        "nome": "A Sacerdotisa",
+        "grupo": "luz",
+        "foco": "Segredo oculto revelado com clareza; mostra o que estava escondido atrás das aparências."
+      },
+      {
+        "id": "arcano-a-imperatriz",
+        "numero": 3,
+        "nome": "A Imperatriz",
+        "grupo": "ambigua",
+        "foco": "Resposta farta em detalhes, mas coberta de símbolos; exige tempo extra ou olhar atento para filtrar."
+      },
+      {
+        "id": "arcano-o-imperador",
+        "numero": 4,
+        "nome": "O Imperador",
+        "grupo": "ambigua",
+        "foco": "Fato exato ou mapa nítido, sob condição: exige ordem, regra da Torre ou deixar um pequeno tributo."
+      },
+      {
+        "id": "arcano-o-hierofante",
+        "numero": 5,
+        "nome": "O Hierofante",
+        "grupo": "ambigua",
+        "foco": "Resposta em rito, doutrina ou língua antiga; precisa ser confirmada em campo ou com um sábio/padre."
+      },
+      {
+        "id": "arcano-os-enamorados",
+        "numero": 6,
+        "nome": "Os Enamorados",
+        "grupo": "ambigua",
+        "foco": "Duas rotas ou respostas possíveis — aprofundar uma fecha a outra (ou expõe um vínculo pessoal)."
+      },
+      {
+        "id": "arcano-o-carro",
+        "numero": 7,
+        "nome": "O Carro",
+        "grupo": "ambigua",
+        "foco": "Aponta direção e urgência: o caminho existe, mas o tempo já começou a correr contra o grupo."
+      },
+      {
+        "id": "arcano-a-forca",
+        "numero": 8,
+        "nome": "A Força",
+        "grupo": "ambigua",
+        "foco": "Volume resistente ou acorrentado: entrega metade agora e o resto só enfrentando o perigo em campo."
+      },
+      {
+        "id": "arcano-o-eremita",
+        "numero": 9,
+        "nome": "O Eremita",
+        "grupo": "luz",
+        "foco": "Pista precisa de quem já passou por ali (diário, atalho, nome antigo ou mapa)."
+      },
+      {
+        "id": "arcano-a-roda-da-fortuna",
+        "numero": 10,
+        "nome": "A Roda da Fortuna",
+        "grupo": "ambigua",
+        "foco": "Verdade instável — vale hoje, mas a situação muda rápido (ou o relógio corre diferente lá fora)."
+      },
+      {
+        "id": "arcano-a-justica",
+        "numero": 11,
+        "nome": "A Justiça",
+        "grupo": "ambigua",
+        "foco": "Troca exata: a Biblioteca entrega uma verdade precisa se o leitor pagar com uma verdade própria no livro."
+      },
+      {
+        "id": "arcano-o-enforcado",
+        "numero": 12,
+        "nome": "O Enforcado",
+        "grupo": "perda",
+        "foco": "Verdade invertida ou incômoda; o tempo parece suspenso enquanto a Torre leva um pedaço de memória."
+      },
+      {
+        "id": "arcano-a-morte",
+        "numero": 13,
+        "nome": "A Morte",
+        "grupo": "perda",
+        "foco": "Revela o rastro de uma perda ou fim inevitável; resposta fria que arranca calma e calor do leitor."
+      },
+      {
+        "id": "arcano-a-temperanca",
+        "numero": 14,
+        "nome": "A Temperança",
+        "grupo": "luz",
+        "foco": "Conecta duas pistas soltas; aponta como conter ou equilibrar o problema sem força bruta."
+      },
+      {
+        "id": "arcano-o-diabo",
+        "numero": 15,
+        "nome": "O Diabo",
+        "grupo": "perda",
+        "foco": "Resposta profunda e tentadora: mostra um atalho perigoso ou segredo proibido junto com o custo."
+      },
+      {
+        "id": "arcano-a-torre",
+        "numero": 16,
+        "nome": "A Torre",
+        "grupo": "perda",
+        "foco": "Revelação brusca que desmonta uma certeza do caso ou do personagem; o corredor parece se fechar atrás dele."
+      },
+      {
+        "id": "arcano-a-estrela",
+        "numero": 17,
+        "nome": "A Estrela",
+        "grupo": "luz",
+        "foco": "Achado raro ou sinal favorável: recurso valioso, abrigo seguro ou esperança real."
+      },
+      {
+        "id": "arcano-a-lua",
+        "numero": 18,
+        "nome": "A Lua",
+        "grupo": "perda",
+        "foco": "Verdade real envolta em medo ou distorção; imagens inquietantes que continuam ecoando ao sair."
+      },
+      {
+        "id": "arcano-o-sol",
+        "numero": 19,
+        "nome": "O Sol",
+        "grupo": "luz",
+        "foco": "Verdade inteira às claras; desfaz mentiras, enganos ou meias-verdades sobre o assunto."
+      },
+      {
+        "id": "arcano-o-julgamento",
+        "numero": 20,
+        "nome": "O Julgamento",
+        "grupo": "perda",
+        "foco": "Responde à busca expondo junto uma verdade implacável sobre o passado de quem perguntou."
+      },
+      {
+        "id": "arcano-o-mundo",
+        "numero": 21,
+        "nome": "O Mundo",
+        "grupo": "luz",
+        "foco": "Visão completa do quadro (origem, mapa inteiro ou ciclo completo do mistério)."
+      }
+    ],
+    "tarotLog": [],
+    "clocks": []
+  },
+  "threats": [
+    {
+      "id": "threat-crianca-da-cancao",
+      "name": "Criança da Canção",
+      "element": "morte",
+      "role": "lacaio",
+      "level": 1,
+      "pv": 8,
+      "rd": "—",
+      "presence": "—",
+      "attributes": {
+        "fisico": "d6",
+        "mente": "d4",
+        "emocao": "d4"
+      },
+      "skillsText": "Acrobacia d6, Furtividade d8, Luta d6",
+      "description": "UMA CRIANÇA DESCALÇA, DE PELE CINZENTA COMO CINZA DE LAREIRA, COBERTA DE ESPIRAIS FINAS. OS OLHOS SÃO VELHOS DEMAIS PARA O ROSTO: FUNDOS, CANSADOS, COM RUGAS AO REDOR. ESCORRE LODO PRETO DOS CANTOS DA BOCA, E ELA CANTAROLA A CANTIGA DE NINAR SEM PARAR, NUM SUSSURRO. ONDE ELA PISA, A PALHA E O MUSGO MURCHAM.",
+      "attacks": [
+        {
+          "name": "Ataque corpo a corpo",
+          "desc": "Toque que Envelhece (teste d6 + d6, dano RA +1 de absorção)."
+        },
+        {
+          "name": "Ataque corpo a corpo",
+          "desc": "Abraço Frio (teste d6 + d6, veja abaixo)."
+        }
+      ],
+      "abilities": [
+        {
+          "name": "Abraço Frio",
+          "desc": "A criança agarra a vítima com força impossível. Enquanto estiver abraçada, a vítima só pode tentar escapar e perde d4 PV de absorção no fim de cada rodada."
+        },
+        {
+          "name": "Cantiga",
+          "desc": "Na primeira vez que as crianças despertam, todos os personagens sofrem d6 de dano emocional e fazem Disciplina (DT 10). Quem falhar recebe um dado de pavor."
+        },
+        {
+          "name": "Ainda é uma criança",
+          "desc": "Veja *Ferir as crianças* abaixo."
+        }
+      ],
+      "strategy": [
+        {
+          "name": "Tática",
+          "desc": "Corre na direção de quem estiver mais perto do órgão e o abraça (Abraço Frio). Se já houver alguém abraçado, ataca com o Toque que Envelhece."
+        }
+      ],
+      "anchors": [],
+      "caseName": "A Canção da Montanha",
+      "status": "rascunho",
+      "sourceFile": "02 - Casos/A Canção da Montanha/Criaturas/Criança da Canção.md",
+      "dmNotes": "Escala:\n- São sempre 6 (uma por criança desaparecida). As ondas da Cena 3 usam as crianças que estão de pé, completadas por enxames de ratos."
+    },
+    {
+      "id": "threat-enxame-de-ratos-cinzentos",
+      "name": "Enxame de Ratos Cinzentos",
+      "element": "morte",
+      "role": "lacaio",
+      "level": 1,
+      "pv": 10,
+      "rd": "—",
+      "presence": "—",
+      "attributes": {
+        "fisico": "d6",
+        "mente": "d4",
+        "emocao": "d4"
+      },
+      "skillsText": "Furtividade d8, Luta d6, Percepção d8",
+      "description": "UMA MASSA DE RATOS QUE SE MOVE COMO UM SÓ CORPO. ESTÃO MORTOS HÁ SEMANAS: O PELO CAIU EM TUFOS, AS COSTELAS APARECEM, E ESCORRE ÁGUA SUJA DE SEUS FOCINHOS. OS OLHOS SÃO BRANCOS E TODOS VIRAM PARA O MESMO LADO AO MESMO TEMPO, COMO SE OUVISSEM ALGO QUE VOCÊS NÃO OUVEM.",
+      "attacks": [
+        {
+          "name": "Ataque corpo a corpo",
+          "desc": "Mordidas (teste d6 + d6, dano RA +1)."
+        }
+      ],
+      "abilities": [
+        {
+          "name": "Enxame",
+          "desc": "Ataques corpo a corpo comuns contra o enxame sofrem uma redução de passo (é difícil acertar ratos individuais). Fogo e ataques em área ignoram essa redução."
+        },
+        {
+          "name": "Seguem a melodia",
+          "desc": "Se alguém tocar o Órgão de Pedra com a canção certa, todos os enxames na cena desabam, mortos de vez."
+        }
+      ],
+      "strategy": [
+        {
+          "name": "Tática",
+          "desc": "Avança sobre o alvo mais próximo e morde. Um enxame conta como uma única criatura."
+        }
+      ],
+      "anchors": [],
+      "caseName": "A Canção da Montanha",
+      "status": "rascunho",
+      "sourceFile": "02 - Casos/A Canção da Montanha/Criaturas/Enxame de Ratos Cinzentos.md",
+      "dmNotes": "Escala:\n- Cena 3: a partir da segunda onda, 1 enxame para cada criança que estiver faltando para completar 1 inimigo por personagem."
+    },
+    {
+      "id": "threat-o-flautista",
+      "name": "O Flautista",
+      "element": "morte",
+      "role": "chefe",
+      "level": 3,
+      "pv": 40,
+      "rd": "imune a dano enquanto tiver a flauta; sem ela, RD 5.",
+      "presence": "Quando surge, todos os que o veem sofrem 2d6 de dano emocional. Disciplina (DT 10) reduz à metade.",
+      "attributes": {
+        "fisico": "d8",
+        "mente": "d8",
+        "emocao": "d10"
+      },
+      "skillsText": "Acrobacia d8, Aptidão (artes) d12, Percepção d10",
+      "description": "UM HOMEM ALTO E MAGRO DEMAIS, VESTIDO COM OS TRAPOS COLORIDOS DE UM MENESTREL, AGORA DESBOTADOS PARA O CINZA. A PELE É DA COR DE CINZA FRIA E ESTÁ COBERTA DE ESPIRAIS. O ROSTO NUNCA PARA: ENVELHECE E REJUVENESCE A CADA RESPIRAÇÃO, COMO SE O TEMPO NÃO SOUBESSE O QUE FAZER COM ELE. O BRAÇO DIREITO TERMINA NUM COTO QUEBRADO, E NA MÃO ESQUERDA ELE SEGURA UMA FLAUTA FEITA DE OSSO HUMANO. DOS BURACOS DA FLAUTA, E DE SEUS OLHOS, ESCORRE LODO PRETO.",
+      "attacks": [
+        {
+          "name": "Ataque corpo a corpo",
+          "desc": "Coto de osso (teste d8 + d8, dano RA +3 de absorção). Só usa sem a flauta."
+        }
+      ],
+      "abilities": [
+        {
+          "name": "Presença Aterradora",
+          "desc": "Quando surge, todos os que o veem sofrem 2d6 de dano emocional. Disciplina (DT 10) reduz à metade."
+        },
+        {
+          "name": "Melodia que Desperta",
+          "desc": "(fase geral). Todas as Crianças da Canção derrubadas com dano não letal se erguem com metade dos PV. Só funciona enquanto ele tiver a flauta."
+        },
+        {
+          "name": "Melodia que Envelhece",
+          "desc": "(fase geral). Um alvo faz Disciplina oposta à Aptidão (artes) do Flautista. Se perder, sofre d6 de dano de absorção e uma redução de passo em todos os testes até o fim da próxima rodada (os músculos endurecem, as articulações rangem)."
+        },
+        {
+          "name": "Não Cantem",
+          "desc": "Qualquer personagem que cante, cantarole ou assobie a melodia (inclusive para tocar o órgão de boca) sofre 2d6 de dano de absorção. Tocar no órgão é seguro."
+        }
+      ],
+      "strategy": [
+        {
+          "name": "Rodada 1",
+          "desc": "Presença Aterradora (ao surgir)"
+        },
+        {
+          "name": "Rodada 2",
+          "desc": "Melodia que Desperta: as crianças da primeira onda se erguem"
+        },
+        {
+          "name": "Rodada 3",
+          "desc": "Melodia que Envelhece contra quem estiver no órgão"
+        },
+        {
+          "name": "Rodada 4",
+          "desc": "Melodia que Desperta (reergue crianças derrubadas)"
+        },
+        {
+          "name": "Rodada 5",
+          "desc": "Repete a partir da rodada 3"
+        }
+      ],
+      "legend": "\"o homem dos ratos que levou as crianças porque a cidade não pagou\", contada pelas mães de Wissembach numa cantiga de ninar.",
+      "anchors": [
+        {
+          "name": "A flauta de osso (o antebraço dele)",
+          "desc": "Na mão esquerda · Fenda da Ravina (o osso faltando) · Tocar a canção certa no Órgão de Pedra: a melodia arranca a flauta e ela se parte · Perde a imunidade (RD 5), não pode mais despertar as crianças, as ondas param, as crianças voltam a ser crianças"
+        }
+      ],
+      "caseName": "A Canção da Montanha",
+      "status": "rascunho",
+      "sourceFile": "02 - Casos/A Canção da Montanha/Criaturas/O Flautista.md",
+      "dmNotes": "Escala:\n- Grupo de 3 personagens: use como está. - Grupo ferido demais na Cena 3: troque o dano da perseguição por d4.\n\nNotas:\n- Inspiração folclórica: o Flautista de Hamelin (1284), transposto para a Alsácia e para o elemento Morte. - Se os jogadores atacarem o Flautista antes de quebrar a flauta, descreva os golpes atravessando um corpo que envelhece até virar pó e se refaz no instante seguinte."
+    },
+    {
+      "id": "threat-bandido-da-mina",
+      "name": "Bandido da Mina",
+      "element": "mundano",
+      "role": "lacaio",
+      "level": 1,
+      "pv": 12,
+      "rd": "1 PA de couro gasto (ignorado em críticos)",
+      "presence": "—",
+      "attributes": {
+        "fisico": "d6",
+        "mente": "d6",
+        "emocao": "d4"
+      },
+      "skillsText": "Atletismo d6, Furtividade d6, Luta d6, Percepção d6, Pontaria d6",
+      "immunities": "—",
+      "oppression": "Nenhuma (humano mundano)",
+      "description": "HOMENS DE CAPAS REMENDADAS, BARBAS SUJAS DE FERRUGEM E ROSTOS ENDURECIDOS PELO FRIO DA SERRA. VESTEM GIBÕES DE COURO GASTO SOBRE LÃ GROSSA E EMPUNHAM MACHADOS CURTOS DE MINA, FACAS PESADAS OU BESTAS VELHAS ROUBADAS DE ESTRADA. UM DELES CARREGA UMA CORNETA DE CHIFRE NO CINTO PARA CHAMAR OS COMPANHEIROS DAS GALERIAS.",
+      "attacks": [
+        {
+          "name": "Machado Curto ou Espada Velha — Corpo a corpo",
+          "desc": "Teste d6 + d6 · Dano físico RA + 1."
+        },
+        {
+          "name": "Besta Leve ou Arco Curto — À distância",
+          "desc": "Teste d6 + d6 · Dano físico RA + 1 (alcance curto/médio; precisa de 1 ação na fase geral para recarregar a besta)."
+        }
+      ],
+      "abilities": [
+        {
+          "name": "Cobertura nas Rochas",
+          "desc": "Enquanto estiver atrás de barricadas de madeira ou rochedos na entrada da mina, ataques à distância contra ele sofrem –1 passo."
+        },
+        {
+          "name": "Corneta de Alarme — Fase geral",
+          "desc": "Se perceber invasores, o vigia gasta 1 ação para soprar o chifre: 2 a 3 bandidos extras saem da boca da mina em 1 rodada."
+        },
+        {
+          "name": "Instinto de Sobrevivência",
+          "desc": "Não são fanáticos — se dois companheiros caírem ou se perderem a vantagem do terreno, tentam recuar para os túneis ou negociar passagem por prata."
+        }
+      ],
+      "strategy": [
+        {
+          "name": "Tática",
+          "desc": "Dois vigias ficam no rochedo acima da entrada com bestas enquanto outros 2 a 3 ocupam o acampamento junto à boca da mina. Telegrafe sempre a fumaça, as pegadas e a silhueta armada antes de entrarem em alcance."
+        }
+      ],
+      "legend": "Salteadores fugidos das estradas de Estrasburgo e Haguenau que ocuparam a Mina Velha de Ferro para invernar e fundir ferro roubado.",
+      "anchors": [
+        {
+          "name": "Gancho de Campanha",
+          "desc": "Limpar a Mina Velha de Ferro (-1, -3) não é obrigatório no Solstício — serve como objetivo futuro para abastecer a Forja do Castelo de Valgris."
+        }
+      ],
+      "caseName": "A Noite de Yule",
+      "status": "em preparação",
+      "sourceFile": "02 - Casos/A Noite de Yule/Criaturas/Bandido da Mina.md",
+      "dmNotes": "Escala:\n- **Entrada da Mina Velha de Ferro `(-1, -3)` (risco alto na sessão 3):** **2 vigias** do lado de fora + **3 bandidos** dentro do acampamento/galeria (**5 ao todo**). Se o grupo for em dupla ou atacar de frente sem preparo, o risco é alto — telegrafe claramente a superioridade numérica para incentivar reconhecimento furtivo, retirada estratégica ou negociação. - **Patrulha reduzida (se encontrarem 1 ou 2 na estrada):** use apenas **2 Bandidos da Mina** sem reforço de corneta. - **Para um caso futuro focado na Mina:** acrescente um **Capitão Bandido** (Nível 2, `20 PV`, `2 PA`, espada `d8 + d8`, `RA + 2`).\n\nNotas:\n- **Uso na sessão 3 (A Noite de Yule):** serve principalmente para mostrar que o mapa 3D tem perigos reais e objetivos maiores do que o solstício. Se o grupo apenas mapear a Mina furtivamente (usando Jacques com `Furtividade d8` ou Céline à distância) e voltar para o castelo, já ganha informação valiosa e o ponto revelado no Hexcrawl 3D. - **Conexão com a Base:** retomar a Mina em um caso futuro fornece minério e ferramentas para construir a **Forja** no Castelo de Valgris com grande desconto em moedas de prata."
+    },
+    {
+      "id": "threat-javali-de-yule",
+      "name": "Javali de Yule",
+      "element": "mundano",
+      "role": "chefe",
+      "level": 2,
+      "pv": 22,
+      "rd": "1 pelo couro grosso de inverno",
+      "presence": "—",
+      "attributes": {
+        "fisico": "d8",
+        "mente": "d4",
+        "emocao": "d6"
+      },
+      "skillsText": "Atletismo d8, Luta d8, Percepção d6, Vigor d8",
+      "immunities": "—",
+      "oppression": "Nenhuma (fera mundana)",
+      "description": "UM JAVALI ENORME DE INVERNO, QUASE DA ALTURA DE UM PEITO HUMANO, COM CERDAS NEGRAS COBERTAS DE GEADA E LAMA CONGELADA NOS FLANCOS. DUAS PRESAS CURVAS E AMARELADAS DESPONTAM DO FOCINHO FUMEGANTE ENQUANTO ELE CAVA A NEVE ATRÁS DE RAÍZES E BOLOTAS, SOLTANDO BUFOS GROSSOS QUE VIRAM NUVENS BRANCAS NO AR PARADO.",
+      "attacks": [
+        {
+          "name": "Investida com Presas — Corpo a corpo",
+          "desc": "Teste d8 + d8 · Dano físico RA + 2. Se acertar depois de avançar em linha reta, o alvo testa Atletismo ou Acrobacia DT 7 ou cai derrubado na neve."
+        },
+        {
+          "name": "Cabeçada Lateral — Corpo a corpo",
+          "desc": "Teste d8 + d6 · Dano físico RA + 1. Empurra o alvo 1 passo para trás entre os troncos ou na neve fofa."
+        }
+      ],
+      "abilities": [
+        {
+          "name": "Couro de Inverno",
+          "desc": "A gordura e as cerdas espessas garantem RD 1 contra ataques físicos comuns. Acertos críticos ignoram a RD."
+        },
+        {
+          "name": "Fúria Encurralada",
+          "desc": "Ao cair para metade dos PV (11 PV ou menos), ganha +1 passo na próxima Investida com Presas e tenta romper o cerco."
+        },
+        {
+          "name": "Instinto Animal",
+          "desc": "Não luta até a morte sem motivo: pode ser acalmado, distraído com comida ou afugentado com Animais DT 10 (Céline brilha aqui com d10), sem precisar matá-lo."
+        }
+      ],
+      "strategy": [
+        {
+          "name": "Rodada 1",
+          "desc": "Bufa, raspa o casco na neve telegrafando a investida (Doutrina ICI) e avança contra quem estiver mais à frente ou bloqueando sua rota de fuga."
+        },
+        {
+          "name": "Rodada 2+",
+          "desc": "Alterna investidas e cabeçadas. Se for atingido à distância por flechas (Arco da Céline) ou cercado com Espectro, tenta derrubar um alvo para fugir ou revidar."
+        }
+      ],
+      "legend": "Nos Vosges, caçar ou honrar o grande javali do solstício anuncia fartura para a casa durante o inverno — e sua cabeça assada com maçãs e ervas é prato tradicional de Yule.",
+      "anchors": [
+        {
+          "name": "Sem Enigma de Medo",
+          "desc": "Fera completamente mundana, desenhada como combate curto e seguro para estrear Arco, Espectro, Prontidão e as 3 fases da rodada com a Cris."
+        }
+      ],
+      "caseName": "A Noite de Yule",
+      "status": "em preparação",
+      "sourceFile": "02 - Casos/A Noite de Yule/Criaturas/Javali de Yule.md",
+      "dmNotes": "Escala:\n- **Grupo de 4 personagens de Nível 3 (padrão da sessão):** **1 Javali de Yule** (`22 PV`, `RD 1`). Combate curto e vibrante de 2 a 3 rodadas na **Trilha da Caçada** `(-1, 2)`. - **Se apenas 2 personagens forem caçar em dupla:** reduza os PV para **16 PV** e remova a `RD 1`. - **Opção não-letal:** se Céline usar `Animais d10` para acalmá-lo ou guiá-lo para longe, o javali recua deixando um trilho claro até uma toca abandonada com peles secas, bolotas e trufas de inverno (e um momento marcante para a personagem!).\n\nNotas:\n- **Inspiração:** o javali de Yule (*Sonargöltr* / tradições de caça de inverno medievais) — símbolo pagão de fartura, coragem e banquete do solstício, 100% mundano. - **Recompensa prática:** carne farta para o banquete de Yule (sobe o **Dado de Suprimento** para `d6` ou rende comida festiva na cozinha da Pierre) + pele espessa de inverno (usável em escambo ou para adiantar o conforto do **Salão Comunal** do Castelo de Valgris)."
+    },
+    {
+      "id": "threat-zumbi-de-sangue",
+      "name": "Zumbi de Sangue",
+      "element": "sangue",
+      "role": "lacaio",
+      "level": 2,
+      "pv": 15,
+      "rd": "2 contra dano mundano (ignorada por Morte)",
+      "presence": "2d4 PD (Disciplina DT 7 reduz à metade)",
+      "attributes": {
+        "fisico": "d8",
+        "mente": "d4",
+        "emocao": "d6"
+      },
+      "skillsText": "Atletismo d8, Luta d8, Percepção d6, Vigor d8",
+      "immunities": "Cego (não usa visão) e dor física comum",
+      "oppression": "Oprimida por Morte (+1 passo e ignora RD paranormal)",
+      "description": "UM CORPO HUMANO ESFOLADO E RETORCIDO QUE AVANÇA AOS TRANCOS SOBRE A NEVE, EXALANDO VAPOR QUENTE DE CARNE VIVA. NÃO TEM PELE NEM OLHOS — APENAS MÚSCULOS VERMELHOS E ÚMIDOS EXPOSTOS AO FRIO, MANDÍBULA DESLOCADA NUMA BOCA LARGA DEMAIS E MÃOS ALONGADAS EM GARRAS ÓSSEAS MANCHADAS DE SANGUE ESCURO. ELE NÃO ENXERGA, MAS VIRA A CABEÇA DE SÚBITO PARA QUALQUER RESPIRAÇÃO ACELERADA, CALOR OU FERIDA ABERTA.",
+      "attacks": [
+        {
+          "name": "Garras Dilacerantes — Corpo a corpo",
+          "desc": "Teste d8 + d8 · Dano físico de Sangue RA + 2."
+        },
+        {
+          "name": "Mordida Voraz — Corpo a corpo",
+          "desc": "Teste d8 + d6 · Dano físico de Sangue RA + 1. Se acertar alvo já ferido, ganha +1 passo no teste."
+        }
+      ],
+      "abilities": [
+        {
+          "name": "Faro de Calor e Sangue",
+          "desc": "Ignora escuridão e neblina em alcance curto, mas pode ser enganado por silêncio, frio intenso, vento contra ou cinzas frias (Furtividade DT 7 nas bordas das ruínas)."
+        },
+        {
+          "name": "Frenesi de Carne",
+          "desc": "Na 1ª rodada em que alcança um alvo vivo em corpo a corpo, ou quando sente cheiro de sangue fresco, pode atacar com +d4 no dano."
+        },
+        {
+          "name": "Fraqueza à Cinza e Entropia",
+          "desc": "Oprimido por Morte: efeitos ligados à Morte, cinzas frias de sepultamento ou ritos fúnebres ganham +1 passo contra ele e ignoram sua RD 2."
+        }
+      ],
+      "strategy": [
+        {
+          "name": "Tática",
+          "desc": "Ronda as adegas e muralhas caídas das Ruínas de Monet (1, 3) em pequenos bandos. Reage a barulho alto, fogo vivo e sangue derramado; se um grupo pequeno tentar invadir fundo, os uivos despertam mais Zumbis e o pulso distante da Abominação Principal."
+        }
+      ],
+      "legend": "Há quarenta anos, Monet foi saqueada e incendiada sem enterro nem dobre de finados. O terror das famílias presas sob as vigas afinou a Membrana e alimentou uma fome de Sangue que recusa o descanso.",
+      "anchors": [
+        {
+          "name": "Vínculo com Monet — Caso Futuro",
+          "desc": "Estes Zumbis de Sangue são controlados pela Abominação Principal sob a casa senhorial de Monet (1, 3). Na sessão 3, eles protegem o perímetro — libertar a vila inteira é um caso futuro."
+        }
+      ],
+      "caseName": "A Noite de Yule",
+      "status": "em preparação",
+      "sourceFile": "02 - Casos/A Noite de Yule/Criaturas/Zumbi de Sangue.md",
+      "dmNotes": "Escala:\n- **Forrageio furtivo na borda das Ruínas de Monet `(1, 3)` (sessão 3):** **1 ou 2 Zumbis de Sangue** rondando perto das adegas externas, com outros **3+ visíveis ao fundo** entre as casas queimadas e o pulsar surdo da **Abominação Principal** sob o chão. Telegrafe que enfrentar Monet inteira hoje é suicídio — o objetivo na sessão 3 é apenas espiar, saquear furtivamente uma adega periférica (especiarias antigas, garrafas seladas ou ferramentas) e recuar. - **Se um único Zumbi de Sangue isolado interceptar o grupo:** `15 PV` e `RD 2` formam um susto memorável de 2 rodadas sem matar ninguém, mostrando o perigo real do elemento **Sangue** na região.\n\nNotas:\n- **Inspiração (Ordem Paranormal 1):** o clássico **Zumbi de Sangue** — criatura cega, esfolada e movida por instinto, dor e fome visceral, adaptada para a matemática do Playtest Beta 1.2 (`Criação de Ameaças (Homebrew)`). - **Conexão com o Handout - Diário da Fazenda Queimada:** se o grupo já leu o diário na Fazenda Queimada `(-2, 3)` e usar **cinza fria**, sal de finados ou algum efeito ligado à **Morte**, recompense a engenhosidade aplicando a opressão **Morte → Sangue** (`+1 passo` e ignora `RD 2`)."
+    },
+    {
+      "id": "threat-existidos-de-valgris",
+      "name": "Existidos de Valgris",
+      "element": "conhecimento",
+      "role": "chefe",
+      "level": 2,
+      "pv": 20,
+      "rd": "3 contra dano mundano (ignorada por Sangue)",
+      "presence": "2d6 PD uma única vez pelos dois (Disciplina DT 10 reduz à metade)",
+      "attributes": {
+        "fisico": "d6",
+        "mente": "d8",
+        "emocao": "d8"
+      },
+      "skillsText": "Disciplina d8, Luta d8, Percepção d8",
+      "immunities": "Condições físicas de sangramento e veneno",
+      "oppression": "Oprimida por Sangue (+1 passo e ignora RD paranormal)",
+      "description": "DUAS FIGURAS HUMANAS ESGUIAS E PÁLIDAS DEMAIS, VESTINDO OS RESTOS EMPOEIRADOS DE TRAJES NOBRES, DE PÉ DIANTE DO ALTAR. A PELE INTEIRA — ROSTO, PESCOÇO, BRAÇOS E MÃOS — É COBERTA DE FRASES MIÚDAS, DATAS E SIGILOS DOURADOS GRAVADOS NA PRÓPRIA CARNE. QUANDO PERCEBEM QUE ESTÃO SENDO OBSERVADOS, OS OLHOS ARREGALADOS ACENDEM NUM DOURADO OPACO E AS PALAVRAS EM SEUS CORPOS BRILHAM COMO BRASA CLARA. ELES MURMURAM SÍLABAS QUEBRADAS SEM PARAR, DESESPERADOS PARA SEREM NOTADOS E LEMBRADOS.",
+      "attacks": [
+        {
+          "name": "Arnaud Existido — Golpe Desesperado (Corpo a corpo)",
+          "desc": "Teste d6 + d8 · Dano físico de Conhecimento RA + 2. Avança de forma rígida e implacável contra quem se aproxima do altar ou tenta ignorá-lo."
+        },
+        {
+          "name": "Marguerite Existida — Sussurrar a Verdade Impossível (À distância, alcance curto)",
+          "desc": "Teste d8 + d8 · Dano emocional de Conhecimento 1d6 (Disciplina DT 10 reduz à metade) e o alvo fica Desorientado (–1 passo em Mente) por 1 rodada, ouvindo frases impossíveis ecoarem na cabeça."
+        }
+      ],
+      "abilities": [
+        {
+          "name": "Medo de Não Existir (Enigma de Medo)",
+          "desc": "Enquanto a Página Dourada prender as palavras deles e ninguém reconhecer quem foram, cair a 0 PV apenas derruba o corpo por 1 rodada antes que os sigilos dourados o ergam novamente com 10 PV (beirando um Lembrado). No instante em que cai a 0 PV, o brilho na pele racha por 1 rodada e deixa ler uma frase humana inteira (Intuição ou Persuasão DT 10 para fazê-lo lembrar quem é sem o objeto)."
+        },
+        {
+          "name": "Ser Reconhecido (Fase geral)",
+          "desc": "Quando um personagem apresenta o objeto correto (Sinete para Arnaud; Medalhão para Marguerite) e pronuncia seu nome completo e sua verdade, o pavor de ser esquecido cessa: as palavras na pele se apagam e o Existido para de atacar, ajoelhando em silêncio."
+        }
+      ],
+      "strategy": [
+        {
+          "name": "Rodada 1",
+          "desc": "Presença Perturbadora quando as inscrições acendem. Arnaud avança protegendo o altar; Marguerite murmura da nave, buscando quem mais presta atenção."
+        },
+        {
+          "name": "Rodada 2+",
+          "desc": "Arnaud ataca quem se aproxima do altar; Marguerite usa Sussurrar a Verdade Impossível em quem segurar o Livro de Registros ou uma tocha. Nunca perseguem para fora da capela."
+        }
+      ],
+      "legend": "O castelo na colina onde os pássaros calam e quem dorme lá dentro acorda sem lembrar o próprio nome.",
+      "anchors": [
+        {
+          "name": "Anel de Sinete de Arnaud",
+          "desc": "Salão de Banquetes · Colocar no altar ou mostrar a Arnaud dizendo seu nome e motivo · As palavras em Arnaud apagam e ele para de atacar."
+        },
+        {
+          "name": "Medalhão de Marguerite",
+          "desc": "Aposentos dos Senhores · Colocar no altar ou mostrar a Marguerite dizendo seu nome e motivo · Marguerite cala o murmúrio e ajoelha em paz."
+        },
+        {
+          "name": "Página Dourada",
+          "desc": "Aposento do Mordomo (dentro do Livro de Registros) · Queimar ou rasgar no altar · Rompe o vínculo do Conhecimento e liberta ambos."
+        }
+      ],
+      "caseName": "O Castelo Sem Nome",
+      "status": "concluída",
+      "sourceFile": "02 - Casos/O Castelo Sem Nome/Criaturas/Existidos de Valgris.md",
+      "dmNotes": "Escala:\n- **Grupo de 3 personagens de Nível 3 (sessão 2):** os **2 Existidos** (Arnaud e Marguerite), **Nível 2 com 20 PV cada** e **RD 3** contra dano mundano (ignorada por Sangue). O combate dura de 2 a 4 rodadas enquanto o grupo se divide entre segurar os Existidos e executar a libertação. - **Ajuste se o grupo chegar ferido da viagem:** reduza os PV de cada Existido para **15 PV** e remova a RD 3 (hesitação ao verem rostos vivos pela primeira vez em décadas). - **Para 4 personagens de Nível 3:** mantenha `20 PV` e `RD 3`, e permita que Arnaud use *Frenesi* na 1ª rodada (2 ações) ou eleve um deles à condição de **Lembrado** (`+5 PV`).\n\nNotas:\n- **Inspiração (Ordem Paranormal 1):** o **Existido** clássico de Conhecimento (humano cuja mente quebrou ao encarar a Verdade Impossível, corpo físico esguio coberto de textos e sigilos dourados, aterrorizado pela ideia de ser esquecido) e sua evolução, o **Lembrado**. - **Sinais de Conhecimento:** se algum PJ usar uma ação movida por fúria visceral ou sangue (opressão de **Sangue → Conhecimento**), conceda **+1 passo** no teste e ignore a RD 3."
+    }
+  ],
+  "challenges": [
+    {
+      "id": "poi-a-cancao-da-montanha-clepsidra-invertida",
+      "name": "Clepsidra Invertida",
+      "type": "ponto-de-interesse",
+      "caseName": "A Canção da Montanha",
+      "scene": "Cena 2 - O Salão do Órgão",
+      "order": "10",
+      "state": "intacto",
+      "description": "Num nicho da parede sul, uma bacia de pedra sobre um pedestal. A água dentro dela escorre para cima, por um tubo fino, e goteja no teto, onde forma uma poça pendurada. É impossível olhar para aquilo por muito tempo sem sentir tontura.",
+      "related": "—",
+      "skills": "Percepção · Ocultismo · Intuição · Atletismo",
+      "solutionPiece": "flauta de osso 6",
+      "challenges": [],
+      "information": [
+        {
+          "name": "Percepção 6",
+          "desc": "No fundo da bacia, sob a água escura, há algo comprido e claro: uma flauta de osso.",
+          "revealed": false
+        },
+        {
+          "name": "Ocultismo 6",
+          "desc": "A água corre ao contrário do tempo. Tocar nela é perigoso.",
+          "revealed": false
+        },
+        {
+          "name": "Intuição 8",
+          "desc": "O nível da água baixa a cada momento. Quando a bacia secar, algo vai acontecer.",
+          "revealed": false
+        },
+        {
+          "name": "Atletismo 6",
+          "desc": "A bacia está solta no pedestal. Dá para virá-la, mas é muito pesada.",
+          "revealed": false
+        }
+      ],
+      "interactions": [
+        {
+          "name": "Interagir — Enfiar a mão na água",
+          "desc": "Pega a flauta · d6 de dano de absorção e a mão envelhece décadas: uma redução de passo em testes com aquela mão até o fim da missão"
+        },
+        {
+          "name": "Interagir — Virar a bacia",
+          "desc": "Sustentar: Atletismo DT 10, 1 PV · A água sobe para o teto de uma vez e a flauta cai no chão, sem risco"
+        },
+        {
+          "name": "Interagir — Pescar com um objeto (galho, arma)",
+          "desc": "Aptidão (ofício) ou Acrobacia DT 10 · Passou: pega a flauta. O objeto usado apodrece e se desfaz"
+        }
+      ],
+      "resources": [
+        {
+          "name": "Flauta de osso 6",
+          "desc": "Fundo da bacia · Tubo do órgão",
+          "taken": false
+        }
+      ],
+      "context": "A clepsidra marca o tempo que falta para o pôr do sol. **Relógio visual:** descreva a água cada vez mais baixa a cada visita. Na 8ª rodada da Cena 2, a última gota sobe ao teto.",
+      "sourceFile": "02 - Casos/A Canção da Montanha/Cenas/Cena 2 - O Salão do Órgão/Pontos de Interesse/Clepsidra Invertida.md"
+    },
+    {
+      "id": "poi-a-cancao-da-montanha-sarcofagos-dos-sacerdotes",
+      "name": "Sarcófagos dos Sacerdotes",
+      "type": "ponto-de-interesse",
+      "caseName": "A Canção da Montanha",
+      "scene": "Cena 2 - O Salão do Órgão",
+      "order": "2",
+      "state": "intacto",
+      "description": "Ao longo da parede leste, três sarcófagos de pedra cinzenta, com tampas pesadas cobertas de espirais. A tampa do meio tem uma rachadura que atravessa a pedra de ponta a ponta. Atrás deles, a parede é pintada com cores desbotadas.",
+      "related": "Afresco da Colheita (2.1)",
+      "skills": "Percepção · Atletismo · Medicina · Ocultismo · Aptidão (artes)",
+      "solutionPiece": "flauta de osso 1; 2ª nota (8)",
+      "challenges": [
+        {
+          "name": "Tampa pesada — Sustentar (um personagem)",
+          "desc": "Atletismo DT 10, 1 PV · Por rodada · A tampa fica erguida"
+        },
+        {
+          "name": "Pegar o conteúdo — Outro personagem enfia o braço",
+          "desc": "Acrobacia DT 7 · Se quem sustenta falhar no fim da rodada, a tampa cai: 2d6 de dano no braço · Pega a flauta"
+        }
+      ],
+      "information": [
+        {
+          "name": "Percepção 6",
+          "desc": "A tampa do meio está rachada; com esforço, dá para erguê-la um pouco.",
+          "revealed": false
+        },
+        {
+          "name": "Atletismo 6",
+          "desc": "Uma pessoa sozinha consegue erguer a tampa, mas não segurar e pegar algo ao mesmo tempo.",
+          "revealed": false
+        },
+        {
+          "name": "Medicina 6",
+          "desc": "O esqueleto dentro está inteiro, exceto os dois antebraços. (Após abrir)",
+          "revealed": false
+        },
+        {
+          "name": "Medicina 8",
+          "desc": "Os ossos foram cortados com cuidado, em vida: há sinais de cicatrização. (Após abrir)",
+          "revealed": false
+        },
+        {
+          "name": "Ocultismo 8",
+          "desc": "Os tubos do órgão são os ossos que faltam aqui. (Após abrir)",
+          "revealed": false
+        },
+        {
+          "name": "Percepção 6",
+          "desc": "Na face de dentro da tampa erguida, entalhado: **II · VIII**, ao lado do desenho de um teclado. (Tampa erguida)",
+          "revealed": false
+        },
+        {
+          "name": "Aptidão (artes) 6",
+          "desc": "É uma marcação musical: a segunda nota da canção é a oitava tecla, a mais aguda (**8**). (Após ver o entalhe)",
+          "revealed": false
+        }
+      ],
+      "interactions": [],
+      "resources": [
+        {
+          "name": "Flauta de osso 1",
+          "desc": "Sarcófago do meio, nas mãos cruzadas do esqueleto · Tubo do órgão",
+          "taken": false
+        }
+      ],
+      "context": "São os três últimos sacerdotes do culto. Os dois sarcófagos laterais estão lacrados e só contêm ossos sem antebraços (abrir também exige Sustentar, mas não há nada útil). O do meio rachou no desabamento que soterrou o culto e guarda uma das flautas.",
+      "sourceFile": "02 - Casos/A Canção da Montanha/Cenas/Cena 2 - O Salão do Órgão/Pontos de Interesse/Sarcófagos dos Sacerdotes.md"
+    },
+    {
+      "id": "poi-a-cancao-da-montanha-afresco-da-colheita",
+      "name": "Afresco da Colheita",
+      "type": "ponto-de-interesse",
+      "caseName": "A Canção da Montanha",
+      "scene": "Cena 2 - O Salão do Órgão",
+      "order": "2.1",
+      "state": "intacto",
+      "description": "Uma pintura antiga cobre a parede atrás dos sarcófagos, em quatro quadros desbotados. As cores são ocre, preto e um verde que já foi vivo.",
+      "related": "Sarcófagos dos Sacerdotes",
+      "skills": "Percepção · Aptidão (artes) · Aptidão (erudição) · Ocultismo",
+      "solutionPiece": "histórico do culto",
+      "challenges": [],
+      "information": [
+        {
+          "name": "Percepção 6",
+          "desc": "1º quadro: homens de túnica tocam um órgão; ao redor, vinhas carregadas de uvas sob a neve.",
+          "revealed": false
+        },
+        {
+          "name": "Aptidão (artes) 6",
+          "desc": "2º quadro: um velho doente se levanta da cama, jovem; um homem moribundo continua sorrindo por anos.",
+          "revealed": false
+        },
+        {
+          "name": "Aptidão (artes) 8",
+          "desc": "3º quadro: os mesmos sacerdotes, de repente velhíssimos, desfazendo-se em pó diante do órgão.",
+          "revealed": false
+        },
+        {
+          "name": "Aptidão (erudição) 8",
+          "desc": "4º quadro: a montanha desabando sobre o salão. Uma legenda em latim: *\"O que foi segurado foi devolvido.\"*",
+          "revealed": false
+        },
+        {
+          "name": "Ocultismo 10",
+          "desc": "A melodia não cria tempo: ela o toma emprestado, e cobra tudo de uma vez. Quem tiver o tempo segurado por tempo demais vai pagar quando a canção parar.",
+          "revealed": false
+        }
+      ],
+      "interactions": [],
+      "resources": [],
+      "context": "O afresco é o relato do próprio culto. Os jogadores que o leem entendem a regra do Outro Lado neste caso: a melodia de Morte segura o tempo e depois o cobra. Isso liga a Roda das Crianças ao perigo do pôr do sol.",
+      "sourceFile": "02 - Casos/A Canção da Montanha/Cenas/Cena 2 - O Salão do Órgão/Pontos de Interesse/Afresco da Colheita.md"
+    },
+    {
+      "id": "poi-a-cancao-da-montanha-acampamento-de-gerold",
+      "name": "Acampamento de Gerold",
+      "type": "ponto-de-interesse",
+      "caseName": "A Canção da Montanha",
+      "scene": "Cena 2 - O Salão do Órgão",
+      "order": "3",
+      "state": "intacto",
+      "description": "Num canto do salão, perto da entrada, restos de uma fogueira apagada há semanas, um cobertor puído, um alaúde com o braço partido e uma bolsa de couro encostada na parede.",
+      "related": "—",
+      "skills": "Sobrevivência · Percepção · Inspecionar · Aptidão (artes)",
+      "solutionPiece": "1ª nota (1)",
+      "challenges": [
+        {
+          "name": "Fecho do caderno — Destrancar",
+          "desc": "3d6, senha **2-5-3** · 4 tentativas · Esgotadas, só arrombando · Abre o caderno"
+        },
+        {
+          "name": "Fecho do caderno — Arrombar",
+          "desc": "Atletismo DT 7, PA 10 · Rasga páginas: a partitura fica ilegível e a 1ª nota se perde · Abre o caderno"
+        }
+      ],
+      "information": [
+        {
+          "name": "Sobrevivência 6",
+          "desc": "Alguém acampou aqui por vários dias, semanas atrás. Não voltou.",
+          "revealed": false
+        },
+        {
+          "name": "Percepção 6",
+          "desc": "Na bolsa há um caderno de couro fechado por um fecho de bronze com três rodinhas numeradas (de 1 a 6).",
+          "revealed": false
+        },
+        {
+          "name": "Inspecionar 6",
+          "desc": "Debaixo do cobertor, um pote de argila com pasta verde e fedorenta.",
+          "revealed": false
+        },
+        {
+          "name": "Aptidão (artes) 6",
+          "desc": "O alaúde é de menestrel andarilho, bem cuidado até ser quebrado. Gravado no tampo: *Gerold*.",
+          "revealed": false
+        },
+        {
+          "name": "Percepção 8",
+          "desc": "Riscado na parede, perto do cobertor, dois tracinhos, depois cinco, depois três. Ao lado, o desenho de um cadeado.",
+          "revealed": false
+        }
+      ],
+      "interactions": [],
+      "resources": [
+        {
+          "name": "Bálsamo de confrei (2 doses)",
+          "desc": "Pote sob o cobertor · Uma ação, cura 2d4 PV",
+          "taken": false
+        },
+        {
+          "name": "Caderno de Gerold",
+          "desc": "Bolsa · Diário e partitura",
+          "taken": false
+        }
+      ],
+      "context": "Gerold acampou aqui enquanto aprendia a melodia. Levou consigo a flauta que pegou (está com o corpo dele, na Fenda da Ravina). O diário acaba no dia em que ele foi cobrar a cidade.",
+      "sourceFile": "02 - Casos/A Canção da Montanha/Cenas/Cena 2 - O Salão do Órgão/Pontos de Interesse/Acampamento de Gerold.md"
+    },
+    {
+      "id": "poi-a-cancao-da-montanha-bau-dos-brinquedos",
+      "name": "Baú dos Brinquedos",
+      "type": "ponto-de-interesse",
+      "caseName": "A Canção da Montanha",
+      "scene": "Cena 2 - O Salão do Órgão",
+      "order": "4",
+      "state": "intacto",
+      "description": "Ao pé da escada da galeria, um baú de madeira clara, novo demais para este lugar. A tampa está aberta. Dentro, brinquedos de criança, arrumados com cuidado, lado a lado.",
+      "related": "Roda das Crianças",
+      "skills": "Percepção · Intuição",
+      "solutionPiece": "identificar as crianças",
+      "challenges": [],
+      "information": [
+        {
+          "name": "Percepção 6",
+          "desc": "São seis brinquedos: um sininho de latão, uma boneca de pano sem um olho, um estilingue de forquilha, um cavalinho de madeira, um pião vermelho e um apito de osso de galinha.",
+          "revealed": false
+        },
+        {
+          "name": "Percepção 8",
+          "desc": "Cada brinquedo tem marcas de quem o usava: graxa no sininho, a boneca remendada com linha azul, o estilingue com as iniciais *O.*, o pião e o apito amarrados com o mesmo barbante.",
+          "revealed": false
+        },
+        {
+          "name": "Intuição 8",
+          "desc": "Quem arrumou isso fez com carinho, como quem guarda lembranças. Ou um pagamento.",
+          "revealed": false
+        }
+      ],
+      "interactions": [
+        {
+          "name": "Interagir — Comparar os brinquedos com as crianças da roda",
+          "desc": "Uma ação · Identifica quem é quem na roda (veja abaixo)"
+        },
+        {
+          "name": "Interagir — Levar o brinquedo de uma criança até ela na roda",
+          "desc": "Livre · A criança pisca uma vez. O personagem ligado a ela recupera 1 PD"
+        },
+        {
+          "name": "Interagir — Guardar um brinquedo",
+          "desc": "Livre · Na Cena 3, mostrar o brinquedo à criança dona dele faz ela hesitar e perder o próximo ataque (uma vez por criança)"
+        },
+        {
+          "name": "Interagir — Brinquedo",
+          "desc": "Criança · O que confirma na roda"
+        },
+        {
+          "name": "Interagir — Sininho de latão",
+          "desc": "Matthis · Mãos ainda sujas de graxa da corda do sino"
+        },
+        {
+          "name": "Interagir — Boneca sem um olho",
+          "desc": "Greta · Um fio de linha azul no punho do vestido"
+        },
+        {
+          "name": "Interagir — Estilingue (*O.*)",
+          "desc": "Odo · O mais alto da roda"
+        },
+        {
+          "name": "Interagir — Cavalinho de madeira",
+          "desc": "Anneli · A menor, com os olhos apertados, como quem tem medo do escuro"
+        },
+        {
+          "name": "Interagir — Pião vermelho",
+          "desc": "Konrad · A perna esquerda torta, mesmo parado"
+        },
+        {
+          "name": "Interagir — Apito de osso",
+          "desc": "Klara · De mãos dadas com Konrad; é ela quem segura a flauta"
+        }
+      ],
+      "resources": [],
+      "context": "O Flautista recolheu os brinquedos na noite do sequestro, um de cada casa. Para ele, as crianças são o pagamento da dívida, e os brinquedos são o recibo.",
+      "sourceFile": "02 - Casos/A Canção da Montanha/Cenas/Cena 2 - O Salão do Órgão/Pontos de Interesse/Baú dos Brinquedos.md"
+    },
+    {
+      "id": "poi-a-cancao-da-montanha-ninho-de-ratos",
+      "name": "Ninho de Ratos",
+      "type": "ponto-de-interesse",
+      "caseName": "A Canção da Montanha",
+      "scene": "Cena 2 - O Salão do Órgão",
+      "order": "5",
+      "state": "intacto",
+      "description": "Encostado na parede norte, um monte de palha úmida, trapos e ossinhos, alto como um homem sentado. Dezenas de ratos cinzentos dormem sobre ele, imóveis. No fundo do monte, algo claro e comprido reflete a luz da tocha.",
+      "related": "—",
+      "skills": "Percepção · Medicina · Sobrevivência · Intuição",
+      "solutionPiece": "flauta de osso 2",
+      "challenges": [],
+      "information": [
+        {
+          "name": "Percepção 6",
+          "desc": "Os ratos não respiram. Estão mortos, mas de vez em quando um deles mexe a orelha.",
+          "revealed": false
+        },
+        {
+          "name": "Percepção 8",
+          "desc": "O objeto claro no fundo é uma flauta de osso, igual às que faltam no órgão.",
+          "revealed": false
+        },
+        {
+          "name": "Medicina 6",
+          "desc": "Os ratos têm água nos pulmões e lama nas patas. Morreram afogados, todos ao mesmo tempo.",
+          "revealed": false
+        },
+        {
+          "name": "Sobrevivência 6",
+          "desc": "Há farelos de pão e grãos espalhados na borda do ninho, e os ratos estão virados para eles.",
+          "revealed": false
+        },
+        {
+          "name": "Intuição 8",
+          "desc": "Eles parecem esperar ser alimentados, como faziam quando seguiam alguém pelos campos.",
+          "revealed": false
+        }
+      ],
+      "interactions": [
+        {
+          "name": "Interagir — Espalhar pão ou grão longe do ninho",
+          "desc": "Os ratos acordam devagar e vão até a comida · A flauta fica acessível sem risco"
+        },
+        {
+          "name": "Interagir — Oferecer carne",
+          "desc": "Os ratos acordam furiosos · Um Enxame de Ratos Cinzentos ataca agora e fica na cena"
+        },
+        {
+          "name": "Interagir — Enfiar a mão sem distrair os ratos",
+          "desc": "Pega a flauta · d6 de dano de absorção (mordidas geladas)"
+        }
+      ],
+      "resources": [
+        {
+          "name": "Flauta de osso 2",
+          "desc": "Fundo do ninho · Tubo do órgão",
+          "taken": false
+        }
+      ],
+      "context": "São os ratos que Gerold levou ao riacho do moinho. O Flautista os ergueu e os trouxe para o salão. Eles ainda obedecem à memória da melodia: seguem comida, como seguiam o menestrel.",
+      "sourceFile": "02 - Casos/A Canção da Montanha/Cenas/Cena 2 - O Salão do Órgão/Pontos de Interesse/Ninho de Ratos.md"
+    },
+    {
+      "id": "poi-a-cancao-da-montanha-sino-rachado",
+      "name": "Sino Rachado",
+      "type": "ponto-de-interesse",
+      "caseName": "A Canção da Montanha",
+      "scene": "Cena 2 - O Salão do Órgão",
+      "order": "6",
+      "state": "intacto",
+      "description": "Pendurado numa viga de pedra perto da galeria, um sino de bronze esverdeado, com uma rachadura fina subindo da borda. Não tem badalo: no lugar dele, presa por um fio de cobre, balança uma flauta de osso.",
+      "related": "—",
+      "skills": "Percepção · Aptidão (artes) · Ocultismo",
+      "solutionPiece": "flauta de osso 3",
+      "challenges": [
+        {
+          "name": "Flauta presa — Tocar (A Canção da Montanha#A mecânica de Tocar), batendo nos pontos com uma arma ou pedra",
+          "desc": "2d6, senha **4-2** · 3 tentativas · Cada erro: o sino guincha, d4 de dano emocional em todos na cena · O fio derrete e a flauta cai"
+        },
+        {
+          "name": "Flauta presa — Arrancar à força",
+          "desc": "Atletismo DT 13 · O sino racha de vez: o eco causa 2d6 de dano emocional em todos · Pega a flauta"
+        }
+      ],
+      "information": [
+        {
+          "name": "Percepção 6",
+          "desc": "O fio de cobre está soldado ao sino: puxar a flauta à força rasgaria o bronze.",
+          "revealed": false
+        },
+        {
+          "name": "Aptidão (artes) 6",
+          "desc": "O sino tem dois pontos gastos de tanto ser batido, um na borda e outro no ombro. Cada ponto dá um tom diferente.",
+          "revealed": false
+        },
+        {
+          "name": "Percepção 8",
+          "desc": "Gravados quase apagados ao lado de cada ponto gasto: **IV** na borda, **II** no ombro.",
+          "revealed": false
+        },
+        {
+          "name": "Ocultismo 8",
+          "desc": "O sino está \"afinado\" com o órgão: tocá-lo certo deve soltar o que ele prende.",
+          "revealed": false
+        }
+      ],
+      "interactions": [],
+      "resources": [
+        {
+          "name": "Flauta de osso 3",
+          "desc": "Badalo do sino · Tubo do órgão",
+          "taken": false
+        }
+      ],
+      "context": "O sino era usado pelo culto para marcar o começo da melodia. A flauta presa nele é uma das seis do órgão.",
+      "sourceFile": "02 - Casos/A Canção da Montanha/Cenas/Cena 2 - O Salão do Órgão/Pontos de Interesse/Sino Rachado.md"
+    },
+    {
+      "id": "poi-a-cancao-da-montanha-fenda-da-ravina",
+      "name": "Fenda da Ravina",
+      "type": "ponto-de-interesse",
+      "caseName": "A Canção da Montanha",
+      "scene": "Cena 2 - O Salão do Órgão",
+      "order": "7",
+      "state": "intacto",
+      "description": "Uma rachadura larga corta a parede oeste do salão. Por ela entra um vento frio e uma luz alaranjada: o sol, lá fora, já começa a baixar. Espiando, vocês veem que a fenda dá para a ravina ao pé da montanha, uns dez metros abaixo. Lá no fundo, entre as pedras, há uma mancha colorida.",
+      "related": "—",
+      "skills": "Percepção · Sobrevivência · Medicina · Intuição · Bruxaria",
+      "solutionPiece": "flauta de osso 4",
+      "challenges": [
+        {
+          "name": "Descer até o corpo — Escalar",
+          "desc": "10 pontos (rápida DT 8, cautelosa DT 6) · Cai e sofre dano igual aos pontos acumulados · Chega ao corpo"
+        },
+        {
+          "name": "Subir de volta — Escalar",
+          "desc": "Mesmo desafio · Mesmo risco · Volta ao salão"
+        },
+        {
+          "name": "Atalho — Uma corda amarrada a uma estalagmite",
+          "desc": "Dá um aumento de passo nos testes de escalar"
+        }
+      ],
+      "information": [
+        {
+          "name": "Percepção 6",
+          "desc": "A mancha colorida lá embaixo é um corpo, com roupas de menestrel.",
+          "revealed": false
+        },
+        {
+          "name": "Sobrevivência 6",
+          "desc": "A parede tem apoios suficientes para descer, mas é arriscado.",
+          "revealed": false
+        },
+        {
+          "name": "Medicina 6",
+          "desc": "O crânio está afundado e várias costelas quebradas. Foi espancado até a morte. (Junto ao corpo)",
+          "revealed": false
+        },
+        {
+          "name": "Medicina 8",
+          "desc": "O antebraço direito foi arrancado. Pelas marcas, foi o próprio homem, com os dentes e as mãos. (Junto ao corpo)",
+          "revealed": false
+        },
+        {
+          "name": "Percepção 6",
+          "desc": "Na mão esquerda do morto, um pedaço de pano azul e amarelo, as cores da guarda de Wissembach. (Junto ao corpo)",
+          "revealed": false
+        },
+        {
+          "name": "Intuição 8",
+          "desc": "Ele morreu sozinho, de rosto virado para a cidade, lá longe no vale. (Junto ao corpo)",
+          "revealed": false
+        },
+        {
+          "name": "Bruxaria 8",
+          "desc": "Ainda há um resto de melodia no ar ao redor dos ossos, como se ele tivesse soprado algo antes de morrer. (Junto ao corpo)",
+          "revealed": false
+        }
+      ],
+      "interactions": [],
+      "resources": [
+        {
+          "name": "Flauta de osso 4",
+          "desc": "No cinto do morto · Tubo do órgão",
+          "taken": false
+        },
+        {
+          "name": "Pano da guarda",
+          "desc": "Mão do morto · Prova contra o burgomestre no epílogo",
+          "taken": false
+        }
+      ],
+      "context": "É o corpo de Gerold. A flauta no cinto é a que ele pegou no salão para aprender a melodia. O osso do braço que falta virou a flauta do Flautista, a âncora principal. **Relógio visual:** a luz pela fenda muda de cor a cada visita (amarela, laranja, vermelha). Use isso para lembrar os jogadores do pôr do sol.",
+      "sourceFile": "02 - Casos/A Canção da Montanha/Cenas/Cena 2 - O Salão do Órgão/Pontos de Interesse/Fenda da Ravina.md"
+    },
+    {
+      "id": "poi-a-cancao-da-montanha-parede-da-cantiga",
+      "name": "Parede da Cantiga",
+      "type": "ponto-de-interesse",
+      "caseName": "A Canção da Montanha",
+      "scene": "Cena 2 - O Salão do Órgão",
+      "order": "8",
+      "state": "intacto",
+      "description": "Na parede do fundo, pintado com um lodo preto que ainda escorre, um desenho grosseiro, como feito por criança: uma figura alta e magra com uma flauta, e atrás dela seis figurinhas em fila. Abaixo, versos escritos com o mesmo lodo, e sobre eles umas marcas parecidas com notas musicais.",
+      "related": "—",
+      "skills": "Percepção · Aptidão (artes) · Aptidão (folclore) · Ocultismo",
+      "solutionPiece": "4ª nota (2)",
+      "challenges": [],
+      "information": [
+        {
+          "name": "Percepção 6",
+          "desc": "Os versos dizem: *\"Dorme, dorme, criancinha, / que o homem dos ratos vem. / Quem não paga o que deve / paga com quem quer bem.\"*",
+          "revealed": false
+        },
+        {
+          "name": "Aptidão (artes) 6",
+          "desc": "É a cantiga de ninar que as mães de Wissembach cantam aos filhos. Todos os personagens da cidade a conhecem.",
+          "revealed": false
+        },
+        {
+          "name": "Aptidão (artes) 8",
+          "desc": "As marcas acima dos versos estão quase todas borradas pelo lodo que escorre. Só a última, acima da palavra *\"bem\"*, está nítida: a nota final da canção, a segunda tecla (**2**).",
+          "revealed": false
+        },
+        {
+          "name": "Aptidão (folclore) 8",
+          "desc": "A cantiga é nova: surgiu neste verão, depois da praga, quando as mães começaram a contar a história do \"homem dos ratos\" para assustar os filhos.",
+          "revealed": false
+        },
+        {
+          "name": "Ocultismo 10",
+          "desc": "Uma história contada muitas vezes, com medo, enfraquece a Membrana. Esta cantiga deu forma a alguma coisa.",
+          "revealed": false
+        }
+      ],
+      "interactions": [],
+      "resources": [],
+      "context": "O Flautista pintou a cantiga na parede na noite do sequestro, com o lodo que escorre dele. É a \"assinatura\" do medo que o criou. Lembre-se da regra *Não Cantem*: um jogador que cantar a cantiga em voz alta sofre o dano.",
+      "sourceFile": "02 - Casos/A Canção da Montanha/Cenas/Cena 2 - O Salão do Órgão/Pontos de Interesse/Parede da Cantiga.md"
+    },
+    {
+      "id": "poi-a-cancao-da-montanha-roda-das-criancas",
+      "name": "Roda das Crianças",
+      "type": "ponto-de-interesse",
+      "caseName": "A Canção da Montanha",
+      "scene": "Cena 2 - O Salão do Órgão",
+      "order": "9",
+      "state": "intacto",
+      "description": "Ao redor do órgão, seis crianças estão de mãos dadas, em roda, paradas no meio de um passo de dança. Estão de olhos abertos e não piscam. A pele delas é cinzenta. No ar ao redor da roda, a poeira não cai: fica suspensa, parada, como se o tempo ali tivesse esquecido de passar.",
+      "related": "Órgão de Pedra",
+      "skills": "Percepção · Medicina · Bruxaria · Intuição · Aptidão (artes)",
+      "solutionPiece": "flauta de osso 5; 3ª nota (6)",
+      "challenges": [],
+      "information": [
+        {
+          "name": "Percepção 6",
+          "desc": "Uma das meninas segura uma flauta de osso na mão livre.",
+          "revealed": false
+        },
+        {
+          "name": "Percepção 8",
+          "desc": "Os rostos estão acinzentados e envelhecidos demais para reconhecer qualquer uma delas. Talvez algo que pertencesse a elas ajude.",
+          "revealed": false
+        },
+        {
+          "name": "Medicina 6",
+          "desc": "Estão vivas. O coração bate uma vez a cada vários segundos.",
+          "revealed": false
+        },
+        {
+          "name": "Medicina 8",
+          "desc": "Estão envelhecendo: há fios brancos no cabelo de todas, e rugas finas ao redor dos olhos.",
+          "revealed": false
+        },
+        {
+          "name": "Bruxaria 8",
+          "desc": "O tempo delas está sendo segurado. Está escorrendo para dentro do órgão.",
+          "revealed": false
+        },
+        {
+          "name": "Bruxaria 10",
+          "desc": "Quando o sol se puser, o tempo delas para de vez. Elas não vão morrer: vão acordar como outra coisa.",
+          "revealed": false
+        },
+        {
+          "name": "Intuição 6",
+          "desc": "Os lábios das crianças se mexem bem devagar. Estão cantarolando a mesma cantiga.",
+          "revealed": false
+        },
+        {
+          "name": "Aptidão (artes) 8",
+          "desc": "A cantarola não é a cantiga inteira: são três notas que se repetem, e as crianças sempre param na terceira, segurando-a no ar. Essa terceira nota é a sexta tecla do órgão (**6**).",
+          "revealed": false
+        }
+      ],
+      "interactions": [
+        {
+          "name": "Interagir — Abrir a mão da menina e pegar a flauta",
+          "desc": "Uma ação, sem teste · d4 de dano de absorção: a mão dela está gelada e o frio sobe pelo braço"
+        },
+        {
+          "name": "Interagir — Puxar uma criança para fora da roda",
+          "desc": "Impossível: pesam como pedra · Atletismo é inútil; deixe claro na primeira tentativa"
+        },
+        {
+          "name": "Interagir — Falar com uma criança",
+          "desc": "Ela não responde, mas uma lágrima escorre · Personagem ligado recupera 1 PD"
+        }
+      ],
+      "resources": [
+        {
+          "name": "Flauta de osso 5",
+          "desc": "Mão da menina (Klara) · Tubo do órgão",
+          "taken": false
+        },
+        {
+          "name": "3ª nota (6)",
+          "desc": "Ouvindo a cantarola (Aptidão artes 8) · Nota da canção do órgão",
+          "taken": false
+        }
+      ],
+      "context": "A roda é o relógio da Cena 2. Use as crianças para marcar a pressão: - **6ª rodada:** a cantarola fica audível. - **7ª rodada:** os dedos das crianças começam a se mexer. - **8ª rodada:** elas viram a cabeça, todas juntas, para os personagens. - **Cena 3:** elas soltam as mãos e atacam como Crianças da Canção.",
+      "sourceFile": "02 - Casos/A Canção da Montanha/Cenas/Cena 2 - O Salão do Órgão/Pontos de Interesse/Roda das Crianças.md"
+    },
+    {
+      "id": "poi-a-cancao-da-montanha-o-orgao-de-pedra",
+      "name": "O Órgão de Pedra",
+      "type": "ponto-de-interesse",
+      "caseName": "A Canção da Montanha",
+      "scene": "Cena 2 - O Salão do Órgão",
+      "order": "Ponto 1",
+      "state": "Intacto",
+      "description": "No centro do salão ergue-se um órgão esculpido na própria rocha, mais alto que três homens. A maioria dos tubos é feita de ossos longos e amarelados, encaixados na pedra. Seis encaixes estão vazios. Espirais cobrem cada centímetro da pedra, e na base há um teclado com oito teclas gastas.",
+      "related": "Roda das Crianças (ao redor do órgão)",
+      "skills": "Percepção · Bruxaria · Aptidão (artes) · Aptidão (erudição)",
+      "solutionPiece": "Enigma final — depende das 6 flautas de osso e das 4 notas",
+      "challenges": [
+        {
+          "name": "Tubos vazios — Interagir",
+          "desc": "1 ação por flauta de osso encaixada. Com as 6, o órgão pode ser tocado."
+        },
+        {
+          "name": "A canção — Tocar (4d8 · senha 1-8-6-2)",
+          "desc": "Sem limite · d4 de dano de absorção por tentativa errada · Arranca a flauta do Flautista."
+        }
+      ],
+      "information": [
+        {
+          "name": "Percepção 6",
+          "desc": "Os tubos são ossos humanos. Todos são ossos do antebraço.",
+          "revealed": false
+        },
+        {
+          "name": "Percepção 8",
+          "desc": "Os seis encaixes vazios têm o tamanho de uma flauta pequena.",
+          "revealed": false
+        },
+        {
+          "name": "Bruxaria 6",
+          "desc": "As espirais são marcas do Outro Lado ligadas ao tempo e à decadência.",
+          "revealed": false
+        },
+        {
+          "name": "Bruxaria 8",
+          "desc": "O órgão foi feito para tocar uma única melodia. Com os seis tubos completos, pode ser tocado.",
+          "revealed": false
+        },
+        {
+          "name": "Bruxaria 10",
+          "desc": "A melodia certa devolve o tempo que o órgão segurou, inclusive o das crianças, e arrancaria a melodia de quem a usa fora daqui.",
+          "revealed": false
+        },
+        {
+          "name": "Aptidão (artes) 6",
+          "desc": "As oito teclas correspondem a oito notas, da mais grave (1) à mais aguda (8).",
+          "revealed": false
+        },
+        {
+          "name": "Aptidão (artes) 8",
+          "desc": "Só quatro teclas estão gastas de uso: a canção tem quatro notas.",
+          "revealed": false
+        },
+        {
+          "name": "Aptidão (erudição) 8",
+          "desc": "Inscrição em latim antigo na base: 'Seguramos o tempo em nossos ossos. E o tempo nos cobrou.'",
+          "revealed": false
+        }
+      ],
+      "interactions": [],
+      "resources": [],
+      "context": "Erguido pelo culto antigo com antebraços dos próprios sacerdotes para \"segurar o tempo\". Ao tocar 1-8-6-2, a flauta do Flautista se parte no ar, as crianças acordam e os ratos morrem.",
+      "persistentState": "Inicial: 6 tubos vazios.",
+      "sourceFile": "02 - Casos/A Canção da Montanha/Cenas/Cena 2 - O Salão do Órgão/Pontos de Interesse/Órgão de Pedra.md"
+    },
+    {
+      "id": "poi-o-castelo-sem-nome-patio-e-portao-de-ferro",
+      "name": "Pátio e Portão de Ferro",
+      "type": "ponto-de-interesse",
+      "caseName": "O Castelo Sem Nome",
+      "scene": "Cena 2 - As Ruínas de Valgris",
+      "order": "Ponto 1",
+      "state": "Intacto",
+      "description": "O arco do portão de arenito escuro está coberto de hera seca, e o brasão esculpido acima dele foi raspado até ficar liso. No chão de lajes rachadas, perto do poço fechado com tábuas podres, ainda há sulcos antigos de rodas de carroça saindo às pressas — mas sobre as pedras secas corre uma linha tênue de poeira dourada que sai da pequena torre ao norte e segue direto para o arco da capela.",
+      "related": "Porta da Torre Pequena · Salão de Banquetes",
+      "skills": "Percepção · Inspecionar · Bruxaria",
+      "solutionPiece": "Confirma o sobrenome Valgris, que os servos fugiram sem luta e que tudo começou na pequena torre",
+      "challenges": [],
+      "information": [
+        {
+          "name": "Percepção 6",
+          "desc": "Não há sinais de incêndio, sangue nem arrombamento no portão ou nas muralhas. As carroças saíram de dentro para fora, atropelando o canteiro lateral.",
+          "revealed": false
+        },
+        {
+          "name": "Inspecionar 6",
+          "desc": "Na base quebrada do brasão, onde a raspagem não alcançou, ainda se distinguem três letras entalhadas na pedra: '...RIS', e o contorno de um ramo de faia.",
+          "revealed": false
+        },
+        {
+          "name": "Inspecionar 8",
+          "desc": "O brasão não foi quebrado a martelo: a pedra está lisa como se a superfície tivesse sido apagada ou desgastada por igual.",
+          "revealed": false
+        },
+        {
+          "name": "Bruxaria 6",
+          "desc": "O silêncio do pátio é espesso demais para a mata ao redor. A poeira dourada no chão brilha sem luz direta e cheira a pergaminho velho e cera seca.",
+          "revealed": false
+        },
+        {
+          "name": "Bruxaria 8",
+          "desc": "A Membrana está Danificada por Conhecimento. O rastro dourado sai da soleira da torre pequena ao norte, para diante do salão e termina dentro da capela.",
+          "revealed": false
+        }
+      ],
+      "interactions": [
+        {
+          "name": "Interagir — Olhar o poço",
+          "desc": "As tábuas cedem fácil. Lá embaixo há apenas água escura e limpa de nascente — útil quando o castelo virar abrigo."
+        },
+        {
+          "name": "Ferramenta — Astrolábio ou Lente de Aura",
+          "desc": "Astrolábio marca Membrana Danificada; Lente revela aura dourada espessa concentrada na torre pequena e na capela."
+        }
+      ],
+      "resources": [],
+      "context": "Ponto de entrada rápido para estabelecer o clima e descartar hipóteses erradas (não houve invasão nem massacre). O brasão foi \"apagado\" pelo próprio vazamento de Conhecimento quando os senhores perderam o nome. O rastro dourado guia o olhar do grupo para a torre pequena e para a capela.",
+      "persistentState": "Poço fechado por tábuas podres; brasão raspado acima do portão.",
+      "sourceFile": "02 - Casos/O Castelo Sem Nome/Cenas/Cena 2 - As Ruínas de Valgris/Pontos de Interesse/Pátio e Portão de Ferro.md"
+    },
+    {
+      "id": "poi-o-castelo-sem-nome-salao-de-banquetes",
+      "name": "Salão de Banquetes",
+      "type": "ponto-de-interesse",
+      "caseName": "O Castelo Sem Nome",
+      "scene": "Cena 2 - As Ruínas de Valgris",
+      "order": "Ponto 2",
+      "state": "Intacto",
+      "description": "Um salão largo de pedra com uma lareira alta apagada e goteiras escuras perto das vigas do teto. A mesa comprida de carvalho está posta para duas pessoas, com pratos de estanho cobertos de poeira grossa e velas derretidas até a base. Acima da lareira, o grande brasão de madeira da família foi riscado por linhas douradas que cruzam o escudo inteiro; sob a cabeceira da mesa, um cofre baixo de ferro e carvalho segue trancado.",
+      "related": "Aposentos dos Senhores · Pátio e Portão de Ferro",
+      "skills": "Percepção · Inspecionar · Aptidão Nobreza · Bruxaria",
+      "solutionPiece": "Pista-chave 1: Anel de Sinete de Arnaud de Valgris, motivo dele ter aberto a torre (dívidas) e 4 moedas de prata antigas",
+      "challenges": [
+        {
+          "name": "Cofre de documentos — Destrancar 3d6 (Crime)",
+          "desc": "Limite: 5 tentativas · Falha/risco: a fechadura enferrujada trava e exige Arrombar · Resultado: abre o cofre sem barulho."
+        },
+        {
+          "name": "Cofre de documentos — Arrombar (Atletismo DT 8, PA 10)",
+          "desc": "Limite: 1 PV por tentativa · Falha/risco: o estalo ecoa pelo salão e os vultos na janela da capela se mexem · Resultado: abre o cofre (atiçador da lareira dá +1 passo)."
+        }
+      ],
+      "information": [
+        {
+          "name": "Percepção 6",
+          "desc": "A mesa foi posta para o jantar e ninguém chegou a comer. Há um atiçador de ferro pesado encostado na lareira, ainda firme.",
+          "revealed": false
+        },
+        {
+          "name": "Inspecionar 6",
+          "desc": "Dentro do cofre (após aberto), há cartas lacradas de credores de Estrasburgo cobrando impostos atrasados, ameaçando tomar as terras de 'Lorde Arnaud de Valgris' antes do inverno — entregue o Handout Cartas de Cobrança de Estrasburgo.",
+          "revealed": false
+        },
+        {
+          "name": "Inspecionar 8",
+          "desc": "No fundo do cofre, sob as cartas, há um rascunho amassado escrito às pressas por Arnaud — entregue o Handout Bilhete de Arnaud.",
+          "revealed": false
+        },
+        {
+          "name": "Aptidão Nobreza 6",
+          "desc": "O brasão sobre a lareira pertence à pequena casa de Valgris — um ramo de faia prateado sobre campo cinzento, linhagem vassala modesta que desapareceu dos registros há cerca de quarenta anos.",
+          "revealed": false
+        },
+        {
+          "name": "Bruxaria 8",
+          "desc": "Os riscos dourados no brasão não foram feitos com faca: são sigilos de Conhecimento que apagam o nome da linhagem sempre que alguém tenta gravá-lo ali.",
+          "revealed": false
+        }
+      ],
+      "interactions": [
+        {
+          "name": "Interagir — Abrir o cofre",
+          "desc": "Contém o Anel de Sinete de Prata de Arnaud (com o nome 'Arnaud de Valgris' ainda intacto por dentro do aro), as cartas de cobrança (Handout), o bilhete amassado sob elas (Handout) e uma sacola seca com 4 moedas de prata antigas."
+        },
+        {
+          "name": "Ferramenta — Lente de Aura",
+          "desc": "Aura dourada fraca no brasão riscado e no Anel de Sinete (âncora ligada a Arnaud Existido)."
+        }
+      ],
+      "resources": [
+        {
+          "name": "Anel de Sinete de Arnaud",
+          "desc": "Dentro do cofre aberto · Âncora 1 na Cena 3 (acalma Arnaud Existido quando devolvido com seu nome e verdade).",
+          "taken": false
+        },
+        {
+          "name": "4 moedas de prata antigas",
+          "desc": "No fundo do cofre · Moedas de prata (útil para viagens futuras ou primeiras obras no Castelo).",
+          "taken": false
+        }
+      ],
+      "context": "Este ponto entrega a Pista-chave 1: quem era Lorde Arnaud de Valgris e por que ele quebrou o juramento da família e abriu a torre pequena (medo de perder a casa e o nome para credores). O anel de sinete ficou protegido dentro do cofre de ferro e ainda preserva o nome inteiro gravado por dentro. Sem o anel, o grupo ainda pode saber o nome pelas cartas e usar a rota alternativa na Cena 3.",
+      "persistentState": "Cofre fechado; mesa coberta de poeira; futura sala principal do Castelo.",
+      "sourceFile": "02 - Casos/O Castelo Sem Nome/Cenas/Cena 2 - As Ruínas de Valgris/Pontos de Interesse/Salão de Banquetes.md"
+    },
+    {
+      "id": "poi-o-castelo-sem-nome-aposentos-dos-senhores",
+      "name": "Aposentos dos Senhores",
+      "type": "ponto-de-interesse",
+      "caseName": "O Castelo Sem Nome",
+      "scene": "Cena 2 - As Ruínas de Valgris",
+      "order": "Ponto 3",
+      "state": "Intacto",
+      "description": "O vento entra livre pelo vitral quebrado, arrastando folhas secas até o pé da cama de dossel podre. Na parede oposta, uma tapeçaria mostra um casal nobre sob uma árvore de faia — mas sobre os rostos e braços dos dois, os fios de lã se retorceram em fileiras miúdas de letras douradas que cobrem as feições. Junto à janela há uma escrivaninha caída de lado com um pergaminho dobrado; no alto do consolo rachado da lareira, atrás de uma viga inclinada, algo prateado brilha num nicho estreito.",
+      "related": "Salão de Banquetes · Aposento do Mordomo",
+      "skills": "Percepção · Inspecionar · Intuição · Bruxaria",
+      "solutionPiece": "Pista-chave 2: Medalhão de Marguerite, Carta de Marguerite e a verdade de que ela entrou na torre só para resgatar o marido",
+      "challenges": [
+        {
+          "name": "Nicho alto da lareira — Alcançar (Acrobacia DT 8 segura / DT 11 arriscada)",
+          "desc": "Limite: — · Falha/risco: pedras soltas caem da lareira (dano RB na segura ou RA na arriscada) · Resultado: pega o Medalhão de Marguerite. Usar uma cadeira firme ou ajuda de aliado concede +1 passo."
+        }
+      ],
+      "information": [
+        {
+          "name": "Percepção 6",
+          "desc": "No chão junto à escrivaninha há uma folha dobrada de pergaminho com cera clara na borda — entregue o Handout Carta de Marguerite.",
+          "revealed": false
+        },
+        {
+          "name": "Percepção 8",
+          "desc": "O objeto prateado no nicho alto da lareira é um medalhão redondo com corrente fina, pousado ali de propósito para ser visto por quem voltasse ao quarto.",
+          "revealed": false
+        },
+        {
+          "name": "Inspecionar 6",
+          "desc": "Dentro do medalhão (após alcançado), há um fio trançado de cabelo escuro e a gravação miúda: 'A. & M. — Valgris'.",
+          "revealed": false
+        },
+        {
+          "name": "Intuição 8",
+          "desc": "Ao olhar a tapeçaria tomada por letras douradas e a carta inacabada, fica claro que a mulher não fugiu nem buscou poder: ela deixou o quarto com pressa apenas para ir atrás de alguém que amava.",
+          "revealed": false
+        },
+        {
+          "name": "Bruxaria 8",
+          "desc": "Os fios dourados na tapeçaria ainda estão mornos ao toque — o Conhecimento substituiu o rosto do casal por palavras, o mesmo padrão de transformação de um Existido.",
+          "revealed": false
+        }
+      ],
+      "interactions": [
+        {
+          "name": "Interagir — Ler a carta junto à escrivaninha",
+          "desc": "Entregue o Handout Carta de Marguerite imediatamente (não precisa de teste se o jogador disser que vai ler o pergaminho)."
+        },
+        {
+          "name": "Ferramenta — Lente de Aura",
+          "desc": "O Medalhão brilha com aura dourada suave e limpa (âncora ligada a Marguerite Existida)."
+        }
+      ],
+      "resources": [
+        {
+          "name": "Medalhão de Marguerite",
+          "desc": "No nicho alto da lareira (Alcançar DT 8) · Âncora 2 na Cena 3 (faz Marguerite Existida cessar o murmúrio e ajoelhar).",
+          "taken": false
+        }
+      ],
+      "context": "Este ponto entrega a Pista-chave 2: quem era Lady Marguerite de Valgris e por que entrou na torre (apenas para resgatar Arnaud). A carta fica fácil de encontrar para garantir que o grupo nunca trave na história, enquanto o Medalhão oferece um pequeno desafio físico (Alcançar) com solução criativa simples (subir numa cadeira ou apoio de um aliado).",
+      "persistentState": "Vitral quebrado; tapeçaria coberta de letras douradas; futuros aposentos do grupo quando o Castelo for restaurado.",
+      "sourceFile": "02 - Casos/O Castelo Sem Nome/Cenas/Cena 2 - As Ruínas de Valgris/Pontos de Interesse/Aposentos dos Senhores.md"
+    },
+    {
+      "id": "poi-o-castelo-sem-nome-aposento-do-mordomo",
+      "name": "Aposento do Mordomo",
+      "type": "ponto-de-interesse",
+      "caseName": "O Castelo Sem Nome",
+      "scene": "Cena 2 - As Ruínas de Valgris",
+      "order": "Ponto 4",
+      "state": "Intacto",
+      "description": "Um quarto minúsculo ao lado da cozinha desabada, estranhamente limpo e sem teias de aranha. A cama estreita está feita com cobertor dobrado em esquadro, e sobre a pequena escrivaninha há um tinteiro seco, penas gastas até o talo e um livro grosso de contabilidade aberto no meio. Numa prateleira baixa junto à parede, um único frasco de barro bem rolhado guarda ervas secas e resina.",
+      "related": "Aposentos dos Senhores · Porta da Torre Pequena",
+      "skills": "Percepção · Inspecionar · Medicina · Bruxaria",
+      "solutionPiece": "Pista-chave 3: entrega o Registro de Mestre Henri, a Página Dourada e o método completo para libertar os senhores na capela",
+      "challenges": [],
+      "information": [
+        {
+          "name": "Percepção 6",
+          "desc": "Dezenas de penas foram gastas até o osso; há manchas secas de tinta preta nos dedos de um par de luvas de pano pousadas ao lado do livro.",
+          "revealed": false
+        },
+        {
+          "name": "Inspecionar 6",
+          "desc": "O livro de contabilidade traz os nomes completos dos senhores repetidos dezenas de vezes e instruções deixadas por Henri — entregue o Handout Registro de Mestre Henri.",
+          "revealed": false
+        },
+        {
+          "name": "Medicina 6",
+          "desc": "O frasco na prateleira contém bálsamo de confrei e resina ainda conservado sob a cera da rolha — 1 dose que cura 2d4 PV.",
+          "revealed": false
+        },
+        {
+          "name": "Bruxaria 6",
+          "desc": "A folha solta no fim do livro (a Página Dourada) é fria ao toque e pulsa com o mesmo peso silencioso da capela. Ela mantém os dois Existidos presos aqui.",
+          "revealed": false
+        },
+        {
+          "name": "Bruxaria 8",
+          "desc": "Queimar ou rasgar a Página Dourada no altar enquanto os nomes e motivos verdadeiros são devolvidos aos senhores rompe a manifestação e estabiliza a Membrana do castelo.",
+          "revealed": false
+        }
+      ],
+      "interactions": [
+        {
+          "name": "Interagir — Abrir o livro sobre a escrivaninha",
+          "desc": "Entregue o Handout Registro de Mestre Henri e a Página Dourada imediatamente, sem necessidade de teste."
+        },
+        {
+          "name": "Ferramenta — Lente de Aura ou Astrolábio",
+          "desc": "A Página Dourada brilha intensamente em dourado (foco do Conhecimento no quarto); o resto do quarto tem aura neutra e calma."
+        }
+      ],
+      "resources": [
+        {
+          "name": "Página Dourada (dentro do Livro de Registros)",
+          "desc": "Sobre a escrivaninha · Âncora 3 na Cena 3 (destruí-la no altar encerra o Enigma de Medo).",
+          "taken": false
+        },
+        {
+          "name": "Bálsamo de ervas secas (1 dose)",
+          "desc": "Na prateleira baixa · Cura 2d4 PV com 1 ação (uso único).",
+          "taken": false
+        }
+      ],
+      "context": "Este é o coração investigativo da cena (Pista-chave 3) e não tem desafio de acesso justamente para garantir que o grupo chegue à capela sabendo exatamente o que fazer. Mostra o cuidado comovente de Mestre Henri nos últimos anos de vida e explica em termos diegéticos como o medo dos servos afinou a Membrana.",
+      "persistentState": "Quarto limpo e seco; pronto para servir de alojamento ou despensa assim que o grupo assumir o Castelo.",
+      "sourceFile": "02 - Casos/O Castelo Sem Nome/Cenas/Cena 2 - As Ruínas de Valgris/Pontos de Interesse/Aposento do Mordomo.md"
+    },
+    {
+      "id": "poi-o-castelo-sem-nome-porta-da-torre-pequena",
+      "name": "Porta da Torre Pequena",
+      "type": "ponto-de-interesse",
+      "caseName": "O Castelo Sem Nome",
+      "scene": "Cena 2 - As Ruínas de Valgris",
+      "order": "Ponto 5",
+      "state": "Trancado",
+      "description": "Enquanto o resto do castelo racha sob a hera e a chuva, esta pequena torre no canto norte parece ter sido terminada ontem. Não há musgo nas pedras, nem poeira no batente. A porta pesada de carvalho escuro está fechada por uma fechadura de ferro antiga, ao redor da qual correm linhas finíssimas de brilho dourado imóvel. Mesmo sem vento, um cheiro frio de couro ressecado, cera e tinta antiga escapa pela fresta inferior.",
+      "related": "Pátio e Portão de Ferro · Aposento do Mordomo",
+      "skills": "Percepção · Inspecionar · Bruxaria",
+      "solutionPiece": "Apresenta a Biblioteca Infinita sem abri-la ainda; confirma que a torre precede o próprio castelo",
+      "challenges": [
+        {
+          "name": "Fechadura selada — Trancada até o fim da Cena 3",
+          "desc": "Limite: impossível abrir durante a Cena 2 · Falha/risco: forçar ou tentar Destrancar dispara um sussurro frio (Disciplina DT 10 ou 1d4 PD) · Resultado: destranca sozinha no Epílogo, após a capela ser purificada."
+        }
+      ],
+      "information": [
+        {
+          "name": "Percepção 6",
+          "desc": "Encostando o ouvido na madeira, ouve-se o som baixo e compassado de páginas virando sozinhas num espaço que ecoa grande demais para a largura estreita da torre.",
+          "revealed": false
+        },
+        {
+          "name": "Inspecionar 8",
+          "desc": "A alvenaria desta torre é mais antiga do que as muralhas ao redor: o restante do castelo foi construído encostado nela, não o contrário.",
+          "revealed": false
+        },
+        {
+          "name": "Bruxaria 6",
+          "desc": "A assinatura de Conhecimento aqui é muito mais antiga e profunda do que a da capela. O que prende os senhores lá dentro vazou desta porta.",
+          "revealed": false
+        },
+        {
+          "name": "Bruxaria 10",
+          "desc": "Os sigilos em volta da fechadura não são uma armadilha de ataque — são um selo de resposta. Enquanto a folha arrancada daqui não for destruída, a porta não cede.",
+          "revealed": false
+        }
+      ],
+      "interactions": [
+        {
+          "name": "Interagir — Empurrar ou bater na porta",
+          "desc": "A madeira não cede nem vibra; o som da batida morre seco, sem eco. Por um instante, o cheiro de tinta fica mais forte."
+        },
+        {
+          "name": "Ferramenta — Astrolábio ou Lente de Aura",
+          "desc": "O ponteiro do Astrolábio trava apontando para dentro da torre; a Lente mostra uma parede sólida de luz dourada pálida."
+        }
+      ],
+      "resources": [],
+      "context": "Ponto de foreshadowing direto para a Biblioteca Infinita descrita em Gerenciamento de Base (Homebrew). Não deve ser aberto antes da Cena 3 para manter a sessão focada e curta. No Epílogo, depois que os Existidos descansam, o grupo ouve o estalo seco desta tranca cedendo sozinha — deixando o texto narrável da Biblioteca Infinita como gancho perfeito de encerramento da sessão!",
+      "persistentState": "Trancada durante o caso; destranca no Epílogo, revelando a Biblioteca Infinita.",
+      "sourceFile": "02 - Casos/O Castelo Sem Nome/Cenas/Cena 2 - As Ruínas de Valgris/Pontos de Interesse/Porta da Torre Pequena.md"
+    }
+  ],
+  "resources": {
+    "silver": 10,
+    "balms": 1,
+    "medals": "Medalhas de cidadãos honorários de Wissembach (1 por PJ)",
+    "notes": "Chaves de ferro do Castelo de Valgris (Cozinha arrumada por Pierre; Biblioteca Infinita aberta por Louis e Jacques)."
+  },
+  "counts": {
+    "sheets": 4,
+    "cards": 87,
+    "castleNodes": 12,
+    "threats": 7,
+    "challenges": 16
+  }
+}

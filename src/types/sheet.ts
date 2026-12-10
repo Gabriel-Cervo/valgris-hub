@@ -1,0 +1,173 @@
+import type { ElementType } from './cards';
+
+export type DieStep = 'd4' | 'd6' | 'd8' | 'd10' | 'd12' | 'd20';
+
+export type AttributeKey = 'fisico' | 'mente' | 'emocao';
+
+export type ProfileType = 'Executor' | 'Analista' | 'Vigilante';
+
+export type TierType = 'iniciante' | 'veterano' | 'elite' | 'lenda';
+
+export type SkillId =
+  | 'acrobacia'
+  | 'animais'
+  | 'aptidao'
+  | 'atletismo'
+  | 'bruxaria'
+  | 'crime'
+  | 'disciplina'
+  | 'enganacao'
+  | 'furtividade'
+  | 'inspecionar'
+  | 'intimidar'
+  | 'intuicao'
+  | 'luta'
+  | 'medicina'
+  | 'oficio'
+  | 'percepcao'
+  | 'persuasao'
+  | 'pontaria'
+  | 'sobrevivencia'
+  | 'vigor';
+
+export interface SkillSpecialization {
+  name: string;
+  die: DieStep;
+}
+
+export interface AttackEntry {
+  id: string;
+  name: string;
+  attribute: AttributeKey;
+  skill: SkillId | string;
+  extraDice?: DieStep[];
+  damageFormula: string;
+  range?: 'corpo-a-corpo' | 'curto' | 'longo';
+  phase?: 'geral' | 'distancia' | 'corpo-a-corpo';
+  element?: ElementType;
+  desc: string;
+}
+
+export interface AbilityEntry {
+  id: string;
+  name: string;
+  source?: 'perfil' | 'vocacao' | 'nivel' | 'ritual' | 'parceiro' | 'outro';
+  costPd?: number;
+  desc: string;
+}
+
+export interface ConditionEntry {
+  id: string;
+  name: string;
+  category: 'combate' | 'essencial' | 'lesao' | 'trauma' | 'outro';
+  permanent?: boolean;
+  effect: string;
+  stacks?: number;
+  clockTotal?: number;
+  clockFilled?: number;
+}
+
+export interface RelationEntry {
+  id: string;
+  target: string;
+  bond: string;
+  bonus?: string;
+}
+
+export interface ClockEntry {
+  id: string;
+  title: string;
+  kind: 'lesao' | 'treino' | 'projeto' | 'frente' | 'outro';
+  filled: number;
+  total: number;
+  notes?: string;
+}
+
+export interface CharacterSheet {
+  id: string;
+  name: string;
+  alias?: string;
+  playerName?: string;
+  profile: ProfileType;
+  vocation: string;
+  level: number;
+  tier: TierType;
+  status: 'ativo' | 'ferido' | 'moribundo' | 'inativo';
+  rpgpediaUrl?: string;
+  avatarUrl?: string;
+  pv: {
+    current: number;
+    max: number;
+    nonLethal?: number;
+  };
+  pd: {
+    current: number;
+    max: number;
+  };
+  pa: {
+    current: number;
+    max: number;
+  };
+  /** Dado de Pavor ativo (d6..d12) ou null quando ausente */
+  dreadDie: DieStep | null;
+  /** Contadores de DT crescente (+3 por teste na mesma cena) */
+  lesionTestsInScene: number;
+  traumaTestsInScene: number;
+  attributes: Record<AttributeKey, DieStep>;
+  skills: Record<SkillId, DieStep>;
+  aptitudes: SkillSpecialization[];
+  crafts: SkillSpecialization[];
+  attacks: AttackEntry[];
+  abilities: AbilityEntry[];
+  conditions: ConditionEntry[];
+  lesions: ConditionEntry[];
+  traumas: ConditionEntry[];
+  relations: RelationEntry[];
+  clocks: ClockEntry[];
+  /** IDs de cartas atribuídas ao PJ */
+  assignedCardIds: string[];
+  /** Cargas gastas por carta (cardId -> quantidade gasta) */
+  cardChargesUsed: Record<string, number>;
+  /** Vantagem de Preparação ativa da jornada atual */
+  prepAdvantage?: string;
+  equipmentNotes: string;
+  /** Anotações pessoais públicas do jogador */
+  publicNotes: string;
+  /** Segredos / notas exclusivas do DM (SEMPRE removidas na sanitização pública) */
+  dmNotes?: string;
+  /** Segredo opcional do personagem marcado só-DM (SEMPRE removido na sanitização pública) */
+  secretNotes?: string;
+  sourceFile?: string;
+}
+
+/**
+ * Campos permitidos para atualização direta por um jogador autenticado (via Link/PIN)
+ * através da RPC `update_player_sheet_state`.
+ */
+export interface PlayerSheetPatch {
+  pv?: {
+    current: number;
+    max?: number;
+    nonLethal?: number;
+  };
+  pd?: {
+    current: number;
+    max?: number;
+  };
+  pa?: {
+    current: number;
+    max?: number;
+  };
+  dreadDie?: DieStep | null;
+  lesionTestsInScene?: number;
+  traumaTestsInScene?: number;
+  conditions?: ConditionEntry[];
+  lesions?: ConditionEntry[];
+  traumas?: ConditionEntry[];
+  clocks?: ClockEntry[];
+  cardChargesUsed?: Record<string, number>;
+  prepAdvantage?: string;
+  equipmentNotes?: string;
+  publicNotes?: string;
+  status?: CharacterSheet['status'];
+}

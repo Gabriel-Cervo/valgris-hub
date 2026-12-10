@@ -1,0 +1,465 @@
+import type {
+  CampaignState,
+  CardData,
+  CastleNode,
+  CastleState,
+  CharacterSheet,
+  DieStep,
+  HexMapData,
+  HexTile,
+  PlayerSheetPatch,
+  RollResult,
+} from '../types';
+
+export const LOCKED_CASTLE_TITLE = 'Necessário desbloquear';
+export const LOCKED_CASTLE_ICON = 'lock';
+export const DEFAULT_RUMOR_TITLE = 'Local Desconhecido';
+export const DEFAULT_RUMOR_DESCRIPTION = 'Rumores apontam que há algo nesta região.';
+export const MAX_ROLL_HISTORY = 100;
+
+const VALID_DIE_STEPS = new Set<DieStep>(['d4', 'd6', 'd8', 'd10', 'd12', 'd20']);
+const VALID_SHEET_STATUSES = new Set<CharacterSheet['status']>([
+  'ativo',
+  'ferido',
+  'moribundo',
+  'inativo',
+]);
+
+/**
+ * Indica se uma carta é exclusiva do DM ou está oculta dos jogadores.
+ */
+export function isCardHiddenForPlayer(card: CardData): boolean {
+  return card.visibility === 'dm_only' || card.hidden === true;
+}
+
+/**
+ * Remove qualquer carta marcada como `visibility === 'dm_only'` ou `hidden === true`.
+ */
+export function sanitizeCardsForPlayer(cards: CardData[]): CardData[] {
+  return cards
+    .filter((card) => !isCardHiddenForPlayer(card))
+    .map((card) => ({ ...card }));
+}
+
+/**
+ * Remove `dmNotes` e `secretNotes` de uma ficha de PJ e filtra referências
+ * a cartas ocultas/só-DM em `assignedCardIds` e `cardChargesUsed`.
+ */
+export function sanitizeSheetForPlayer(
+  sheet: CharacterSheet,
+  hiddenCardIds?: ReadonlySet<string>
+): CharacterSheet {
+  const { dmNotes: _dmNotes, secretNotes: _secretNotes, ...publicFields } = sheet;
+
+  const assignedCardIds = hiddenCardIds?.size
+    ? sheet.assignedCardIds.filter((cardId) => !hiddenCardIds.has(cardId))
+    : [...sheet.assignedCardIds];
+
+  const cardChargesUsed: Record<string, number> = {};
+  for (const [cardId, charges] of Object.entries(sheet.cardChargesUsed ?? {})) {
+    if (!hiddenCardIds?.has(cardId)) {
+      cardChargesUsed[cardId] = charges;
+    }
+  }
+
+  return {
+    ...publicFields,
+    pv: { ...sheet.pv },
+    pd: { ...sheet.pd },
+    pa: { ...sheet.pa },
+    attributes: { ...sheet.attributes },
+    skills: { ...sheet.skills },
+    aptitudes: sheet.aptitudes.map((a) => ({ ...a })),
+    crafts: sheet.crafts.map((c) => ({ ...c })),
+    attacks: sheet.attacks.map((a) => ({
+      ...a,
+      ...(a.extraDice ? { extraDice: [...a.extraDice] } : {}),
+    })),
+    abilities: sheet.abilities.map((a) => ({ ...a })),
+    conditions: sheet.conditions.map((c) => ({ ...c })),
+    lesions: sheet.lesions.map((l) => ({ ...l })),
+    traumas: sheet.traumas.map((t) => ({ ...t })),
+    relations: sheet.relations.map((r) => ({ ...r })),
+    clocks: sheet.clocks.map((c) => ({ ...c })),
+    assignedCardIds,
+    cardChargesUsed,
+  };
+}
+
+/**
+ * Sanitiza um nó da árvore do Castelo de Valgris:
+ * - `locked`: oculta título, subtítulo, custos, descrição, benefícios, preparo, residente,
+ *   elemento e `secretNotes`, exibindo apenas "Necessário desbloquear".
+ * - `available` / `active`: mantém dados públicos e remove `secretNotes`.
+ */
+export function sanitizeCastleNodeForPlayer(node: CastleNode): CastleNode {
+  if (node.status === 'locked') {
+    const lockedNode: CastleNode = {
+      id: node.id,
+      title: LOCKED_CASTLE_TITLE,
+      branch: node.branch,
+      icon: LOCKED_CASTLE_ICON,
+      status: 'locked',
+      parentIds: [...node.parentIds],
+      position: {
+        x: node.position.x,
+        y: node.position.y,
+      },
+      costText: '',
+      description: '',
+      benefit: '',
+      prepAdvantage: '',
+    };
+
+    if (node.level !== undefined) {
+      lockedNode.level = node.level;
+    }
+
+    return lockedNode;
+  }
+
+  const { secretNotes: _secretNotes, ...publicNode } = node;
+  return {
+    ...publicNode,
+    parentIds: [...node.parentIds],
+    position: {
+      x: node.position.x,
+      y: node.position.y,
+    },
+  };
+}
+
+/**
+ * Sanitiza todo o estado do Castelo de Valgris para jogadores.
+ */
+export function sanitizeCastleForPlayer(castle: CastleState): CastleState {
+  return {
+    ...castle,
+    nodes: castle.nodes.map(sanitizeCastleNodeForPlayer),
+    residents: castle.residents.map((r) => ({ ...r })),
+    tarotArcana: castle.tarotArcana.map((a) => ({ ...a })),
+    tarotLog: castle.tarotLog.map((t) => ({ ...t })),
+    clocks: castle.clocks.map((c) => ({ ...c })),
+  };
+}
+
+/**
+ * Remove qualquer informação secreta de hexágonos conforme os 4 estados de Fog of War
+ * (`hidden`, `rumored`, `terrain`, `populated`), preservando 100% da regra do `hexcrawl-3d`
+ * e sempre removendo `secretNotes`.
+ */
+export function sanitizeHexForPlayer(hex: HexTile): HexTile {
+  if (hex.visibility === 'hidden') {
+    return {
+      q: hex.q,
+      r: hex.r,
+      elevationMeters: 0,
+      heightLevel: 1,
+      baseTile: 'grass',
+      baseRotation: 0,
+      terrainFeature: null,
+      terrainRotation: 0,
+      poiModel: null,
+      poiRotation: 0,
+      visibility: 'hidden',
+      title: '',
+      description: '',
+    };
+  }
+
+  if (hex.visibility === 'rumored') {
+    return {
+      q: hex.q,
+      r: hex.r,
+      elevationMeters: hex.elevationMeters,
+      heightLevel: hex.heightLevel,
+      baseTile: hex.baseTile,
+      baseRotation: hex.baseRotation,
+      terrainFeature: hex.terrainFeature,
+      terrainRotation: hex.terrainRotation,
+      poiModel: null,
+      poiRotation: 0,
+      visibility: 'rumored',
+      title: hex.rumorTitle || DEFAULT_RUMOR_TITLE,
+      description: hex.rumorDescription || DEFAULT_RUMOR_DESCRIPTION,
+      rumorTitle: hex.rumorTitle ?? '',
+      rumorDescription: hex.rumorDescription ?? '',
+    };
+  }
+
+  if (hex.visibility === 'terrain') {
+    return {
+      q: hex.q,
+      r: hex.r,
+      elevationMeters: hex.elevationMeters,
+      heightLevel: hex.heightLevel,
+      baseTile: hex.baseTile,
+      baseRotation: hex.baseRotation,
+      terrainFeature: hex.terrainFeature,
+      terrainRotation: hex.terrainRotation,
+      poiModel: null,
+      poiRotation: 0,
+      visibility: 'terrain',
+      title: '',
+      description: '',
+    };
+  }
+
+  // 'populated': tudo público visível, exceto `secretNotes`
+  const { secretNotes: _secretNotes, ...publicHex } = hex;
+  return { ...publicHex };
+}
+
+/**
+ * Sanitiza o mapa Hexcrawl 3D completo para jogadores.
+ */
+export function sanitizeHexMapForPlayer(map: HexMapData): HexMapData {
+  return {
+    ...map,
+    partyHex: { ...map.partyHex },
+    ...(map.regionMeta ? { regionMeta: { ...map.regionMeta } } : {}),
+    hexes: map.hexes.map(sanitizeHexForPlayer),
+  };
+}
+
+/**
+ * Alias de compatibilidade com `hexcrawl-3d`.
+ */
+export const sanitizeMapForPlayers = sanitizeHexMapForPlayer;
+
+/**
+ * Remove rolagens secretas do DM (`secret === true`) do histórico público.
+ */
+export function sanitizeRollHistoryForPlayer(rolls: RollResult[]): RollResult[] {
+  return rolls
+    .filter((roll) => roll.secret !== true)
+    .map((roll) => ({
+      ...roll,
+      dice: roll.dice.map((d) => ({ ...d })),
+    }));
+}
+
+/**
+ * Garante que uma rolagem enviada por jogador nunca carregue `secret: true`.
+ */
+export function sanitizePublicRollEntry(entry: RollResult): RollResult {
+  return {
+    ...entry,
+    dice: entry.dice.map((d) => ({ ...d })),
+    secret: false,
+  };
+}
+
+/**
+ * Sanitiza todo o estado da campanha (`CampaignState`) para exposição aos jogadores.
+ * Espelha 100% da função SQL `public.sanitize_campaign_data(raw_data jsonb)` em `supabase/schema.sql`.
+ */
+export function sanitizeCampaignForPlayer(raw: CampaignState): CampaignState {
+  const hiddenCardIds = new Set<string>();
+  for (const card of raw.cards) {
+    if (isCardHiddenForPlayer(card)) {
+      hiddenCardIds.add(card.id);
+    }
+  }
+
+  return {
+    version: raw.version,
+    meta: { ...raw.meta },
+    resources: { ...raw.resources },
+    sheets: raw.sheets.map((sheet) => sanitizeSheetForPlayer(sheet, hiddenCardIds)),
+    cards: sanitizeCardsForPlayer(raw.cards),
+    castle: sanitizeCastleForPlayer(raw.castle),
+    hexcrawl: sanitizeHexMapForPlayer(raw.hexcrawl),
+    dm: null,
+    rollHistory: sanitizeRollHistoryForPlayer(raw.rollHistory),
+  };
+}
+
+/**
+ * Filtra um patch vindo de um jogador mantendo estritamente a allow-list de `PlayerSheetPatch`.
+ * Espelha a allow-list da RPC `update_player_sheet_state` no PostgreSQL.
+ */
+export function sanitizePlayerSheetPatch(rawPatch: unknown): PlayerSheetPatch {
+  if (!rawPatch || typeof rawPatch !== 'object' || Array.isArray(rawPatch)) {
+    return {};
+  }
+
+  const source = rawPatch as Record<string, unknown>;
+  const clean: PlayerSheetPatch = {};
+
+  if (source.pv && typeof source.pv === 'object' && !Array.isArray(source.pv)) {
+    const pv = source.pv as Record<string, unknown>;
+    if (typeof pv.current === 'number' && Number.isFinite(pv.current)) {
+      clean.pv = {
+        current: pv.current,
+        ...(typeof pv.max === 'number' && Number.isFinite(pv.max) ? { max: pv.max } : {}),
+        ...(typeof pv.nonLethal === 'number' && Number.isFinite(pv.nonLethal)
+          ? { nonLethal: pv.nonLethal }
+          : {}),
+      };
+    }
+  }
+
+  if (source.pd && typeof source.pd === 'object' && !Array.isArray(source.pd)) {
+    const pd = source.pd as Record<string, unknown>;
+    if (typeof pd.current === 'number' && Number.isFinite(pd.current)) {
+      clean.pd = {
+        current: pd.current,
+        ...(typeof pd.max === 'number' && Number.isFinite(pd.max) ? { max: pd.max } : {}),
+      };
+    }
+  }
+
+  if (source.pa && typeof source.pa === 'object' && !Array.isArray(source.pa)) {
+    const pa = source.pa as Record<string, unknown>;
+    if (typeof pa.current === 'number' && Number.isFinite(pa.current)) {
+      clean.pa = {
+        current: pa.current,
+        ...(typeof pa.max === 'number' && Number.isFinite(pa.max) ? { max: pa.max } : {}),
+      };
+    }
+  }
+
+  if (source.dreadDie === null) {
+    clean.dreadDie = null;
+  } else if (typeof source.dreadDie === 'string' && VALID_DIE_STEPS.has(source.dreadDie as DieStep)) {
+    clean.dreadDie = source.dreadDie as DieStep;
+  }
+
+  if (typeof source.lesionTestsInScene === 'number' && Number.isFinite(source.lesionTestsInScene)) {
+    clean.lesionTestsInScene = source.lesionTestsInScene;
+  }
+
+  if (typeof source.traumaTestsInScene === 'number' && Number.isFinite(source.traumaTestsInScene)) {
+    clean.traumaTestsInScene = source.traumaTestsInScene;
+  }
+
+  if (Array.isArray(source.conditions)) {
+    clean.conditions = source.conditions.map((c) => ({ ...c }));
+  }
+
+  if (Array.isArray(source.lesions)) {
+    clean.lesions = source.lesions.map((l) => ({ ...l }));
+  }
+
+  if (Array.isArray(source.traumas)) {
+    clean.traumas = source.traumas.map((t) => ({ ...t }));
+  }
+
+  if (Array.isArray(source.clocks)) {
+    clean.clocks = source.clocks.map((c) => ({ ...c }));
+  }
+
+  if (
+    source.cardChargesUsed &&
+    typeof source.cardChargesUsed === 'object' &&
+    !Array.isArray(source.cardChargesUsed)
+  ) {
+    const charges: Record<string, number> = {};
+    for (const [cardId, value] of Object.entries(source.cardChargesUsed as Record<string, unknown>)) {
+      if (typeof value === 'number' && Number.isFinite(value) && value >= 0) {
+        charges[cardId] = value;
+      }
+    }
+    clean.cardChargesUsed = charges;
+  }
+
+  if (typeof source.prepAdvantage === 'string') {
+    clean.prepAdvantage = source.prepAdvantage;
+  }
+
+  if (typeof source.equipmentNotes === 'string') {
+    clean.equipmentNotes = source.equipmentNotes;
+  }
+
+  if (typeof source.publicNotes === 'string') {
+    clean.publicNotes = source.publicNotes;
+  }
+
+  if (
+    typeof source.status === 'string' &&
+    VALID_SHEET_STATUSES.has(source.status as CharacterSheet['status'])
+  ) {
+    clean.status = source.status as CharacterSheet['status'];
+  }
+
+  return clean;
+}
+
+/**
+ * Aplica um `PlayerSheetPatch` de forma segura (allow-list estrita) sobre uma ficha,
+ * preservando campos controlados exclusivamente pelo DM (`dmNotes`, `secretNotes`,
+ * `attributes`, `skills`, `assignedCardIds`, cartas ocultas etc.).
+ */
+export function applyPlayerSheetPatch(
+  sheet: CharacterSheet,
+  rawPatch: PlayerSheetPatch | Record<string, unknown>,
+  hiddenCardIds?: ReadonlySet<string>
+): CharacterSheet {
+  const patch = sanitizePlayerSheetPatch(rawPatch);
+
+  let nextCardChargesUsed = { ...sheet.cardChargesUsed };
+  if (patch.cardChargesUsed) {
+    const preservedHidden: Record<string, number> = {};
+    if (hiddenCardIds?.size) {
+      for (const [cardId, charges] of Object.entries(sheet.cardChargesUsed)) {
+        if (hiddenCardIds.has(cardId)) {
+          preservedHidden[cardId] = charges;
+        }
+      }
+    }
+
+    const updatedPublic: Record<string, number> = {};
+    for (const [cardId, charges] of Object.entries(patch.cardChargesUsed)) {
+      if (!hiddenCardIds?.has(cardId)) {
+        updatedPublic[cardId] = charges;
+      }
+    }
+
+    nextCardChargesUsed = {
+      ...preservedHidden,
+      ...updatedPublic,
+    };
+  }
+
+  return {
+    ...sheet,
+    pv: patch.pv
+      ? {
+          ...sheet.pv,
+          current: patch.pv.current,
+          ...(patch.pv.max !== undefined ? { max: patch.pv.max } : {}),
+          ...(patch.pv.nonLethal !== undefined ? { nonLethal: patch.pv.nonLethal } : {}),
+        }
+      : { ...sheet.pv },
+    pd: patch.pd
+      ? {
+          ...sheet.pd,
+          current: patch.pd.current,
+          ...(patch.pd.max !== undefined ? { max: patch.pd.max } : {}),
+        }
+      : { ...sheet.pd },
+    pa: patch.pa
+      ? {
+          ...sheet.pa,
+          current: patch.pa.current,
+          ...(patch.pa.max !== undefined ? { max: patch.pa.max } : {}),
+        }
+      : { ...sheet.pa },
+    dreadDie: patch.dreadDie !== undefined ? patch.dreadDie : sheet.dreadDie,
+    lesionTestsInScene:
+      patch.lesionTestsInScene !== undefined ? patch.lesionTestsInScene : sheet.lesionTestsInScene,
+    traumaTestsInScene:
+      patch.traumaTestsInScene !== undefined ? patch.traumaTestsInScene : sheet.traumaTestsInScene,
+    conditions: patch.conditions ? patch.conditions.map((c) => ({ ...c })) : sheet.conditions,
+    lesions: patch.lesions ? patch.lesions.map((l) => ({ ...l })) : sheet.lesions,
+    traumas: patch.traumas ? patch.traumas.map((t) => ({ ...t })) : sheet.traumas,
+    clocks: patch.clocks ? patch.clocks.map((c) => ({ ...c })) : sheet.clocks,
+    cardChargesUsed: nextCardChargesUsed,
+    prepAdvantage: patch.prepAdvantage !== undefined ? patch.prepAdvantage : sheet.prepAdvantage,
+    equipmentNotes:
+      patch.equipmentNotes !== undefined ? patch.equipmentNotes : sheet.equipmentNotes,
+    publicNotes: patch.publicNotes !== undefined ? patch.publicNotes : sheet.publicNotes,
+    status: patch.status !== undefined ? patch.status : sheet.status,
+  };
+}

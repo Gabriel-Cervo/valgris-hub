@@ -1,0 +1,922 @@
+-- ============================================================================
+-- Valgris Hub — Schema Supabase (Multiplayer em Tempo Real + Anti-Spoiler)
+-- Campanha: França Medieval (Ordem Paranormal 2 — Playtest Beta 1.2 + Homebrews)
+-- Cole este arquivo inteiro no SQL Editor do seu projeto Supabase e execute.
+-- Script 100% idempotente: pode ser reexecutado com segurança para atualizar RPCs.
+-- ============================================================================
+
+create extension if not exists pgcrypto;
+
+-- ============================================================================
+-- 1. TABELAS & ROW LEVEL SECURITY (RLS)
+-- ============================================================================
+
+-- Tabela privada com o estado COMPLETO da campanha (acessível APENAS via RPCs security definer)
+create table if not exists public.campaigns (
+  slug text primary key,
+  gm_secret text not null,
+  player_pins jsonb not null default '{}'::jsonb,
+  data jsonb not null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+-- Tabela pública espelhada com a versão SANITIZADA (zero spoilers de fichas, cartas, Castelo, mapa 3D ou Escudo DM)
+-- Jogadores lêem daqui e escutam mudanças instantaneamente via Supabase Realtime.
+create table if not exists public.campaigns_public (
+  slug text primary key references public.campaigns(slug) on delete cascade,
+  data jsonb not null,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.campaigns enable row level security;
+alter table public.campaigns_public enable row level security;
+
+-- Bloqueio total de acesso direto à tabela privada `campaigns` (defesa em profundidade)
+revoke all on table public.campaigns from anon, authenticated;
+
+-- Apenas SELECT público liberado em `campaigns_public`; escrita restrita a RPCs security definer
+revoke insert, update, delete on table public.campaigns_public from anon, authenticated;
+grant select on table public.campaigns_public to anon, authenticated;
+
+drop policy if exists "Public read sanitized campaigns" on public.campaigns_public;
+create policy "Public read sanitized campaigns"
+  on public.campaigns_public
+  for select
+  to anon, authenticated
+  using (true);
+
+-- Habilita Supabase Realtime na tabela pública sanitizada
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_publication_tables
+    where pubname = 'supabase_realtime'
+      and schemaname = 'public'
+      and tablename = 'campaigns_public'
+  ) then
+    alter publication supabase_realtime add table public.campaigns_public;
+  end if;
+end $$;
+
+-- ============================================================================
+-- 2. FUNÇÕES DE SANITIZAÇÃO ANTI-SPOILER (espelham 100% src/lib/sanitize.ts)
+-- ============================================================================
+
+-- 2.1 Sanitiza um único hexágono do mapa Hexcrawl 3D (4 estados: hidden, rumored, terrain, populated)
+create or replace function public.sanitize_hex_tile(h jsonb)
+returns jsonb
+language sql
+immutable
+as $$
+  select case (h->>'visibility')
+    when 'hidden' then jsonb_build_object(
+      'q', (h->'q'),
+      'r', (h->'r'),
+      'elevationMeters', 0,
+      'heightLevel', 1,
+      'baseTile', 'grass',
+      'baseRotation', 0,
+      'terrainFeature', null,
+      'terrainRotation', 0,
+      'poiModel', null,
+      'poiRotation', 0,
+      'visibility', 'hidden',
+      'title', '',
+      'description', ''
+    )
+    when 'rumored' then jsonb_build_object(
+      'q', (h->'q'),
+      'r', (h->'r'),
+      'elevationMeters', (h->'elevationMeters'),
+      'heightLevel', (h->'heightLevel'),
+      'baseTile', (h->'baseTile'),
+      'baseRotation', (h->'baseRotation'),
+      'terrainFeature', (h->'terrainFeature'),
+      'terrainRotation', (h->'terrainRotation'),
+      'poiModel', null,
+      'poiRotation', 0,
+      'visibility', 'rumored',
+      'title', coalesce(nullif(h->>'rumorTitle', ''), 'Local Desconhecido'),
+      'description', coalesce(nullif(h->>'rumorDescription', ''), 'Rumores apontam que há algo nesta região.'),
+      'rumorTitle', coalesce(h->>'rumorTitle', ''),
+      'rumorDescription', coalesce(h->>'rumorDescription', '')
+    )
+    when 'terrain' then jsonb_build_object(
+      'q', (h->'q'),
+      'r', (h->'r'),
+      'elevationMeters', (h->'elevationMeters'),
+      'heightLevel', (h->'heightLevel'),
+      'baseTile', (h->'baseTile'),
+      'baseRotation', (h->'baseRotation'),
+      'terrainFeature', (h->'terrainFeature'),
+      'terrainRotation', (h->'terrainRotation'),
+      'poiModel', null,
+      'poiRotation', 0,
+      'visibility', 'terrain',
+      'title', '',
+      'description', ''
+    )
+    else (h - 'secretNotes')
+  end;
+$$;
+
+-- 2.2 Sanitiza o mapa Hexcrawl 3D completo
+create or replace function public.sanitize_hex_map(raw_map jsonb)
+returns jsonb
+language sql
+immutable
+as $$
+  select case
+    when raw_map is null or jsonb_typeof(raw_map) <> 'object' then null
+    else jsonb_set(
+      raw_map,
+      '{hexes}',
+      coalesce(
+        (
+          select jsonb_agg(public.sanitize_hex_tile(h))
+          from jsonb_array_elements(
+            case
+              when jsonb_typeof(raw_map->'hexes') = 'array' then raw_map->'hexes'
+              else '[]'::jsonb
+            end
+          ) as h
+        ),
+        '[]'::jsonb
+      )
+    )
+  end;
+$$;
+
+-- 2.3 Sanitiza um nó da árvore do Castelo de Valgris
+--     - `locked`: exibe apenas "Necessário desbloquear" e geometria do grafo, sem revelar título/custo/benefício/residente/elemento/segredos
+--     - `available` / `active`: mantém prévia/benefícios públicos e remove `secretNotes`
+create or replace function public.sanitize_castle_node(n jsonb)
+returns jsonb
+language sql
+immutable
+as $$
+  select case
+    when (n->>'status') = 'locked' then
+      jsonb_strip_nulls(
+        jsonb_build_object(
+          'id', (n->'id'),
+          'title', to_jsonb('Necessário desbloquear'::text),
+          'branch', (n->'branch'),
+          'icon', to_jsonb('lock'::text),
+          'status', to_jsonb('locked'::text),
+          'level', (n->'level'),
+          'parentIds', coalesce(n->'parentIds', '[]'::jsonb),
+          'position', (n->'position'),
+          'costText', to_jsonb(''::text),
+          'description', to_jsonb(''::text),
+          'benefit', to_jsonb(''::text),
+          'prepAdvantage', to_jsonb(''::text)
+        )
+      )
+    else
+      (n - 'secretNotes')
+  end;
+$$;
+
+-- 2.4 Sanitiza o estado completo do Castelo
+create or replace function public.sanitize_castle_state(raw_castle jsonb)
+returns jsonb
+language sql
+immutable
+as $$
+  select case
+    when raw_castle is null or jsonb_typeof(raw_castle) <> 'object' then null
+    else jsonb_set(
+      raw_castle,
+      '{nodes}',
+      coalesce(
+        (
+          select jsonb_agg(public.sanitize_castle_node(n))
+          from jsonb_array_elements(
+            case
+              when jsonb_typeof(raw_castle->'nodes') = 'array' then raw_castle->'nodes'
+              else '[]'::jsonb
+            end
+          ) as n
+        ),
+        '[]'::jsonb
+      )
+    )
+  end;
+$$;
+
+-- 2.5 Filtra cartas removendo qualquer uma com `visibility = 'dm_only'` ou `hidden = true`
+create or replace function public.sanitize_cards(raw_cards jsonb)
+returns jsonb
+language sql
+immutable
+as $$
+  select coalesce(
+    (
+      select jsonb_agg(c)
+      from jsonb_array_elements(
+        case
+          when jsonb_typeof(raw_cards) = 'array' then raw_cards
+          else '[]'::jsonb
+        end
+      ) as c
+      where coalesce(c->>'visibility', 'public') <> 'dm_only'
+        and coalesce((c->>'hidden')::boolean, false) is not true
+    ),
+    '[]'::jsonb
+  );
+$$;
+
+-- 2.6 Sanitiza uma ficha de PJ removendo `dmNotes`, `secretNotes` e IDs de cartas ocultas
+create or replace function public.sanitize_sheet(s jsonb, hidden_card_ids text[] default '{}'::text[])
+returns jsonb
+language sql
+immutable
+as $$
+  select jsonb_set(
+    jsonb_set(
+      (s - 'dmNotes' - 'secretNotes'),
+      '{assignedCardIds}',
+      coalesce(
+        (
+          select jsonb_agg(cid)
+          from jsonb_array_elements_text(
+            case
+              when jsonb_typeof(s->'assignedCardIds') = 'array' then s->'assignedCardIds'
+              else '[]'::jsonb
+            end
+          ) as cid
+          where not (cid = any(coalesce(hidden_card_ids, '{}'::text[])))
+        ),
+        '[]'::jsonb
+      )
+    ),
+    '{cardChargesUsed}',
+    (
+      case
+        when jsonb_typeof(s->'cardChargesUsed') = 'object' then s->'cardChargesUsed'
+        else '{}'::jsonb
+      end
+    ) - coalesce(hidden_card_ids, '{}'::text[])
+  );
+$$;
+
+-- 2.7 Filtra o histórico de rolagens removendo rolagens secretas do DM (`secret = true`)
+create or replace function public.sanitize_roll_history(raw_rolls jsonb)
+returns jsonb
+language sql
+immutable
+as $$
+  select coalesce(
+    (
+      select jsonb_agg(r)
+      from jsonb_array_elements(
+        case
+          when jsonb_typeof(raw_rolls) = 'array' then raw_rolls
+          else '[]'::jsonb
+        end
+      ) as r
+      where coalesce((r->>'secret')::boolean, false) is not true
+    ),
+    '[]'::jsonb
+  );
+$$;
+
+-- 2.8 Função principal: sanitiza um CampaignState inteiro antes de publicar em `campaigns_public`
+--     Usa allow-list explícita dos 9 campos públicos de `CampaignState` e força `dm = null`.
+create or replace function public.sanitize_campaign_data(raw_data jsonb)
+returns jsonb
+language plpgsql
+immutable
+as $$
+declare
+  v_hidden_card_ids text[];
+  v_sheets jsonb;
+begin
+  if raw_data is null or jsonb_typeof(raw_data) <> 'object' then
+    return null;
+  end if;
+
+  select coalesce(array_agg(c->>'id'), '{}'::text[])
+  into v_hidden_card_ids
+  from jsonb_array_elements(
+    case
+      when jsonb_typeof(raw_data->'cards') = 'array' then raw_data->'cards'
+      else '[]'::jsonb
+    end
+  ) as c
+  where coalesce(c->>'visibility', 'public') = 'dm_only'
+     or coalesce((c->>'hidden')::boolean, false) is true;
+
+  select coalesce(
+    jsonb_agg(public.sanitize_sheet(s, v_hidden_card_ids)),
+    '[]'::jsonb
+  )
+  into v_sheets
+  from jsonb_array_elements(
+    case
+      when jsonb_typeof(raw_data->'sheets') = 'array' then raw_data->'sheets'
+      else '[]'::jsonb
+    end
+  ) as s;
+
+  return jsonb_build_object(
+    'version', coalesce(raw_data->'version', '1'::jsonb),
+    'meta', coalesce(raw_data->'meta', '{}'::jsonb),
+    'resources', coalesce(raw_data->'resources', '{}'::jsonb),
+    'sheets', v_sheets,
+    'cards', public.sanitize_cards(raw_data->'cards'),
+    'castle', public.sanitize_castle_state(raw_data->'castle'),
+    'hexcrawl', public.sanitize_hex_map(raw_data->'hexcrawl'),
+    'dm', 'null'::jsonb,
+    'rollHistory', public.sanitize_roll_history(raw_data->'rollHistory')
+  );
+end;
+$$;
+
+-- ============================================================================
+-- 3. HELPERS INTERNOS (HASH DE PIN + ALLOW-LIST DE PATCH DE JOGADOR)
+-- ============================================================================
+
+-- 3.1 Gera/reutiliza hashes bcrypt dos PINs configurados pelo DM em `dm.playerPins`
+create or replace function public.hash_player_pins(
+  raw_pins jsonb,
+  existing_hashes jsonb default '{}'::jsonb
+)
+returns jsonb
+language plpgsql
+set search_path = public, extensions
+as $$
+declare
+  v_result jsonb := '{}'::jsonb;
+  v_key text;
+  v_val text;
+  v_prev text;
+begin
+  if raw_pins is null or jsonb_typeof(raw_pins) <> 'object' then
+    return '{}'::jsonb;
+  end if;
+
+  for v_key, v_val in
+    select key, value
+    from jsonb_each_text(raw_pins)
+  loop
+    v_val := trim(coalesce(v_val, ''));
+    if v_val = '' then
+      continue;
+    end if;
+
+    v_prev := existing_hashes ->> v_key;
+    if v_prev is not null and v_prev like '$2%' and crypt(v_val, v_prev) = v_prev then
+      v_result := jsonb_set(v_result, array[v_key], to_jsonb(v_prev));
+    elsif v_val like '$2%' then
+      v_result := jsonb_set(v_result, array[v_key], to_jsonb(v_val));
+    else
+      v_result := jsonb_set(v_result, array[v_key], to_jsonb(crypt(v_val, gen_salt('bf', 6))));
+    end if;
+  end loop;
+
+  return v_result;
+end;
+$$;
+
+-- 3.2 Verifica se `p_pin` corresponde ao PIN configurado para `p_sheet_id`
+--     Retorna TRUE se o DM deixou o PJ sem PIN; valida via crypt() caso exista PIN.
+create or replace function public.check_player_pin(
+  p_hashed_pins jsonb,
+  p_dm_pins jsonb,
+  p_sheet_id text,
+  p_pin text
+)
+returns boolean
+language plpgsql
+set search_path = public, extensions
+as $$
+declare
+  v_expected text;
+  v_provided text;
+begin
+  v_expected := nullif(trim(coalesce(p_hashed_pins ->> p_sheet_id, '')), '');
+  if v_expected is null then
+    v_expected := nullif(trim(coalesce(p_dm_pins ->> p_sheet_id, '')), '');
+  end if;
+
+  -- DM não configurou PIN para este PJ: acesso livre ao próprio PJ
+  if v_expected is null then
+    return true;
+  end if;
+
+  v_provided := nullif(trim(coalesce(p_pin, '')), '');
+  if v_provided is null then
+    return false;
+  end if;
+
+  if v_expected like '$2%' then
+    return crypt(v_provided, v_expected) = v_expected;
+  end if;
+
+  return v_expected = v_provided;
+end;
+$$;
+
+-- 3.3 Aplica estritamente a allow-list `PlayerSheetPatch` sobre uma ficha de PJ
+--     Nunca permite alterar atributos, perícias, ataques, dmNotes, secretNotes ou assignedCardIds.
+create or replace function public.apply_player_sheet_patch(
+  p_sheet jsonb,
+  p_patch jsonb,
+  p_hidden_card_ids text[] default '{}'::text[]
+)
+returns jsonb
+language plpgsql
+immutable
+as $$
+declare
+  v_next jsonb := p_sheet;
+  v_pool jsonb;
+  v_charges jsonb;
+  v_preserved_hidden jsonb;
+  v_k text;
+  v_v jsonb;
+begin
+  if p_patch is null or jsonb_typeof(p_patch) <> 'object' then
+    return v_next;
+  end if;
+
+  -- PV (current, max, nonLethal)
+  if (p_patch ? 'pv') and jsonb_typeof(p_patch->'pv') = 'object' then
+    v_pool := coalesce(v_next->'pv', '{}'::jsonb);
+    if (p_patch->'pv' ? 'current') and jsonb_typeof(p_patch->'pv'->'current') = 'number' then
+      v_pool := jsonb_set(v_pool, '{current}', p_patch->'pv'->'current');
+    end if;
+    if (p_patch->'pv' ? 'max') and jsonb_typeof(p_patch->'pv'->'max') = 'number' then
+      v_pool := jsonb_set(v_pool, '{max}', p_patch->'pv'->'max');
+    end if;
+    if (p_patch->'pv' ? 'nonLethal') and jsonb_typeof(p_patch->'pv'->'nonLethal') = 'number' then
+      v_pool := jsonb_set(v_pool, '{nonLethal}', p_patch->'pv'->'nonLethal');
+    end if;
+    v_next := jsonb_set(v_next, '{pv}', v_pool);
+  end if;
+
+  -- PD (current, max)
+  if (p_patch ? 'pd') and jsonb_typeof(p_patch->'pd') = 'object' then
+    v_pool := coalesce(v_next->'pd', '{}'::jsonb);
+    if (p_patch->'pd' ? 'current') and jsonb_typeof(p_patch->'pd'->'current') = 'number' then
+      v_pool := jsonb_set(v_pool, '{current}', p_patch->'pd'->'current');
+    end if;
+    if (p_patch->'pd' ? 'max') and jsonb_typeof(p_patch->'pd'->'max') = 'number' then
+      v_pool := jsonb_set(v_pool, '{max}', p_patch->'pd'->'max');
+    end if;
+    v_next := jsonb_set(v_next, '{pd}', v_pool);
+  end if;
+
+  -- PA (current, max)
+  if (p_patch ? 'pa') and jsonb_typeof(p_patch->'pa') = 'object' then
+    v_pool := coalesce(v_next->'pa', '{}'::jsonb);
+    if (p_patch->'pa' ? 'current') and jsonb_typeof(p_patch->'pa'->'current') = 'number' then
+      v_pool := jsonb_set(v_pool, '{current}', p_patch->'pa'->'current');
+    end if;
+    if (p_patch->'pa' ? 'max') and jsonb_typeof(p_patch->'pa'->'max') = 'number' then
+      v_pool := jsonb_set(v_pool, '{max}', p_patch->'pa'->'max');
+    end if;
+    v_next := jsonb_set(v_next, '{pa}', v_pool);
+  end if;
+
+  -- Dado de Pavor
+  if (p_patch ? 'dreadDie') then
+    if (p_patch->'dreadDie') = 'null'::jsonb then
+      v_next := jsonb_set(v_next, '{dreadDie}', 'null'::jsonb);
+    elsif (p_patch->>'dreadDie') in ('d4', 'd6', 'd8', 'd10', 'd12', 'd20') then
+      v_next := jsonb_set(v_next, '{dreadDie}', p_patch->'dreadDie');
+    end if;
+  end if;
+
+  -- Contadores de Lesão e Trauma na cena
+  if (p_patch ? 'lesionTestsInScene') and jsonb_typeof(p_patch->'lesionTestsInScene') = 'number' then
+    v_next := jsonb_set(v_next, '{lesionTestsInScene}', p_patch->'lesionTestsInScene');
+  end if;
+  if (p_patch ? 'traumaTestsInScene') and jsonb_typeof(p_patch->'traumaTestsInScene') = 'number' then
+    v_next := jsonb_set(v_next, '{traumaTestsInScene}', p_patch->'traumaTestsInScene');
+  end if;
+
+  -- Condições, Lesões, Traumas e Relógios
+  if (p_patch ? 'conditions') and jsonb_typeof(p_patch->'conditions') = 'array' then
+    v_next := jsonb_set(v_next, '{conditions}', p_patch->'conditions');
+  end if;
+  if (p_patch ? 'lesions') and jsonb_typeof(p_patch->'lesions') = 'array' then
+    v_next := jsonb_set(v_next, '{lesions}', p_patch->'lesions');
+  end if;
+  if (p_patch ? 'traumas') and jsonb_typeof(p_patch->'traumas') = 'array' then
+    v_next := jsonb_set(v_next, '{traumas}', p_patch->'traumas');
+  end if;
+  if (p_patch ? 'clocks') and jsonb_typeof(p_patch->'clocks') = 'array' then
+    v_next := jsonb_set(v_next, '{clocks}', p_patch->'clocks');
+  end if;
+
+  -- Cargas usadas de cartas atribuídas (preserva entradas de cartas ocultas do DM)
+  if (p_patch ? 'cardChargesUsed') and jsonb_typeof(p_patch->'cardChargesUsed') = 'object' then
+    select coalesce(jsonb_object_agg(key, value), '{}'::jsonb)
+    into v_preserved_hidden
+    from jsonb_each(coalesce(v_next->'cardChargesUsed', '{}'::jsonb))
+    where key = any(coalesce(p_hidden_card_ids, '{}'::text[]));
+
+    v_charges := v_preserved_hidden;
+    for v_k, v_v in
+      select key, value
+      from jsonb_each(p_patch->'cardChargesUsed')
+    loop
+      if not (v_k = any(coalesce(p_hidden_card_ids, '{}'::text[])))
+         and jsonb_typeof(v_v) = 'number'
+         and (v_v::text)::numeric >= 0 then
+        v_charges := jsonb_set(v_charges, array[v_k], v_v);
+      end if;
+    end loop;
+
+    v_next := jsonb_set(v_next, '{cardChargesUsed}', v_charges);
+  end if;
+
+  -- Vantagem de Preparação, equipamento e anotações públicas do jogador
+  if (p_patch ? 'prepAdvantage') and jsonb_typeof(p_patch->'prepAdvantage') = 'string' then
+    v_next := jsonb_set(v_next, '{prepAdvantage}', p_patch->'prepAdvantage');
+  end if;
+  if (p_patch ? 'equipmentNotes') and jsonb_typeof(p_patch->'equipmentNotes') = 'string' then
+    v_next := jsonb_set(v_next, '{equipmentNotes}', p_patch->'equipmentNotes');
+  end if;
+  if (p_patch ? 'publicNotes') and jsonb_typeof(p_patch->'publicNotes') = 'string' then
+    v_next := jsonb_set(v_next, '{publicNotes}', p_patch->'publicNotes');
+  end if;
+
+  -- Status da ficha
+  if (p_patch ? 'status') and (p_patch->>'status') in ('ativo', 'ferido', 'moribundo', 'inativo') then
+    v_next := jsonb_set(v_next, '{status}', p_patch->'status');
+  end if;
+
+  return v_next;
+end;
+$$;
+
+-- ============================================================================
+-- 4. RPCs SECURITY DEFINER
+-- ============================================================================
+
+-- 4.1 Criar nova campanha online (gera gm_secret, inicializa `campaigns` + `campaigns_public`)
+create or replace function public.create_campaign(
+  p_slug text,
+  p_data jsonb
+)
+returns table(slug text, gm_secret text)
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+declare
+  v_clean_slug text;
+  v_secret text;
+  v_now_iso text;
+  v_data jsonb;
+  v_hashed_pins jsonb;
+begin
+  v_clean_slug := trim(both '-' from lower(regexp_replace(trim(coalesce(p_slug, '')), '[^a-z0-9-]+', '-', 'g')));
+  if v_clean_slug = '' then
+    v_clean_slug := 'valgris-' || encode(gen_random_bytes(3), 'hex');
+  end if;
+
+  if exists (select 1 from public.campaigns c where c.slug = v_clean_slug) then
+    v_clean_slug := v_clean_slug || '-' || encode(gen_random_bytes(2), 'hex');
+  end if;
+
+  v_secret := encode(gen_random_bytes(16), 'hex');
+  v_now_iso := to_char(now() at time zone 'utc', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"');
+
+  v_data := p_data;
+  if not (v_data ? 'meta') or jsonb_typeof(v_data->'meta') <> 'object' then
+    v_data := jsonb_set(v_data, '{meta}', '{}'::jsonb, true);
+  end if;
+  v_data := jsonb_set(v_data, '{meta,slug}', to_jsonb(v_clean_slug), true);
+  v_data := jsonb_set(v_data, '{meta,updatedAt}', to_jsonb(v_now_iso), true);
+  if (v_data ? 'hexcrawl') and jsonb_typeof(v_data->'hexcrawl') = 'object' then
+    v_data := jsonb_set(v_data, '{hexcrawl,slug}', to_jsonb(v_clean_slug), true);
+  end if;
+
+  v_hashed_pins := public.hash_player_pins(v_data->'dm'->'playerPins', '{}'::jsonb);
+
+  insert into public.campaigns (slug, gm_secret, player_pins, data)
+  values (v_clean_slug, v_secret, v_hashed_pins, v_data);
+
+  insert into public.campaigns_public (slug, data)
+  values (v_clean_slug, public.sanitize_campaign_data(v_data));
+
+  return query select v_clean_slug, v_secret;
+end;
+$$;
+
+-- 4.2 Ler estado completo da campanha como Mestre (exige gm_secret válido)
+create or replace function public.get_gm_campaign(
+  p_slug text,
+  p_gm_secret text
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+declare
+  v_data jsonb;
+begin
+  select c.data
+  into v_data
+  from public.campaigns c
+  where c.slug = p_slug
+    and c.gm_secret = p_gm_secret;
+
+  if v_data is null then
+    raise exception 'Chave de Mestre inválida ou campanha não encontrada';
+  end if;
+
+  return v_data;
+end;
+$$;
+
+-- 4.3 Salvar alterações do Mestre e republicar versão sanitizada em tempo real
+create or replace function public.upsert_gm_campaign(
+  p_slug text,
+  p_gm_secret text,
+  p_data jsonb
+)
+returns boolean
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+declare
+  v_existing_pins jsonb;
+  v_hashed_pins jsonb;
+  v_now_iso text;
+  v_data jsonb;
+begin
+  select c.player_pins
+  into v_existing_pins
+  from public.campaigns c
+  where c.slug = p_slug
+    and c.gm_secret = p_gm_secret
+  for update;
+
+  if not found then
+    raise exception 'Chave de Mestre inválida ou campanha não encontrada';
+  end if;
+
+  v_now_iso := to_char(now() at time zone 'utc', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"');
+  v_data := p_data;
+  if not (v_data ? 'meta') or jsonb_typeof(v_data->'meta') <> 'object' then
+    v_data := jsonb_set(v_data, '{meta}', '{}'::jsonb, true);
+  end if;
+  v_data := jsonb_set(v_data, '{meta,slug}', to_jsonb(p_slug), true);
+  v_data := jsonb_set(v_data, '{meta,updatedAt}', to_jsonb(v_now_iso), true);
+
+  v_hashed_pins := public.hash_player_pins(v_data->'dm'->'playerPins', v_existing_pins);
+
+  update public.campaigns
+  set data = v_data,
+      player_pins = v_hashed_pins,
+      updated_at = now()
+  where slug = p_slug
+    and gm_secret = p_gm_secret;
+
+  insert into public.campaigns_public (slug, data, updated_at)
+  values (p_slug, public.sanitize_campaign_data(v_data), now())
+  on conflict (slug) do update
+  set data = excluded.data,
+      updated_at = excluded.updated_at;
+
+  return true;
+end;
+$$;
+
+-- 4.4 Verificar PIN de jogador sem expor segredos (útil para tela de AccessGate)
+create or replace function public.verify_player_pin(
+  p_slug text,
+  p_sheet_id text,
+  p_pin text default null
+)
+returns boolean
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+declare
+  v_data jsonb;
+  v_pins jsonb;
+  v_sheet_exists boolean;
+begin
+  select c.data, c.player_pins
+  into v_data, v_pins
+  from public.campaigns c
+  where c.slug = p_slug;
+
+  if not found then
+    return false;
+  end if;
+
+  select exists (
+    select 1
+    from jsonb_array_elements(coalesce(v_data->'sheets', '[]'::jsonb)) as s
+    where s->>'id' = p_sheet_id
+  )
+  into v_sheet_exists;
+
+  if not v_sheet_exists then
+    return false;
+  end if;
+
+  return public.check_player_pin(v_pins, v_data->'dm'->'playerPins', p_sheet_id, p_pin);
+end;
+$$;
+
+-- 4.5 Atualizar APENAS campos editáveis do próprio PJ (com validação de PIN e republicação sanitizada)
+create or replace function public.update_player_sheet_state(
+  p_slug text,
+  p_sheet_id text,
+  p_pin text,
+  p_patch jsonb
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+declare
+  v_data jsonb;
+  v_pins jsonb;
+  v_sheet_exists boolean;
+  v_hidden_card_ids text[];
+  v_updated_sheets jsonb;
+  v_rolls jsonb;
+  v_roll_entry jsonb;
+  v_now_iso text;
+  v_public jsonb;
+begin
+  select c.data, c.player_pins
+  into v_data, v_pins
+  from public.campaigns c
+  where c.slug = p_slug
+  for update;
+
+  if not found then
+    raise exception 'Campanha não encontrada';
+  end if;
+
+  select exists (
+    select 1
+    from jsonb_array_elements(coalesce(v_data->'sheets', '[]'::jsonb)) as s
+    where s->>'id' = p_sheet_id
+  )
+  into v_sheet_exists;
+
+  if not v_sheet_exists then
+    raise exception 'Ficha de personagem não encontrada';
+  end if;
+
+  if not public.check_player_pin(v_pins, v_data->'dm'->'playerPins', p_sheet_id, p_pin) then
+    raise exception 'PIN inválido para esta ficha';
+  end if;
+
+  select coalesce(array_agg(c->>'id'), '{}'::text[])
+  into v_hidden_card_ids
+  from jsonb_array_elements(coalesce(v_data->'cards', '[]'::jsonb)) as c
+  where coalesce(c->>'visibility', 'public') = 'dm_only'
+     or coalesce((c->>'hidden')::boolean, false) is true;
+
+  select coalesce(
+    jsonb_agg(
+      case
+        when s->>'id' = p_sheet_id then public.apply_player_sheet_patch(s, p_patch, v_hidden_card_ids)
+        else s
+      end
+    ),
+    '[]'::jsonb
+  )
+  into v_updated_sheets
+  from jsonb_array_elements(coalesce(v_data->'sheets', '[]'::jsonb)) as s;
+
+  v_data := jsonb_set(v_data, '{sheets}', v_updated_sheets, true);
+
+  -- Suporte opcional a `rollEntry` enviado junto no patch do jogador (sempre marcado como não secreto)
+  if p_patch is not null and (p_patch ? 'rollEntry') and jsonb_typeof(p_patch->'rollEntry') = 'object' then
+    v_roll_entry := jsonb_set(p_patch->'rollEntry', '{secret}', 'false'::jsonb, true);
+    v_roll_entry := jsonb_set(v_roll_entry, '{sheetId}', to_jsonb(p_sheet_id), true);
+
+    select coalesce(jsonb_agg(elem), '[]'::jsonb)
+    into v_rolls
+    from (
+      select elem
+      from jsonb_array_elements(
+        jsonb_build_array(v_roll_entry) || coalesce(v_data->'rollHistory', '[]'::jsonb)
+      ) with ordinality as t(elem, ord)
+      order by ord
+      limit 100
+    ) sub;
+
+    v_data := jsonb_set(v_data, '{rollHistory}', v_rolls, true);
+  end if;
+
+  v_now_iso := to_char(now() at time zone 'utc', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"');
+  v_data := jsonb_set(v_data, '{meta,updatedAt}', to_jsonb(v_now_iso), true);
+
+  update public.campaigns
+  set data = v_data,
+      updated_at = now()
+  where slug = p_slug;
+
+  v_public := public.sanitize_campaign_data(v_data);
+
+  insert into public.campaigns_public (slug, data, updated_at)
+  values (p_slug, v_public, now())
+  on conflict (slug) do update
+  set data = excluded.data,
+      updated_at = excluded.updated_at;
+
+  return v_public;
+end;
+$$;
+
+-- 4.6 Adicionar uma rolagem pública ao histórico compartilhado da mesa (máximo 100 entradas)
+create or replace function public.append_roll_log(
+  p_slug text,
+  p_entry jsonb
+)
+returns boolean
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+declare
+  v_data jsonb;
+  v_clean_entry jsonb;
+  v_rolls jsonb;
+  v_now_iso text;
+begin
+  if p_entry is null or jsonb_typeof(p_entry) <> 'object' then
+    raise exception 'Entrada de rolagem inválida';
+  end if;
+
+  if not ((p_entry ? 'id') and (p_entry ? 'actorName') and (p_entry ? 'label') and (p_entry ? 'total')) then
+    raise exception 'Entrada de rolagem incompleta';
+  end if;
+
+  select c.data
+  into v_data
+  from public.campaigns c
+  where c.slug = p_slug
+  for update;
+
+  if not found then
+    raise exception 'Campanha não encontrada';
+  end if;
+
+  -- Força `secret = false` na RPC pública (rolagens secretas do DM passam por upsert_gm_campaign)
+  v_clean_entry := jsonb_set(p_entry, '{secret}', 'false'::jsonb, true);
+
+  select coalesce(jsonb_agg(elem), '[]'::jsonb)
+  into v_rolls
+  from (
+    select elem
+    from jsonb_array_elements(
+      jsonb_build_array(v_clean_entry) || coalesce(v_data->'rollHistory', '[]'::jsonb)
+    ) with ordinality as t(elem, ord)
+    order by ord
+    limit 100
+  ) sub;
+
+  v_now_iso := to_char(now() at time zone 'utc', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"');
+  v_data := jsonb_set(v_data, '{rollHistory}', v_rolls, true);
+  v_data := jsonb_set(v_data, '{meta,updatedAt}', to_jsonb(v_now_iso), true);
+
+  update public.campaigns
+  set data = v_data,
+      updated_at = now()
+  where slug = p_slug;
+
+  insert into public.campaigns_public (slug, data, updated_at)
+  values (p_slug, public.sanitize_campaign_data(v_data), now())
+  on conflict (slug) do update
+  set data = excluded.data,
+      updated_at = excluded.updated_at;
+
+  return true;
+end;
+$$;
+
+-- ============================================================================
+-- 5. PERMISSÕES DE EXECUÇÃO
+-- ============================================================================
+
+revoke all on function public.hash_player_pins(jsonb, jsonb) from public, anon, authenticated;
+revoke all on function public.check_player_pin(jsonb, jsonb, text, text) from public, anon, authenticated;
+
+grant execute on function public.create_campaign(text, jsonb) to anon, authenticated;
+grant execute on function public.get_gm_campaign(text, text) to anon, authenticated;
+grant execute on function public.upsert_gm_campaign(text, text, jsonb) to anon, authenticated;
+grant execute on function public.verify_player_pin(text, text, text) to anon, authenticated;
+grant execute on function public.update_player_sheet_state(text, text, text, jsonb) to anon, authenticated;
+grant execute on function public.append_roll_log(text, jsonb) to anon, authenticated;

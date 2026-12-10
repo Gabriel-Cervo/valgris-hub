@@ -1,0 +1,304 @@
+import React, { useState } from 'react';
+import {
+  Castle,
+  Compass,
+  Eye,
+  EyeOff,
+  KeyRound,
+  Layers,
+  type LucideIcon,
+  ScrollText,
+  ShieldAlert,
+  X,
+} from 'lucide-react';
+import { useCampaign } from '../lib/store';
+import type { AppTab } from '../types';
+import { AccessGate } from './AccessGate';
+
+interface AppShellProps {
+  activeTab: AppTab;
+  onSelectTab: (tab: AppTab) => void;
+  children: React.ReactNode;
+}
+
+interface NavItem {
+  id: AppTab;
+  label: string;
+  icon: LucideIcon;
+  dmOnly?: boolean;
+}
+
+const NAV_ITEMS: readonly NavItem[] = [
+  { id: 'sheets', label: 'Fichas', icon: ScrollText },
+  { id: 'cards', label: 'Cartas', icon: Layers },
+  { id: 'castle', label: 'Castelo', icon: Castle },
+  { id: 'hexcrawl', label: 'Mapa 3D', icon: Compass },
+  { id: 'dm', label: 'Escudo DM', icon: ShieldAlert, dmOnly: true },
+] as const;
+
+export const AppShell: React.FC<AppShellProps> = ({ activeTab, onSelectTab, children }) => {
+  const {
+    state,
+    session,
+    isDm,
+    effectiveRole,
+    saving,
+    notice,
+    error,
+    togglePreviewAsPlayer,
+    dismissNotice,
+  } = useCampaign();
+
+  const [accessOpen, setAccessOpen] = useState(false);
+
+  const visibleNavItems = NAV_ITEMS.filter((item) => !item.dmOnly || effectiveRole === 'dm');
+
+  const boundSheet = session.playerSheetId
+    ? state.sheets.find((s) => s.id === session.playerSheetId)
+    : null;
+
+  const roleLabel =
+    effectiveRole === 'dm'
+      ? 'Mestre'
+      : session.previewAsPlayer
+        ? 'Prévia Jogador'
+        : boundSheet
+          ? boundSheet.alias
+            ? `${boundSheet.name} (${boundSheet.alias})`
+            : boundSheet.name
+          : 'Jogador';
+
+  return (
+    <div className="app-shell dossier-backdrop flex min-h-[100dvh] flex-col text-ink">
+      {/* Skip-link acessível */}
+      <a
+        href="#main-content"
+        className="no-print sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded-[2px] focus:border focus:border-crimson-line focus:bg-void focus:px-3 focus:py-2 focus:text-[13px] focus:font-medium focus:text-ink"
+      >
+        Pular para o conteúdo
+      </a>
+
+      {/* Barra superior editorial seca e imóvel (sem backdrop-blur, sem pílulas) */}
+      <header
+        className="app-topbar no-print sticky top-0 z-40 border-b border-line bg-void"
+        style={{ paddingTop: 'env(safe-area-inset-top)' }}
+      >
+        <div className="mx-auto flex h-14 max-w-[1600px] items-center justify-between gap-4 px-4">
+          {/* Marca gravada */}
+          <div className="flex shrink-0 items-center gap-3">
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 32 32"
+              fill="none"
+              aria-hidden="true"
+              className="shrink-0"
+            >
+              <path
+                d="M16 2.5L28 9.2V22.8L16 29.5L4 22.8V9.2L16 2.5Z"
+                stroke="#B5262E"
+                strokeWidth="1.6"
+              />
+              <path
+                d="M11 11.2L16 22L21 11.2"
+                stroke="#ECE6DA"
+                strokeWidth="1.9"
+                strokeLinecap="square"
+                strokeLinejoin="miter"
+              />
+            </svg>
+            <div className="flex items-baseline gap-2.5 leading-none">
+              <span className="font-display text-[19px] font-semibold tracking-[-0.015em] text-ink">
+                Valgris
+              </span>
+              <span className="hidden h-3.5 w-px self-center bg-line xl:inline-block" aria-hidden="true" />
+              <span className="hidden text-[13px] text-ink-muted xl:inline">
+                {state.meta.title}
+              </span>
+            </div>
+          </div>
+
+          {/* Navegação principal em linha única (0ms instantânea, fio inferior 2px carmesim) */}
+          <nav
+            aria-label="Módulos da campanha"
+            className="app-nav hidden h-full items-stretch gap-1 md:flex"
+          >
+            {visibleNavItems.map((item) => {
+              const Icon = item.icon;
+              const active = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => onSelectTab(item.id)}
+                  aria-current={active ? 'page' : undefined}
+                  className={`nav-tab-btn relative inline-flex items-center gap-2 px-3.5 text-[14px] ${
+                    active ? 'font-medium text-ink' : 'font-normal text-ink-muted'
+                  }`}
+                >
+                  <Icon
+                    aria-hidden={true}
+                    className={`h-[15px] w-[15px] shrink-0 ${
+                      active ? 'text-ink' : 'text-ink-faint'
+                    }`}
+                  />
+                  <span className="nav-tab-stable" data-text={item.label}>
+                    {item.label}
+                  </span>
+                  {active ? (
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-x-2 bottom-0 h-[2px] bg-crimson"
+                    />
+                  ) : null}
+                </button>
+              );
+            })}
+          </nav>
+
+          {/* Controles de papel e acesso */}
+          <div className="flex shrink-0 items-center gap-2.5">
+            <span
+              aria-live="polite"
+              className="hidden text-[13px] text-ink-muted sm:inline"
+            >
+              {saving ? 'Salvando…' : ''}
+            </span>
+
+            {/* Indicador seco de papel */}
+            <div
+              className="flex min-w-0 items-center gap-2 text-[13px] text-ink-secondary"
+              title={
+                session.mode === 'supabase'
+                  ? 'Sincronizado via Supabase Realtime'
+                  : 'Sincronizado localmente neste navegador'
+              }
+            >
+              <span
+                aria-hidden="true"
+                className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+                  effectiveRole === 'dm'
+                    ? 'bg-brass'
+                    : session.previewAsPlayer
+                      ? 'bg-crimson-text'
+                      : 'bg-ink-muted'
+                }`}
+              />
+              <span className="max-w-[132px] truncate font-medium">{roleLabel}</span>
+            </div>
+
+            <span className="h-4 w-px bg-line" aria-hidden="true" />
+
+            {/* Prévia anti-spoiler para o Mestre */}
+            {isDm ? (
+              <button
+                type="button"
+                onClick={togglePreviewAsPlayer}
+                aria-pressed={session.previewAsPlayer}
+                title={
+                  session.previewAsPlayer
+                    ? 'Sair da prévia e voltar à visão de Mestre'
+                    : 'Pré-visualizar a mesa como Jogador (sem spoilers)'
+                }
+                className={`inline-flex h-8 items-center gap-1.5 rounded-[2px] px-2.5 text-[13px] font-medium ${
+                  session.previewAsPlayer
+                    ? 'border border-brass-line bg-brass-wash text-brass'
+                    : 'btn-ghost text-ink-secondary'
+                }`}
+              >
+                {session.previewAsPlayer ? (
+                  <>
+                    <EyeOff className="h-3.5 w-3.5 shrink-0" aria-hidden={true} />
+                    <span className="hidden lg:inline">Voltar DM</span>
+                  </>
+                ) : (
+                  <>
+                    <Eye className="h-3.5 w-3.5 shrink-0" aria-hidden={true} />
+                    <span className="hidden lg:inline">Ver Jogador</span>
+                  </>
+                )}
+              </button>
+            ) : null}
+
+            {/* Botão Acesso */}
+            <button
+              type="button"
+              onClick={() => setAccessOpen(true)}
+              aria-label="Abrir acesso à mesa e chaves"
+              className="btn-secondary inline-flex h-8 items-center gap-1.5 px-3 text-[13px] font-medium"
+            >
+              <KeyRound className="h-3.5 w-3.5 shrink-0 text-ink-muted" aria-hidden={true} />
+              <span className="hidden sm:inline">Acesso</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Navegação responsiva para telas menores (alvos >= 44px, fio 2px carmesim) */}
+        <nav
+          aria-label="Módulos da campanha (mobile)"
+          className="flex items-stretch gap-1 overflow-x-auto border-t border-line-subtle bg-void px-3 md:hidden"
+        >
+          {visibleNavItems.map((item) => {
+            const Icon = item.icon;
+            const active = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => onSelectTab(item.id)}
+                aria-current={active ? 'page' : undefined}
+                className={`relative inline-flex min-h-[44px] shrink-0 items-center gap-1.5 px-3 text-[13px] ${
+                  active ? 'font-medium text-ink' : 'font-normal text-ink-muted'
+                }`}
+              >
+                <Icon
+                  aria-hidden={true}
+                  className={`h-4 w-4 shrink-0 ${active ? 'text-ink' : 'text-ink-faint'}`}
+                />
+                <span>{item.label}</span>
+                {active ? (
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-x-1.5 bottom-0 h-[2px] bg-crimson"
+                  />
+                ) : null}
+              </button>
+            );
+          })}
+        </nav>
+      </header>
+
+      {/* Banner de aviso / erro */}
+      {notice || error ? (
+        <div
+          role={error ? 'alert' : 'status'}
+          aria-live="polite"
+          className={`no-print border-b bg-void px-4 py-2 ${
+            error ? 'border-crimson-line' : 'border-brass-line'
+          }`}
+        >
+          <div className="mx-auto flex max-w-[1600px] items-center justify-between gap-3 text-[13px]">
+            <span className={error ? 'text-crimson-text' : 'text-brass'}>
+              {error || notice}
+            </span>
+            <button
+              type="button"
+              onClick={dismissNotice}
+              className="btn-ghost p-1 text-ink-muted"
+              aria-label="Dispensar aviso"
+            >
+              <X className="h-4 w-4" aria-hidden={true} />
+            </button>
+          </div>
+        </div>
+      ) : null}
+
+      {/* Área principal do módulo ativo */}
+      <main id="main-content" tabIndex={-1} className="app-workspace flex-1">
+        {children}
+      </main>
+
+      <AccessGate open={accessOpen} onClose={() => setAccessOpen(false)} />
+    </div>
+  );
+};

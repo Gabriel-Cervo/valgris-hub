@@ -1,0 +1,147 @@
+/* ==========================================================================
+   IMPRESSÃO A4 LIMPA — Valgris Press (Cartas/Prancha/Pocketmod) + Fichas A4
+   Folhas A4 físicas permanecem sempre em papel branco puro com cores exatas.
+   As abas são montadas exclusivamente uma por vez, evitando qualquer conflito
+   entre a folha A4 da Ficha (PrintableSheetA4) e o Ateliê (CardsPrintStudio).
+   ========================================================================== */
+
+@page {
+  size: 210mm 297mm;
+  margin: 0;
+}
+
+.a4-sheet {
+  position: relative;
+  width: 210mm;
+  height: 297mm;
+  background: #ffffff;
+  color: #1A1B1E;
+  overflow: hidden;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+@media screen {
+  .a4-sheet {
+    box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65), 0 4px 16px rgba(0, 0, 0, 0.4);
+    border-radius: 2px;
+  }
+
+  .a4-preview-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 28px;
+    padding: 28px 20px 88px;
+  }
+
+  .pocketmod-sheet-screen {
+    width: 297mm;
+    height: 210mm;
+  }
+}
+
+.pocketmod-rotator {
+  width: 297mm;
+  height: 210mm;
+  position: relative;
+  background: #FAF8F4;
+}
+
+@media print {
+  html,
+  body,
+  #root,
+  .app-shell,
+  .app-workspace,
+  .app-workspace > div:not(.no-print),
+  .print-only-container {
+    display: block !important;
+    position: static !important;
+    width: 210mm !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #1A1B1E !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    transform: none !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+
+  /* Garante que qualquer wrapper flex/modal contendo uma folha A4 não recorte páginas extras */
+  div:has(> .a4-preview-wrapper),
+  div:has(> .print-only-container),
+  section:has(> .a4-preview-wrapper) {
+    display: block !important;
+    position: static !important;
+    width: 210mm !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .dossier-backdrop::before,
+  .grimoire-backdrop::before,
+  .app-workspace > .no-print,
+  .no-print,
+  header.app-topbar,
+  nav.app-nav {
+    display: none !important;
+  }
+
+  .a4-preview-wrapper {
+    display: block !important;
+    width: 210mm !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    gap: 0 !important;
+    background: #ffffff !important;
+  }
+
+  .a4-scale-box {
+    display: block !important;
+    width: 210mm !important;
+    height: 297mm !important;
+    transform: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .a4-scale-box:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+
+  .a4-sheet {
+    width: 210mm !important;
+    height: 297mm !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    margin: 0 !important;
+    page-break-inside: avoid;
+    break-inside: avoid;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .pocketmod-sheet-screen {
+    width: 210mm !important;
+    height: 297mm !important;
+  }
+
+  .pocketmod-rotator {
+    transform: rotate(90deg) translateY(-210mm);
+    transform-origin: top left;
+  }
+}
