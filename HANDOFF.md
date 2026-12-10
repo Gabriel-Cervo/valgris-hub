@@ -91,7 +91,7 @@ App web único unificado em **React 18 + Vite 6 + TypeScript + Tailwind 3 + Thre
    - Criar projeto no Supabase, executar `supabase/schema.sql`, configurar `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` (`.env` / Vercel).
    - Conectar o repositório à Vercel (build: `npm run build`, saída `dist/`).
    - Depois de publicar, preencher a tabela recolhida da nota `00 - Painel/Valgris Hub.md` com os links (formato `#gm=` / `#pin=`).
-4. **Arquivos ainda grandes:** `SheetFront.tsx` (~1340 linhas; perícias e cargas já saíram) e `CardsPrintStudio.tsx` (~1160). Próximos cortes naturais: coluna de habilidades/cartas da ficha e a barra de ferramentas do Ateliê.
+4. **Arquivos grandes já divididos (dez/2026):** `SheetFront` virou 6 seções (`SheetHeader`, `SheetMarksSection`, `SheetAttacksSection`, `SheetSkillsSection`, `SheetAbilitiesSection`, `SheetEquipmentSection`) e o `CardsPrintStudio` ganhou `StudioToolbar` e `StudioSidebar` (`studio-shared.ts` guarda tipos e abas). Os maiores que sobraram são `EncounterTrackerTab` (~970), `CastleRadialTree` (~890) e `PrintableSheetA4` (~860).
 3. **Cuidados técnicos importantes para o próximo agente:**
    - **Tailwind v3 opacity modifiers:** usar APENAS múltiplos de 5 (`/85`, `/90`, `/95`) ou notação arbitrária `/[0.88]` — `/88` ou `/92` são ignorados silenciosamente pelo Tailwind v3.
    - **`manualChunks` em forma de função (`vite.config.ts`):** a forma de objeto colocava React e o helper de preload do Vite dentro do `three-vendor`, e toda página baixava o Three.js. Ao mexer nisso, confira que `dist/index.html` não referencia `three-vendor` nem `supabase-vendor`.
