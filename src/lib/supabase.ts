@@ -3,6 +3,8 @@ import type { CampaignState, PlayerSheetPatch, RollResult, SyncMode } from '../t
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
+/** Opcional: só é necessária para publicar uma segunda campanha (ver `create_campaign` no schema). */
+const SUPABASE_CREATION_KEY = import.meta.env.VITE_SUPABASE_CREATION_KEY as string | undefined;
 
 export const isSupabaseConfigured = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
 
@@ -23,6 +25,27 @@ export function getDefaultSyncMode(): SyncMode {
   return isSupabaseConfigured ? 'supabase' : 'local';
 }
 
+/** O banco mudou desde a última leitura do mestre: recarregar e reaplicar as edições pendentes. */
+export class RevisionConflictError extends Error {
+  constructor() {
+    super('A campanha mudou no servidor desde a última leitura.');
+    this.name = 'RevisionConflictError';
+  }
+}
+
+/** Resultado da checagem de PIN no servidor (com limite de tentativas). */
+export type PinCheckResult = 'ok' | 'invalid' | 'locked' | 'not_found';
+
+export const PIN_ERROR_MESSAGES: Record<Exclude<PinCheckResult, 'ok'>, string> = {
+  invalid: 'PIN incorreto para este personagem.',
+  locked: 'Muitas tentativas erradas. Espere 5 minutos e tente de novo.',
+  not_found: 'Personagem não encontrado nesta campanha.',
+};
+
+export function getRevision(state: CampaignState | null | undefined): number {
+  return state?.meta?.revision ?? 0;
+}
+
 export async function createCampaignRemote(
   slug: string,
   data: CampaignState
@@ -34,6 +57,7 @@ export async function createCampaignRemote(
   const { data: rows, error } = await supabase.rpc('create_campaign', {
     p_slug: slug,
     p_data: data,
+    p_creation_key: SUPABASE_CREATION_KEY ?? null,
   });
   if (error) throw error;
   const row = Array.isArray(rows) ? rows[0] : rows;
@@ -72,35 +96,46 @@ export async function getPublicCampaignRemote(slug: string): Promise<CampaignSta
   return row.data as CampaignState;
 }
 
+/**
+ * Grava o estado completo do mestre. `baseRevision` é a versão sobre a qual as edições foram feitas:
+ * se o banco já estiver em outra versão (um jogador mudou a ficha), lança `RevisionConflictError`.
+ * Devolve a nova versão gravada.
+ */
 export async function upsertGmCampaignRemote(
   slug: string,
   gmSecret: string,
-  data: CampaignState
-): Promise<void> {
+  data: CampaignState,
+  baseRevision: number
+): Promise<number> {
   const supabase = await getSupabase();
-  if (!supabase) return;
-  const { error } = await supabase.rpc('upsert_gm_campaign', {
+  if (!supabase) return baseRevision;
+  const { data: revision, error } = await supabase.rpc('upsert_gm_campaign', {
     p_slug: slug,
     p_gm_secret: gmSecret,
     p_data: data,
+    p_base_revision: baseRevision,
   });
-  if (error) throw error;
+  if (error) {
+    if (error.message?.includes('conflito_de_versao')) throw new RevisionConflictError();
+    throw error;
+  }
+  return Number(revision ?? baseRevision + 1);
 }
 
 export async function verifyPlayerPinRemote(
   slug: string,
   sheetId: string,
   pin: string
-): Promise<boolean> {
+): Promise<PinCheckResult> {
   const supabase = await getSupabase();
-  if (!supabase) return true;
+  if (!supabase) return 'ok';
   const { data, error } = await supabase.rpc('verify_player_pin', {
     p_slug: slug,
     p_sheet_id: sheetId,
     p_pin: pin,
   });
-  if (error) return false;
-  return Boolean(data);
+  if (error) return 'invalid';
+  return (data as PinCheckResult) ?? 'invalid';
 }
 
 export async function updatePlayerSheetRemote(
@@ -118,26 +153,47 @@ export async function updatePlayerSheetRemote(
     p_patch: patch,
   });
   if (error) throw error;
-  return (data as CampaignState | null) ?? null;
+  const result = data as (CampaignState & { error?: undefined }) | { error: string } | null;
+  if (result && 'error' in result && typeof result.error === 'string') {
+    throw new Error(result.error);
+  }
+  return (result as CampaignState | null) ?? null;
 }
 
-export async function appendRollLogRemote(slug: string, entry: RollResult): Promise<void> {
+export async function appendRollLogRemote(
+  slug: string,
+  entry: RollResult,
+  sheetId: string | null,
+  pin: string | null
+): Promise<void> {
   const supabase = await getSupabase();
   if (!supabase) return;
-  const { error } = await supabase.rpc('append_roll_log', {
+  const { data, error } = await supabase.rpc('append_roll_log', {
     p_slug: slug,
     p_entry: entry,
+    p_sheet_id: sheetId,
+    p_pin: pin ?? '',
   });
   if (error) throw error;
+  if (data === false) throw new Error('Rolagem recusada: PIN inválido ou personagem não vinculado.');
 }
 
+/** Estado da conexão Realtime, para o indicador da barra superior. */
+export type RealtimeStatus = 'connecting' | 'connected' | 'disconnected';
+
+/**
+ * Escuta a versão pública (sanitizada) da campanha. Jogadores usam o próprio conteúdo;
+ * o mestre usa só como sinal de que algo mudou e então relê o estado completo pela RPC.
+ */
 export function subscribePublicCampaignRemote(
   slug: string,
-  onUpdate: (data: CampaignState) => void
+  onUpdate: (data: CampaignState) => void,
+  onStatus?: (status: RealtimeStatus) => void
 ): () => void {
   if (!isSupabaseConfigured) return () => {};
   let cancelled = false;
   let cleanup: (() => void) | null = null;
+  onStatus?.('connecting');
 
   void getSupabase().then((supabase) => {
     if (!supabase || cancelled) return;
@@ -158,7 +214,13 @@ export function subscribePublicCampaignRemote(
           }
         }
       )
-      .subscribe();
+      .subscribe((status) => {
+        if (cancelled) return;
+        if (status === 'SUBSCRIBED') onStatus?.('connected');
+        else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+          onStatus?.('disconnected');
+        }
+      });
     cleanup = () => {
       void supabase.removeChannel(channel);
     };

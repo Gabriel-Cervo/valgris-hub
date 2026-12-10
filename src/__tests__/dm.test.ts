@@ -120,6 +120,7 @@ describe('DM Screen — Guarda de Papel (anti-spoiler)', () => {
     const makeMockCtx = (overrides: Partial<CampaignContextValue>): CampaignContextValue => ({
       state: baseState,
       rawState: baseState,
+      sync: { kind: 'local' },
       session: {
         role: 'player',
         slug: 'franca-medieval',

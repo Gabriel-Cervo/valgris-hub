@@ -20,16 +20,27 @@ import {
 import { createInitialCampaignState, getLoadedVaultSnapshot } from '@campaign-seed';
 import { IS_PUBLIC_BUILD } from './build-flags';
 import {
+  PIN_ERROR_MESSAGES,
   appendRollLogRemote,
   createCampaignRemote,
   getGmCampaignRemote,
   getPublicCampaignRemote,
+  getRevision,
   isSupabaseConfigured,
   subscribePublicCampaignRemote,
   updatePlayerSheetRemote,
   upsertGmCampaignRemote,
   verifyPlayerPinRemote,
+  type RealtimeStatus,
 } from './supabase';
+import { GmSyncQueue, mergePlayerPatches, type SaveStatus } from './gm-sync';
+
+/** Estado de sincronização mostrado na barra superior. */
+export type SyncIndicator =
+  | { kind: 'local' }
+  | { kind: 'online'; save: SaveStatus; connection: RealtimeStatus; offline: boolean };
+
+const PLAYER_PATCH_DELAY_MS = 400;
 
 export function sanitizeCampaign(raw: CampaignState): CampaignState {
   return sanitizeCampaignForPlayer(raw);
@@ -71,6 +82,8 @@ export interface CampaignContextValue {
   effectiveRole: UserRole;
   loading: boolean;
   saving: boolean;
+  /** Sincronização: Modo Local, ou gravação + conexão Realtime no Supabase */
+  sync: SyncIndicator;
   notice: string | null;
   error: string | null;
   updateCampaign: (updater: (prev: CampaignState) => CampaignState) => Promise<void>;
@@ -94,6 +107,14 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   );
   const [loading, setLoading] = useState<boolean>(true);
   const [saving, setSaving] = useState<boolean>(false);
+  const [saveStatus, setSaveStatus] = useState<SaveStatus>('saved');
+  const [connection, setConnection] = useState<RealtimeStatus>('connecting');
+  const [offline, setOffline] = useState<boolean>(
+    () => typeof navigator !== 'undefined' && navigator.onLine === false
+  );
+  const gmQueueRef = useRef<GmSyncQueue | null>(null);
+  const playerPatchesRef = useRef<Map<string, PlayerSheetPatch>>(new Map());
+  const playerTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -204,12 +225,21 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   useEffect(() => {
     const cur = session;
     if (cur.mode === 'supabase' && isSupabaseConfigured) {
-      if (cur.role === 'player') {
-        return subscribePublicCampaignRemote(cur.slug, (nextPublic) => {
-          setRawState(nextPublic);
-        });
-      }
-      return;
+      return subscribePublicCampaignRemote(
+        cur.slug,
+        (nextPublic) => {
+          if (sessionRef.current.role === 'dm') {
+            // O mestre usa o aviso só como gatilho: relê o estado completo e reaplica o que está pendente
+            void gmQueueRef.current?.remoteChanged(getRevision(nextPublic));
+          } else if (
+            playerPatchesRef.current.size === 0 &&
+            getRevision(nextPublic) >= getRevision(rawStateRef.current)
+          ) {
+            setRawState(nextPublic);
+          }
+        },
+        setConnection
+      );
     }
 
     if (typeof BroadcastChannel === 'undefined') return;
@@ -223,10 +253,97 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     return () => ch.close();
   }, [session.slug, session.role, session.mode]);
 
+  // Fila de gravação do mestre no Supabase (agrupa cliques e resolve conflito com os jogadores)
+  useEffect(() => {
+    if (loading || session.mode !== 'supabase' || session.role !== 'dm' || !session.gmSecret) {
+      gmQueueRef.current = null;
+      return;
+    }
+    const { slug, gmSecret } = session;
+    const queue = new GmSyncQueue(rawStateRef.current, {
+      save: (state, baseRevision) => upsertGmCampaignRemote(slug, gmSecret, state, baseRevision),
+      fetchLatest: () => getGmCampaignRemote(slug, gmSecret),
+      onState: (state) => {
+        rawStateRef.current = state;
+        setRawState(state);
+      },
+      onStatus: (status) => {
+        setSaveStatus(status);
+        if (status === 'saved') setError(null);
+      },
+      onError: setError,
+    });
+    gmQueueRef.current = queue;
+    setSaveStatus('saved');
+    return () => {
+      void queue.flushNow().finally(() => queue.dispose());
+      if (gmQueueRef.current === queue) gmQueueRef.current = null;
+    };
+  }, [loading, session.mode, session.role, session.slug, session.gmSecret]);
+
+  const flushPlayerPatches = useCallback(async () => {
+    if (playerTimerRef.current) {
+      clearTimeout(playerTimerRef.current);
+      playerTimerRef.current = null;
+    }
+    const cur = sessionRef.current;
+    const batch = [...playerPatchesRef.current.entries()];
+    playerPatchesRef.current.clear();
+    if (batch.length === 0) return;
+
+    setSaveStatus('saving');
+    try {
+      for (const [sheetId, patch] of batch) {
+        const nextPublic = await updatePlayerSheetRemote(cur.slug, sheetId, cur.playerPin ?? '', patch);
+        if (nextPublic && playerPatchesRef.current.size === 0) {
+          // Só adota a resposta do servidor se não houver cliques mais novos esperando
+          rawStateRef.current = nextPublic;
+          setRawState(nextPublic);
+        }
+      }
+      setSaveStatus(playerPatchesRef.current.size > 0 ? 'pending' : 'saved');
+    } catch (err) {
+      setSaveStatus('error');
+      setError(err instanceof Error ? err.message : 'Erro ao atualizar ficha.');
+    }
+  }, []);
+
+  // Sem internet e saída da página: mostra o aviso e grava o que estiver pendente antes de sair
+  useEffect(() => {
+    const goOnline = () => setOffline(false);
+    const goOffline = () => setOffline(true);
+    const flushAll = () => {
+      void gmQueueRef.current?.flushNow();
+      void flushPlayerPatches();
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') flushAll();
+    };
+    window.addEventListener('online', goOnline);
+    window.addEventListener('offline', goOffline);
+    window.addEventListener('pagehide', flushAll);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      window.removeEventListener('online', goOnline);
+      window.removeEventListener('offline', goOffline);
+      window.removeEventListener('pagehide', flushAll);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [flushPlayerPatches]);
+
   const updateCampaign = useCallback(async (updater: (prev: CampaignState) => CampaignState) => {
     const cur = sessionRef.current;
     if (cur.role !== 'dm') {
       setError('Apenas o Mestre pode alterar o estado global da campanha.');
+      return;
+    }
+
+    const queue = gmQueueRef.current;
+    if (cur.mode === 'supabase' && queue) {
+      queue.enqueue((prev) => ({
+        ...updater(prev),
+        meta: { ...prev.meta, updatedAt: new Date().toISOString() },
+      }));
       return;
     }
 
@@ -243,11 +360,7 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     setError(null);
 
     try {
-      if (cur.mode === 'supabase' && cur.gmSecret) {
-        await upsertGmCampaignRemote(cur.slug, cur.gmSecret, next);
-      } else {
-        writeLocalCampaign(cur.slug, next);
-      }
+      writeLocalCampaign(cur.slug, next);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erro ao salvar campanha.');
     } finally {
@@ -273,56 +386,52 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       return;
     }
 
+    if (cur.mode === 'supabase') {
+      // Aplica na hora na tela e junta os cliques seguidos num envio só
+      setRawState((prev) => {
+        const updated: CampaignState = {
+          ...prev,
+          sheets: prev.sheets.map((sh) => (sh.id === sheetId ? applyPlayerSheetPatch(sh, patch) : sh)),
+        };
+        rawStateRef.current = updated;
+        return updated;
+      });
+      playerPatchesRef.current.set(
+        sheetId,
+        mergePlayerPatches(playerPatchesRef.current.get(sheetId), patch)
+      );
+      setSaveStatus('pending');
+      if (playerTimerRef.current) clearTimeout(playerTimerRef.current);
+      playerTimerRef.current = setTimeout(() => void flushPlayerPatches(), PLAYER_PATCH_DELAY_MS);
+      return;
+    }
+
     setSaving(true);
     setError(null);
 
     try {
-      if (cur.mode === 'supabase') {
-        const nextPublic = await updatePlayerSheetRemote(
-          cur.slug,
-          sheetId,
-          cur.playerPin ?? '',
-          patch
-        );
-        if (nextPublic) {
-          rawStateRef.current = nextPublic;
-          setRawState(nextPublic);
-        } else {
-          setRawState((prev) => {
-            const updated: CampaignState = {
-              ...prev,
-              sheets: prev.sheets.map((s) =>
-                s.id === sheetId ? applyPlayerSheetPatch(s, patch) : s
-              ),
-            };
-            rawStateRef.current = updated;
-            return updated;
-          });
-        }
-      } else {
-        const fullLocal = readLocalCampaign(cur.slug) ?? rawStateRef.current;
-        const pins = fullLocal.dm?.playerPins ?? {};
-        if (!validateLocalPlayerPin(sheetId, cur.playerPin, pins)) {
-          throw new Error('PIN inválido para editar esta ficha.');
-        }
-        const updatedFull: CampaignState = {
-          ...fullLocal,
-          meta: { ...fullLocal.meta, updatedAt: new Date().toISOString() },
-          sheets: fullLocal.sheets.map((s) =>
-            s.id === sheetId ? applyPlayerSheetPatch(s, patch) : s
-          ),
-        };
-        writeLocalCampaign(cur.slug, updatedFull);
-        const sanitized = sanitizeCampaign(updatedFull);
-        rawStateRef.current = sanitized;
-        setRawState(sanitized);
+      const fullLocal = readLocalCampaign(cur.slug) ?? rawStateRef.current;
+      const pins = fullLocal.dm?.playerPins ?? {};
+      if (!validateLocalPlayerPin(sheetId, cur.playerPin, pins)) {
+        throw new Error('PIN inválido para editar esta ficha.');
       }
+      const updatedFull: CampaignState = {
+        ...fullLocal,
+        meta: { ...fullLocal.meta, updatedAt: new Date().toISOString() },
+        sheets: fullLocal.sheets.map((s) =>
+          s.id === sheetId ? applyPlayerSheetPatch(s, patch) : s
+        ),
+      };
+      writeLocalCampaign(cur.slug, updatedFull);
+      const sanitized = sanitizeCampaign(updatedFull);
+      rawStateRef.current = sanitized;
+      setRawState(sanitized);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erro ao atualizar ficha.');
     } finally {
       setSaving(false);
     }
-  }, [updateCampaign]);
+  }, [updateCampaign, flushPlayerPatches]);
 
   const appendRoll = useCallback(async (entry: RollResult) => {
     const cur = sessionRef.current;
@@ -343,7 +452,7 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
     try {
       if (cur.mode === 'supabase') {
-        await appendRollLogRemote(cur.slug, publicEntry);
+        await appendRollLogRemote(cur.slug, publicEntry, cur.playerSheetId, cur.playerPin);
       } else {
         const fullLocal = readLocalCampaign(cur.slug);
         if (fullLocal) {
@@ -475,9 +584,9 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       const cur = sessionRef.current;
       if (sheetId) {
         if (cur.mode === 'supabase' && isSupabaseConfigured) {
-          const valid = await verifyPlayerPinRemote(cur.slug, sheetId, pin ?? '');
-          if (!valid) {
-            setError('PIN incorreto para este personagem.');
+          const result = await verifyPlayerPinRemote(cur.slug, sheetId, pin ?? '');
+          if (result !== 'ok') {
+            setError(PIN_ERROR_MESSAGES[result]);
             return false;
           }
         } else {
@@ -542,6 +651,15 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const isDm = session.role === 'dm';
   const effectiveRole: UserRole = isDm && !session.previewAsPlayer ? 'dm' : 'player';
 
+  const sync = useMemo<SyncIndicator>(
+    () =>
+      session.mode === 'supabase'
+        ? { kind: 'online', save: saveStatus, connection, offline }
+        : { kind: 'local' },
+    [session.mode, saveStatus, connection, offline]
+  );
+  const anySaving = saving || saveStatus === 'saving' || saveStatus === 'pending';
+
   const visibleState = useMemo(() => {
     if (effectiveRole === 'dm') return rawState;
     return sanitizeCampaign(rawState);
@@ -555,7 +673,8 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       isDm,
       effectiveRole,
       loading,
-      saving,
+      saving: anySaving,
+      sync,
       notice,
       error,
       updateCampaign,
@@ -576,7 +695,8 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       isDm,
       effectiveRole,
       loading,
-      saving,
+      anySaving,
+      sync,
       notice,
       error,
       updateCampaign,

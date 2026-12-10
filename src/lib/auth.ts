@@ -17,10 +17,13 @@ export interface ParsedAccessParams {
 export function parseAccessFromUrl(loc: Location = window.location): ParsedAccessParams {
   const pathMatch = loc.pathname.match(/^\/c\/([a-zA-Z0-9_-]+)/);
   const params = new URLSearchParams(loc.search);
+  // Segredos vêm no fragmento (`#gm=…`, `#pin=…`), que o navegador nunca envia ao servidor.
+  // A forma antiga na query (`?gm=…`) ainda é aceita para links já distribuídos.
+  const hashParams = new URLSearchParams(loc.hash.replace(/^#/, ''));
   const slug = pathMatch?.[1] || params.get('c') || DEFAULT_CAMPAIGN_SLUG;
-  const gmSecret = params.get('gm');
+  const gmSecret = hashParams.get('gm') || params.get('gm');
   const sheetId = params.get('sheet');
-  const pin = params.get('pin');
+  const pin = hashParams.get('pin') || params.get('pin');
   const forcedPlayer = params.get('view') === 'player' || Boolean(sheetId);
 
   return {
@@ -83,9 +86,31 @@ export function clearSavedAuthSession(): void {
   }
 }
 
+/**
+ * Tira a chave do mestre e o PIN da barra de endereço logo depois de lidos, para não ficarem
+ * no histórico nem aparecerem se a tela for projetada ou o endereço copiado.
+ * Mantém `view`, `sheet`, `c` e `aba`.
+ */
+export function scrubSecretsFromUrl(): void {
+  if (typeof window === 'undefined' || typeof history === 'undefined') return;
+  const url = new URL(window.location.href);
+  const hashParams = new URLSearchParams(url.hash.replace(/^#/, ''));
+  const hadSecret =
+    url.searchParams.has('gm') || url.searchParams.has('pin') || hashParams.has('gm') || hashParams.has('pin');
+  if (!hadSecret) return;
+  url.searchParams.delete('gm');
+  url.searchParams.delete('pin');
+  hashParams.delete('gm');
+  hashParams.delete('pin');
+  const rest = hashParams.toString();
+  url.hash = rest ? `#${rest}` : '';
+  history.replaceState(history.state, '', url.toString());
+}
+
 export function createInitialAuthSession(): AuthSession {
   const parsed = parseAccessFromUrl();
   const mode = getDefaultSyncMode();
+  scrubSecretsFromUrl();
 
   // URL explícita sempre vence sessão salva
   if (parsed.gmSecret) {
@@ -101,12 +126,16 @@ export function createInitialAuthSession(): AuthSession {
   }
 
   if (parsed.forcedPlayer) {
+    // Depois de recarregar, o PIN já saiu do endereço: reaproveita o da sessão desta aba
+    const saved = loadSavedAuthSession(parsed.slug);
+    const savedPin =
+      saved?.role === 'player' && saved.playerSheetId === parsed.sheetId ? saved.playerPin : null;
     return {
       role: 'player',
       slug: parsed.slug,
       gmSecret: null,
       playerSheetId: parsed.sheetId,
-      playerPin: parsed.pin,
+      playerPin: parsed.pin ?? savedPin,
       previewAsPlayer: false,
       mode,
     };
@@ -164,7 +193,7 @@ export function buildCampaignLinks(
   const origin = typeof window !== 'undefined' ? window.location.origin : '';
   const basePath = slug === DEFAULT_CAMPAIGN_SLUG ? `${origin}/` : `${origin}/c/${slug}`;
 
-  const gmUrl = gmSecret ? `${basePath}?gm=${encodeURIComponent(gmSecret)}` : basePath;
+  const gmUrl = gmSecret ? `${basePath}#gm=${encodeURIComponent(gmSecret)}` : basePath;
   const generalPlayerUrl =
     mode === 'local' ? `${basePath}?view=player` : basePath;
 
@@ -173,13 +202,13 @@ export function buildCampaignLinks(
     const params = new URLSearchParams();
     params.set('view', 'player');
     params.set('sheet', sheet.id);
-    if (pin) params.set('pin', pin);
+    const fragment = pin ? `#pin=${encodeURIComponent(pin)}` : '';
     return {
       sheetId: sheet.id,
       name: sheet.alias ? `${sheet.name} (${sheet.alias})` : sheet.name,
       playerName: sheet.playerName,
       hasPin: Boolean(pin),
-      url: `${basePath}?${params.toString()}`,
+      url: `${basePath}?${params.toString()}${fragment}`,
     };
   });
 
@@ -188,6 +217,14 @@ export function buildCampaignLinks(
     generalPlayerUrl,
     playerLinks,
   };
+}
+
+/** PIN curto cai rápido mesmo com limite de tentativas: o painel pede 6 dígitos ou mais. */
+export const MIN_PIN_LENGTH = 6;
+
+export function isWeakPin(pin: string): boolean {
+  const trimmed = pin.trim();
+  return trimmed.length > 0 && trimmed.length < MIN_PIN_LENGTH;
 }
 
 export function validateLocalPlayerPin(

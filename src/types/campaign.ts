@@ -53,6 +53,8 @@ export interface CampaignMeta {
   system: string;
   sessionCount: number;
   updatedAt: string;
+  /** Contador de versão gravado pelo Supabase a cada escrita (checagem de conflito do mestre) */
+  revision?: number;
   vaultSyncedAt?: string;
 }
 

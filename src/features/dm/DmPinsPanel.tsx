@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Check, Copy, KeyRound, Lock, X } from 'lucide-react';
-import { buildCampaignLinks } from '../../lib/auth';
+import { MIN_PIN_LENGTH, buildCampaignLinks, isWeakPin } from '../../lib/auth';
 import type { AuthSession, CharacterSheet } from '../../types';
 
 interface DmPinsPanelProps {
@@ -102,7 +102,7 @@ export const DmPinsPanel: React.FC<DmPinsPanelProps> = ({
                 ) : null}
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <div className="relative">
                   <Lock
                     className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-faint"
@@ -116,6 +116,8 @@ export const DmPinsPanel: React.FC<DmPinsPanelProps> = ({
                     onChange={(e) => onSetPlayerPin(pl.sheetId, e.target.value)}
                     placeholder="Sem PIN…"
                     aria-label={`PIN de ${pl.name}`}
+                    aria-invalid={isWeakPin(playerPins[pl.sheetId] ?? '') ? true : undefined}
+                    aria-describedby={`pin-hint-${pl.sheetId}`}
                     className="dossier-input w-28 py-1.5 pl-8 pr-2.5 text-[13px] tabular-nums"
                   />
                 </div>
@@ -134,6 +136,15 @@ export const DmPinsPanel: React.FC<DmPinsPanelProps> = ({
                     <span className={copiedKey === pl.sheetId ? '' : 'invisible'}>Copiado</span>
                   </span>
                 </button>
+                {isWeakPin(playerPins[pl.sheetId] ?? '') ? (
+                    <p
+                      id={`pin-hint-${pl.sheetId}`}
+                      role="status"
+                      className="basis-full text-[13px] text-crimson-text"
+                    >
+                      Use {MIN_PIN_LENGTH} dígitos ou mais
+                    </p>
+                  ) : null}
               </div>
             </div>
           ))}

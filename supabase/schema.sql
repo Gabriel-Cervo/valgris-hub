@@ -29,8 +29,29 @@ create table if not exists public.campaigns_public (
   updated_at timestamptz not null default now()
 );
 
+-- Tentativas de PIN por personagem (limite contra força bruta). Só as RPCs tocam nesta tabela.
+create table if not exists public.pin_attempts (
+  slug text not null,
+  sheet_id text not null,
+  failures integer not null default 0,
+  locked_until timestamptz,
+  primary key (slug, sheet_id)
+);
+
+-- Configuração privada do app. `creation_key` libera `create_campaign` depois da primeira campanha:
+--   insert into public.app_config (key, value) values ('creation_key', '<uma frase longa>')
+--   on conflict (key) do update set value = excluded.value;
+create table if not exists public.app_config (
+  key text primary key,
+  value text not null
+);
+
 alter table public.campaigns enable row level security;
 alter table public.campaigns_public enable row level security;
+alter table public.pin_attempts enable row level security;
+alter table public.app_config enable row level security;
+revoke all on table public.pin_attempts from anon, authenticated;
+revoke all on table public.app_config from anon, authenticated;
 
 -- Bloqueio total de acesso direto à tabela privada `campaigns` (defesa em profundidade)
 revoke all on table public.campaigns from anon, authenticated;
@@ -421,6 +442,78 @@ begin
 end;
 $$;
 
+-- 3.2.1 Checa o PIN com limite de tentativas: 5 erros seguidos bloqueiam o personagem por 5 minutos.
+--       Devolve 'ok', 'invalid' ou 'locked'. Não lança exceção, para que a contagem de erros seja gravada.
+create or replace function public.check_pin_with_limit(
+  p_slug text,
+  p_sheet_id text,
+  p_hashed_pins jsonb,
+  p_dm_pins jsonb,
+  p_pin text
+)
+returns text
+language plpgsql
+set search_path = public, extensions
+as $$
+declare
+  v_locked_until timestamptz;
+  v_failures integer;
+begin
+  select a.locked_until
+  into v_locked_until
+  from public.pin_attempts a
+  where a.slug = p_slug
+    and a.sheet_id = p_sheet_id;
+
+  if v_locked_until is not null and v_locked_until > now() then
+    return 'locked';
+  end if;
+
+  if public.check_player_pin(p_hashed_pins, p_dm_pins, p_sheet_id, p_pin) then
+    delete from public.pin_attempts a where a.slug = p_slug and a.sheet_id = p_sheet_id;
+    return 'ok';
+  end if;
+
+  insert into public.pin_attempts as a (slug, sheet_id, failures, locked_until)
+  values (p_slug, p_sheet_id, 1, null)
+  on conflict (slug, sheet_id) do update
+  set failures = case when a.locked_until is not null then 1 else a.failures + 1 end,
+      locked_until = null
+  returning a.failures into v_failures;
+
+  if v_failures >= 5 then
+    update public.pin_attempts a
+    set locked_until = now() + interval '5 minutes',
+        failures = 0
+    where a.slug = p_slug
+      and a.sheet_id = p_sheet_id;
+    return 'locked';
+  end if;
+
+  return 'invalid';
+end;
+$$;
+
+-- 3.2.2 Marca uma nova versão da campanha (`meta.revision` + `meta.updatedAt`) a cada escrita.
+--       O mestre grava dizendo sobre qual versão editou; se ela mudou no meio, a gravação é recusada.
+create or replace function public.bump_campaign_revision(p_data jsonb)
+returns jsonb
+language plpgsql
+immutable
+as $$
+declare
+  v_data jsonb := p_data;
+  v_revision bigint;
+begin
+  if not (v_data ? 'meta') or jsonb_typeof(v_data->'meta') <> 'object' then
+    v_data := jsonb_set(v_data, '{meta}', '{}'::jsonb, true);
+  end if;
+  v_revision := coalesce((v_data->'meta'->>'revision')::bigint, 0) + 1;
+  v_data := jsonb_set(v_data, '{meta,revision}', to_jsonb(v_revision), true);
+  return v_data;
+end;
+$$;
+
 -- 3.3 Aplica estritamente a allow-list `PlayerSheetPatch` sobre uma ficha de PJ
 --     Nunca permite alterar atributos, perícias, ataques, dmNotes, secretNotes ou assignedCardIds.
 create or replace function public.apply_player_sheet_patch(
@@ -561,9 +654,13 @@ $$;
 -- ============================================================================
 
 -- 4.1 Criar nova campanha online (gera gm_secret, inicializa `campaigns` + `campaigns_public`)
+--     A primeira campanha é livre. Depois dela, só com a `creation_key` de `app_config`
+--     (sem a chave configurada, ninguém cria outra: impede que estranhos encham o banco).
+drop function if exists public.create_campaign(text, jsonb);
 create or replace function public.create_campaign(
   p_slug text,
-  p_data jsonb
+  p_data jsonb,
+  p_creation_key text default null
 )
 returns table(slug text, gm_secret text)
 language plpgsql
@@ -577,6 +674,16 @@ declare
   v_data jsonb;
   v_hashed_pins jsonb;
 begin
+  if exists (select 1 from public.campaigns) and not exists (
+    select 1
+    from public.app_config cfg
+    where cfg.key = 'creation_key'
+      and length(cfg.value) >= 12
+      and cfg.value = coalesce(p_creation_key, '')
+  ) then
+    raise exception 'Já existe uma campanha publicada. Para criar outra, configure a creation_key (veja app_config no schema).';
+  end if;
+
   v_clean_slug := trim(both '-' from lower(regexp_replace(trim(coalesce(p_slug, '')), '[^a-z0-9-]+', '-', 'g')));
   if v_clean_slug = '' then
     v_clean_slug := 'valgris-' || encode(gen_random_bytes(3), 'hex');
@@ -599,6 +706,7 @@ begin
     v_data := jsonb_set(v_data, '{hexcrawl,slug}', to_jsonb(v_clean_slug), true);
   end if;
 
+  v_data := jsonb_set(v_data, '{meta,revision}', '1'::jsonb, true);
   v_hashed_pins := public.hash_player_pins(v_data->'dm'->'playerPins', '{}'::jsonb);
 
   insert into public.campaigns (slug, gm_secret, player_pins, data)
@@ -639,24 +747,30 @@ end;
 $$;
 
 -- 4.3 Salvar alterações do Mestre e republicar versão sanitizada em tempo real
+--     `p_base_revision` = versão sobre a qual o mestre editou. Se um jogador gravou no meio,
+--     recusa com 'conflito_de_versao' e o app relê, reaplica as edições e tenta de novo.
+--     Devolve a nova versão.
+drop function if exists public.upsert_gm_campaign(text, text, jsonb);
 create or replace function public.upsert_gm_campaign(
   p_slug text,
   p_gm_secret text,
-  p_data jsonb
+  p_data jsonb,
+  p_base_revision bigint default null
 )
-returns boolean
+returns bigint
 language plpgsql
 security definer
 set search_path = public, extensions
 as $$
 declare
   v_existing_pins jsonb;
+  v_current_revision bigint;
   v_hashed_pins jsonb;
   v_now_iso text;
   v_data jsonb;
 begin
-  select c.player_pins
-  into v_existing_pins
+  select c.player_pins, coalesce((c.data->'meta'->>'revision')::bigint, 0)
+  into v_existing_pins, v_current_revision
   from public.campaigns c
   where c.slug = p_slug
     and c.gm_secret = p_gm_secret
@@ -666,6 +780,10 @@ begin
     raise exception 'Chave de Mestre inválida ou campanha não encontrada';
   end if;
 
+  if p_base_revision is not null and p_base_revision <> v_current_revision then
+    raise exception 'conflito_de_versao: base % mas o servidor está em %', p_base_revision, v_current_revision;
+  end if;
+
   v_now_iso := to_char(now() at time zone 'utc', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"');
   v_data := p_data;
   if not (v_data ? 'meta') or jsonb_typeof(v_data->'meta') <> 'object' then
@@ -673,6 +791,8 @@ begin
   end if;
   v_data := jsonb_set(v_data, '{meta,slug}', to_jsonb(p_slug), true);
   v_data := jsonb_set(v_data, '{meta,updatedAt}', to_jsonb(v_now_iso), true);
+  v_data := jsonb_set(v_data, '{meta,revision}', to_jsonb(v_current_revision), true);
+  v_data := public.bump_campaign_revision(v_data);
 
   v_hashed_pins := public.hash_player_pins(v_data->'dm'->'playerPins', v_existing_pins);
 
@@ -689,17 +809,19 @@ begin
   set data = excluded.data,
       updated_at = excluded.updated_at;
 
-  return true;
+  return (v_data->'meta'->>'revision')::bigint;
 end;
 $$;
 
 -- 4.4 Verificar PIN de jogador sem expor segredos (útil para tela de AccessGate)
+--     Devolve 'ok', 'invalid', 'locked' (5 erros seguidos = 5 min de bloqueio) ou 'not_found'.
+drop function if exists public.verify_player_pin(text, text, text);
 create or replace function public.verify_player_pin(
   p_slug text,
   p_sheet_id text,
   p_pin text default null
 )
-returns boolean
+returns text
 language plpgsql
 security definer
 set search_path = public, extensions
@@ -715,7 +837,7 @@ begin
   where c.slug = p_slug;
 
   if not found then
-    return false;
+    return 'not_found';
   end if;
 
   select exists (
@@ -726,10 +848,10 @@ begin
   into v_sheet_exists;
 
   if not v_sheet_exists then
-    return false;
+    return 'not_found';
   end if;
 
-  return public.check_player_pin(v_pins, v_data->'dm'->'playerPins', p_sheet_id, p_pin);
+  return public.check_pin_with_limit(p_slug, p_sheet_id, v_pins, v_data->'dm'->'playerPins', p_pin);
 end;
 $$;
 
@@ -755,6 +877,7 @@ declare
   v_roll_entry jsonb;
   v_now_iso text;
   v_public jsonb;
+  v_pin_status text;
 begin
   select c.data, c.player_pins
   into v_data, v_pins
@@ -777,8 +900,12 @@ begin
     raise exception 'Ficha de personagem não encontrada';
   end if;
 
-  if not public.check_player_pin(v_pins, v_data->'dm'->'playerPins', p_sheet_id, p_pin) then
-    raise exception 'PIN inválido para esta ficha';
+  -- Sem exceção aqui: a contagem de tentativas erradas precisa ser gravada
+  v_pin_status := public.check_pin_with_limit(p_slug, p_sheet_id, v_pins, v_data->'dm'->'playerPins', p_pin);
+  if v_pin_status = 'locked' then
+    return jsonb_build_object('error', 'Muitas tentativas erradas. Espere 5 minutos e tente de novo.');
+  elsif v_pin_status <> 'ok' then
+    return jsonb_build_object('error', 'PIN inválido para esta ficha.');
   end if;
 
   select coalesce(array_agg(c->>'id'), '{}'::text[])
@@ -822,6 +949,7 @@ begin
 
   v_now_iso := to_char(now() at time zone 'utc', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"');
   v_data := jsonb_set(v_data, '{meta,updatedAt}', to_jsonb(v_now_iso), true);
+  v_data := public.bump_campaign_revision(v_data);
 
   update public.campaigns
   set data = v_data,
@@ -841,9 +969,14 @@ end;
 $$;
 
 -- 4.6 Adicionar uma rolagem pública ao histórico compartilhado da mesa (máximo 100 entradas)
+--     Só o jogador de uma ficha (com o PIN dela) registra rolagens por aqui; as do mestre vão
+--     por upsert_gm_campaign. Devolve false se o PIN não confere ou está bloqueado.
+drop function if exists public.append_roll_log(text, jsonb);
 create or replace function public.append_roll_log(
   p_slug text,
-  p_entry jsonb
+  p_entry jsonb,
+  p_sheet_id text,
+  p_pin text default null
 )
 returns boolean
 language plpgsql
@@ -852,6 +985,7 @@ set search_path = public, extensions
 as $$
 declare
   v_data jsonb;
+  v_pins jsonb;
   v_clean_entry jsonb;
   v_rolls jsonb;
   v_now_iso text;
@@ -864,8 +998,8 @@ begin
     raise exception 'Entrada de rolagem incompleta';
   end if;
 
-  select c.data
-  into v_data
+  select c.data, c.player_pins
+  into v_data, v_pins
   from public.campaigns c
   where c.slug = p_slug
   for update;
@@ -874,8 +1008,21 @@ begin
     raise exception 'Campanha não encontrada';
   end if;
 
-  -- Força `secret = false` na RPC pública (rolagens secretas do DM passam por upsert_gm_campaign)
+  if p_sheet_id is null or not exists (
+    select 1
+    from jsonb_array_elements(coalesce(v_data->'sheets', '[]'::jsonb)) as s
+    where s->>'id' = p_sheet_id
+  ) then
+    return false;
+  end if;
+
+  if public.check_pin_with_limit(p_slug, p_sheet_id, v_pins, v_data->'dm'->'playerPins', p_pin) <> 'ok' then
+    return false;
+  end if;
+
+  -- Força `secret = false` e prende a rolagem à ficha do PIN (rolagens secretas do DM passam por upsert_gm_campaign)
   v_clean_entry := jsonb_set(p_entry, '{secret}', 'false'::jsonb, true);
+  v_clean_entry := jsonb_set(v_clean_entry, '{sheetId}', to_jsonb(p_sheet_id), true);
 
   select coalesce(jsonb_agg(elem), '[]'::jsonb)
   into v_rolls
@@ -891,6 +1038,7 @@ begin
   v_now_iso := to_char(now() at time zone 'utc', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"');
   v_data := jsonb_set(v_data, '{rollHistory}', v_rolls, true);
   v_data := jsonb_set(v_data, '{meta,updatedAt}', to_jsonb(v_now_iso), true);
+  v_data := public.bump_campaign_revision(v_data);
 
   update public.campaigns
   set data = v_data,
@@ -913,10 +1061,12 @@ $$;
 
 revoke all on function public.hash_player_pins(jsonb, jsonb) from public, anon, authenticated;
 revoke all on function public.check_player_pin(jsonb, jsonb, text, text) from public, anon, authenticated;
+revoke all on function public.check_pin_with_limit(text, text, jsonb, jsonb, text) from public, anon, authenticated;
+revoke all on function public.bump_campaign_revision(jsonb) from public, anon, authenticated;
 
-grant execute on function public.create_campaign(text, jsonb) to anon, authenticated;
+grant execute on function public.create_campaign(text, jsonb, text) to anon, authenticated;
 grant execute on function public.get_gm_campaign(text, text) to anon, authenticated;
-grant execute on function public.upsert_gm_campaign(text, text, jsonb) to anon, authenticated;
+grant execute on function public.upsert_gm_campaign(text, text, jsonb, bigint) to anon, authenticated;
 grant execute on function public.verify_player_pin(text, text, text) to anon, authenticated;
 grant execute on function public.update_player_sheet_state(text, text, text, jsonb) to anon, authenticated;
-grant execute on function public.append_roll_log(text, jsonb) to anon, authenticated;
+grant execute on function public.append_roll_log(text, jsonb, text, text) to anon, authenticated;

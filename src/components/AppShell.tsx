@@ -11,6 +11,7 @@ import {
   ShieldAlert,
   X,
 } from 'lucide-react';
+import { SyncStatusBadge } from './SyncStatusBadge';
 import { useCampaign } from '../lib/store';
 import type { AppTab } from '../types';
 import { AccessGate } from './AccessGate';
@@ -43,6 +44,7 @@ export const AppShell: React.FC<AppShellProps> = ({ activeTab, onSelectTab, chil
     isDm,
     effectiveRole,
     saving,
+    sync,
     notice,
     error,
     togglePreviewAsPlayer,
@@ -158,12 +160,7 @@ export const AppShell: React.FC<AppShellProps> = ({ activeTab, onSelectTab, chil
 
           {/* Controles de papel e acesso */}
           <div className="flex shrink-0 items-center gap-2.5">
-            <span
-              aria-live="polite"
-              className="hidden text-[13px] text-ink-muted sm:inline"
-            >
-              {saving ? 'Salvando…' : ''}
-            </span>
+            <SyncStatusBadge sync={sync} saving={saving} />
 
             {/* Indicador seco de papel */}
             <div
