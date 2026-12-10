@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Testes (inclui o schema SQL num Postgres em memória)
+        run: npm test
+
+      - name: Build publicado
+        run: npm run build
+
+      - name: Navegador para o teste de fumaça
+        run: npx playwright install --with-deps chromium
+
+      - name: Teste de fumaça das 5 abas (mestre e jogador, desktop e celular)
+        run: npm run e2e
