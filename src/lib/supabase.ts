@@ -1,4 +1,4 @@
-import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import type { CampaignState, PlayerSheetPatch, RollResult, SyncMode } from '../types';
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string | undefined;
@@ -6,9 +6,18 @@ const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string | und
 
 export const isSupabaseConfigured = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
 
-export const supabase: SupabaseClient | null = isSupabaseConfigured
-  ? createClient(SUPABASE_URL!, SUPABASE_ANON_KEY!)
-  : null;
+// O SDK do Supabase só é baixado quando o ambiente está configurado (o Modo Local não paga esse peso)
+let clientPromise: Promise<SupabaseClient | null> | null = null;
+
+function getSupabase(): Promise<SupabaseClient | null> {
+  if (!isSupabaseConfigured) return Promise.resolve(null);
+  if (!clientPromise) {
+    clientPromise = import('@supabase/supabase-js').then(({ createClient }) =>
+      createClient(SUPABASE_URL!, SUPABASE_ANON_KEY!)
+    );
+  }
+  return clientPromise;
+}
 
 export function getDefaultSyncMode(): SyncMode {
   return isSupabaseConfigured ? 'supabase' : 'local';
@@ -18,6 +27,7 @@ export async function createCampaignRemote(
   slug: string,
   data: CampaignState
 ): Promise<{ slug: string; gmSecret: string }> {
+  const supabase = await getSupabase();
   if (!supabase) {
     throw new Error('Supabase não configurado neste ambiente.');
   }
@@ -40,6 +50,7 @@ export async function getGmCampaignRemote(
   slug: string,
   gmSecret: string
 ): Promise<CampaignState | null> {
+  const supabase = await getSupabase();
   if (!supabase) return null;
   const { data, error } = await supabase.rpc('get_gm_campaign', {
     p_slug: slug,
@@ -50,6 +61,7 @@ export async function getGmCampaignRemote(
 }
 
 export async function getPublicCampaignRemote(slug: string): Promise<CampaignState | null> {
+  const supabase = await getSupabase();
   if (!supabase) return null;
   const { data: row, error } = await supabase
     .from('campaigns_public')
@@ -65,6 +77,7 @@ export async function upsertGmCampaignRemote(
   gmSecret: string,
   data: CampaignState
 ): Promise<void> {
+  const supabase = await getSupabase();
   if (!supabase) return;
   const { error } = await supabase.rpc('upsert_gm_campaign', {
     p_slug: slug,
@@ -79,6 +92,7 @@ export async function verifyPlayerPinRemote(
   sheetId: string,
   pin: string
 ): Promise<boolean> {
+  const supabase = await getSupabase();
   if (!supabase) return true;
   const { data, error } = await supabase.rpc('verify_player_pin', {
     p_slug: slug,
@@ -95,6 +109,7 @@ export async function updatePlayerSheetRemote(
   pin: string,
   patch: PlayerSheetPatch
 ): Promise<CampaignState | null> {
+  const supabase = await getSupabase();
   if (!supabase) return null;
   const { data, error } = await supabase.rpc('update_player_sheet_state', {
     p_slug: slug,
@@ -107,6 +122,7 @@ export async function updatePlayerSheetRemote(
 }
 
 export async function appendRollLogRemote(slug: string, entry: RollResult): Promise<void> {
+  const supabase = await getSupabase();
   if (!supabase) return;
   const { error } = await supabase.rpc('append_roll_log', {
     p_slug: slug,
@@ -119,27 +135,37 @@ export function subscribePublicCampaignRemote(
   slug: string,
   onUpdate: (data: CampaignState) => void
 ): () => void {
-  if (!supabase) return () => {};
-  const channel = supabase
-    .channel(`valgris-campaign-${slug}`)
-    .on(
-      'postgres_changes',
-      {
-        event: '*',
-        schema: 'public',
-        table: 'campaigns_public',
-        filter: `slug=eq.${slug}`,
-      },
-      (payload) => {
-        const row = payload.new as { data?: CampaignState } | null;
-        if (row?.data) {
-          onUpdate(row.data);
+  if (!isSupabaseConfigured) return () => {};
+  let cancelled = false;
+  let cleanup: (() => void) | null = null;
+
+  void getSupabase().then((supabase) => {
+    if (!supabase || cancelled) return;
+    const channel = supabase
+      .channel(`valgris-campaign-${slug}`)
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'campaigns_public',
+          filter: `slug=eq.${slug}`,
+        },
+        (payload) => {
+          const row = payload.new as { data?: CampaignState } | null;
+          if (row?.data) {
+            onUpdate(row.data);
+          }
         }
-      }
-    )
-    .subscribe();
+      )
+      .subscribe();
+    cleanup = () => {
+      void supabase.removeChannel(channel);
+    };
+  });
 
   return () => {
-    void supabase.removeChannel(channel);
+    cancelled = true;
+    cleanup?.();
   };
 }

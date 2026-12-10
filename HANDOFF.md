@@ -57,7 +57,7 @@ App web único unificado em **React 18 + Vite 6 + TypeScript + Tailwind 3 + Thre
 
 - `npx tsc --noEmit`: **0 erros**
 - `npm test`: **7/7 suites, 91/91 testes passando**
-- `npm run build`: **0 erros** (Three.js/Hexcrawl isolado via `React.lazy`)
+- `npm run build`: **0 erros**. Cada aba (`Fichas`, `Cartas`, `Castelo`, `Escudo`, `Mapa 3D`) é um chunk `React.lazy` próprio em `src/App.tsx`, e as 3 primeiras são pré-carregadas no ocioso. A abertura baixa só `index` + `react-vendor` + `icons` (~410 kB); `three-vendor` (~915 kB) só vem ao abrir o Mapa 3D e `supabase-vendor` só quando o Supabase está configurado (import dinâmico em `src/lib/supabase.ts`). O único aviso do build é o tamanho do `three-vendor`, esperado.
 - **Inspeção real em Chrome headless (`1440×900`, `390×844` e `printToPDF`):**
   - 0 erros de console, 0 exceções, 0 falhas de rede (favicon inline SVG incluído)
   - 0 overflow horizontal no mobile em todas as 5 abas
@@ -70,12 +70,13 @@ App web único unificado em **React 18 + Vite 6 + TypeScript + Tailwind 3 + Thre
 ## 4. Próximos Passos Prováveis (a pedido do usuário)
 
 1. **Revisão interativa pelo usuário:** rodar `npm run dev` e ajustar eventuais detalhes visuais ou de UX que o usuário notar ao usar o app ao vivo.
-2. **Deploy online (Supabase + Vercel):**
+2. **Deploy online (Supabase + Vercel):** *(repositório GitHub privado já criado: `https://github.com/Gabriel-Cervo/valgris-hub`; nota `00 - Painel/Valgris Hub.md` já criada no vault com os links locais e a tabela a preencher)*
    - Criar projeto no Supabase, executar `supabase/schema.sql`, configurar `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` (`.env` / Vercel).
    - Criar repositório Git/GitHub para `valgris-hub` e conectar à Vercel.
    - Salvar os links de Jogadores e Chave Secreta do DM no vault do Obsidian (ex.: criar uma nota `00 - Painel/Valgris Hub.md` e referenciar em `_Painel da Campanha.md` e `AGENTS.md`).
 3. **Cuidados técnicos importantes para o próximo agente:**
    - **Tailwind v3 opacity modifiers:** usar APENAS múltiplos de 5 (`/85`, `/90`, `/95`) ou notação arbitrária `/[0.88]` — `/88` ou `/92` são ignorados silenciosamente pelo Tailwind v3.
+   - **`manualChunks` em forma de função (`vite.config.ts`):** a forma de objeto colocava React e o helper de preload do Vite dentro do `three-vendor`, e toda página baixava o Three.js. Ao mexer nisso, confira que `dist/index.html` não referencia `three-vendor` nem `supabase-vendor`.
    - **Print CSS (`src/styles/print.css`):** manter `.app-workspace > div:not(.no-print)` e o isolamento entre `PrintableSheetA4` e `.print-only-container` do Ateliê.
    - **Convenções do Vault:** ao editar notas no Obsidian `/Users/gabrielcervo/Documents/Obsidian/RPG/Ordem-2`, sempre seguir `/Users/gabrielcervo/Documents/Obsidian/RPG/Ordem-2/AGENTS.md` (não inventar fatos canônicos de sessão, manter segredos em `> [!danger]-`).
 

@@ -1,15 +1,43 @@
 import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { AppShell } from './components/AppShell';
-import { CardsPage } from './features/cards';
-import { CastlePage } from './features/castle';
-import { DmScreenPage } from './features/dm';
-import { SheetsPage } from './features/sheets';
 import { CampaignProvider, useCampaign } from './lib/store';
 import type { AppTab } from './types';
 
-// Lazy-load do módulo 3D para manter o bundle Three.js / R3F separado das demais abas
+// Cada módulo vira um chunk próprio, baixado só quando a aba é aberta.
+// Import direto do arquivo da página (não do barrel) para não arrastar o módulo inteiro.
+const SheetsPage = lazy(() =>
+  import('./features/sheets/SheetsPage').then((mod) => ({ default: mod.SheetsPage }))
+);
+const CardsPage = lazy(() =>
+  import('./features/cards/CardsPage').then((mod) => ({ default: mod.CardsPage }))
+);
+const CastlePage = lazy(() =>
+  import('./features/castle/CastlePage').then((mod) => ({ default: mod.CastlePage }))
+);
+const DmScreenPage = lazy(() =>
+  import('./features/dm/DmScreenPage').then((mod) => ({ default: mod.DmScreenPage }))
+);
 const HexcrawlPage = lazy(() =>
-  import('./features/hexcrawl').then((mod) => ({ default: mod.HexcrawlPage }))
+  import('./features/hexcrawl/HexcrawlPage').then((mod) => ({ default: mod.HexcrawlPage }))
+);
+
+// Pré-carrega as abas restantes quando o navegador estiver ocioso, para a troca seguir instantânea
+function preloadModules(): void {
+  void import('./features/sheets/SheetsPage');
+  void import('./features/cards/CardsPage');
+  void import('./features/castle/CastlePage');
+}
+
+const ModuleFallback: React.FC = () => (
+  <div className="flex min-h-[60dvh] items-center justify-center">
+    <div
+      role="status"
+      aria-live="polite"
+      className="dossier-surface px-6 py-4 text-[14px] text-ink-muted"
+    >
+      Carregando módulo…
+    </div>
+  </div>
 );
 
 const ThreeDFallback: React.FC = () => (
@@ -31,6 +59,12 @@ const ThreeDFallback: React.FC = () => (
 const ValgrisWorkspace: React.FC = () => {
   const { effectiveRole, loading } = useCampaign();
   const [activeTab, setActiveTab] = useState<AppTab>('sheets');
+
+  useEffect(() => {
+    if (loading) return;
+    const idle = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 1500));
+    idle(() => preloadModules());
+  }, [loading]);
 
   // Impede que um jogador (ou DM em prévia) permaneça na aba Escudo DM
   useEffect(() => {
@@ -71,7 +105,7 @@ const ValgrisWorkspace: React.FC = () => {
           </div>
         </div>
       ) : (
-        renderActiveModule()
+        <Suspense fallback={<ModuleFallback />}>{renderActiveModule()}</Suspense>
       )}
     </AppShell>
   );
