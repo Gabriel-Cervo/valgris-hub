@@ -41,29 +41,46 @@ App web único unificado em **React 18 + Vite 6 + TypeScript + Tailwind 3 + Thre
 | `scripts/sync-vault.ts` | CLI `npm run sync:vault` que extrai PJs, criaturas, POIs, cards e Castelo do vault |
 | `src/data/vault-snapshot.json` | Snapshot real do vault (4 PJs, 7 criaturas, 16 POIs, 87 cards, 12 nós do Castelo, 22 Arcanos) |
 | `src/types/` | Tipos canônicos (`campaign`, `sheet`, `cards`, `castle`, `hexcrawl`, `dm`) |
-| `src/lib/` | `store.ts`, `supabase.ts`, `auth.ts`, `sanitize.ts`, `op2-rules.ts`, `obsidian-parser.ts`, `obsidian-exporter.ts`, `seed-campaign.ts` |
+| `src/lib/` | `store.ts`, `supabase.ts`, `auth.ts`, `sanitize.ts`, `op2-rules.ts`, `obsidian-parser.ts` (barril de `obsidian/`), `obsidian-exporter.ts`, `seed-campaign.ts` (dev/testes), `seed-public.ts` (build publicado), `gm-sync.ts`, `hotkeys.ts`, `module-loaders.ts`, `useWakeLock.ts` |
 | `src/styles/` | `theme.css` (tokens v2.0 + `.dossier-*`) e `print.css` (isolamento A4 para Ficha 2pp e Ateliê 4pp) |
-| `src/components/` | `AppShell.tsx`, `AccessGate.tsx` |
+| `src/components/` | `AppShell.tsx`, `AccessGate.tsx`, `SyncStatusBadge.tsx`, `ShortcutsDialog.tsx` |
 | `src/features/sheets/` | `SheetsPage`, `SheetFront`, `SheetBack`, `VitalMeter`, `DiceRollerModal`, `LesionTraumaModal`, `RollHistoryDrawer`, `PrintableSheetA4`, `InlineMarkdown` |
 | `src/features/castle/` | `CastlePage`, `CastleRadialTree`, `CastleIcons`, `CastleNodeTooltip`, `CastleStatusBar`, `CastleDmDrawer` |
 | `src/features/cards/` | `CardsPage`, `CardsGalleryView`, `InteractiveCardTile`, `CardInspectModal`, `CardsPrintStudio`, `PrintDeckSheets`, `CardEditorModal`, `MarkdownImportModal`, `RitualBackCustomizer` |
 | `src/features/hexcrawl/` | `HexcrawlPage`, `Scene3D/*`, `UI/*`, `data/catalog.ts`, `lib/hexMath.ts` |
 | `src/features/dm/` | `DmScreenPage`, `ThreatBestiaryTab`, `ChallengesPoiTab`, `EncounterTrackerTab`, `EncounterSidePanel`, `ObsidianSyncModal`, `DmPinsPanel` |
-| `src/__tests__/` | 7 suites Vitest (`sanitize`, `obsidian-sync`, `hexcrawl`, `castle`, `sheets`, `dm`, `cards`) |
+| `src/__tests__/` | 10 suites Vitest (`sanitize`, `obsidian-sync`, `hexcrawl`, `castle`, `sheets`, `dm`, `cards`, `public-build`, `gm-sync`, `schema-sql`) |
+| `e2e/` | Teste de fumaça Playwright |
+| `scripts/` | `sync-vault`, `build-public-seed`, `check-public-dist`, `optimize-card-backs`, `compress-models`, `build-icons` |
 
 ---
 
-## 3. Estado Atual e Validação (100% Verde)
+## 3. Estado Atual e Validação (100% Verde, dez/2026)
 
-- `npx tsc --noEmit`: **0 erros**
-- `npm test`: **7/7 suites, 91/91 testes passando**
-- `npm run build`: **0 erros**. Cada aba (`Fichas`, `Cartas`, `Castelo`, `Escudo`, `Mapa 3D`) é um chunk `React.lazy` próprio em `src/App.tsx`, e as 3 primeiras são pré-carregadas no ocioso. A abertura baixa só `index` + `react-vendor` + `icons` (~410 kB); `three-vendor` (~915 kB) só vem ao abrir o Mapa 3D e `supabase-vendor` só quando o Supabase está configurado (import dinâmico em `src/lib/supabase.ts`). O único aviso do build é o tamanho do `three-vendor`, esperado.
-- **Inspeção real em Chrome headless (`1440×900`, `390×844` e `printToPDF`):**
-  - 0 erros de console, 0 exceções, 0 falhas de rede (favicon inline SVG incluído)
-  - 0 overflow horizontal no mobile em todas as 5 abas
-  - PDF da Ficha gera **2 páginas A4** limpas; Ateliê A4 gera **4 folhas A4** sem conflito
-  - Barreira anti-spoiler validada: 6/6 nós bloqueados do Castelo mostram apenas `"Necessário desbloquear"` em modo Jogador; aba Escudo DM oculta e redireciona para Fichas em modo Jogador
-- **Screenshots `v2` de referência:** `/Users/gabrielcervo/.gemini/antigravity/brain/0d580711-702a-4e4a-a877-a7f1bcd627f6/v2-01-fichas.png` até `v2-06-escudo-dm.png`.
+- `npm run lint` (ESLint + react-hooks): **0 erros, 0 avisos**. `npx tsc --noEmit`: **0 erros**.
+- `npm test`: **10 suites, 109 testes**. Inclui `schema-sql.test.ts`, que roda o `supabase/schema.sql` de verdade num Postgres em memória (PGlite) e testa PIN com bloqueio, conflito de versão, `append_roll_log` com PIN e `create_campaign` com `creation_key`.
+- `npm run build` = semente pública + tsc + `vite build --mode public` + `check:dist`. **O pacote publicado não leva nada do mestre**: usa `src/data/public-seed.json` (gerado por `npm run seed:public`) no lugar do snapshot completo, e o `check:dist` falha se algum dos 340 trechos só do mestre aparecer em `dist/`. `npm run build:full` gera o build com o snapshot inteiro, só para uso local.
+- `npm run e2e` (Playwright): abre as 5 abas como mestre e como jogador, desktop e celular, sem erro de console. Rodar depois de `npm run build`.
+- CI pronto em `docs/ci-workflow.yml` (lint, testes, build e e2e). Para ligar: `gh auth refresh -s workflow`, depois `mkdir -p .github/workflows && git mv docs/ci-workflow.yml .github/workflows/ci.yml` e push.
+- **Carregamento:** cada aba é um chunk `React.lazy` (`src/lib/module-loaders.ts`), pré-carregado no hover/foco do botão; o mestre recebe o Mapa 3D no ocioso. A abertura baixa só `index` + `react-vendor` + `icons`.
+- **PWA:** `vite-plugin-pwa` (manifest, ícones em `public/icons/`, cache offline do app, fontes e versos; modelos 3D entram no cache na primeira abertura do mapa). Tela acesa (Wake Lock) na ficha e no escudo, com botão na barra.
+- **Assets:** fontes servidas pelo app (`@fontsource`, Cormorant 500/600 e Plex 400/500); versos de carta em WebP com PNG de reserva (`npm run optimize:images`); modelos KayKit comprimidos com Meshopt, 11,9 MB → 4,4 MB, mesmos caminhos (`npm run optimize:models`, idempotente).
+
+### Sincronização (Supabase)
+
+- Mestre grava por `GmSyncQueue` (`src/lib/gm-sync.ts`): agrupa cliques (400 ms), manda `p_base_revision`; se um jogador gravou no meio, o servidor responde `conflito_de_versao` e a fila relê, reaplica as edições pendentes e tenta de novo. O mestre também ouve o Realtime.
+- `meta.revision` sobe a cada escrita no servidor (`bump_campaign_revision`).
+- Indicador na barra (`SyncStatusBadge`): Salvo, Salvando, Conectando, Desconectado, Sem internet, Erro ao salvar.
+- PIN: 5 erros seguidos bloqueiam a ficha por 5 min (`pin_attempts`); o painel pede 6 dígitos ou mais. `append_roll_log` exige o PIN da ficha.
+- `create_campaign`: a primeira é livre; as próximas só com `creation_key` de `app_config` (e `VITE_SUPABASE_CREATION_KEY` no app).
+- Links: chave do mestre e PIN vão no fragmento (`#gm=…`, `#pin=…`) e somem da barra de endereço depois de lidos. Links antigos com `?gm=` ainda funcionam.
+- **Ao atualizar um Supabase que já existe, rode o `schema.sql` inteiro de novo** (é idempotente e troca as assinaturas das RPCs).
+
+### Atalhos e endereço
+
+- `?aba=fichas|cartas|castelo|mapa|escudo` e `?ficha=<id>` guardam onde se está (F5 não perde o lugar).
+- `Alt+1…5` troca de aba, `?` mostra os atalhos, `/` busca carta, `N` nova carta, `+ − 0` zoom do Ateliê, `1 2 3` no Escudo.
+- Escudo: **Resumo da sessão** copia e baixa PV/PD, recursos, encontro e rolagens do dia em Markdown para colar em `## 2. Ao Vivo`.
 
 ---
 
@@ -72,8 +89,9 @@ App web único unificado em **React 18 + Vite 6 + TypeScript + Tailwind 3 + Thre
 1. **Revisão interativa pelo usuário:** rodar `npm run dev` e ajustar eventuais detalhes visuais ou de UX que o usuário notar ao usar o app ao vivo.
 2. **Deploy online (Supabase + Vercel):** *(repositório GitHub privado já criado: `https://github.com/Gabriel-Cervo/valgris-hub`; nota `00 - Painel/Valgris Hub.md` já criada no vault com os links locais e a tabela a preencher)*
    - Criar projeto no Supabase, executar `supabase/schema.sql`, configurar `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` (`.env` / Vercel).
-   - Criar repositório Git/GitHub para `valgris-hub` e conectar à Vercel.
-   - Salvar os links de Jogadores e Chave Secreta do DM no vault do Obsidian (ex.: criar uma nota `00 - Painel/Valgris Hub.md` e referenciar em `_Painel da Campanha.md` e `AGENTS.md`).
+   - Conectar o repositório à Vercel (build: `npm run build`, saída `dist/`).
+   - Depois de publicar, preencher a tabela recolhida da nota `00 - Painel/Valgris Hub.md` com os links (formato `#gm=` / `#pin=`).
+4. **Arquivos ainda grandes:** `SheetFront.tsx` (~1340 linhas; perícias e cargas já saíram) e `CardsPrintStudio.tsx` (~1160). Próximos cortes naturais: coluna de habilidades/cartas da ficha e a barra de ferramentas do Ateliê.
 3. **Cuidados técnicos importantes para o próximo agente:**
    - **Tailwind v3 opacity modifiers:** usar APENAS múltiplos de 5 (`/85`, `/90`, `/95`) ou notação arbitrária `/[0.88]` — `/88` ou `/92` são ignorados silenciosamente pelo Tailwind v3.
    - **`manualChunks` em forma de função (`vite.config.ts`):** a forma de objeto colocava React e o helper de preload do Vite dentro do `three-vendor`, e toda página baixava o Three.js. Ao mexer nisso, confira que `dist/index.html` não referencia `three-vendor` nem `supabase-vendor`.
@@ -88,6 +106,10 @@ App web único unificado em **React 18 + Vite 6 + TypeScript + Tailwind 3 + Thre
 cd /Users/gabrielcervo/Documents/Projetos/valgris-hub
 npm run sync:vault   # re-sincroniza PJs, criaturas, POIs, cards e Castelo do Obsidian
 npm run dev          # abre localmente (Vite)
-npm test             # roda 91 testes (7 suites Vitest)
-npm run build        # valida TypeScript + bundle de produção
+npm run lint         # ESLint (typescript-eslint + react-hooks)
+npm test             # 109 testes (10 suites Vitest, inclui o schema SQL no PGlite)
+npm run build        # semente pública + tsc + build publicado + check:dist (nada do mestre no pacote)
+npm run e2e          # Playwright: 5 abas, mestre e jogador, desktop e celular (depois do build)
+npm run build:full   # build com o snapshot completo, só para uso local
+npm run optimize:images && npm run optimize:models   # WebP dos versos e Meshopt dos modelos
 ```

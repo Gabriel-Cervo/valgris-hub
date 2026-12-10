@@ -16,8 +16,10 @@ Aplicação web unificada da campanha **França Medieval** (**Ordem Paranormal 2
 npm install
 npm run sync:vault   # lê o vault Obsidian e gera src/data/vault-snapshot.json
 npm run dev          # inicia servidor de desenvolvimento (http://localhost:5175)
-npm test             # executa toda a suíte Vitest
-npm run build        # checa TypeScript e gera bundle de produção em dist/
+npm run lint         # ESLint
+npm test             # Vitest (inclui o schema SQL rodando num Postgres em memória)
+npm run build        # build publicado em dist/, sem nada do mestre (confere com check:dist)
+npm run e2e          # teste de fumaça Playwright (rode depois do build)
 ```
 
 Você também pode apontar para outro caminho do vault:
@@ -34,4 +36,6 @@ npm run sync:vault -- --vault "/caminho/do/vault"
 - **Supabase Realtime (produção/mesa remota):**
   1. Copie `.env.example` para `.env` e preencha `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY`.
   2. Cole e execute [`supabase/schema.sql`](supabase/schema.sql) no SQL Editor do projeto Supabase. O schema cria `campaigns` (privada com RLS sem policy SELECT) e `campaigns_public` (sanitizada automaticamente com Realtime), além das RPCs `security definer` (`create_campaign`, `get_gm_campaign`, `upsert_gm_campaign`, `verify_player_pin`, `update_player_sheet_state`, `append_roll_log`).
+     Rode o arquivo inteiro de novo sempre que ele mudar: é idempotente.
+     Para publicar uma segunda campanha no mesmo projeto, defina `creation_key` em `app_config` (veja o comentário no schema) e `VITE_SUPABASE_CREATION_KEY` no `.env`.
   3. Abra o app como Mestre e clique em **Acesso → Publicar no Supabase** para gerar o link privado do Mestre e os links com PIN opcional de cada jogador.

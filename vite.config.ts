@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
@@ -82,5 +83,9 @@ export default defineConfig(({ mode }) => ({
         },
       },
     },
+  },
+  test: {
+    // e2e/ é do Playwright (npm run e2e)
+    include: ['src/**/*.test.{ts,tsx}'],
   },
 }));

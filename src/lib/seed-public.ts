@@ -25,5 +25,22 @@ export function createInitialCampaignState(slug = 'franca-medieval'): CampaignSt
   return {
     ...state,
     meta: { ...state.meta, slug, updatedAt: new Date().toISOString() },
+    // Escudo vazio: no modo local o mestre começa sem ameaças e importa as notas pelo botão Obsidian.
+    // No Supabase, o estado completo vem do servidor e substitui este.
+    dm: {
+      threats: [],
+      challenges: [],
+      encounter: {
+        active: false,
+        name: 'Cena Atual',
+        round: 1,
+        currentPhase: 'geral',
+        membraneState: state.castle.membraneState,
+        combatants: [],
+        dmNotes: '',
+      },
+      playerPins: {},
+      sessionNotes: '',
+    },
   };
 }
