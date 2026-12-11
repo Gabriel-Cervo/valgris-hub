@@ -46,10 +46,10 @@ export const RichText: React.FC<RichTextProps> = ({
       tokens.push(
         <span
           key={key++}
-          className="font-sans font-medium px-1 rounded-[2px]"
+          className="font-typewriter px-1"
           style={{
-            backgroundColor: codeBg ?? 'rgba(60, 49, 39, 0.1)',
-            color: codeColor,
+            backgroundColor: codeBg ?? '#1c1c1c',
+            color: codeColor ?? '#ffe600',
             fontSize: codeScale,
           }}
         >
