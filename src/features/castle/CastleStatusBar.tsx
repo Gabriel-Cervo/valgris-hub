@@ -78,7 +78,7 @@ export const CastleStatusBar: React.FC<CastleStatusBarProps> = ({
           >
             <Coins className="h-4 w-4 shrink-0 text-z-app" aria-hidden="true" />
             <span className="text-[13px] text-z-ink3">prata</span>
-            {isDm && onAdjustSilver ? (
+            {onAdjustSilver ? (
               <button
                 type="button"
                 onClick={() => onAdjustSilver(-1)}
@@ -92,7 +92,7 @@ export const CastleStatusBar: React.FC<CastleStatusBarProps> = ({
             <span className="tabular-nums min-w-[2.2rem] text-center font-anton text-[28px] leading-none text-z-app">
               {silver}
             </span>
-            {isDm && onAdjustSilver ? (
+            {onAdjustSilver ? (
               <button
                 type="button"
                 onClick={() => onAdjustSilver(1)}

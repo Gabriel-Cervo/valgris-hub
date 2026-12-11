@@ -19,6 +19,8 @@ import {
   sanitizeRollHistoryForPlayer,
   sanitizeSheetForPlayer,
   sanitizeWhisperForPlayer,
+  MAX_PARTY_SILVER,
+  MAX_RELATIONS,
 } from '../lib/sanitize';
 import type {
   CampaignState,
@@ -930,5 +932,38 @@ describe('retrato do PJ no patch do jogador', () => {
       sanitizePlayerSheetPatch({ avatarUrl: `data:image/png;base64,${'A'.repeat(400_001)}` })
     ).not.toHaveProperty('avatarUrl');
     expect(sanitizePlayerSheetPatch({ avatarUrl: null }).avatarUrl).toBeNull();
+  });
+});
+
+describe('patch do jogador — relações e cofre do castelo', () => {
+  it('aceita relações válidas, descarta lixo e aplica na ficha', () => {
+    const sheet = makeSheet();
+    const patch = sanitizePlayerSheetPatch({
+      relations: [
+        { id: 'rel-1', target: 'Gautier', bond: 'Me deve um favor.', bonus: '+1d6' },
+        { id: '', target: 'sem id' },
+        { id: 'rel-2', target: '   ' },
+        'texto solto',
+      ],
+    });
+    expect(patch.relations).toEqual([
+      { id: 'rel-1', target: 'Gautier', bond: 'Me deve um favor.', bonus: '+1d6' },
+    ]);
+    const next = applyPlayerSheetPatch(sheet, patch);
+    expect(next.relations).toHaveLength(1);
+    expect(next.relations[0].target).toBe('Gautier');
+  });
+
+  it('limita a quantidade de relações', () => {
+    const many = Array.from({ length: MAX_RELATIONS + 5 }, (_, i) => ({ id: `r${i}`, target: `NPC ${i}` }));
+    expect(sanitizePlayerSheetPatch({ relations: many }).relations).toHaveLength(MAX_RELATIONS);
+  });
+
+  it('aceita prata do cofre só entre 0 e o limite, sem alterar a ficha', () => {
+    expect(sanitizePlayerSheetPatch({ partySilver: 12.7 }).partySilver).toBe(12);
+    expect(sanitizePlayerSheetPatch({ partySilver: -1 }).partySilver).toBeUndefined();
+    expect(sanitizePlayerSheetPatch({ partySilver: MAX_PARTY_SILVER + 1 }).partySilver).toBeUndefined();
+    const sheet = makeSheet();
+    expect(applyPlayerSheetPatch(sheet, { partySilver: 5 })).not.toHaveProperty('partySilver');
   });
 });

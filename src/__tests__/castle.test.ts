@@ -214,7 +214,8 @@ describe('Castelo de Valgris — Regra Anti-Spoiler Rígida', () => {
 
     expect(html).not.toContain('data-testid="castle-dm-drawer"');
     expect(html).not.toContain('data-testid="dm-add-castle-node"');
-    expect(html).not.toContain('Diminuir moedas de prata');
+    // A prata do castelo é o cofre do grupo: o jogador também ajusta (as outras métricas seguem só do DM)
+    expect(html).toContain('Diminuir moedas de prata');
     expect(html).not.toContain('Aumentar nível de atenção');
     expect(html).not.toContain('Aumentar passo do dado de suprimento');
   });

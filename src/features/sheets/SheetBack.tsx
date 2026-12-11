@@ -39,7 +39,6 @@ export const SheetBack: React.FC<SheetBackProps> = ({
   sheet,
   isDm,
   canEditOperational,
-  canEditStructural,
   onUpdateOperational,
   onUpdateFullSheet,
   onOpenRoller,
@@ -52,7 +51,7 @@ export const SheetBack: React.FC<SheetBackProps> = ({
   const [secretNotesDraft, setSecretNotesDraft] = useState(sheet.secretNotes ?? '');
   const [dmNotesDirty, setDmNotesDirty] = useState(false);
 
-  // Adicionar relação (DM)
+  // Adicionar relação (dono da ficha + DM)
   const [addingRelation, setAddingRelation] = useState(false);
   const [relTarget, setRelTarget] = useState('');
   const [relBond, setRelBond] = useState('');
@@ -120,14 +119,14 @@ export const SheetBack: React.FC<SheetBackProps> = ({
 
   const handleAddRelation = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!canEditStructural || !relTarget.trim()) return;
+    if (!canEditOperational || !relTarget.trim()) return;
     const entry: RelationEntry = {
       id: `rel-${Date.now().toString(36)}`,
       target: relTarget.trim(),
       bond: relBond.trim() || 'Vínculo da campanha.',
       bonus: relBonus.trim() || undefined,
     };
-    onUpdateFullSheet((prev) => ({ ...prev, relations: [...prev.relations, entry] }));
+    onUpdateOperational({ relations: [...sheet.relations, entry] });
     setRelTarget('');
     setRelBond('');
     setRelBonus('');
@@ -320,7 +319,7 @@ export const SheetBack: React.FC<SheetBackProps> = ({
                   <span>Resetar missão</span>
                 </button>
               ) : null}
-              {canEditStructural ? (
+              {canEditOperational ? (
                 <button
                   type="button"
                   onClick={() => setAddingRelation((v) => !v)}
@@ -340,7 +339,7 @@ export const SheetBack: React.FC<SheetBackProps> = ({
             {sheet.relations.length === 0 ? (
               <p className="py-4 text-[14px] text-z-ink3">
                 Nenhum vínculo cadastrado ainda.
-                {canEditStructural ? ' Use “Novo” para registrar vínculos do grupo ou NPCs.' : ''}
+                {canEditOperational ? ' Use “Novo” para registrar vínculos do grupo ou NPCs.' : ''}
               </p>
             ) : (
               sheet.relations.map((rel) => {
@@ -356,14 +355,13 @@ export const SheetBack: React.FC<SheetBackProps> = ({
                         ) : null}
                       </div>
 
-                      {canEditStructural ? (
+                      {canEditOperational ? (
                         <button
                           type="button"
                           onClick={() =>
-                            onUpdateFullSheet((prev) => ({
-                              ...prev,
-                              relations: prev.relations.filter((r) => r.id !== rel.id),
-                            }))
+                            onUpdateOperational({
+                              relations: sheet.relations.filter((r) => r.id !== rel.id),
+                            })
                           }
                           aria-label={`Remover vínculo com ${rel.target}`}
                           className="z-btn-ghost flex h-8 w-8 shrink-0 items-center justify-center p-0"
@@ -436,7 +434,7 @@ export const SheetBack: React.FC<SheetBackProps> = ({
             )}
           </div>
 
-          {canEditStructural && addingRelation ? (
+          {canEditOperational && addingRelation ? (
             <form
               onSubmit={handleAddRelation}
               className="z-panel mt-3 space-y-2.5 p-3.5"

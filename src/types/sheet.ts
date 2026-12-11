@@ -165,6 +165,8 @@ export interface PlayerSheetPatch {
   lesions?: ConditionEntry[];
   traumas?: ConditionEntry[];
   clocks?: ClockEntry[];
+  /** Relações e vínculos do PJ (o jogador cria, edita e remove os próprios). */
+  relations?: RelationEntry[];
   cardChargesUsed?: Record<string, number>;
   prepAdvantage?: string;
   /** Retrato do PJ: data URL de imagem ou link https; `null` remove. */
@@ -172,4 +174,6 @@ export interface PlayerSheetPatch {
   equipmentNotes?: string;
   publicNotes?: string;
   status?: CharacterSheet['status'];
+  /** Prata guardada no castelo (cofre do grupo). Não vai para a ficha: muda `castle.silver` e `resources.silver`. */
+  partySilver?: number;
 }

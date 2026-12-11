@@ -137,7 +137,7 @@ export const CastleWorkspaceView: React.FC<CastleWorkspaceViewProps> = ({
         availableCount={counts.available}
         lockedCount={counts.locked}
         isDm={isDm}
-        onAdjustSilver={isDm ? onAdjustSilver : undefined}
+        onAdjustSilver={onAdjustSilver}
         onAdjustAttention={isDm ? onAdjustAttention : undefined}
         onStepSupplyDie={isDm ? onStepSupplyDie : undefined}
         onAddNode={isDm ? () => handleAddRootOrChild() : undefined}
@@ -169,12 +169,20 @@ export const CastleWorkspaceView: React.FC<CastleWorkspaceViewProps> = ({
 };
 
 export const CastlePage: React.FC = () => {
-  const { state, effectiveRole, updateCampaign } = useCampaign();
+  const { state, session, effectiveRole, updateCampaign, updatePlayerSheet } = useCampaign();
   const isDm = effectiveRole === 'dm';
+  // Jogador com ficha vinculada usa a prata do castelo como cofre do grupo
+  const playerSheetId = !isDm ? session.playerSheetId ?? null : null;
 
   const handleAdjustSilver = useCallback(
     (delta: number) => {
-      if (!isDm) return;
+      if (!isDm) {
+        if (!playerSheetId) return;
+        void updatePlayerSheet(playerSheetId, {
+          partySilver: clampSilver(state.castle.silver + delta),
+        });
+        return;
+      }
       void updateCampaign((prev) => {
         const nextSilver = clampSilver(prev.castle.silver + delta);
         return {
@@ -190,7 +198,7 @@ export const CastlePage: React.FC = () => {
         };
       });
     },
-    [isDm, updateCampaign]
+    [isDm, playerSheetId, state.castle.silver, updateCampaign, updatePlayerSheet]
   );
 
   const handleAdjustAttention = useCallback(
@@ -280,7 +288,7 @@ export const CastlePage: React.FC = () => {
     <CastleWorkspaceView
       castle={state.castle}
       isDm={isDm}
-      onAdjustSilver={handleAdjustSilver}
+      onAdjustSilver={isDm || playerSheetId ? handleAdjustSilver : undefined}
       onAdjustAttention={handleAdjustAttention}
       onStepSupplyDie={handleStepSupplyDie}
       onSaveNode={handleSaveNode}

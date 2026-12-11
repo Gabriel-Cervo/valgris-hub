@@ -16,6 +16,7 @@ import {
   validateLocalPlayerPin,
 } from './auth';
 import {
+  applyPartySilver,
   applyPlayerSheetPatch,
   filterWhispersForPlayer,
   sanitizeCampaignForPlayer,
@@ -513,10 +514,15 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
     // Se DM, aplica e salva estado completo normalmente
     if (cur.role === 'dm') {
-      await updateCampaign((prev) => ({
-        ...prev,
-        sheets: prev.sheets.map((s) => (s.id === sheetId ? applyPlayerSheetPatch(s, patch) : s)),
-      }));
+      await updateCampaign((prev) =>
+        applyPartySilver(
+          {
+            ...prev,
+            sheets: prev.sheets.map((s) => (s.id === sheetId ? applyPlayerSheetPatch(s, patch) : s)),
+          },
+          patch
+        )
+      );
       return;
     }
 
@@ -529,10 +535,13 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     if (cur.mode === 'supabase') {
       // Aplica na hora na tela e junta os cliques seguidos num envio só
       setRawState((prev) => {
-        const updated: CampaignState = {
-          ...prev,
-          sheets: prev.sheets.map((sh) => (sh.id === sheetId ? applyPlayerSheetPatch(sh, patch) : sh)),
-        };
+        const updated: CampaignState = applyPartySilver(
+          {
+            ...prev,
+            sheets: prev.sheets.map((sh) => (sh.id === sheetId ? applyPlayerSheetPatch(sh, patch) : sh)),
+          },
+          patch
+        );
         rawStateRef.current = updated;
         return updated;
       });
@@ -555,13 +564,16 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       if (!validateLocalPlayerPin(sheetId, cur.playerPin, pins)) {
         throw new Error('PIN inválido para editar esta ficha.');
       }
-      const updatedFull: CampaignState = {
-        ...fullLocal,
-        meta: { ...fullLocal.meta, updatedAt: new Date().toISOString() },
-        sheets: fullLocal.sheets.map((s) =>
-          s.id === sheetId ? applyPlayerSheetPatch(s, patch) : s
-        ),
-      };
+      const updatedFull: CampaignState = applyPartySilver(
+        {
+          ...fullLocal,
+          meta: { ...fullLocal.meta, updatedAt: new Date().toISOString() },
+          sheets: fullLocal.sheets.map((s) =>
+            s.id === sheetId ? applyPlayerSheetPatch(s, patch) : s
+          ),
+        },
+        patch
+      );
       writeLocalCampaign(cur.slug, updatedFull);
       const sanitized = sanitizeCampaign(updatedFull);
       rawStateRef.current = sanitized;

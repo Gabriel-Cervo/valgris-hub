@@ -9,6 +9,7 @@ import type {
   HexTile,
   PlayerSheetPatch,
   PlayerWhisper,
+  RelationEntry,
   RollResult,
 } from '../types';
 
@@ -320,6 +321,44 @@ export function isAllowedImageUrl(value: unknown): value is string {
   );
 }
 
+/**
+ * Aplica a prata do cofre do castelo (`partySilver` de um patch de jogador) ao estado da campanha,
+ * mantendo `castle.silver` e `resources.silver` iguais, como faz a RPC `update_player_sheet_state`.
+ */
+export function applyPartySilver(state: CampaignState, patch: PlayerSheetPatch): CampaignState {
+  const clean = sanitizePlayerSheetPatch(patch);
+  if (clean.partySilver === undefined) return state;
+  return {
+    ...state,
+    resources: { ...state.resources, silver: clean.partySilver },
+    castle: { ...state.castle, silver: clean.partySilver },
+  };
+}
+
+/** Limites iguais aos da RPC `apply_player_sheet_patch`. */
+export const MAX_RELATIONS = 30;
+export const MAX_RELATION_TEXT = 600;
+export const MAX_PARTY_SILVER = 99_999;
+
+/** Mantém só relações com `id` e `target` em texto, cortando campos longos. */
+export function sanitizeRelations(raw: unknown[]): RelationEntry[] {
+  const out: RelationEntry[] = [];
+  for (const item of raw) {
+    if (out.length >= MAX_RELATIONS) break;
+    if (!item || typeof item !== 'object' || Array.isArray(item)) continue;
+    const r = item as Record<string, unknown>;
+    if (typeof r.id !== 'string' || !r.id || typeof r.target !== 'string' || !r.target.trim()) continue;
+    const entry: RelationEntry = {
+      id: r.id.slice(0, 80),
+      target: r.target.slice(0, MAX_RELATION_TEXT),
+      bond: typeof r.bond === 'string' ? r.bond.slice(0, MAX_RELATION_TEXT) : '',
+    };
+    if (typeof r.bonus === 'string' && r.bonus) entry.bonus = r.bonus.slice(0, MAX_RELATION_TEXT);
+    out.push(entry);
+  }
+  return out;
+}
+
 export function sanitizePlayerSheetPatch(rawPatch: unknown): PlayerSheetPatch {
   if (!rawPatch || typeof rawPatch !== 'object' || Array.isArray(rawPatch)) {
     return {};
@@ -389,6 +428,19 @@ export function sanitizePlayerSheetPatch(rawPatch: unknown): PlayerSheetPatch {
 
   if (Array.isArray(source.clocks)) {
     clean.clocks = source.clocks.map((c) => ({ ...c }));
+  }
+
+  if (Array.isArray(source.relations)) {
+    clean.relations = sanitizeRelations(source.relations);
+  }
+
+  if (
+    typeof source.partySilver === 'number' &&
+    Number.isFinite(source.partySilver) &&
+    source.partySilver >= 0 &&
+    source.partySilver <= MAX_PARTY_SILVER
+  ) {
+    clean.partySilver = Math.floor(source.partySilver);
   }
 
   if (
@@ -502,6 +554,7 @@ export function applyPlayerSheetPatch(
     lesions: patch.lesions ? patch.lesions.map((l) => ({ ...l })) : sheet.lesions,
     traumas: patch.traumas ? patch.traumas.map((t) => ({ ...t })) : sheet.traumas,
     clocks: patch.clocks ? patch.clocks.map((c) => ({ ...c })) : sheet.clocks,
+    relations: patch.relations ? patch.relations.map((r) => ({ ...r })) : sheet.relations,
     cardChargesUsed: nextCardChargesUsed,
     prepAdvantage: patch.prepAdvantage !== undefined ? patch.prepAdvantage : sheet.prepAdvantage,
     avatarUrl:

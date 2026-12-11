@@ -639,6 +639,29 @@ begin
     v_next := jsonb_set(v_next, '{clocks}', p_patch->'clocks');
   end if;
 
+  -- Relações e vínculos (o jogador cria e remove os próprios): até 30, só objetos com id e target em texto
+  if (p_patch ? 'relations') and jsonb_typeof(p_patch->'relations') = 'array' then
+    select coalesce(jsonb_agg(
+             jsonb_strip_nulls(jsonb_build_object(
+               'id', left(r->>'id', 80),
+               'target', left(r->>'target', 600),
+               'bond', left(coalesce(r->>'bond', ''), 600),
+               'bonus', nullif(left(coalesce(r->>'bonus', ''), 600), '')
+             )) order by ord
+           ), '[]'::jsonb)
+    into v_pool
+    from (
+      select r, ord
+      from jsonb_array_elements(p_patch->'relations') with ordinality as t(r, ord)
+      where jsonb_typeof(r) = 'object'
+        and jsonb_typeof(r->'id') = 'string' and length(r->>'id') > 0
+        and jsonb_typeof(r->'target') = 'string' and length(btrim(r->>'target')) > 0
+      order by ord
+      limit 30
+    ) rel;
+    v_next := jsonb_set(v_next, '{relations}', v_pool);
+  end if;
+
   -- Cargas usadas de cartas atribuídas (preserva entradas de cartas ocultas do DM)
   if (p_patch ? 'cardChargesUsed') and jsonb_typeof(p_patch->'cardChargesUsed') = 'object' then
     select coalesce(jsonb_object_agg(key, value), '{}'::jsonb)
@@ -971,6 +994,14 @@ begin
   from jsonb_array_elements(coalesce(v_data->'sheets', '[]'::jsonb)) as s;
 
   v_data := jsonb_set(v_data, '{sheets}', v_updated_sheets, true);
+
+  -- Cofre do castelo: o jogador pode ajustar a prata guardada no castelo (0 a 99999)
+  if p_patch is not null and (p_patch ? 'partySilver')
+     and jsonb_typeof(p_patch->'partySilver') = 'number'
+     and (p_patch->>'partySilver')::numeric between 0 and 99999 then
+    v_data := jsonb_set(v_data, '{castle,silver}', to_jsonb(floor((p_patch->>'partySilver')::numeric)::int), true);
+    v_data := jsonb_set(v_data, '{resources,silver}', to_jsonb(floor((p_patch->>'partySilver')::numeric)::int), true);
+  end if;
 
   -- Suporte opcional a `rollEntry` enviado junto no patch do jogador (sempre marcado como não secreto)
   if p_patch is not null and (p_patch ? 'rollEntry') and jsonb_typeof(p_patch->'rollEntry') = 'object' then
