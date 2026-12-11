@@ -169,7 +169,10 @@ export const SheetSkillsSection: React.FC<SheetSkillsSectionProps> = ({
 
       {open ? (
         <div className="zine-drop">
-          <div className="grid grid-cols-2 gap-x-3 lg:gap-x-[18px]">
+          <div
+            className="grid grid-flow-col grid-cols-2 gap-x-3 lg:gap-x-[18px]"
+            style={{ gridTemplateRows: `repeat(${Math.ceil(sortedRows.length / 2)}, auto)` }}
+          >
             {sortedRows.map((row) => {
               const sides = DIE_SIDES[row.die];
               const isTrained = sides > 4;
