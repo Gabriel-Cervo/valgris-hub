@@ -75,13 +75,21 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
         <article
           className="a4-sheet-zine"
           style={{
-            display: 'grid',
-            gridTemplateColumns: '296px 330px 1fr',
-            gap: '24px',
-            padding: '22px 24px 0',
+            display: 'flex',
+            flexDirection: 'column',
+            padding: '22px 24px 12px',
             fontFamily: 'var(--font-typewriter)',
           }}
         >
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: '296px 330px 1fr',
+              gap: '24px',
+              flex: 1,
+              minHeight: 0,
+            }}
+          >
           {/* ── COLUNA 1: Identidade (bloco inclinado na cor da atribuição + retrato halftone) ── */}
           <div style={{ position: 'relative', minWidth: 0 }}>
             <div
@@ -240,16 +248,16 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
                     style={{
                       display: 'flex',
                       alignItems: 'center',
-                      gap: '12px',
-                      padding: '4px 0',
+                      gap: '10px',
+                      padding: '2px 0',
                       borderBottom: '3px solid #2b2b2b',
                     }}
                   >
-                    <DieSeal step={sheet.attributes[key]} size={54} fillColor={colColor} />
+                    <DieSeal step={sheet.attributes[key]} size={42} fillColor={colColor} />
                     <span
                       style={{
                         fontFamily: 'var(--font-anton)',
-                        fontSize: '31px',
+                        fontSize: '26px',
                         lineHeight: 1,
                         textTransform: 'uppercase',
                         color: colColor,
@@ -398,7 +406,16 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
                   >
                     {atk.name}
                   </span>{' '}
-                  <span style={{ fontSize: '11.5px', color: '#bdbdbd' }}>
+                  <span
+                    style={{
+                      fontSize: '10.5px',
+                      color: '#bdbdbd',
+                      display: '-webkit-box',
+                      WebkitLineClamp: 3,
+                      WebkitBoxOrient: 'vertical',
+                      overflow: 'hidden',
+                    }}
+                  >
                     {atk.damageFormula ? `${atk.damageFormula} · ` : ''}
                     <InlineMarkdown text={atk.desc} variant="screen" />
                   </span>
@@ -691,13 +708,13 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
             ))}
           </div>
 
-          {/* ── RODAPÉ FIXO: Condições · Lesões · Traumas (linhas sublinhadas à mão) ── */}
+          </div>
+
+          {/* ── RODAPÉ: Condições · Lesões · Traumas (em fluxo, nunca sobrepõe as colunas) ── */}
           <div
             style={{
-              position: 'absolute',
-              left: '24px',
-              right: '24px',
-              bottom: '12px',
+              flexShrink: 0,
+              marginTop: '8px',
               display: 'flex',
               gap: '18px',
               paddingTop: '8px',
