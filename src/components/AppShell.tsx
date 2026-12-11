@@ -52,7 +52,7 @@ const NAV_ITEMS: readonly NavItem[] = [
   { id: 'dm', label: 'Escudo DM', icon: ShieldAlert, dmOnly: true },
 ] as const;
 
-const SIDEBAR_KEY = 'valgris-hub:sidebar-collapsed';
+const SIDEBAR_KEY = 'valgris-hub:sidebar-collapsed:v2';
 
 export const AppShell: React.FC<AppShellProps> = ({
   activeTab,
@@ -81,7 +81,8 @@ export const AppShell: React.FC<AppShellProps> = ({
   const [moreOpen, setMoreOpen] = useState(false);
   const [collapsed, setCollapsed] = useState<boolean>(() => {
     try {
-      return localStorage.getItem(SIDEBAR_KEY) === '1';
+      // Recolhido por padrão; só abre se a pessoa já tiver aberto antes neste aparelho
+      return localStorage.getItem(SIDEBAR_KEY) !== '0';
     } catch {
       return false;
     }
@@ -326,7 +327,7 @@ export const AppShell: React.FC<AppShellProps> = ({
           ) : null}
 
           <div className={`flex h-10 items-center ${collapsed ? 'justify-center' : 'px-2'}`}>
-            <SyncStatusBadge sync={sync} saving={saving} />
+            <SyncStatusBadge sync={sync} saving={saving} compact={collapsed} />
           </div>
 
           <button

@@ -4,6 +4,8 @@ import type { SyncIndicator } from '../lib/store';
 interface SyncStatusBadgeProps {
   sync: SyncIndicator;
   saving: boolean;
+  /** Só o ponto colorido (menu lateral recolhido); o texto fica no title e no leitor de tela. */
+  compact?: boolean;
 }
 
 interface BadgeView {
@@ -48,21 +50,26 @@ export function describeSync(sync: SyncIndicator, saving: boolean): BadgeView | 
   return { label: 'Salvo', dot: 'bg-[#4E9F6E]', title: 'Tudo gravado e em tempo real', urgent: false };
 }
 
-export const SyncStatusBadge: React.FC<SyncStatusBadgeProps> = ({ sync, saving }) => {
+export const SyncStatusBadge: React.FC<SyncStatusBadgeProps> = ({ sync, saving, compact = false }) => {
   const view = describeSync(sync, saving);
   return (
     <span
       role="status"
       aria-live="polite"
-      title={view?.title}
-      className={`${view?.urgent ? 'inline-flex' : 'hidden sm:inline-flex'} min-w-[7.5rem] items-center justify-end gap-1.5 text-[13px] tabular-nums ${
+      title={view ? (compact ? `${view.label} · ${view.title}` : view.title) : undefined}
+      className={`${view?.urgent ? 'inline-flex' : 'hidden sm:inline-flex'} ${
+        compact ? 'h-6 w-6 justify-center' : 'min-w-[7.5rem] justify-end'
+      } items-center gap-1.5 text-[13px] tabular-nums ${
         view?.urgent ? 'text-crimson-text' : 'text-ink-muted'
       }`}
     >
       {view ? (
         <>
-          <span aria-hidden="true" className={`h-1.5 w-1.5 shrink-0 rounded-full ${view.dot}`} />
-          {view.label}
+          <span
+            aria-hidden="true"
+            className={`${compact ? 'h-2 w-2' : 'h-1.5 w-1.5'} shrink-0 rounded-full ${view.dot}`}
+          />
+          {compact ? <span className="sr-only">{view.label}</span> : view.label}
         </>
       ) : null}
     </span>
