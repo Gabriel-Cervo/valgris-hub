@@ -163,7 +163,7 @@ export const MarkdownImportModal: React.FC<MarkdownImportModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="btn-ghost px-4 py-2 text-[13px] font-medium"
+            className="btn-ghost ctl-lg"
           >
             Cancelar
           </button>
@@ -171,7 +171,7 @@ export const MarkdownImportModal: React.FC<MarkdownImportModalProps> = ({
             type="button"
             disabled={detected.length === 0}
             onClick={() => onImport(detected)}
-            className="btn-primary px-4 py-2 text-[13px] font-medium"
+            className="btn-primary ctl-lg"
           >
             {detectedLabel}
           </button>

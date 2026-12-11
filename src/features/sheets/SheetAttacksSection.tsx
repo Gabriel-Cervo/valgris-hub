@@ -51,7 +51,7 @@ export const SheetAttacksSection: React.FC<SheetAttacksSectionProps> = ({ sheet,
 
   return (
     <section aria-labelledby="section-attacks" className="border-t border-line-strong pt-5">
-      <div className="flex items-baseline justify-between gap-2">
+      <div className="flex min-h-9 items-center justify-between gap-2">
         <h2
           id="section-attacks"
           className="sheet-banner"
@@ -62,7 +62,7 @@ export const SheetAttacksSection: React.FC<SheetAttacksSectionProps> = ({ sheet,
           <button
             type="button"
             onClick={() => setAddingAttack((v) => !v)}
-            className="btn-ghost inline-flex items-center gap-1 rounded-[2px] px-2 py-1 text-[13px] text-ink-secondary"
+            className="btn-ghost ctl-sm gap-1 text-ink-secondary"
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Novo ataque
           </button>
@@ -97,7 +97,7 @@ export const SheetAttacksSection: React.FC<SheetAttacksSectionProps> = ({ sheet,
                     <button
                       type="button"
                       onClick={() => onOpenRoller(draft)}
-                      className="btn-secondary inline-flex items-center gap-1.5 rounded-[2px] px-2.5 py-1 text-[13px] font-medium"
+                      className="btn-secondary ctl-sm gap-1.5"
                     >
                       <Dices className="h-3.5 w-3.5 text-crimson-text" aria-hidden="true" />
                       <span>Rolar</span>
@@ -197,13 +197,13 @@ export const SheetAttacksSection: React.FC<SheetAttacksSectionProps> = ({ sheet,
             <button
               type="button"
               onClick={() => setAddingAttack(false)}
-              className="btn-ghost rounded-[2px] px-2.5 py-1 text-[13px]"
+              className="btn-ghost ctl-sm"
             >
               Cancelar
             </button>
             <button
               type="submit"
-              className="btn-secondary rounded-[2px] px-3 py-1 text-[13px] font-medium"
+              className="btn-secondary ctl-sm"
             >
               Adicionar ataque
             </button>

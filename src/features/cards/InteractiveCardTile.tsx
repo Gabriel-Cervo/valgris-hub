@@ -373,7 +373,7 @@ export const InteractiveCardTile: React.FC<InteractiveCardTileProps> = ({
           <button
             type="button"
             onClick={() => setFlipped((v) => !v)}
-            className="btn-ghost inline-flex items-center gap-1.5 px-2 py-1 text-[13px] font-medium"
+            className="btn-ghost ctl-sm gap-1.5"
             title="Virar carta para ver o verso elemental"
           >
             <FlipHorizontal2 size={13} aria-hidden="true" className="text-ink-muted" />
@@ -382,7 +382,7 @@ export const InteractiveCardTile: React.FC<InteractiveCardTileProps> = ({
           <button
             type="button"
             onClick={() => onInspect(card)}
-            className="btn-ghost inline-flex items-center gap-1.5 px-2 py-1 text-[13px] font-medium"
+            className="btn-ghost ctl-sm gap-1.5"
             title="Abrir visualizador detalhado"
           >
             <Maximize2 size={13} aria-hidden="true" className="text-ink-muted" />
@@ -438,7 +438,7 @@ export const InteractiveCardTile: React.FC<InteractiveCardTileProps> = ({
                 onClick={() => onDuplicate(card)}
                 aria-label={`2× — duplicar ${card.titulo}`}
                 title="Duplicar carta"
-                className="btn-ghost px-1.5 py-1 text-[13px] font-medium text-ink-muted"
+                className="btn-ghost ctl-sm text-ink-muted"
               >
                 2×
               </button>

@@ -499,7 +499,7 @@ export const CastleDmDrawer: React.FC<CastleDmDrawerProps> = ({
           <div className="flex items-center gap-2">
             <button
               type="submit"
-              className="btn-primary inline-flex items-center gap-1.5 px-3 py-2 text-[13px] font-medium"
+              className="btn-primary ctl-lg gap-1.5"
             >
               <Save className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>Salvar nó</span>
@@ -508,7 +508,7 @@ export const CastleDmDrawer: React.FC<CastleDmDrawerProps> = ({
             <button
               type="button"
               onClick={() => onAddChildNode(node)}
-              className="btn-secondary inline-flex items-center gap-1.5 px-3 py-2 text-[13px] font-medium"
+              className="btn-secondary ctl-lg gap-1.5"
             >
               <GitBranchPlus className="h-3.5 w-3.5 shrink-0 text-ink-muted" aria-hidden="true" />
               <span>Adicionar ramo</span>
@@ -529,7 +529,7 @@ export const CastleDmDrawer: React.FC<CastleDmDrawerProps> = ({
                   <button
                     type="button"
                     onClick={() => setConfirmDelete(false)}
-                    className="btn-ghost px-2 py-1.5 text-[13px] text-ink-muted"
+                    className="btn-ghost ctl-md text-ink-muted"
                   >
                     Cancelar
                   </button>
@@ -538,7 +538,7 @@ export const CastleDmDrawer: React.FC<CastleDmDrawerProps> = ({
                 <button
                   type="button"
                   onClick={() => setConfirmDelete(true)}
-                  className="btn-ghost inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[13px] text-crimson-text hover:bg-crimson-wash"
+                  className="btn-ghost ctl-md gap-1.5 text-crimson-text hover:bg-crimson-wash"
                 >
                   <Trash2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   <span>Remover</span>

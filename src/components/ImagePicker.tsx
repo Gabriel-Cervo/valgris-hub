@@ -21,7 +21,7 @@ export const ImagePicker: React.FC<ImagePickerProps> = ({ value, onChange, subje
       <div className="flex flex-wrap items-center gap-1.5">
         <label
           htmlFor={inputId}
-          className={`btn-secondary inline-flex cursor-pointer items-center gap-1.5 rounded-[2px] px-2.5 py-1.5 text-[13px] font-medium ${
+          className={`btn-secondary ctl-md cursor-pointer gap-1.5 ${
             busy ? 'pointer-events-none opacity-60' : ''
           }`}
         >
@@ -55,7 +55,7 @@ export const ImagePicker: React.FC<ImagePickerProps> = ({ value, onChange, subje
             type="button"
             onClick={() => onChange(null)}
             aria-label={`Remover ${subject}`}
-            className="btn-ghost inline-flex items-center gap-1 rounded-[2px] px-2 py-1.5 text-[13px] text-ink-muted"
+            className="btn-ghost ctl-md gap-1 text-ink-muted"
           >
             <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
             Remover

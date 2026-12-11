@@ -179,7 +179,7 @@ export const SheetBack: React.FC<SheetBackProps> = ({
               <button
                 type="button"
                 onClick={handleSavePublicNotes}
-                className="btn-secondary rounded-[2px] px-3 py-1 text-[13px] font-medium"
+                className="btn-secondary ctl-sm"
               >
                 Salvar notas
               </button>
@@ -292,7 +292,7 @@ export const SheetBack: React.FC<SheetBackProps> = ({
                     type="button"
                     disabled={!dmNotesDirty}
                     onClick={handleSaveDmNotes}
-                    className="btn-secondary rounded-[2px] px-3.5 py-1.5 text-[13px] font-medium"
+                    className="btn-secondary ctl-md"
                   >
                     Salvar notas do mestre
                   </button>
@@ -320,7 +320,7 @@ export const SheetBack: React.FC<SheetBackProps> = ({
                   type="button"
                   onClick={handleResetMissionBonds}
                   title="Restaurar 3/3 pontos em todas as relações para nova missão"
-                  className="btn-ghost inline-flex items-center gap-1 rounded-[2px] px-2 py-1 text-[13px]"
+                  className="btn-ghost ctl-sm gap-1"
                 >
                   <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Resetar missão</span>
@@ -330,7 +330,7 @@ export const SheetBack: React.FC<SheetBackProps> = ({
                 <button
                   type="button"
                   onClick={() => setAddingRelation((v) => !v)}
-                  className="btn-ghost inline-flex items-center gap-1 rounded-[2px] px-2 py-1 text-[13px] text-ink-secondary"
+                  className="btn-ghost ctl-sm gap-1 text-ink-secondary"
                 >
                   <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Novo
                 </button>
@@ -420,7 +420,7 @@ export const SheetBack: React.FC<SheetBackProps> = ({
                           type="button"
                           disabled={remaining <= 0}
                           onClick={() => handleInvokeRelation(rel, 'd6')}
-                          className="btn-secondary inline-flex items-center gap-1 rounded-[2px] px-2.5 py-1 text-[13px] font-medium"
+                          className="btn-secondary ctl-sm gap-1"
                         >
                           <Dices className="h-3.5 w-3.5 text-crimson-text" aria-hidden="true" />
                           <span>Invocar +d6</span>
@@ -429,7 +429,7 @@ export const SheetBack: React.FC<SheetBackProps> = ({
                           type="button"
                           disabled={remaining <= 0}
                           onClick={() => handleInvokeRelation(rel, 'd8')}
-                          className="btn-secondary inline-flex items-center gap-1 rounded-[2px] px-2.5 py-1 text-[13px] font-medium"
+                          className="btn-secondary ctl-sm gap-1"
                         >
                           <span>+d8</span>
                         </button>
@@ -476,13 +476,13 @@ export const SheetBack: React.FC<SheetBackProps> = ({
                 <button
                   type="button"
                   onClick={() => setAddingRelation(false)}
-                  className="btn-ghost rounded-[2px] px-2.5 py-1 text-[13px]"
+                  className="btn-ghost ctl-sm"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
-                  className="btn-secondary rounded-[2px] px-3 py-1 text-[13px] font-medium"
+                  className="btn-secondary ctl-sm"
                 >
                   Adicionar vínculo
                 </button>
@@ -504,7 +504,7 @@ export const SheetBack: React.FC<SheetBackProps> = ({
               <button
                 type="button"
                 onClick={() => setAddingClock((v) => !v)}
-                className="btn-ghost inline-flex items-center gap-1 rounded-[2px] px-2 py-1 text-[13px] text-ink-secondary"
+                className="btn-ghost ctl-sm gap-1 text-ink-secondary"
               >
                 <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Novo relógio
               </button>
@@ -603,13 +603,13 @@ export const SheetBack: React.FC<SheetBackProps> = ({
                 <button
                   type="button"
                   onClick={() => setAddingClock(false)}
-                  className="btn-ghost rounded-[2px] px-2.5 py-1 text-[13px]"
+                  className="btn-ghost ctl-sm"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
-                  className="btn-secondary rounded-[2px] px-3 py-1 text-[13px] font-medium"
+                  className="btn-secondary ctl-sm"
                 >
                   Criar relógio
                 </button>

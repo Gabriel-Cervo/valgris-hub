@@ -160,7 +160,7 @@ export const ThreatBestiaryTab: React.FC<ThreatBestiaryTabProps> = ({
           <button
             type="button"
             onClick={() => setEditing({ threat: createEmptyThreat(), isNew: true })}
-            className="btn-secondary inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[13px] font-medium"
+            className="btn-secondary ctl-md gap-1.5"
           >
             <Plus className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             Nova ameaça
@@ -317,7 +317,7 @@ export const ThreatBestiaryTab: React.FC<ThreatBestiaryTabProps> = ({
                   <img
                     src={selectedThreat.imageUrl}
                     alt={`Imagem de ${selectedThreat.name}`}
-                    className="h-28 w-24 shrink-0 rounded-[2px] border border-line object-cover object-top"
+                    className="img-outline h-28 w-24 shrink-0 rounded-[2px] object-cover object-top"
                   />
                 ) : null}
                 <div className="min-w-0 flex-1">
@@ -364,7 +364,7 @@ export const ThreatBestiaryTab: React.FC<ThreatBestiaryTabProps> = ({
                     <button
                       type="button"
                       onClick={() => handleAddClick(selectedThreat)}
-                      className="btn-primary inline-flex items-center gap-1.5 rounded-none border-0 px-3 py-1.5 text-[13px] font-medium"
+                      className="btn-primary ctl-md gap-1.5 rounded-none border-0"
                     >
                       <Swords className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                       + Encontro
@@ -374,7 +374,7 @@ export const ThreatBestiaryTab: React.FC<ThreatBestiaryTabProps> = ({
                   <button
                     type="button"
                     onClick={() => setEditing({ threat: selectedThreat, isNew: false })}
-                    className="btn-secondary inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[13px] font-medium"
+                    className="btn-secondary ctl-md gap-1.5"
                   >
                     <Edit3 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     Editar
@@ -383,7 +383,7 @@ export const ThreatBestiaryTab: React.FC<ThreatBestiaryTabProps> = ({
                   <button
                     type="button"
                     onClick={() => void handleCopyMarkdown(selectedThreat)}
-                    className="btn-secondary inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[13px] font-medium"
+                    className="btn-secondary ctl-md gap-1.5"
                     title="Copiar Markdown no formato Template - Criatura.md"
                   >
                     {copiedId === selectedThreat.id ? (
@@ -409,7 +409,7 @@ export const ThreatBestiaryTab: React.FC<ThreatBestiaryTabProps> = ({
                         exportThreatToMarkdown(selectedThreat)
                       )
                     }
-                    className="btn-secondary inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[13px] font-medium"
+                    className="btn-secondary ctl-md gap-1.5"
                     title="Baixar arquivo .md para o vault Obsidian"
                   >
                     <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -531,7 +531,7 @@ export const ThreatBestiaryTab: React.FC<ThreatBestiaryTabProps> = ({
                             <button
                               type="button"
                               onClick={() => onRollAttack(selectedThreat, atk, true)}
-                              className="btn-secondary inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[13px] font-medium"
+                              className="btn-secondary ctl-md gap-1.5"
                               title="Rolar ataque em segredo (visível apenas no Escudo do DM)"
                             >
                               <EyeOff className="h-3.5 w-3.5 shrink-0 text-brass" aria-hidden="true" />
@@ -541,7 +541,7 @@ export const ThreatBestiaryTab: React.FC<ThreatBestiaryTabProps> = ({
                             <button
                               type="button"
                               onClick={() => onRollAttack(selectedThreat, atk, false)}
-                              className="btn-ghost inline-flex items-center gap-1.5 border border-line px-2.5 py-1.5 text-[13px] font-medium text-ink"
+                              className="btn-ghost ctl-md gap-1.5 border border-line text-ink"
                               title="Rolar ataque abertamente no histórico público"
                             >
                               <Eye className="h-3.5 w-3.5 shrink-0 text-crimson-text" aria-hidden="true" />

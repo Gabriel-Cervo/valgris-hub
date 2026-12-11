@@ -230,3 +230,24 @@ Cruzando os 3 repositórios com o código atual (`tailwind.config.js` e UI atual
 | 4 | **Gaiolas `rounded-xl` aninhadas** (card dentro de card dentro de seção, tudo com o mesmo raio e borda) | `taste-skill` ("dois níveis, nunca três"; raio único `sharp`) | Estrutura de **dossiê / ficha impressa**: divisórias `1px` secas, superfícies em no máximo 2 níveis, cantos retos/secos (`0px–2px`) |
 | 5 | **Proliferação de pílulas/micro-badges** e botões competindo no topo e nos cards | `taste-skill` (1 botão primário por visão, sem pílulas decorativas) + `vercel` (hierarquia) | 1 ação primária preenchida por tela, texto/metadados em linha editorial limpa, barra superior seca com indicador `2px` |
 | 6 | **Falta de acabamento tátil e estabilidade:** ausência de `:active { scale(0.97) }`, `tabular-nums` inconsistente, hovers sem media query de ponteiro fino, `transition: all` e falta de `scrollbar-gutter: stable` | `emilkowalski/skills` + `vercel web-design-guidelines` | Tokens `--ease-out` / `--ease-drawer`, press `scale(0.97)` em `160ms`, `tabular-nums` global em dados, `@media (hover: hover) and (pointer: fine)`, `color-scheme: dark`, `<select>` estilizado, zero animação em trocas 100+/sessão |
+
+---
+
+## 4. `jakubkrehel/make-interfaces-feel-better` (adicionado na v3)
+
+Detalhes que somam. Aplicados no `DESIGN_SYSTEM.md` v3:
+
+- **Raio concêntrico:** raio externo = raio interno + recuo. Com a família `2px` do Valgris, superfície interna fica em `0–2px`.
+- **Alinhamento óptico > geométrico:** botão com ícone pode ter `2px` a menos de recuo do lado do ícone; ícones assimétricos se corrigem no SVG.
+- **Sombra para profundidade, borda para estrutura:** no Valgris (tema escuro) a profundidade é um anel `1px` claro; divisórias, campos e seleção continuam com borda.
+- **Transições interrompíveis:** `transition` para estados, `@keyframes` só para sequências únicas.
+- **Saídas mais suaves que entradas;** `translateY` pequeno, nunca altura inteira.
+- **`-webkit-font-smoothing: antialiased`** na raiz.
+- **`tabular-nums`** em todo número que muda.
+- **`text-wrap: balance`** em títulos e **`pretty`** em parágrafos.
+- **Contorno de imagem:** `1px` branco a `10%` no escuro (preto a `10%` no claro), `outline-offset: -1px`, nunca cinza tingido.
+- **Pressão `scale(0.96)`**, nunca abaixo de `0.95`.
+- **Nunca `transition: all`;** `will-change` só com engasgo comprovado.
+- **Alvo mínimo** `44×44` no toque (`40×40` em desktop denso), estendido por pseudo-elemento sem sobrepor vizinhos.
+- **Ícone acompanha o peso do texto** (`1.5px` com 400, `2px` com 600); um SVG com `currentColor`, estados por CSS.
+- **Contenção de movimento:** nada animado em interação de alta frequência; movimento nunca é o único sinal de estado.

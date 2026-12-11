@@ -91,7 +91,7 @@ export const SheetFront: React.FC<SheetFrontProps> = ({
 
       {/* Faixa do topo (dossiê): atributos na chave ‹, PV/PD/PA em medalhões e, se houver, o retrato */}
       <div
-        className={`grid gap-6 border-b border-line pb-6 lg:items-center ${
+        className={`grid gap-x-8 gap-y-6 border-b border-line pb-6 lg:items-start ${
           showPortraitSlot
             ? 'lg:grid-cols-[minmax(0,5fr)_minmax(0,5fr)_minmax(0,3fr)]'
             : 'lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]'
@@ -105,9 +105,11 @@ export const SheetFront: React.FC<SheetFrontProps> = ({
         />
 
         <section aria-labelledby="section-vitals" className="min-w-0">
-          <h2 id="section-vitals" className="sr-only">
-            Recursos vitais
-          </h2>
+          <div className="mb-2 flex min-h-9 items-center">
+            <h2 id="section-vitals" className="sheet-banner">
+              Recursos
+            </h2>
+          </div>
           <VitalMeter
             layout="medallion"
             label="Pontos de Vida"
@@ -152,9 +154,9 @@ export const SheetFront: React.FC<SheetFrontProps> = ({
 
         {/* Retrato grande à direita. Dono da ficha e Mestre podem enviar ou trocar. */}
         {showPortraitSlot ? (
-          <div className="flex min-w-0 flex-col items-center gap-2">
+          <div className="flex min-w-0 flex-col items-start gap-2">
             {sheet.avatarUrl ? (
-              <figure className="sheet-portrait h-[300px] w-full lg:h-[400px]">
+              <figure className="sheet-portrait h-[300px] w-full lg:h-[280px]">
                 <img
                   src={sheet.avatarUrl}
                   alt={`Retrato de ${sheet.name}`}
@@ -162,7 +164,7 @@ export const SheetFront: React.FC<SheetFrontProps> = ({
                 />
               </figure>
             ) : (
-              <div className="flex h-[200px] w-full flex-col items-center justify-center gap-1.5 rounded-[2px] border border-dashed border-line px-4 text-center lg:h-[400px]">
+              <div className="flex h-[200px] w-full flex-col items-center justify-center gap-1.5 rounded-[2px] border border-dashed border-line px-4 text-center lg:h-[280px]">
                 <span className="font-display text-[40px] font-semibold leading-none text-ink-muted">
                   {getCharacterMonogram(sheet.name)}
                 </span>

@@ -180,7 +180,7 @@ export const ChallengesPoiTab: React.FC<ChallengesPoiTabProps> = ({
           <button
             type="button"
             onClick={() => setEditing({ poi: createEmptyChallenge(), isNew: true })}
-            className="btn-primary inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[13px] font-medium"
+            className="btn-primary ctl-md gap-1.5"
           >
             <Plus className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             Novo desafio
@@ -377,7 +377,7 @@ export const ChallengesPoiTab: React.FC<ChallengesPoiTabProps> = ({
                   <button
                     type="button"
                     onClick={() => setEditing({ poi: selectedPoi, isNew: false })}
-                    className="btn-secondary inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[13px] font-medium"
+                    className="btn-secondary ctl-md gap-1.5"
                   >
                     <Edit3 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     Editar
@@ -386,7 +386,7 @@ export const ChallengesPoiTab: React.FC<ChallengesPoiTabProps> = ({
                   <button
                     type="button"
                     onClick={() => void handleCopyMarkdown(selectedPoi)}
-                    className="btn-secondary inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[13px] font-medium"
+                    className="btn-secondary ctl-md gap-1.5"
                   >
                     {copiedId === selectedPoi.id ? (
                       <Check className="h-3.5 w-3.5 shrink-0 text-[#4E9F6E]" aria-hidden="true" />
@@ -411,7 +411,7 @@ export const ChallengesPoiTab: React.FC<ChallengesPoiTabProps> = ({
                         exportPoiToMarkdown(selectedPoi)
                       )
                     }
-                    className="btn-secondary inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[13px] font-medium"
+                    className="btn-secondary ctl-md gap-1.5"
                   >
                     <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     .md
@@ -476,14 +476,14 @@ export const ChallengesPoiTab: React.FC<ChallengesPoiTabProps> = ({
                       <button
                         type="button"
                         onClick={() => setAllInfoRevealed(selectedPoi, true)}
-                        className="btn-ghost px-2 py-1 text-[13px] text-ink-secondary"
+                        className="btn-ghost ctl-sm text-ink-secondary"
                       >
                         Marcar todas
                       </button>
                       <button
                         type="button"
                         onClick={() => setAllInfoRevealed(selectedPoi, false)}
-                        className="btn-ghost px-2 py-1 text-[13px] text-ink-muted"
+                        className="btn-ghost ctl-sm text-ink-muted"
                       >
                         Resetar
                       </button>

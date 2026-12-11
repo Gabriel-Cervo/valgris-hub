@@ -86,7 +86,7 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
             <button
               type="button"
               onClick={() => onCreateCard(activeCardType, activeDeckSize)}
-              className="btn-secondary flex-1 inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 text-[13px] font-medium"
+              className="btn-secondary ctl-md flex-1 gap-1.5"
             >
               <Plus size={13} aria-hidden="true" />
               <span>Nova carta</span>
@@ -94,7 +94,7 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
             <button
               type="button"
               onClick={onOpenImportMarkdown}
-              className="btn-secondary inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[13px] font-medium"
+              className="btn-secondary ctl-md gap-1.5"
               title="Colar bloco ```card do Obsidian"
             >
               <FileCode2 size={13} aria-hidden="true" className="text-ink-muted" />
@@ -299,7 +299,7 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
                     onClick={() => onDuplicateCard(card)}
                     aria-label={`Duplicar ${card.titulo}`}
                     title="Duplicar"
-                    className="btn-ghost px-1 py-0.5 text-[13px] font-medium text-ink-muted"
+                    className="btn-ghost ctl-sm text-ink-muted"
                   >
                     2×
                   </button>
@@ -333,7 +333,7 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
               type="button"
               onClick={handleExportJson}
               title="Exportar baralho JSON"
-              className="btn-secondary inline-flex items-center gap-1 px-2 py-1 text-[13px]"
+              className="btn-secondary ctl-sm gap-1"
             >
               <Download size={12} aria-hidden="true" />
               <span>JSON</span>
@@ -342,7 +342,7 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
               type="button"
               onClick={() => jsonInputRef.current?.click()}
               title="Importar baralho JSON"
-              className="btn-secondary inline-flex items-center gap-1 px-2 py-1 text-[13px]"
+              className="btn-secondary ctl-sm gap-1"
             >
               <Upload size={12} aria-hidden="true" />
               <span>Importar</span>

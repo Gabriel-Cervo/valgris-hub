@@ -777,7 +777,7 @@ export const CastleRadialTree: React.FC<CastleRadialTreeProps> = ({
                           y={labelLines.length * (isRoot ? 22 : 18) + 3}
                           textAnchor="middle"
                           style={{
-                            fontSize: '11.5px',
+                            fontSize: '13px',
                             fontWeight: 400,
                             fill: isActive ? '#C5BEB2' : '#968F84',
                             paintOrder: 'stroke',
@@ -883,7 +883,7 @@ export const CastleRadialTree: React.FC<CastleRadialTreeProps> = ({
             <button
               type="button"
               onClick={() => setShowListOverlay(false)}
-              className="btn-ghost px-2 py-1 text-[13px] text-ink-muted"
+              className="btn-ghost ctl-sm text-ink-muted"
             >
               Fechar
             </button>

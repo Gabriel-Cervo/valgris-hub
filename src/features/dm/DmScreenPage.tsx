@@ -68,7 +68,7 @@ export const DmRestrictedView: React.FC<DmRestrictedViewProps> = ({
           <button
             type="button"
             onClick={onExitPreview}
-            className="btn-primary mt-5 inline-flex items-center gap-2 px-4 py-2 text-[13px] font-medium"
+            className="btn-primary ctl-lg mt-5 gap-2"
           >
             <EyeOff className="h-4 w-4 shrink-0" aria-hidden="true" />
             Sair da prévia de jogador
@@ -258,7 +258,7 @@ export const DmScreenPage: React.FC = () => {
       <header className="border-b border-line pb-3">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="min-w-0">
-            <h1 className="font-display text-[24px] font-semibold leading-tight text-ink">
+            <h1 className="font-display text-[22px] font-semibold leading-tight text-ink">
               Escudo Tático do Mestre
             </h1>
             <p className="mt-1 text-[13px] tabular-nums text-ink-muted">
@@ -327,7 +327,7 @@ export const DmScreenPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setSplitEncounterOpen((v) => !v)}
-                className="btn-ghost hidden items-center gap-1.5 px-2.5 py-1.5 text-[13px] font-medium xl:inline-flex"
+                className="btn-ghost ctl-md hidden gap-1.5 xl:inline-flex"
                 title="Exibir ou ocultar painel lateral de encontro"
               >
                 {splitEncounterOpen ? (
@@ -342,7 +342,7 @@ export const DmScreenPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setObsidianOpen(true)}
-              className="btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-[13px] font-medium"
+              className="btn-secondary ctl-md gap-1.5"
             >
               <FileCode2 className="h-4 w-4 shrink-0 text-brass" aria-hidden="true" />
               Obsidian (.md)
@@ -351,7 +351,7 @@ export const DmScreenPage: React.FC = () => {
             <button
               type="button"
               onClick={() => void handleExportSummary()}
-              className="btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-[13px] font-medium"
+              className="btn-secondary ctl-md gap-1.5"
               title="Copia PV/PD dos PJs, recursos, encontro e rolagens de hoje em Markdown, para colar em ## 2. Ao Vivo, e baixa o .md"
             >
               {summaryCopied ? (
@@ -368,7 +368,7 @@ export const DmScreenPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setPinsOpen(true)}
-              className="btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-[13px] font-medium"
+              className="btn-secondary ctl-md gap-1.5"
               title="Gerenciar PINs e links dos jogadores"
             >
               <KeyRound className="h-4 w-4 shrink-0 text-brass" aria-hidden="true" />

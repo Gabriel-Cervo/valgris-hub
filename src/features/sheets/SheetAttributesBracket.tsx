@@ -27,18 +27,21 @@ export const SheetAttributesBracket: React.FC<SheetAttributesBracketProps> = ({
     }));
 
   return (
-    <section aria-labelledby="section-attributes" className="flex min-w-0 flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-4">
-      <h2 id="section-attributes" className="sheet-banner shrink-0">
-        Atributos
-      </h2>
+    <section aria-labelledby="section-attributes" className="min-w-0">
+      <div className="flex min-h-9 items-center">
+        <h2 id="section-attributes" className="sheet-banner">
+          Atributos
+        </h2>
+      </div>
 
-      {/* Chave ‹ em fio claro, ligando o rótulo aos três atributos */}
-      <svg width="22" height="150" viewBox="0 0 22 150" aria-hidden="true" className="hidden shrink-0 text-ink sm:block">
-        <path d="M20 2 Q 9 60 2 75 Q 9 90 20 148" fill="none" stroke="currentColor" strokeWidth="1.6" />
+      <div className="mt-4 flex items-stretch gap-3">
+      {/* Chave ‹ em fio claro, ligando os três atributos */}
+      <svg width="16" viewBox="0 0 16 150" preserveAspectRatio="none" aria-hidden="true" className="shrink-0 text-line-strong">
+        <path d="M15 2 Q 7 60 1.5 75 Q 7 90 15 148" fill="none" stroke="currentColor" strokeWidth="1.4" vectorEffect="non-scaling-stroke" />
       </svg>
 
-      <ul className="w-full min-w-0 flex-1 space-y-0.5">
-        {ORDER.map((key, index) => {
+      <ul className="min-w-0 flex-1 space-y-1">
+        {ORDER.map((key) => {
           const meta = ATTRIBUTES[key];
           const die = sheet.attributes[key];
           return (
@@ -49,12 +52,10 @@ export const SheetAttributesBracket: React.FC<SheetAttributesBracketProps> = ({
                   onOpenRoller({ label: `Teste de ${meta.label}`, dice: [die], useDreadDie: Boolean(sheet.dreadDie) })
                 }
                 title={`${meta.desc} Clique para rolar ${die}`}
-                className={`group flex min-w-0 flex-1 items-center gap-3 rounded-[2px] px-1.5 py-0.5 text-left [@media(hover:hover)]:hover:bg-surface-hover ${
-                  index === 1 ? '' : 'pl-6'
-                }`}
+                className="group grid h-12 w-full max-w-[15rem] grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-[2px] px-2 text-left [@media(hover:hover)]:hover:bg-surface-hover"
               >
-                <span className="sheet-caps text-[26px] leading-none text-ink sm:text-[32px]">{meta.label}</span>
-                <DieSeal step={die} size={34} />
+                <span className="sheet-caps truncate text-[24px] leading-none text-ink sm:text-[28px]">{meta.label}</span>
+                <DieSeal step={die} size={32} />
                 <span className="sr-only">{die}</span>
               </button>
 
@@ -82,6 +83,7 @@ export const SheetAttributesBracket: React.FC<SheetAttributesBracketProps> = ({
           );
         })}
       </ul>
+      </div>
     </section>
   );
 };

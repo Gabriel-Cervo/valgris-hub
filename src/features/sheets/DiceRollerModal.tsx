@@ -280,7 +280,7 @@ export const DiceRollerModal: React.FC<DiceRollerModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setStepDelta((d) => Math.max(-4, d - 1))}
-                  className="btn-secondary inline-flex items-center gap-1 rounded-[2px] px-2.5 py-1 text-[13px]"
+                  className="btn-secondary ctl-sm gap-1"
                   title="Reduzir 1 passo"
                 >
                   <Minus className="h-3.5 w-3.5" aria-hidden="true" /> 1 passo
@@ -297,7 +297,7 @@ export const DiceRollerModal: React.FC<DiceRollerModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setStepDelta((d) => Math.min(4, d + 1))}
-                  className="btn-secondary inline-flex items-center gap-1 rounded-[2px] px-2.5 py-1 text-[13px]"
+                  className="btn-secondary ctl-sm gap-1"
                   title="Aumentar 1 passo"
                 >
                   <Plus className="h-3.5 w-3.5" aria-hidden="true" /> 1 passo
@@ -353,7 +353,7 @@ export const DiceRollerModal: React.FC<DiceRollerModalProps> = ({
                       key={extra}
                       type="button"
                       onClick={() => addDie(extra)}
-                      className="btn-secondary tabular-nums rounded-[2px] px-2.5 py-1.5 text-[13px]"
+                      className="btn-secondary ctl-md tabular-nums"
                       title={`Adicionar dado extra ${extra}`}
                     >
                       +{extra}
@@ -432,7 +432,7 @@ export const DiceRollerModal: React.FC<DiceRollerModalProps> = ({
               type="button"
               onClick={handleRoll}
               disabled={isRolling}
-              className="btn-primary flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-[2px] px-4 py-2.5 text-[14px] font-medium"
+              className="btn-primary ctl-lg flex min-h-[44px] flex-1 gap-2"
             >
               <Dices className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span className="btn-swap-label">
@@ -571,7 +571,7 @@ export const DiceRollerModal: React.FC<DiceRollerModalProps> = ({
                   <button
                     type="button"
                     onClick={handleCopy}
-                    className="btn-secondary inline-flex items-center gap-1.5 rounded-[2px] px-3 py-1.5 text-[13px] font-medium"
+                    className="btn-secondary ctl-md gap-1.5"
                   >
                     <span className="btn-swap-label">
                       <span className={`inline-flex items-center gap-1.5 ${copied ? 'invisible' : ''}`}>
@@ -593,7 +593,7 @@ export const DiceRollerModal: React.FC<DiceRollerModalProps> = ({
                       <button
                         type="button"
                         onClick={onClearDreadDie}
-                        className="btn-secondary rounded-[2px] border-brass-line bg-brass-wash px-2.5 py-1 text-[13px] font-medium text-brass"
+                        className="btn-secondary ctl-sm border-brass-line bg-brass-wash text-brass"
                       >
                         Remover Pavor da ficha
                       </button>

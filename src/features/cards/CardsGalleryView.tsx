@@ -146,7 +146,7 @@ export const CardsGalleryView: React.FC<CardsGalleryViewProps> = ({
   const tabStripRef = useScrollStrip<HTMLDivElement>(activeTab);
 
   return (
-    <div className="no-print mx-auto max-w-[1520px] w-full px-4 py-5 space-y-5">
+    <div className="no-print mx-auto max-w-[1600px] w-full px-4 py-5 sm:px-6 space-y-5">
       {/* 2-Row Editorial Filter Bar (Zero SaaS boxes, zero pills) */}
       <div className="space-y-0">
         {/* Row 1: Category Tabs + Search + DM Primary Action */}
@@ -216,7 +216,7 @@ export const CardsGalleryView: React.FC<CardsGalleryViewProps> = ({
               <button
                 type="button"
                 onClick={onOpenImport}
-                className="btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-[13px] font-medium"
+                className="btn-secondary ctl-md gap-1.5"
               >
                 <FileCode2 size={14} aria-hidden="true" className="text-ink-muted" />
                 <span>Colar card</span>
@@ -227,7 +227,7 @@ export const CardsGalleryView: React.FC<CardsGalleryViewProps> = ({
               <button
                 type="button"
                 onClick={onCreateCard}
-                className="btn-primary inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[13px] font-medium"
+                className="btn-primary ctl-md gap-1.5"
               >
                 <Plus size={14} aria-hidden="true" />
                 <span>Nova carta</span>
@@ -360,7 +360,7 @@ export const CardsGalleryView: React.FC<CardsGalleryViewProps> = ({
                 setElementFilter('all');
                 setVisibilityFilter('all');
               }}
-              className="btn-secondary mt-3 inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[13px] font-medium"
+              className="btn-secondary ctl-md mt-3 gap-1.5"
             >
               Limpar filtros
             </button>

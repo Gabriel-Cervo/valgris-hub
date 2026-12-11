@@ -170,7 +170,7 @@ export const CardInspectModal: React.FC<CardInspectModalProps> = ({
             <button
               type="button"
               onClick={() => setShowBack((v) => !v)}
-              className="btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-[13px] font-medium"
+              className="btn-secondary ctl-md gap-1.5"
             >
               <FlipHorizontal2 size={14} aria-hidden="true" className="text-ink-muted" />
               <span>{showBack ? 'Mostrar frente' : 'Virar para verso elemental'}</span>
@@ -319,7 +319,7 @@ export const CardInspectModal: React.FC<CardInspectModalProps> = ({
                         <button
                           type="button"
                           onClick={() => onToggleVisibility(card)}
-                          className={`btn-secondary w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 text-[13px] font-medium ${
+                          className={`btn-secondary ctl-lg w-full gap-1.5 ${
                             isHidden ? 'border-brass-line text-brass' : 'text-ink'
                           }`}
                         >
@@ -344,7 +344,7 @@ export const CardInspectModal: React.FC<CardInspectModalProps> = ({
                 <button
                   type="button"
                   onClick={handleCopy}
-                  className="btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-[13px] font-medium"
+                  className="btn-secondary ctl-md gap-1.5"
                 >
                   {copied ? (
                     <Check size={14} aria-hidden="true" className="text-[#4E9F6E]" />
@@ -361,7 +361,7 @@ export const CardInspectModal: React.FC<CardInspectModalProps> = ({
                     <button
                       type="button"
                       onClick={() => onDelete(card)}
-                      className="btn-ghost inline-flex items-center gap-1.5 px-3 py-1.5 text-[13px] font-medium text-crimson-text"
+                      className="btn-ghost ctl-md gap-1.5 text-crimson-text"
                     >
                       <Trash2 size={14} aria-hidden="true" />
                       <span>Excluir</span>
@@ -371,7 +371,7 @@ export const CardInspectModal: React.FC<CardInspectModalProps> = ({
                     <button
                       type="button"
                       onClick={() => onEdit(card)}
-                      className="btn-primary inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[13px] font-medium"
+                      className="btn-primary ctl-md gap-1.5"
                     >
                       <Pencil size={14} aria-hidden="true" />
                       <span>Editar carta</span>

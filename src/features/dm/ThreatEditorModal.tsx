@@ -151,7 +151,7 @@ export const ThreatEditorModal: React.FC<ThreatEditorModalProps> = ({
               <img
                 src={draft.imageUrl}
                 alt=""
-                className="h-16 w-16 rounded-[2px] border border-line object-cover"
+                className="img-outline h-16 w-16 shrink-0 rounded-[2px] object-cover"
               />
             ) : null}
             <div>
@@ -367,7 +367,7 @@ export const ThreatEditorModal: React.FC<ThreatEditorModalProps> = ({
                 <button
                   type="button"
                   onClick={() => addListEntry(section.key, { name: '', desc: '' })}
-                  className="btn-secondary inline-flex items-center gap-1 px-2.5 py-1 text-[13px] font-medium"
+                  className="btn-secondary ctl-sm gap-1"
                 >
                   <Plus className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   Adicionar
@@ -441,14 +441,14 @@ export const ThreatEditorModal: React.FC<ThreatEditorModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="btn-secondary px-4 py-2 text-[13px] font-medium"
+            className="btn-secondary ctl-lg"
           >
             Cancelar
           </button>
           <button
             type="submit"
             disabled={!draft.name.trim()}
-            className="btn-primary px-4 py-2 text-[13px] font-medium"
+            className="btn-primary ctl-lg"
           >
             {isNew ? 'Criar ameaça' : 'Salvar alterações'}
           </button>

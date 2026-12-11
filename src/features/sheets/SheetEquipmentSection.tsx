@@ -58,9 +58,8 @@ export const SheetEquipmentSection: React.FC<SheetEquipmentSectionProps> = ({ sh
   return (
     <section
       aria-labelledby="section-equipment"
-      className="border-t border-line-strong pt-6"
     >
-      <div className="flex items-baseline justify-between gap-2">
+      <div className="flex min-h-9 items-center justify-between gap-2">
         <h2
           id="section-equipment"
           className="sheet-banner"
@@ -71,7 +70,7 @@ export const SheetEquipmentSection: React.FC<SheetEquipmentSectionProps> = ({ sh
           <button
             type="button"
             onClick={() => setLinkingCard((v) => !v)}
-            className="btn-ghost inline-flex items-center gap-1 rounded-[2px] px-2 py-1 text-[13px] text-ink-secondary"
+            className="btn-ghost ctl-sm gap-1 text-ink-secondary"
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Vincular carta
           </button>
@@ -95,7 +94,7 @@ export const SheetEquipmentSection: React.FC<SheetEquipmentSectionProps> = ({ sh
               <button
                 type="button"
                 onClick={() => setEditingEquipment(false)}
-                className="btn-ghost rounded-[2px] px-2.5 py-1 text-[13px]"
+                className="btn-ghost ctl-sm"
               >
                 Cancelar
               </button>
@@ -105,7 +104,7 @@ export const SheetEquipmentSection: React.FC<SheetEquipmentSectionProps> = ({ sh
                   onUpdateOperational({ equipmentNotes: equipmentDraft });
                   setEditingEquipment(false);
                 }}
-                className="btn-secondary rounded-[2px] px-3 py-1 text-[13px] font-medium"
+                className="btn-secondary ctl-sm"
               >
                 Salvar notas
               </button>

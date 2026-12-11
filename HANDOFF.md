@@ -20,7 +20,7 @@ App web único unificado em **React 18 + Vite 6 + TypeScript + Tailwind 3 + Thre
    - Após feedback do usuário de que a v1 tinha "cara de IA", foi feito redesign completo baseado em:
      - Skills estudadas em [`docs/skills-taste-digest.md`](./docs/skills-taste-digest.md) (`Leonxlnx/taste-skill`, `emilkowalski/skills`, `vercel-labs/agent-skills`).
      - Identidades visuais de **Ordem Paranormal 2**, **A Vigília** e **Hexatombe** + a foto de referência da árvore radial de upgrades (obsidiana + filigrana azul-real + ícones gravados em branco).
-     - Especificação completa em [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md) (**leitura obrigatória** antes de alterar qualquer UI).
+     - Especificação completa em [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md) (v3 "Dossiê Gravado"; v2 arquivada em `docs/design-system-v2.md`) (**leitura obrigatória** antes de alterar qualquer UI).
    - **Regras invioláveis da UI:** 90–95% preto-tinta obsidiana quente (`#09080A` / `#0E0D10` / `#151418`, proibido azul-slate SaaS), marfim-osso (`#ECE6DA`), fios `1px` e cantos secos `0–3px` (proibido `rounded-xl`/`rounded-2xl`, cards aninhados, pílulas decorativas e glows em repouso), **Lacre Carmesim (`#B5262E`)** como único acento global plano (no máx. 1 CTA primário por tela), **Azul-Real (`#2864E6`)** reservado à Árvore do Castelo / `PD` / *Energia*, **Latão (`#C49B48`)** para *Conhecimento* / Prata / selos DM, tipografia exclusiva **`Cormorant Garamond`** (*sentence case*) + **`IBM Plex Sans`** (`tabular-nums`, mínimo `13px`), e `0ms` nas ações de alta frequência (`PV/PD`, abas, fases).
 5. **Obsidian Sync Híbrido:** CLI `npm run sync:vault` (`scripts/sync-vault.ts` → `src/data/vault-snapshot.json`) + importação/exportação de arquivos `.md` e blocos `statblock`/`card` direto na tela do DM (`src/lib/obsidian-parser.ts`, `src/lib/obsidian-exporter.ts`).
 6. **Castelo de Valgris (Árvore Radial):** diagrama radial SVG de filigrana azul-real em 2 camadas barrocas sobre `#060608` com **3 estados (`locked / available / active`)** + barra plana da Base (Pratas, Atenção `0/6`, Dado de Suprimento) + drawer de edição do DM. Na visão de Jogador, nós `locked` mostram **exclusivamente `"Necessário desbloquear"`** (sanitizado também no servidor).
@@ -34,7 +34,7 @@ App web único unificado em **React 18 + Vite 6 + TypeScript + Tailwind 3 + Thre
 
 | Caminho | Responsabilidade |
 |---|---|
-| `DESIGN_SYSTEM.md` | Manifesto visual *Dossiê de Ferro e Lacre (`v2.0`)* — ler antes de editar UI |
+| `DESIGN_SYSTEM.md` | Sistema de design v3 *Dossiê Gravado* (tokens de espaço, tipo, controles `ctl-*`, superfícies) — ler antes de editar UI |
 | `docs/skills-taste-digest.md` | Digest de `taste-skill`, `emilkowalski/skills` e `vercel-labs/agent-skills` |
 | `README.md` | Guia de setup local, `sync:vault`, `.env` e deploy Supabase + Vercel |
 | `supabase/schema.sql` | Schema idempotente com RLS + RPCs anti-spoiler + Realtime |

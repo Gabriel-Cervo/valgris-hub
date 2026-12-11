@@ -339,7 +339,7 @@ textarea:focus-visible,
 }
 
 .btn-primary:active:not(:disabled) {
-  transform: scale(0.97);
+  transform: scale(0.96);
 }
 
 .btn-primary:disabled {
@@ -361,7 +361,7 @@ textarea:focus-visible,
 }
 
 .btn-secondary:active:not(:disabled) {
-  transform: scale(0.97);
+  transform: scale(0.96);
 }
 
 .btn-secondary:disabled {
@@ -382,12 +382,45 @@ textarea:focus-visible,
 }
 
 .btn-ghost:active:not(:disabled) {
-  transform: scale(0.97);
+  transform: scale(0.96);
 }
 
 .btn-ghost:disabled {
   opacity: 0.45;
   cursor: not-allowed;
+}
+
+/* ── Tamanhos de controle (design system v3): só três alturas no app inteiro ──
+ * ctl-sm 28px: dentro de linhas e listas densas · ctl-md 32px: barras de ferramentas
+ * e formulários · ctl-lg 40px: ação principal de uma tela e diálogos.
+ * Em ponteiro grosso o alvo de toque cresce para 44px pelo ::before (ver acessibilidade). */
+@layer components {
+  .ctl-sm,
+  .ctl-md,
+  .ctl-lg {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    white-space: nowrap;
+    border-radius: var(--radius-xs);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1;
+  }
+  .ctl-sm {
+    height: 28px;
+    padding-inline: 10px;
+  }
+  .ctl-md {
+    height: 32px;
+    padding-inline: 12px;
+  }
+  .ctl-lg {
+    height: 40px;
+    padding-inline: 16px;
+    font-size: 14px;
+  }
 }
 
 [data-pressable] {
@@ -399,7 +432,7 @@ textarea:focus-visible,
 }
 
 [data-pressable]:active:not(:disabled) {
-  transform: scale(0.97);
+  transform: scale(0.96);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -504,7 +537,7 @@ textarea:focus-visible,
 @keyframes dossierSurfaceReveal {
   from {
     opacity: 0;
-    transform: scale(0.97);
+    transform: scale(0.96);
   }
   to {
     opacity: 1;
@@ -567,13 +600,19 @@ textarea:focus-visible,
   --sheet-mist: #6f8b88;
   position: relative;
   isolation: isolate;
-  padding: clamp(16px, 3vw, 44px);
+  padding: 16px;
   border: 1px solid var(--line-strong);
   background:
     radial-gradient(ellipse 70% 45% at 18% 8%, color-mix(in srgb, var(--sheet-mist) 16%, transparent), transparent 70%),
     radial-gradient(ellipse 55% 50% at 85% 75%, color-mix(in srgb, var(--sheet-mist) 11%, transparent), transparent 70%),
     radial-gradient(ellipse 40% 30% at 50% 45%, color-mix(in srgb, var(--ink) 4%, transparent), transparent 70%),
     var(--bg-canvas);
+}
+
+@media (min-width: 640px) {
+  .sheet-dossier {
+    padding: 24px;
+  }
 }
 
 /* Grão de papel/névoa por cima do fundo */
@@ -631,11 +670,11 @@ textarea:focus-visible,
   color: var(--ink-secondary);
 }
 .sheet-dossier .sheet-meta {
-  font-size: 15px;
+  font-size: 14px;
 }
 @media (min-width: 1024px) {
   .sheet-dossier .sheet-meta {
-    font-size: 18px;
+    font-size: 16px;
   }
 }
 .sheet-dossier .sheet-profile,
@@ -654,25 +693,22 @@ textarea:focus-visible,
 /* Faixa dos títulos de seção */
 .sheet-banner {
   display: inline-block;
-  padding: 4px 20px 5px;
+  /* Texto alinhado à borda do conteúdo: a faixa só se afina no fim, à direita */
+  margin: 0;
+  padding: 5px 22px 5px 10px;
   font-family: 'Cinzel', var(--font-display);
   max-width: 100%;
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 700;
   line-height: 1.2;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.14em;
   white-space: nowrap;
   text-transform: uppercase;
   color: var(--ink);
   border-block: 1px solid var(--line-strong);
-  background: linear-gradient(
-    90deg,
-    transparent,
-    color-mix(in srgb, var(--ink) 9%, transparent) 14%,
-    color-mix(in srgb, var(--ink) 9%, transparent) 86%,
-    transparent
-  );
-  clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 10px 100%, 0 50%);
+  border-left: 2px solid var(--line-strong);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--ink) 10%, transparent), color-mix(in srgb, var(--ink) 4%, transparent));
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 0 100%);
 }
 .sheet-banner--alert {
   color: var(--accent-text);
@@ -768,4 +804,16 @@ main :is(h1, h2).font-display:not(.a4-preview-wrapper *) {
   .app-nav .nav-tab-btn > svg {
     display: none;
   }
+}
+
+/* ── Tipografia e imagens (make-interfaces-feel-better) ── */
+:is(h1, h2, h3) {
+  text-wrap: balance;
+}
+p {
+  text-wrap: pretty;
+}
+.img-outline {
+  outline: 1px solid oklch(1 0 0 / 0.1);
+  outline-offset: -1px;
 }

@@ -257,7 +257,7 @@ export function MapManagerModal({
               type="button"
               onClick={() => fileRef.current?.click()}
               disabled={busy}
-              className="btn-primary inline-flex min-h-[38px] items-center gap-1.5 px-3.5 py-2 text-[13px] font-medium"
+              className="btn-primary ctl-lg min-h-[38px] gap-1.5"
             >
               <Upload className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>Importar JSON</span>
@@ -273,7 +273,7 @@ export function MapManagerModal({
             <button
               type="button"
               onClick={handleExport}
-              className="btn-secondary inline-flex min-h-[38px] items-center gap-1.5 px-3 py-2 text-[13px] font-medium"
+              className="btn-secondary ctl-lg min-h-[38px] gap-1.5"
             >
               <Download className="h-3.5 w-3.5 shrink-0 text-brass" aria-hidden="true" />
               <span>Exportar JSON</span>
@@ -283,7 +283,7 @@ export function MapManagerModal({
               type="button"
               onClick={handleReset}
               disabled={busy}
-              className="btn-ghost inline-flex min-h-[38px] items-center gap-1.5 px-3 py-2 text-[13px] font-medium"
+              className="btn-ghost ctl-lg min-h-[38px] gap-1.5"
             >
               <RotateCcw className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>Restaurar Vosges</span>
@@ -394,7 +394,7 @@ export function MapManagerModal({
               type="button"
               onClick={handleCreateBlank}
               disabled={busy}
-              className="btn-secondary inline-flex min-h-[38px] items-center gap-1.5 px-4 py-2 text-[13px] font-medium"
+              className="btn-secondary ctl-lg min-h-[38px] gap-1.5"
             >
               <Plus className="h-3.5 w-3.5 shrink-0 text-crimson-text" aria-hidden="true" />
               <span>Criar mapa novo</span>

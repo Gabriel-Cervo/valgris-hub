@@ -248,8 +248,8 @@ export const CardsPage: React.FC = () => {
   return (
     <div className="flex flex-col min-h-[calc(100dvh-3.5rem)]">
       {/* Editorial Module Header & DM Mode Switcher (Hidden when printing) */}
-      <div className="no-print border-b border-line bg-void px-4 py-2.5">
-        <div className="mx-auto max-w-[1520px] flex flex-wrap items-center justify-between gap-3">
+      <div className="no-print border-b border-line bg-void px-4 py-3 sm:px-6">
+        <div className="mx-auto max-w-[1600px] flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-baseline gap-3 min-w-0">
             <h1 className="font-display font-semibold text-[22px] leading-[1.15] tracking-[-0.015em] text-ink">
               {isDmView ? 'Cartas e Ateliê' : 'Cartas da Mesa'}

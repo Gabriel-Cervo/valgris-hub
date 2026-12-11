@@ -62,9 +62,9 @@ export const SheetSkillsSection: React.FC<SheetSkillsSectionProps> = ({
   return (
     <section
       aria-labelledby="section-skills"
-      className="min-w-0 lg:col-span-4 lg:border-x lg:border-line-subtle lg:px-6"
+      className="min-w-0 lg:col-span-4"
     >
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
+      <div className="flex min-h-9 flex-wrap items-center justify-between gap-2">
         <h2
           id="section-skills"
           className="sheet-banner"
@@ -75,7 +75,7 @@ export const SheetSkillsSection: React.FC<SheetSkillsSectionProps> = ({
           <button
             type="button"
             onClick={() => setSkillFilter('all')}
-            className={`px-2.5 py-1 font-medium ${
+            className={`h-7 px-2.5 font-medium ${
               skillFilter === 'all'
                 ? 'bg-surface text-ink'
                 : 'bg-canvas text-ink-muted [@media(hover:hover)]:hover:text-ink'
@@ -86,7 +86,7 @@ export const SheetSkillsSection: React.FC<SheetSkillsSectionProps> = ({
           <button
             type="button"
             onClick={() => setSkillFilter('trained')}
-            className={`px-2.5 py-1 font-medium ${
+            className={`h-7 px-2.5 font-medium ${
               skillFilter === 'trained'
                 ? 'bg-surface text-ink'
                 : 'bg-canvas text-ink-muted [@media(hover:hover)]:hover:text-ink'
@@ -141,10 +141,10 @@ export const SheetSkillsSection: React.FC<SheetSkillsSectionProps> = ({
                         type="button"
                         onClick={() => onOpenRoller(buildSkillRollDraft(sheet, def.id))}
                         title={`${def.desc} — Clique para rolar ${attr.label} (${sheet.attributes[def.attribute]}) + ${def.label} (${die})`}
-                        className="group grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto_auto_auto_4.75rem] items-center gap-2 rounded-[2px] px-1.5 py-1 text-left transition-colors duration-[120ms] [@media(hover:hover)]:hover:bg-surface-hover"
+                        className="group grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto_auto_auto] sm:grid-cols-[minmax(0,1fr)_auto_auto_auto_4.75rem] items-center gap-2 rounded-[2px] px-1.5 py-1 text-left transition-colors duration-[120ms] [@media(hover:hover)]:hover:bg-surface-hover"
                       >
                         <span
-                          className={`truncate text-right text-[13px] font-semibold uppercase tracking-[0.06em] ${
+                          className={`truncate text-[13px] font-semibold uppercase tracking-[0.06em] ${
                             isTrained ? 'text-ink' : 'text-ink-secondary'
                           }`}
                         >
@@ -157,10 +157,10 @@ export const SheetSkillsSection: React.FC<SheetSkillsSectionProps> = ({
                           +
                         </span>
                         <DieSeal step={sheet.attributes[def.attribute]} size={22} />
-                        <span className="truncate text-[13px] uppercase tracking-[0.06em] text-ink-muted">
-                          <span className="sr-only">
-                            {die} + {sheet.attributes[def.attribute]}{' '}
-                          </span>
+                        <span className="sr-only">
+                          {die} + {sheet.attributes[def.attribute]} {attr.label}
+                        </span>
+                        <span aria-hidden="true" className="hidden truncate text-[13px] uppercase tracking-[0.06em] text-ink-muted sm:block">
                           {attr.label}
                         </span>
                       </button>
@@ -247,7 +247,7 @@ export const SheetSkillsSection: React.FC<SheetSkillsSectionProps> = ({
                             onClick={() =>
                               setAddingSpecKind(def.id === 'aptidao' ? 'aptitude' : 'craft')
                             }
-                            className="btn-ghost inline-flex items-center gap-1 rounded-[2px] px-1.5 py-1 text-[13px] text-ink-muted"
+                            className="btn-ghost ctl-sm gap-1 text-ink-muted"
                           >
                             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                             <span>

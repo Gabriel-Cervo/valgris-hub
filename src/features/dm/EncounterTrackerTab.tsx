@@ -193,7 +193,7 @@ export const EncounterTrackerTab: React.FC<EncounterTrackerTabProps> = ({
             <button
               type="button"
               onClick={() => onUpdateEncounter((prev) => advanceEncounterPhase(prev))}
-              className="btn-primary inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[13px] font-medium"
+              className="btn-primary ctl-md gap-1.5"
             >
               Avançar fase
               <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -202,7 +202,7 @@ export const EncounterTrackerTab: React.FC<EncounterTrackerTabProps> = ({
             <button
               type="button"
               onClick={handleResetEncounter}
-              className="btn-ghost inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[13px] font-medium"
+              className="btn-ghost ctl-md gap-1.5"
               title="Reiniciar rodada e limpar oponentes"
             >
               <RotateCcw className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -617,7 +617,7 @@ export const EncounterTrackerTab: React.FC<EncounterTrackerTabProps> = ({
               type="button"
               onClick={handleQuickAddThreat}
               disabled={threats.length === 0}
-              className="btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-[13px] font-medium"
+              className="btn-secondary ctl-md gap-1.5"
             >
               <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
               Adicionar
@@ -780,7 +780,7 @@ export const EncounterTrackerTab: React.FC<EncounterTrackerTabProps> = ({
                             key={idx}
                             type="button"
                             onClick={() => onRollAttack(threat, atk, secretRolls, cmb.name)}
-                            className="btn-secondary inline-flex items-center gap-1.5 px-2.5 py-1 text-[13px] font-medium"
+                            className="btn-secondary ctl-sm gap-1.5"
                             title={atk.desc}
                           >
                             <Dices className="h-3.5 w-3.5 shrink-0 text-crimson-text" aria-hidden="true" />
@@ -881,7 +881,7 @@ export const EncounterTrackerTab: React.FC<EncounterTrackerTabProps> = ({
                               );
                               setCustomConditionByCmb((prev) => ({ ...prev, [cmb.id]: '' }));
                             }}
-                            className="btn-secondary px-3 py-1 text-[13px] font-medium"
+                            className="btn-secondary ctl-sm"
                           >
                             Aplicar
                           </button>

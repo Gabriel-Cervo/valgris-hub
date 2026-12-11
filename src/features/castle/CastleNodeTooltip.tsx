@@ -311,7 +311,7 @@ export const CastleNodeTooltip: React.FC<CastleNodeTooltipProps> = ({
               <button
                 type="button"
                 onClick={() => onEditNode(node)}
-                className="btn-secondary inline-flex items-center gap-1.5 px-2.5 py-1 text-[13px] font-medium"
+                className="btn-secondary ctl-sm gap-1.5"
               >
                 <Pencil className="h-3.5 w-3.5 shrink-0 text-ink-muted" aria-hidden="true" />
                 <span>Editar</span>

@@ -244,7 +244,7 @@ export const AccessGate: React.FC<AccessGateProps> = ({ open, onClose }) => {
             <button
               type="submit"
               disabled={busy}
-              className="btn-secondary mt-4 min-h-[40px] w-full px-3 py-2 text-[13px] font-medium"
+              className="btn-secondary ctl-lg mt-4 min-h-[40px] w-full"
             >
               Assumir papel de Jogador
             </button>
@@ -282,7 +282,7 @@ export const AccessGate: React.FC<AccessGateProps> = ({ open, onClose }) => {
             <button
               type="submit"
               disabled={busy || !gmSecretInput.trim()}
-              className="btn-primary mt-4 min-h-[40px] w-full px-3 py-2 text-[13px] font-medium"
+              className="btn-primary ctl-lg mt-4 min-h-[40px] w-full"
             >
               Desbloquear escudo
             </button>
@@ -292,7 +292,7 @@ export const AccessGate: React.FC<AccessGateProps> = ({ open, onClose }) => {
                 type="button"
                 onClick={handleQuickLocalDm}
                 disabled={busy}
-                className="btn-ghost mt-2 w-full px-3 py-1.5 text-[13px] text-brass"
+                className="btn-ghost ctl-md mt-2 w-full text-brass"
               >
                 Troca rápida local: voltar para Mestre
               </button>
@@ -316,7 +316,7 @@ export const AccessGate: React.FC<AccessGateProps> = ({ open, onClose }) => {
                 <button
                   type="button"
                   onClick={() => void resetFromVaultSnapshot()}
-                  className="btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-[13px]"
+                  className="btn-secondary ctl-md gap-1.5"
                 >
                   <RefreshCw className="h-3.5 w-3.5 shrink-0" aria-hidden={true} />
                   <span>Sincronizar snapshot</span>
@@ -326,7 +326,7 @@ export const AccessGate: React.FC<AccessGateProps> = ({ open, onClose }) => {
                     type="button"
                     onClick={() => void handlePublish()}
                     disabled={busy}
-                    className="btn-secondary inline-flex items-center gap-1.5 border-brass-line px-3 py-1.5 text-[13px] text-brass"
+                    className="btn-secondary ctl-md gap-1.5 border-brass-line text-brass"
                   >
                     <CloudUpload className="h-3.5 w-3.5 shrink-0" aria-hidden={true} />
                     <span>Publicar no Supabase</span>
@@ -343,7 +343,7 @@ export const AccessGate: React.FC<AccessGateProps> = ({ open, onClose }) => {
                   <button
                     type="button"
                     onClick={() => setShowGmUrl((v) => !v)}
-                    className="btn-ghost inline-flex items-center gap-1.5 px-2.5 py-1 text-[13px]"
+                    className="btn-ghost ctl-sm gap-1.5"
                   >
                     {showGmUrl ? (
                       <EyeOff className="h-3.5 w-3.5 shrink-0" aria-hidden={true} />
@@ -358,7 +358,7 @@ export const AccessGate: React.FC<AccessGateProps> = ({ open, onClose }) => {
                   <button
                     type="button"
                     onClick={() => void copyText('gm', links.gmUrl)}
-                    className="btn-secondary inline-flex items-center gap-1.5 px-2.5 py-1 text-[13px]"
+                    className="btn-secondary ctl-sm gap-1.5"
                   >
                     {copiedKey === 'gm' ? (
                       <Check className="h-3.5 w-3.5 shrink-0 text-[#4E9F6E]" aria-hidden={true} />
@@ -414,7 +414,7 @@ export const AccessGate: React.FC<AccessGateProps> = ({ open, onClose }) => {
                       <button
                         type="button"
                         onClick={() => void copyText(pl.sheetId, pl.url)}
-                        className="btn-secondary inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[13px]"
+                        className="btn-secondary ctl-md gap-1.5"
                       >
                         {isCopied ? (
                           <Check className="h-3.5 w-3.5 shrink-0 text-[#4E9F6E]" aria-hidden={true} />

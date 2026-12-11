@@ -162,7 +162,7 @@ export function HexMapScene({
           <button
             type="button"
             onClick={handleRetry}
-            className="btn-primary mt-5 inline-flex items-center gap-2 px-4 py-2 text-[13px] font-medium"
+            className="btn-primary ctl-lg mt-5 gap-2"
           >
             <RotateCw className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             Recarregar cena 3D

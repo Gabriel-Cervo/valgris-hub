@@ -198,7 +198,7 @@ export const LesionTraumaModal: React.FC<LesionTraumaModalProps> = ({
                     <button
                       type="button"
                       onClick={handleResetSceneCounter}
-                      className="btn-secondary inline-flex items-center gap-1.5 rounded-[2px] px-2.5 py-1.5 text-[13px]"
+                      className="btn-secondary ctl-md gap-1.5"
                       title="Zerar contador de testes na cena"
                     >
                       <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" /> Zerar cena
@@ -209,7 +209,7 @@ export const LesionTraumaModal: React.FC<LesionTraumaModalProps> = ({
                 <button
                   type="button"
                   onClick={handleDigitalRoll}
-                  className="btn-primary inline-flex min-h-[40px] items-center gap-2 rounded-[2px] px-4 py-2 text-[14px] font-medium"
+                  className="btn-primary ctl-lg min-h-[40px] gap-2"
                 >
                   <Dices className="h-4 w-4" aria-hidden="true" />
                   <span>
@@ -245,7 +245,7 @@ export const LesionTraumaModal: React.FC<LesionTraumaModalProps> = ({
                         <button
                           type="button"
                           onClick={() => handleApplyOutcome(rolledResult.outcome)}
-                          className="btn-secondary inline-flex items-center gap-1.5 rounded-[2px] border-crimson-line bg-crimson-wash px-3.5 py-2 text-[13px] font-medium text-crimson-text"
+                          className="btn-secondary ctl-lg gap-1.5 border-crimson-line bg-crimson-wash text-crimson-text"
                         >
                           <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>Aplicar na ficha</span>
@@ -300,7 +300,7 @@ export const LesionTraumaModal: React.FC<LesionTraumaModalProps> = ({
                             <button
                               type="button"
                               onClick={() => handleApplyOutcome(row)}
-                              className="btn-secondary rounded-[2px] px-2.5 py-1 text-[13px] font-medium"
+                              className="btn-secondary ctl-sm"
                             >
                               Aplicar
                             </button>
@@ -373,7 +373,7 @@ export const LesionTraumaModal: React.FC<LesionTraumaModalProps> = ({
                     <button
                       type="submit"
                       disabled={!customName.trim()}
-                      className="btn-primary inline-flex items-center gap-1.5 rounded-[2px] px-3.5 py-2 text-[13px] font-medium"
+                      className="btn-primary ctl-lg gap-1.5"
                     >
                       <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Adicionar condição
                     </button>

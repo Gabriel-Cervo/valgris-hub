@@ -28,8 +28,8 @@ export const SheetHeader: React.FC<SheetHeaderProps> = ({ sheet, canEditOperatio
   }, [sheet.id, sheet.prepAdvantage]);
 
   return (
-    <header className="relative border-b border-line-strong pb-5">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+    <header className="border-b border-line pb-5">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex min-w-0 items-start gap-4">
           {/* Selo / Monograma ou Retrato em .dossier-frame reto */}
           <div className="dossier-frame relative flex h-16 w-16 shrink-0 items-center lg:hidden justify-center overflow-hidden rounded-[2px] bg-surface">
@@ -84,11 +84,11 @@ export const SheetHeader: React.FC<SheetHeaderProps> = ({ sheet, canEditOperatio
               ) : null}
             </div>
 
-            <div className="sheet-meta mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[14px] text-ink-secondary lg:absolute lg:right-0 lg:top-2 lg:mt-0 lg:justify-end">
+            <div className="sheet-meta mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[14px] text-ink-secondary">
               <span className="sheet-profile font-medium text-ink">{sheet.profile}</span>
-              <span className="text-ink-faint" aria-hidden="true">·</span>
+              <span className="hidden text-ink-faint sm:inline" aria-hidden="true">·</span>
               <span className="sheet-vocation">{sheet.vocation}</span>
-              <span className="text-ink-faint" aria-hidden="true">·</span>
+              <span className="hidden text-ink-faint sm:inline" aria-hidden="true">·</span>
               <span className="sheet-level inline-flex items-center gap-1.5 tabular-nums">
                 Nível
                 <span className="font-display inline-flex h-7 w-7 items-center justify-center rounded-full border border-line-strong text-[17px] [font-variant-numeric:lining-nums] font-semibold leading-none text-ink">
@@ -98,13 +98,13 @@ export const SheetHeader: React.FC<SheetHeaderProps> = ({ sheet, canEditOperatio
               </span>
               {sheet.playerName ? (
                 <>
-                  <span className="text-ink-faint" aria-hidden="true">·</span>
+                  <span className="hidden text-ink-faint sm:inline" aria-hidden="true">·</span>
                   <span>Jogador: {sheet.playerName}</span>
                 </>
               ) : null}
               {sheet.rpgpediaUrl ? (
                 <>
-                  <span className="text-ink-faint" aria-hidden="true">·</span>
+                  <span className="hidden text-ink-faint sm:inline" aria-hidden="true">·</span>
                   <a
                     href={sheet.rpgpediaUrl}
                     target="_blank"
@@ -140,14 +140,14 @@ export const SheetHeader: React.FC<SheetHeaderProps> = ({ sheet, canEditOperatio
                   />
                   <button
                     type="submit"
-                    className="btn-secondary rounded-[2px] px-2.5 py-1 text-[13px] font-medium"
+                    className="btn-secondary ctl-sm"
                   >
                     Salvar
                   </button>
                   <button
                     type="button"
                     onClick={() => setEditingPrep(false)}
-                    className="btn-ghost rounded-[2px] px-2 py-1 text-[13px]"
+                    className="btn-ghost ctl-sm"
                   >
                     Cancelar
                   </button>
@@ -176,7 +176,7 @@ export const SheetHeader: React.FC<SheetHeaderProps> = ({ sheet, canEditOperatio
           <button
             type="button"
             onClick={() => setEditingHeader((v) => !v)}
-            className="btn-ghost inline-flex shrink-0 items-center gap-1.5 rounded-[2px] px-2.5 py-1.5 text-[13px] font-medium"
+            className="btn-ghost ctl-md shrink-0 gap-1.5"
           >
             <Edit3 className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
             <span>{editingHeader ? 'Concluir edição' : 'Editar identidade'}</span>

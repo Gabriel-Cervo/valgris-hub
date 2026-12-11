@@ -103,7 +103,7 @@ export const SheetsPage: React.FC = () => {
 
   if (!activeSheet) {
     return (
-      <div className="mx-auto max-w-[1440px] px-4 py-12">
+      <div className="mx-auto max-w-[1600px] px-4 py-12">
         <div className="border-y border-line py-8 text-center">
           <h1 className="font-display text-[26px] font-semibold text-ink">
             Nenhuma ficha carregada
@@ -162,7 +162,7 @@ export const SheetsPage: React.FC = () => {
 
   return (
     <>
-      <div className="no-print mx-auto max-w-[1440px] px-4 pb-10 pt-3 sm:px-6">
+      <div className="no-print mx-auto max-w-[1600px] px-4 pb-10 pt-3 sm:px-6">
         {/* Faixa 1: Seletor de PJs em barra editorial de dossiê (fios 1px) + Ações */}
         <div className="flex flex-wrap items-stretch justify-between gap-3 border-b border-line">
           {/* Seletor de Personagens (abas de dossiê divididas por 1px, troca 0ms) */}
@@ -270,7 +270,7 @@ export const SheetsPage: React.FC = () => {
             <button
               type="button"
               onClick={() => handleOpenRoller()}
-              className="btn-primary inline-flex items-center gap-1.5 rounded-[2px] px-3.5 py-1.5 text-[13px] font-medium"
+              className="btn-primary ctl-md gap-1.5"
             >
               <Dices className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>
@@ -281,7 +281,7 @@ export const SheetsPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setHistoryOpen(true)}
-              className="btn-secondary inline-flex items-center gap-1.5 rounded-[2px] px-2.5 py-1.5 text-[13px] font-medium"
+              className="btn-secondary ctl-md gap-1.5"
               title="Abrir histórico de rolagens da mesa"
             >
               <History className="h-3.5 w-3.5 shrink-0 text-ink-muted" aria-hidden="true" />
@@ -296,7 +296,7 @@ export const SheetsPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setPrintPreviewOpen(true)}
-              className="btn-secondary inline-flex items-center gap-1.5 rounded-[2px] px-2.5 py-1.5 text-[13px] font-medium"
+              className="btn-secondary ctl-md gap-1.5"
               title="Abrir folha A4 pronta para imprimir ou salvar em PDF"
             >
               <Printer className="h-3.5 w-3.5 shrink-0 text-ink-muted" aria-hidden="true" />
@@ -306,7 +306,7 @@ export const SheetsPage: React.FC = () => {
             <button
               type="button"
               onClick={handleExportMarkdown}
-              className="btn-ghost inline-flex items-center gap-1.5 rounded-[2px] px-2 py-1.5 text-[13px] font-medium"
+              className="btn-ghost ctl-md gap-1.5"
               title="Baixar ficha em Markdown (.md) compatível com Obsidian"
             >
               <Download className="h-3.5 w-3.5 shrink-0 text-ink-muted" aria-hidden="true" />
@@ -368,7 +368,7 @@ export const SheetsPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setOp2ModalMode('lesion')}
-              className="btn-ghost inline-flex items-center gap-1.5 rounded-[2px] px-2 py-1 font-medium text-ink-secondary"
+              className="btn-ghost ctl-sm gap-1.5 text-ink-secondary"
             >
               <Activity className="h-3.5 w-3.5 shrink-0 text-crimson-text" aria-hidden="true" />
               <span>Lesões</span>
@@ -382,7 +382,7 @@ export const SheetsPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setOp2ModalMode('trauma')}
-              className="btn-ghost inline-flex items-center gap-1.5 rounded-[2px] px-2 py-1 font-medium text-ink-secondary"
+              className="btn-ghost ctl-sm gap-1.5 text-ink-secondary"
             >
               <Brain className="h-3.5 w-3.5 shrink-0 text-valgris-bright" aria-hidden="true" />
               <span>Traumas</span>
@@ -396,7 +396,7 @@ export const SheetsPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setOp2ModalMode('condition')}
-              className="btn-ghost inline-flex items-center gap-1.5 rounded-[2px] px-2 py-1 font-medium text-ink-secondary"
+              className="btn-ghost ctl-sm gap-1.5 text-ink-secondary"
             >
               <Flame className="h-3.5 w-3.5 shrink-0 text-brass" aria-hidden="true" />
               <span>Condições</span>

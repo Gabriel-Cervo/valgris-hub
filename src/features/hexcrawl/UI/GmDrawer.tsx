@@ -87,7 +87,7 @@ function GroupedSelect({
         <button
           type="button"
           onClick={onRotate}
-          className="btn-ghost inline-flex items-center gap-1 px-2 py-1 text-[13px] tabular-nums text-ink-muted"
+          className="btn-ghost ctl-sm gap-1 tabular-nums text-ink-muted"
           title="Girar peça em 60°"
         >
           <RotateCw className="h-3.5 w-3.5 shrink-0 text-brass" aria-hidden="true" />
@@ -281,7 +281,7 @@ export function GmDrawer({
           <button
             type="button"
             onClick={() => onRevealNeighbors({ q: hex.q, r: hex.r })}
-            className="btn-primary inline-flex min-h-[38px] items-center justify-center gap-1.5 px-3 py-1.5 text-[13px] font-medium"
+            className="btn-primary ctl-md min-h-[38px] gap-1.5"
             title="Revela o terreno dos 6 hexágonos vizinhos ainda ocultos"
           >
             <Compass className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -292,7 +292,7 @@ export function GmDrawer({
             type="button"
             onClick={() => onMoveParty({ q: hex.q, r: hex.r })}
             disabled={isPartyHere}
-            className="btn-secondary inline-flex min-h-[38px] items-center justify-center gap-1.5 px-3 py-1.5 text-[13px] font-medium"
+            className="btn-secondary ctl-md min-h-[38px] gap-1.5"
           >
             <MapPin className="h-3.5 w-3.5 shrink-0 text-brass" aria-hidden="true" />
             <span>{isPartyHere ? 'Grupo está aqui' : 'Mover grupo'}</span>

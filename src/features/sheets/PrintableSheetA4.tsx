@@ -833,7 +833,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
           <button
             type="button"
             onClick={() => window.print()}
-            className="btn-primary inline-flex items-center gap-1.5 rounded-[2px] px-3.5 py-2 text-[13px] font-medium"
+            className="btn-primary ctl-lg gap-1.5"
           >
             <Printer className="h-4 w-4" aria-hidden="true" />
             <span>Imprimir / Salvar PDF A4</span>
@@ -841,7 +841,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="btn-secondary inline-flex items-center gap-1.5 rounded-[2px] px-3 py-2 text-[13px] font-medium"
+            className="btn-secondary ctl-lg gap-1.5"
           >
             <X className="h-4 w-4" aria-hidden="true" />
             <span>Fechar</span>

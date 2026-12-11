@@ -66,7 +66,7 @@ export const StudioToolbar: React.FC<StudioToolbarProps> = ({
 }) => {
   const tabStripRef = useScrollStrip<HTMLElement>(activeTab);
   return (
-    <div className="no-print border-b border-line bg-canvas px-4">
+    <div className="no-print border-b border-line bg-canvas px-4 sm:px-6">
       {/* Row 1: 5 Valgris Press Tabs + Print CTA (only 1 primary button) */}
       <div className="flex flex-wrap items-end justify-between gap-3 border-b border-line-subtle">
         <nav
@@ -113,7 +113,7 @@ export const StudioToolbar: React.FC<StudioToolbarProps> = ({
           <button
             type="button"
             onClick={() => setShowPreflight((v) => !v)}
-            className="btn-ghost inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[13px] font-medium"
+            className="btn-ghost ctl-md gap-1.5"
             title="Dicas de impressão A4 em escala 100%"
           >
             <HelpCircle size={14} aria-hidden="true" className="text-ink-muted" />
@@ -128,7 +128,7 @@ export const StudioToolbar: React.FC<StudioToolbarProps> = ({
             type="button"
             disabled={totalA4Sheets === 0}
             onClick={handlePrint}
-            className="btn-primary inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[13px] font-medium"
+            className="btn-primary ctl-md gap-1.5"
           >
             <Printer size={14} aria-hidden="true" />
             <span>Imprimir / Salvar PDF A4</span>
@@ -177,7 +177,7 @@ export const StudioToolbar: React.FC<StudioToolbarProps> = ({
           <button
             type="button"
             onClick={() => setSidebarOpen((v) => !v)}
-            className="btn-secondary inline-flex items-center gap-1.5 px-2.5 py-1 text-[13px] font-medium"
+            className="btn-secondary ctl-sm gap-1.5"
             title={sidebarOpen ? 'Recolher fila de cartas' : 'Abrir fila de cartas'}
           >
             {sidebarOpen ? (
@@ -314,7 +314,7 @@ export const StudioToolbar: React.FC<StudioToolbarProps> = ({
                 setPrintSettings((p) => ({ ...p, cropMarks: !p.cropMarks }))
               }
               aria-pressed={printSettings.cropMarks}
-              className={`btn-secondary inline-flex items-center gap-1.5 px-2.5 py-1 text-[13px] font-medium ${
+              className={`btn-secondary ctl-sm gap-1.5 ${
                 printSettings.cropMarks ? 'border-crimson-line bg-crimson-wash text-ink' : ''
               }`}
             >
@@ -328,7 +328,7 @@ export const StudioToolbar: React.FC<StudioToolbarProps> = ({
               type="button"
               onClick={() => setPrintSettings((p) => ({ ...p, bleed: !p.bleed }))}
               aria-pressed={printSettings.bleed}
-              className={`btn-secondary inline-flex items-center gap-1.5 px-2.5 py-1 text-[13px] font-medium ${
+              className={`btn-secondary ctl-sm gap-1.5 ${
                 printSettings.bleed ? 'border-crimson-line bg-crimson-wash text-ink' : ''
               }`}
             >
@@ -342,7 +342,7 @@ export const StudioToolbar: React.FC<StudioToolbarProps> = ({
               onClick={() =>
                 setPreviewSide((s) => (s === 'front' ? 'back' : 'front'))
               }
-              className="btn-secondary inline-flex items-center gap-1.5 px-2.5 py-1 text-[13px] font-medium"
+              className="btn-secondary ctl-sm gap-1.5"
               title="Inspecionar verso das cartas na prévia"
             >
               <FlipHorizontal2 size={13} aria-hidden="true" className="text-ink-muted" />

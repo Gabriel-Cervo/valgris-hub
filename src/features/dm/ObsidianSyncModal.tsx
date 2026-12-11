@@ -288,7 +288,7 @@ export const ObsidianSyncModal: React.FC<ObsidianSyncModalProps> = ({
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="btn-secondary mt-3 inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[13px] font-medium"
+                  className="btn-secondary ctl-md mt-3 gap-1.5"
                 >
                   <FileText className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   Selecionar arquivos (.md)
@@ -326,7 +326,7 @@ export const ObsidianSyncModal: React.FC<ObsidianSyncModalProps> = ({
                         setUploadedFiles([]);
                         setPastedText('');
                       }}
-                      className="btn-ghost px-2 py-1 text-[13px] text-ink-muted"
+                      className="btn-ghost ctl-sm text-ink-muted"
                     >
                       Limpar fila
                     </button>
@@ -458,7 +458,7 @@ export const ObsidianSyncModal: React.FC<ObsidianSyncModalProps> = ({
                       type="button"
                       disabled={validPending.length === 0}
                       onClick={handleConfirmImport}
-                      className="btn-primary inline-flex items-center gap-1.5 px-4 py-2 text-[13px] font-medium"
+                      className="btn-primary ctl-lg gap-1.5"
                     >
                       <Upload className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                       Importar {pluralizePt(validPending.length, 'item', 'itens')}
@@ -508,7 +508,7 @@ export const ObsidianSyncModal: React.FC<ObsidianSyncModalProps> = ({
                       buildCampaignMarkdownBundle(state)
                     )
                   }
-                  className="btn-primary inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[13px] font-medium"
+                  className="btn-primary ctl-md gap-1.5"
                 >
                   <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   Baixar pacote (.md)
@@ -725,7 +725,7 @@ export const ObsidianSyncModal: React.FC<ObsidianSyncModalProps> = ({
                       <button
                         type="button"
                         onClick={() => void copyMarkdown('preview', previewMarkdown)}
-                        className="btn-ghost inline-flex shrink-0 items-center gap-1 px-2 py-0.5 text-[13px]"
+                        className="btn-ghost ctl-sm shrink-0 gap-1"
                       >
                         {copiedKey === 'preview' ? (
                           <Check className="h-3.5 w-3.5 text-[#4E9F6E]" aria-hidden="true" />

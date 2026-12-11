@@ -200,7 +200,7 @@ export const VitalMeter: React.FC<VitalMeterProps> = ({
             <button
               type="button"
               onClick={onTriggerZero}
-              className="btn-secondary rounded-[2px] border-crimson-line bg-crimson-wash px-2.5 py-1 text-[13px] font-medium text-crimson-text"
+              className="btn-secondary ctl-sm border-crimson-line bg-crimson-wash text-crimson-text"
             >
               {zeroActionLabel}
             </button>
@@ -239,7 +239,7 @@ export const VitalMeter: React.FC<VitalMeterProps> = ({
               />
               <button
                 type="submit"
-                className="btn-secondary rounded-[2px] px-2 py-1 text-[13px] font-medium"
+                className="btn-secondary ctl-sm"
               >
                 OK
               </button>

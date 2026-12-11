@@ -72,7 +72,7 @@ export const UndoToastProvider: React.FC<{ children: React.ReactNode }> = ({ chi
                 offer.restore();
                 clear();
               }}
-              className="btn-primary inline-flex shrink-0 items-center gap-1.5 px-2.5 py-1 text-[13px] font-medium"
+              className="btn-primary ctl-sm shrink-0 gap-1.5"
             >
               <Undo2 size={13} aria-hidden="true" />
               <span>Desfazer</span>

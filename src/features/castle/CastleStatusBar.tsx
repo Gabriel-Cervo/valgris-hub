@@ -46,10 +46,10 @@ export const CastleStatusBar: React.FC<CastleStatusBarProps> = ({
       aria-label="Estado da Base"
       className="castle-status-bar relative z-20 border-b border-line bg-void"
     >
-      <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-x-6 gap-y-2.5 px-4 py-2.5">
+      <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-x-6 gap-y-2.5 px-4 py-3 sm:px-6">
         {/* Identidade editorial + contagem seca sem pílulas */}
         <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-          <h1 className="font-display text-[21px] font-semibold leading-none tracking-[-0.015em] text-ink">
+          <h1 className="font-display text-[22px] font-semibold leading-none tracking-[-0.015em] text-ink">
             {castleName}
           </h1>
 
@@ -205,7 +205,7 @@ export const CastleStatusBar: React.FC<CastleStatusBarProps> = ({
               type="button"
               onClick={onAddNode}
               data-testid="dm-add-castle-node"
-              className="btn-primary ml-4 inline-flex items-center gap-1.5 px-3 py-1.5 text-[13px] font-medium"
+              className="btn-primary ctl-md ml-4 gap-1.5"
             >
               <PlusCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>Novo nó</span>

@@ -49,7 +49,7 @@ export const SheetAbilitiesSection: React.FC<SheetAbilitiesSectionProps> = ({ sh
 
   return (
     <section aria-labelledby="section-abilities">
-      <div className="flex items-baseline justify-between gap-2">
+      <div className="flex min-h-9 items-center justify-between gap-2">
         <h2
           id="section-abilities"
           className="sheet-banner"
@@ -60,7 +60,7 @@ export const SheetAbilitiesSection: React.FC<SheetAbilitiesSectionProps> = ({ sh
           <button
             type="button"
             onClick={() => setAddingAbility((v) => !v)}
-            className="btn-ghost inline-flex items-center gap-1 rounded-[2px] px-2 py-1 text-[13px] text-ink-secondary"
+            className="btn-ghost ctl-sm gap-1 text-ink-secondary"
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Nova
           </button>
@@ -95,7 +95,7 @@ export const SheetAbilitiesSection: React.FC<SheetAbilitiesSectionProps> = ({ sh
                       type="button"
                       onClick={() => onOpenRoller(rollHint)}
                       title={`Rolar ${rollHint.dice.join(' + ')}`}
-                      className="btn-secondary inline-flex items-center gap-1 rounded-[2px] px-2 py-0.5 text-[13px]"
+                      className="btn-secondary ctl-sm gap-1"
                     >
                       <Dices className="h-3.5 w-3.5 text-crimson-text" aria-hidden="true" />
                       <span>Rolar</span>
@@ -183,7 +183,7 @@ export const SheetAbilitiesSection: React.FC<SheetAbilitiesSectionProps> = ({ sh
                         useDreadDie: Boolean(sheet.dreadDie),
                       })
                     }
-                    className="btn-secondary inline-flex items-center gap-1 rounded-[2px] px-2 py-0.5 text-[13px]"
+                    className="btn-secondary ctl-sm gap-1"
                   >
                     <Dices className="h-3.5 w-3.5 text-crimson-text" aria-hidden="true" />
                     <span>Conjurar</span>
@@ -241,13 +241,13 @@ export const SheetAbilitiesSection: React.FC<SheetAbilitiesSectionProps> = ({ sh
             <button
               type="button"
               onClick={() => setAddingAbility(false)}
-              className="btn-ghost rounded-[2px] px-2.5 py-1 text-[13px]"
+              className="btn-ghost ctl-sm"
             >
               Cancelar
             </button>
             <button
               type="submit"
-              className="btn-secondary rounded-[2px] px-3 py-1 text-[13px] font-medium"
+              className="btn-secondary ctl-sm"
             >
               Adicionar habilidade
             </button>

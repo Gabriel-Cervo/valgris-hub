@@ -157,7 +157,7 @@ export const RitualBackCustomizer: React.FC<RitualBackCustomizerProps> = ({
             type="button"
             onClick={() => setExpanded((v) => !v)}
             aria-expanded={expanded}
-            className="btn-secondary shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 text-[13px] font-medium whitespace-nowrap"
+            className="btn-secondary ctl-md shrink-0 gap-1.5"
           >
             <ImagePlus size={14} aria-hidden="true" className="text-ink-muted" />
             <span>Personalizar</span>
@@ -239,7 +239,7 @@ export const RitualBackCustomizer: React.FC<RitualBackCustomizerProps> = ({
                 </div>
 
                 <div className="flex items-center gap-1.5">
-                  <label className="cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-1 text-[13px] font-medium btn-secondary">
+                  <label className="cursor-pointer ctl-sm gap-1.5 btn-secondary">
                     <ImagePlus size={13} aria-hidden="true" />
                     <span>{hasCustom ? 'Trocar' : 'Upload'}</span>
                     <input

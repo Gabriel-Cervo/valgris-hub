@@ -241,7 +241,7 @@ export const CardEditorModal: React.FC<CardEditorModalProps> = ({
               type="button"
               onClick={handleCopyMarkdown}
               title="Copiar bloco ```card para Obsidian"
-              className="btn-secondary flex items-center gap-1.5 px-3 py-1.5 text-[13px] font-medium"
+              className="btn-secondary ctl-md flex gap-1.5"
             >
               {copied ? (
                 <Check size={14} aria-hidden="true" className="text-[#4E9F6E]" />
@@ -660,7 +660,7 @@ export const CardEditorModal: React.FC<CardEditorModalProps> = ({
                 type="button"
                 onClick={() => setShowSafeGuides((v) => !v)}
                 aria-pressed={showSafeGuides}
-                className={`btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-[13px] font-medium ${
+                className={`btn-secondary ctl-md gap-1.5 ${
                   showSafeGuides ? 'border-crimson-line bg-crimson-wash text-ink' : ''
                 }`}
               >
@@ -748,13 +748,13 @@ export const CardEditorModal: React.FC<CardEditorModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="btn-ghost px-4 py-2 text-[13px] font-medium"
+              className="btn-ghost ctl-lg"
             >
               Cancelar
             </button>
             <button
               type="submit"
-              className="btn-primary px-5 py-2 text-[13px] font-medium"
+              className="btn-primary ctl-lg"
             >
               Salvar carta
             </button>

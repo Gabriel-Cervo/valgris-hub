@@ -99,14 +99,14 @@ export const RollHistoryDrawer: React.FC<RollHistoryDrawerProps> = ({
                       onClearHistory();
                       setConfirmClear(false);
                     }}
-                    className="btn-secondary rounded-[2px] border-crimson-line bg-crimson-wash px-2.5 py-1 text-[13px] font-medium text-crimson-text"
+                    className="btn-secondary ctl-sm border-crimson-line bg-crimson-wash text-crimson-text"
                   >
                     Confirmar
                   </button>
                   <button
                     type="button"
                     onClick={() => setConfirmClear(false)}
-                    className="btn-ghost rounded-[2px] px-2 py-1 text-[13px]"
+                    className="btn-ghost ctl-sm"
                   >
                     Cancelar
                   </button>
@@ -208,7 +208,7 @@ export const RollHistoryDrawer: React.FC<RollHistoryDrawerProps> = ({
                     <button
                       type="button"
                       onClick={() => copyEntry(roll)}
-                      className="btn-ghost shrink-0 rounded-[2px] px-2 py-1 text-[13px] text-ink-secondary"
+                      className="btn-ghost ctl-sm shrink-0 text-ink-secondary"
                       title="Copiar resultado formatado"
                     >
                       <span className="btn-swap-label">

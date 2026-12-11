@@ -235,7 +235,7 @@ export const ChallengeEditorModal: React.FC<ChallengeEditorModalProps> = ({
                     ],
                   }))
                 }
-                className="btn-secondary inline-flex items-center gap-1 px-2.5 py-1 text-[13px] font-medium"
+                className="btn-secondary ctl-sm gap-1"
               >
                 <Plus className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 Adicionar pista
@@ -318,7 +318,7 @@ export const ChallengeEditorModal: React.FC<ChallengeEditorModalProps> = ({
                       [sec.key]: [...prev[sec.key], { name: '', desc: '' }],
                     }))
                   }
-                  className="btn-secondary inline-flex items-center gap-1 px-2.5 py-1 text-[13px] font-medium"
+                  className="btn-secondary ctl-sm gap-1"
                 >
                   <Plus className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   Adicionar
@@ -390,7 +390,7 @@ export const ChallengeEditorModal: React.FC<ChallengeEditorModalProps> = ({
                     resources: [...prev.resources, { name: '', desc: '', taken: false }],
                   }))
                 }
-                className="btn-secondary inline-flex items-center gap-1 px-2.5 py-1 text-[13px] font-medium"
+                className="btn-secondary ctl-sm gap-1"
               >
                 <Plus className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 Adicionar recurso
@@ -478,14 +478,14 @@ export const ChallengeEditorModal: React.FC<ChallengeEditorModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="btn-secondary px-4 py-2 text-[13px] font-medium"
+            className="btn-secondary ctl-lg"
           >
             Cancelar
           </button>
           <button
             type="submit"
             disabled={!draft.name.trim()}
-            className="btn-primary px-4 py-2 text-[13px] font-medium"
+            className="btn-primary ctl-lg"
           >
             {isNew ? 'Criar desafio' : 'Salvar alterações'}
           </button>
