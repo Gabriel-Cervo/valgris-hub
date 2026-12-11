@@ -125,6 +125,23 @@ test('jogador cria um item rápido pelo + do alforge', async ({ page }) => {
   await expect(page.getByText('Corda de cânhamo').first()).toBeVisible();
 });
 
+test('marcar carga do alforge não repete a animação do carimbo', async ({ page }) => {
+  await page.goto('/?view=player&sheet=pj-louis&aba=fichas');
+  await page.getByTestId('add-item-open').click();
+  await page.getByTestId('add-item-new').click();
+  await page.getByRole('dialog').getByLabel('Nome').fill('Tocha');
+  await page.getByRole('dialog').getByRole('combobox').selectOption('3');
+  await page.getByTestId('add-item-create').click();
+  // rola uma perícia para o carimbo animar
+  await page.getByRole('button', { name: /animais/i }).first().click();
+  const stamp = page.locator('.zine-stamp:visible').first();
+  await expect(stamp).toHaveClass(/zine-stamp-a/);
+  const before = await stamp.getAttribute('class');
+  await page.getByRole('button', { name: 'Tocha: carga 1' }).click();
+  await expect(page.getByRole('button', { name: 'Tocha: carga 1' })).toHaveText('□');
+  expect(await stamp.getAttribute('class')).toBe(before);
+});
+
 test('modal de Acesso abre fixo sobre o conteúdo na viewport', async ({ page }) => {
   await page.goto('/');
   await entrarComoMestre(page);

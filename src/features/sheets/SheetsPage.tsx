@@ -16,7 +16,10 @@ import {
   canEditOperationalSheet,
   canEditStructuralSheet,
   downloadSheetAsMarkdown,
+  findArmorCard,
   getSheetLinkedCards,
+  syncArmorPatch,
+  syncArmorSheet,
   profileAccent,
   resolveInitialSheetId,
   type DiceRollDraft,
@@ -81,9 +84,18 @@ export const SheetsPage: React.FC = () => {
     }
   }, [session.playerSheetId, state.sheets]);
 
-  const activeSheet = useMemo(
+  const rawSheet = useMemo(
     () => state.sheets.find((s) => s.id === selectedSheetId) ?? state.sheets[0] ?? null,
     [state.sheets, selectedSheetId]
+  );
+  // Armadura equipada: a barra de PA e as cargas da carta são a mesma coisa
+  const armorCard = useMemo(
+    () => (rawSheet ? findArmorCard(getSheetLinkedCards(rawSheet, state.cards).personalCards) : null),
+    [rawSheet, state.cards]
+  );
+  const activeSheet = useMemo(
+    () => (rawSheet ? syncArmorSheet(rawSheet, armorCard) : null),
+    [rawSheet, armorCard]
   );
 
   const isDmView = effectiveRole === 'dm';
@@ -122,7 +134,7 @@ export const SheetsPage: React.FC = () => {
 
   const handleUpdateOperational = (patch: PlayerSheetPatch) => {
     if (!canEditOperational) return;
-    void updatePlayerSheet(activeSheet.id, patch);
+    void updatePlayerSheet(activeSheet.id, syncArmorPatch(activeSheet, armorCard, patch));
   };
 
   const handleUpdateFullSheet = (updater: (prev: CharacterSheet) => CharacterSheet) => {
@@ -160,7 +172,10 @@ export const SheetsPage: React.FC = () => {
 
   const handleApplySheetRest = (sheetId: string, patch: PlayerSheetPatch) => {
     if (!isDmView && !canEditOperational) return;
-    void updatePlayerSheet(sheetId, patch);
+    void updatePlayerSheet(
+      sheetId,
+      sheetId === activeSheet.id ? syncArmorPatch(activeSheet, armorCard, patch) : patch
+    );
   };
 
   const handleApplyPartyRest = (patches: Array<{ sheetId: string; patch: PlayerSheetPatch }>) => {
@@ -170,7 +185,9 @@ export const SheetsPage: React.FC = () => {
       ...prev,
       sheets: prev.sheets.map((s) => {
         const patch = byId.get(s.id);
-        return patch ? applyPlayerSheetPatch(s, patch) : s;
+        if (!patch) return s;
+        const armor = findArmorCard(getSheetLinkedCards(s, prev.cards).personalCards);
+        return applyPlayerSheetPatch(s, syncArmorPatch(s, armor, patch));
       }),
     }));
   };

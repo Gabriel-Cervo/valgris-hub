@@ -15,6 +15,9 @@ import {
   canEditOperationalSheet,
   canEditStructuralSheet,
   computeRestRecovery,
+  findArmorCard,
+  syncArmorPatch,
+  syncArmorSheet,
   computeRitualSpendPatch,
   detectCastleRestBonuses,
   downloadSheetAsMarkdown,
@@ -544,5 +547,34 @@ describe('Lembrete de condições no rolador e conjuração de rituais', () => {
     expect(toRoman(4)).toBe('iv');
     expect(toRoman(9)).toBe('ix');
     expect(toRoman(14)).toBe('xiv');
+  });
+});
+
+
+describe('armadura: barra de PA e cargas da carta são a mesma coisa', () => {
+  const armor = {
+    id: 'item-armadura-x',
+    tipo: 'item',
+    titulo: 'Armadura Simples Francesa',
+    cargas: 2,
+  } as unknown as CardData;
+  const base = { pa: { current: 2, max: 2 }, cardChargesUsed: {} } as unknown as CharacterSheet;
+
+  it('acha a carta de armadura equipada', () => {
+    expect(findArmorCard([{ ...armor, titulo: 'Faca', cargas: 1 } as CardData, armor])).toBe(armor);
+    expect(findArmorCard([{ ...armor, cargas: undefined } as CardData])).toBeNull();
+  });
+
+  it('mostra a PA como cargas restantes da carta', () => {
+    const synced = syncArmorSheet({ ...base, cardChargesUsed: { [armor.id]: 1 } } as CharacterSheet, armor);
+    expect(synced.pa).toEqual({ current: 1, max: 2 });
+  });
+
+  it('marcar carga atualiza a PA, e mexer na PA grava as cargas', () => {
+    const fromCard = syncArmorPatch(base, armor, { cardChargesUsed: { [armor.id]: 1 } });
+    expect(fromCard.pa).toEqual({ current: 1, max: 2 });
+    const fromBar = syncArmorPatch(base, armor, { pa: { current: 0, max: 2 } });
+    expect(fromBar.cardChargesUsed?.[armor.id]).toBe(2);
+    expect(syncArmorPatch(base, null, { pa: { current: 0 } }).cardChargesUsed).toBeUndefined();
   });
 });

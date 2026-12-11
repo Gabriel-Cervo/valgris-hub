@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { executeOp2Roll } from '../../lib/op2-rules';
 import type {
@@ -119,6 +119,7 @@ export const SheetFront: React.FC<SheetFrontProps> = ({
     latestRoll ? formatRollForStamp(latestRoll) : null
   );
   const [rollTick, setRollTick] = useState(0);
+  const lastStampedRollIdRef = useRef<string | null>(latestRoll?.id ?? null);
   // No celular o carimbo some com um toque; reaparece na próxima rolagem
   const [mobileStampHidden, setMobileStampHidden] = useState(false);
   const [lastRolledKey, setLastRolledKey] = useState('');
@@ -135,8 +136,11 @@ export const SheetFront: React.FC<SheetFrontProps> = ({
   }, [sheet.id]);
 
   // Atualiza carimbo quando chega uma rolagem nova (ex.: via DiceRollerModal)
+  // Só reage a uma rolagem de id novo: editar a ficha (ex.: marcar carga) recria os objetos
+  // do histórico, mas a rolagem é a mesma e não deve repetir a animação.
   useEffect(() => {
-    if (!latestRoll) return;
+    if (!latestRoll || latestRoll.id === lastStampedRollIdRef.current) return;
+    lastStampedRollIdRef.current = latestRoll.id;
     setStamp(formatRollForStamp(latestRoll));
     setRollTick((n) => n + 1);
     setMobileStampHidden(false);
@@ -159,6 +163,7 @@ export const SheetFront: React.FC<SheetFrontProps> = ({
       dreadDie: sheet.dreadDie,
       dt: dice.length >= 2 ? 7 : undefined,
     });
+    lastStampedRollIdRef.current = result.id;
     setStamp(formatRollForStamp(result));
     setLastRolledKey(rolledKey);
     setRollTick((n) => n + 1);

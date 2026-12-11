@@ -364,6 +364,49 @@ export function getCardChargesUsed(sheet: CharacterSheet, card: CardData): numbe
   return Math.max(0, Math.min(max, raw));
 }
 
+/** Carta de armadura equipada: item cujo título começa com "Armadura" e que tem cargas (1 carga = 1 PA). */
+export function findArmorCard(cards: readonly CardData[]): CardData | null {
+  return (
+    cards.find((c) => c.tipo === 'item' && /^armadura/i.test(c.titulo.trim()) && getCardMaxCharges(c) > 0) ??
+    null
+  );
+}
+
+/** A barra de PA e as cargas da carta de armadura são a mesma coisa: PA atual = cargas restantes. */
+export function syncArmorSheet(sheet: CharacterSheet, armor: CardData | null): CharacterSheet {
+  if (!armor) return sheet;
+  const max = getCardMaxCharges(armor);
+  const current = Math.max(0, max - getCardChargesUsed(sheet, armor));
+  if (sheet.pa.max === max && sheet.pa.current === current) return sheet;
+  return { ...sheet, pa: { ...sheet.pa, max, current } };
+}
+
+/** Espelha no patch o outro lado da armadura: mexer na barra de PA grava as cargas, e vice-versa. */
+export function syncArmorPatch(
+  sheet: CharacterSheet,
+  armor: CardData | null,
+  patch: PlayerSheetPatch
+): PlayerSheetPatch {
+  if (!armor) return patch;
+  const max = getCardMaxCharges(armor);
+  const chargedUsed = patch.cardChargesUsed?.[armor.id];
+  if (typeof chargedUsed === 'number') {
+    return {
+      ...patch,
+      pa: { ...(patch.pa ?? sheet.pa), max, current: Math.max(0, max - Math.min(max, chargedUsed)) },
+    };
+  }
+  if (patch.pa) {
+    const current = Math.max(0, Math.min(max, patch.pa.current));
+    return {
+      ...patch,
+      pa: { ...patch.pa, max, current },
+      cardChargesUsed: { ...(patch.cardChargesUsed ?? sheet.cardChargesUsed), [armor.id]: max - current },
+    };
+  }
+  return patch;
+}
+
 /**
  * Alterna o pip de índice `pipIndex` (0-based) de cargas gastas.
  * Clicar em um pip vazio marca até ele como gasto; clicar no último pip gasto desmarca-o.

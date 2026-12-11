@@ -250,7 +250,8 @@ export const SheetEquipmentSection: React.FC<SheetEquipmentSectionProps> = ({
                   style={{ color: 'var(--main)' }}
                 >
                   {Array.from({ length: maxCharges }, (_, i) => {
-                    const filled = i < remaining;
+                    // Gastas à esquerda (como o clique marca até o pip), restantes à direita
+                    const filled = i >= used;
                     return (
                       <button
                         key={i}
