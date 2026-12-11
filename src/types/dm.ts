@@ -98,8 +98,51 @@ export interface EncounterCombatant {
   notes?: string;
 }
 
+/** Modo da cena no rastreador: combate (3 fases), perseguição ou furtividade. */
+export type SceneMode = 'combate' | 'perseguicao' | 'furtividade';
+
+export interface ChaseRunner {
+  sheetId: string;
+  /** Pontos de avanço acumulados */
+  pa: number;
+  /** Dados de fôlego (d6) restantes */
+  breath: number;
+  /** Alcançado (consequência já aplicada) */
+  caught?: boolean;
+}
+
+export interface ChaseScene {
+  name: string;
+  rounds: number;
+  round: number;
+  /** Limites de PA por rodada: quem estiver abaixo no fim da rodada sofre a consequência */
+  limits: Array<{ round: number; pa: number }>;
+  consequence: string;
+  runners: ChaseRunner[];
+}
+
+export interface StealthScene {
+  areaName: string;
+  /** Avanços exigidos pela área e acumulados */
+  areaNeed: number;
+  areaProgress: number;
+  round: number;
+  phase: 'personagens' | 'criaturas';
+  /** Dados de esconderijo por ficha (valores rolados) */
+  hiding: Record<string, number[]>;
+  /** Último resultado da fase das criaturas */
+  lastCreatureAction?: string;
+}
+
+export interface EncounterScene {
+  mode: SceneMode;
+  chase?: ChaseScene;
+  stealth?: StealthScene;
+}
+
 export interface EncounterState {
   active: boolean;
+  scene?: EncounterScene;
   name: string;
   round: number;
   currentPhase: CombatPhase;

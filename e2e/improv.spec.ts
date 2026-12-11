@@ -129,3 +129,21 @@ test('Improviso: espólio entrega o achado a um PJ em um toque e passa no axe', 
   await expect(page.getByText(/Entregue: 5 prata/)).toBeVisible();
   expect(await semRolagemHorizontal(page)).toBe(true);
 });
+
+test('Encontro: perseguição e furtividade funcionam e passam no axe', async ({ page }) => {
+  await page.goto('/');
+  await entrarComoMestre(page);
+  await abrirEscudo(page);
+  await page.getByRole('navigation', { name: 'Seções do Escudo DM' }).getByRole('button', { name: /Encontro ao Vivo/ }).click();
+  const tipos = page.getByRole('group', { name: 'Tipo de cena' });
+  await tipos.getByRole('button', { name: 'Perseguição' }).click();
+  await expect(page.getByRole('region', { name: 'Perseguição' })).toBeVisible();
+  await page.getByRole('button', { name: 'Próxima rodada' }).click();
+  await expect(page.getByText('limite 5 PA')).toBeVisible();
+  expect(await axe(page)).toEqual([]);
+  await tipos.getByRole('button', { name: 'Furtividade' }).click();
+  await page.getByRole('button', { name: /Rolar fase das criaturas/ }).click();
+  await expect(page.getByText(/^d10 \d+:/)).toBeVisible();
+  expect(await axe(page)).toEqual([]);
+  expect(await semRolagemHorizontal(page)).toBe(true);
+});

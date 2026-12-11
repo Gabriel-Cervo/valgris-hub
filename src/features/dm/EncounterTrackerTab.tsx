@@ -12,6 +12,7 @@ import { MembraneCountdown } from './encounter/MembraneCountdown';
 import { NotesAndRolls } from './encounter/NotesAndRolls';
 import { PartyPanel } from './encounter/PartyPanel';
 import { RoundStrip } from './encounter/RoundStrip';
+import { ChasePanel, modeOf, SceneModeSwitch, StealthPanel } from './encounter/SceneModes';
 
 interface EncounterTrackerTabProps {
   encounter: EncounterState;
@@ -36,25 +37,42 @@ export const EncounterTrackerTab: React.FC<EncounterTrackerTabProps> = ({
   onUpdateEncounter,
   onUpdateSheet,
   onRollAttack,
-}) => (
-  <div className="space-y-8">
-    <RoundStrip encounter={encounter} onUpdateEncounter={onUpdateEncounter} />
+}) => {
+  const mode = modeOf(encounter);
+  return (
+    <div className="space-y-8">
+      <SceneModeSwitch encounter={encounter} sheets={sheets} onUpdateEncounter={onUpdateEncounter} />
 
-    <div className="grid items-start gap-10 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
-      <PartyPanel sheets={sheets} onUpdateSheet={onUpdateSheet} />
-      <FoesPanel
-        encounter={encounter}
-        threats={threats}
-        onUpdateEncounter={onUpdateEncounter}
-        onRollAttack={onRollAttack}
-      />
+      {mode === 'perseguicao' ? (
+        <>
+          <ChasePanel encounter={encounter} sheets={sheets} onUpdateEncounter={onUpdateEncounter} />
+          <NotesAndRolls encounter={encounter} rollHistory={rollHistory} onUpdateEncounter={onUpdateEncounter} />
+        </>
+      ) : null}
+      {mode === 'furtividade' ? (
+        <>
+          <StealthPanel encounter={encounter} sheets={sheets} onUpdateEncounter={onUpdateEncounter} />
+          <NotesAndRolls encounter={encounter} rollHistory={rollHistory} onUpdateEncounter={onUpdateEncounter} />
+        </>
+      ) : null}
+      {mode === 'combate' ? (
+        <>
+          <RoundStrip encounter={encounter} onUpdateEncounter={onUpdateEncounter} />
+
+          <div className="grid items-start gap-10 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+            <PartyPanel sheets={sheets} onUpdateSheet={onUpdateSheet} />
+            <FoesPanel
+              encounter={encounter}
+              threats={threats}
+              onUpdateEncounter={onUpdateEncounter}
+              onRollAttack={onRollAttack}
+            />
+          </div>
+
+          <MembraneCountdown encounter={encounter} onUpdateEncounter={onUpdateEncounter} />
+          <NotesAndRolls encounter={encounter} rollHistory={rollHistory} onUpdateEncounter={onUpdateEncounter} />
+        </>
+      ) : null}
     </div>
-
-    <MembraneCountdown encounter={encounter} onUpdateEncounter={onUpdateEncounter} />
-    <NotesAndRolls
-      encounter={encounter}
-      rollHistory={rollHistory}
-      onUpdateEncounter={onUpdateEncounter}
-    />
-  </div>
-);
+  );
+};
