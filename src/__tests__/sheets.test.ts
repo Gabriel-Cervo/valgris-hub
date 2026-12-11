@@ -46,7 +46,7 @@ import type { CardData, CharacterSheet, RelationEntry, RollResult, VaultSnapshot
 
 const snapshot = vaultSnapshot as unknown as VaultSnapshot;
 const celine = snapshot.sheets.find((s) => s.id === 'pj-celine')!;
-const jacques = snapshot.sheets.find((s) => s.id === 'pj-jacques')!;
+const jacques = snapshot.sheets.find((s) => s.id === 'pj-vivienne-de-lioncourt')!;
 const louis = snapshot.sheets.find((s) => s.id === 'pj-louis')!;
 const vivienne = snapshot.sheets.find((s) => s.id === 'pj-vivienne-de-lioncourt')!;
 
@@ -64,7 +64,7 @@ describe('Permissões e seleção inicial de fichas', () => {
   it('abre diretamente na ficha do jogador autenticado quando vinculada', () => {
     expect(resolveInitialSheetId(snapshot.sheets, { playerSheetId: 'pj-louis' }, null)).toBe('pj-louis');
     expect(resolveInitialSheetId(snapshot.sheets, { playerSheetId: null }, null)).toBe(snapshot.sheets[0].id);
-    expect(resolveInitialSheetId(snapshot.sheets, { playerSheetId: 'pj-louis' }, 'pj-jacques')).toBe('pj-jacques');
+    expect(resolveInitialSheetId(snapshot.sheets, { playerSheetId: 'pj-louis' }, 'pj-celine')).toBe('pj-celine');
   });
 
   it('gera monogramas gravados limpos para os PJs', () => {
@@ -103,7 +103,12 @@ describe('Motor de parada de dados, ataques e habilidades inline (OP2 Beta 1.2)'
   });
 
   it('extrai dica de rolagem inline em habilidades com dados ou DT', () => {
-    const plano = jacques.abilities.find((a) => a.name.includes('Plano Estratégico'))!;
+    // Habilidade que era de Jacques (hoje NPC no castelo), com dados e DT no texto
+    const plano = {
+      id: 'hab-plano',
+      name: 'Plano Estratégico',
+      desc: 'Gasta 1 ação e 3 PD para testar Aptidão (Guerra) DT 7 (d8 + d10).',
+    } as CharacterSheet['abilities'][number];
     const hint = parseAbilityRollHint(jacques, plano);
     expect(hint).not.toBeNull();
     expect(hint?.dice).toEqual(['d8', 'd10']);
@@ -149,8 +154,8 @@ describe('Relações (3 pontos + reset de missão) compatíveis com PlayerSheetP
 describe('Cartas vinculadas e bolinhas de carga (○ ○ ○)', () => {
   it('separa cartas pessoais, rituais e cartas do Grupo a partir do vault-snapshot real', () => {
     const { personalCards, partyCards } = getSheetLinkedCards(jacques, snapshot.cards);
-    expect(personalCards.map((c) => c.id)).toContain('item-bencao-de-odile');
-    expect(personalCards.map((c) => c.id)).toContain('item-armadura-simples-francesa');
+    expect(personalCards.map((c) => c.id)).toContain('item-espada-do-castelo');
+    expect(personalCards.map((c) => c.id)).toContain('item-armadura-de-pierre');
     expect(partyCards.map((c) => c.id)).toContain('item-balsamo-de-ervas-secas');
   });
 
@@ -350,7 +355,7 @@ describe('Retrato reativo e Barra de Grupo ao Vivo', () => {
     );
 
     expect(html).toContain('Céline');
-    expect(html).toContain('Jacques');
+    expect(html).toContain('Menino');
     expect(html).toContain('Louis');
     expect(html).toContain('Vivienne (Pierre)');
     expect(html).toContain('2 condições ativas');

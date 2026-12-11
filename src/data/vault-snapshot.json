@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11T02:05:44.944Z",
+  "generatedAt": "2026-12-11T11:49:57.956Z",
   "vaultPath": "/Users/gabrielcervo/Documents/Obsidian/RPG/Ordem-2",
   "sheets": [
     {
@@ -133,130 +133,6 @@
       "sourceFile": "01 - O Grupo/Céline.md"
     },
     {
-      "id": "pj-jacques",
-      "name": "Jacques",
-      "profile": "Executor",
-      "vocation": "Mercenário",
-      "level": 3,
-      "tier": "iniciante",
-      "status": "ativo",
-      "rpgpediaUrl": "https://rpgpedia.com/ficha/ordem-paranormal-2/OXJ6GyfELVRS13HKPHOt",
-      "pv": {
-        "current": 14,
-        "max": 14
-      },
-      "pd": {
-        "current": 18,
-        "max": 18
-      },
-      "pa": {
-        "current": 2,
-        "max": 2
-      },
-      "dreadDie": null,
-      "lesionTestsInScene": 0,
-      "traumaTestsInScene": 0,
-      "attributes": {
-        "fisico": "d8",
-        "mente": "d8",
-        "emocao": "d6"
-      },
-      "skills": {
-        "acrobacia": "d4",
-        "animais": "d4",
-        "aptidao": "d10",
-        "atletismo": "d6",
-        "bruxaria": "d4",
-        "crime": "d6",
-        "disciplina": "d6",
-        "enganacao": "d6",
-        "furtividade": "d8",
-        "inspecionar": "d6",
-        "intimidar": "d4",
-        "intuicao": "d4",
-        "luta": "d8",
-        "medicina": "d4",
-        "oficio": "d4",
-        "percepcao": "d4",
-        "persuasao": "d4",
-        "pontaria": "d6",
-        "sobrevivencia": "d4",
-        "vigor": "d4"
-      },
-      "aptitudes": [
-        {
-          "name": "Guerra",
-          "die": "d10"
-        },
-        {
-          "name": "Erudição",
-          "die": "d6"
-        }
-      ],
-      "crafts": [],
-      "attacks": [
-        {
-          "id": "atk-1-lanca-corpo-a-corpo",
-          "name": "Lança (Corpo a corpo)",
-          "attribute": "fisico",
-          "skill": "luta",
-          "damageFormula": "RA + 2",
-          "range": "corpo-a-corpo",
-          "phase": "corpo-a-corpo",
-          "element": "mundano",
-          "desc": "Teste d8 + d8 (Físico + Luta) · Dano RA + 2 · +1 passo no 1º ataque contra inimigo que ainda não o atacou."
-        },
-        {
-          "id": "atk-2-faca-de-guerra-corpo-a-corpo",
-          "name": "Faca de guerra (Corpo a corpo)",
-          "attribute": "fisico",
-          "skill": "luta",
-          "damageFormula": "RA + 1",
-          "range": "corpo-a-corpo",
-          "phase": "corpo-a-corpo",
-          "element": "mundano",
-          "desc": "Teste d8 + d8 (Físico + Luta) · Dano RA + 1."
-        }
-      ],
-      "abilities": [
-        {
-          "id": "hab-1-impeto-perfil-5-espacos",
-          "name": "Ímpeto (Perfil — 5 espaços)",
-          "source": "perfil",
-          "desc": "Preenche 1 espaço ao falhar em um teste (esvazia no fim da cena). Ação livre: 1 espaço = +d4 em um teste; 3 espaços = +1 passo em um atributo até o fim da cena; 3 espaços = ação extra em cena de conflito."
-        },
-        {
-          "id": "hab-2-plano-estrategico",
-          "name": "Plano Estratégico",
-          "source": "vocacao",
-          "costPd": 3,
-          "desc": "Gasta 1 ação e 3 PD para testar Aptidão (Guerra) DT 7 (d8 + d10). Se passar, você e aliados recebem d6 (+d6 a cada 3 pontos acima da DT) para gastar em testes até o fim da cena."
-        },
-        {
-          "id": "hab-3-sorrateiro",
-          "name": "Sorrateiro",
-          "source": "vocacao",
-          "costPd": 3,
-          "desc": "Pode gastar 3 PD para receber +d8 em um teste de Crime ou Furtividade."
-        }
-      ],
-      "conditions": [],
-      "lesions": [],
-      "traumas": [],
-      "relations": [],
-      "clocks": [],
-      "assignedCardIds": [
-        "item-lanca-de-mercenario",
-        "item-faca-de-guerra",
-        "item-armadura-simples-francesa",
-        "item-bencao-de-odile"
-      ],
-      "cardChargesUsed": {},
-      "equipmentNotes": "Lança (`RA + 2`, +1 passo no 1º ataque), Faca de guerra (`RA + 1`), Armadura simples francesa (`2 PA`, –1 passo em Furtividade), Bênção de Odile (1 uso: recupera `d10` PV ou PD).",
-      "publicNotes": "",
-      "sourceFile": "01 - O Grupo/Jacques.md"
-    },
-    {
       "id": "pj-louis",
       "name": "Louis",
       "profile": "Vigilante",
@@ -384,6 +260,75 @@
       "equipmentNotes": "Faca (`RA + 1`), preparados do *Arsenal de Herborista*, Runas pagãs.",
       "publicNotes": "",
       "sourceFile": "01 - O Grupo/Louis.md"
+    },
+    {
+      "id": "pj-menino",
+      "name": "Menino",
+      "playerName": "Gustavo",
+      "profile": "Executor",
+      "vocation": "Guri da mata",
+      "level": 3,
+      "tier": "iniciante",
+      "status": "ativo",
+      "rpgpediaUrl": "https://rpgpedia.com/ficha/ordem-paranormal-2/cROyPVeeuxK76f7CxWCz",
+      "pv": {
+        "current": 14,
+        "max": 14
+      },
+      "pd": {
+        "current": 18,
+        "max": 18
+      },
+      "pa": {
+        "current": 0,
+        "max": 0
+      },
+      "dreadDie": "d6",
+      "lesionTestsInScene": 0,
+      "traumaTestsInScene": 0,
+      "attributes": {
+        "fisico": "d10",
+        "mente": "d4",
+        "emocao": "d8"
+      },
+      "skills": {
+        "acrobacia": "d10",
+        "animais": "d6",
+        "aptidao": "d4",
+        "atletismo": "d8",
+        "bruxaria": "d6",
+        "crime": "d4",
+        "disciplina": "d6",
+        "enganacao": "d4",
+        "furtividade": "d6",
+        "inspecionar": "d4",
+        "intimidar": "d4",
+        "intuicao": "d4",
+        "luta": "d4",
+        "medicina": "d4",
+        "oficio": "d4",
+        "percepcao": "d4",
+        "persuasao": "d4",
+        "pontaria": "d4",
+        "sobrevivencia": "d4",
+        "vigor": "d4"
+      },
+      "aptitudes": [],
+      "crafts": [],
+      "attacks": [],
+      "abilities": [],
+      "conditions": [],
+      "lesions": [],
+      "traumas": [],
+      "relations": [],
+      "clocks": [],
+      "assignedCardIds": [
+        "item-manto-da-coruja"
+      ],
+      "cardChargesUsed": {},
+      "equipmentNotes": "",
+      "publicNotes": "*Nome, lore e vínculos a preencher.*",
+      "sourceFile": "01 - O Grupo/Menino.md"
     },
     {
       "id": "pj-vivienne-de-lioncourt",
@@ -681,7 +626,7 @@
       "visibility": "public",
       "ownerSheetId": "pj-jacques",
       "origem": "Jacques",
-      "sourceFile": "01 - O Grupo/Jacques.md"
+      "sourceFile": "04 - Mundo/Pessoas/Jacques.md"
     },
     {
       "id": "item-pote-de-vespa",
@@ -1615,55 +1560,6 @@
       "sourceFile": "01 - O Grupo/Céline.md"
     },
     {
-      "id": "item-lanca-de-mercenario",
-      "tipo": "item",
-      "titulo": "Lança de Mercenário",
-      "subtitulo": "Arma Corpo a Corpo · Jacques",
-      "elemento": "mundano",
-      "icone": "swords",
-      "custo": "1 ação (Corpo a corpo)",
-      "efeito": "**Físico + Luta** (`d8 + d8`) · Dano **`RA + 2`**. Recebe **`+1 passo`** no 1º ataque contra inimigo que ainda não o atacou.",
-      "flavor": "Haste de freixo gasta nas mãos de quem aprendeu a manter distância.",
-      "tamanho": "poker",
-      "visibility": "public",
-      "ownerSheetId": "pj-jacques",
-      "origem": "01 - O Grupo/Jacques.md",
-      "sourceFile": "01 - O Grupo/Jacques.md"
-    },
-    {
-      "id": "item-faca-de-guerra",
-      "tipo": "item",
-      "titulo": "Faca de Guerra",
-      "subtitulo": "Arma Corpo a Corpo · Jacques",
-      "elemento": "mundano",
-      "icone": "swords",
-      "custo": "1 ação (Corpo a corpo)",
-      "efeito": "**Físico + Luta** (`d8 + d8`) · Dano **`RA + 1`**. Leve, rápida e fácil de ocultar sob a capa ou na bota.",
-      "flavor": "Aço curto e sem enfeites — o último recurso de um mercenário.",
-      "tamanho": "poker",
-      "visibility": "public",
-      "ownerSheetId": "pj-jacques",
-      "origem": "01 - O Grupo/Jacques.md",
-      "sourceFile": "01 - O Grupo/Jacques.md"
-    },
-    {
-      "id": "item-armadura-simples-francesa",
-      "tipo": "item",
-      "titulo": "Armadura Simples Francesa",
-      "subtitulo": "Armadura · Jacques",
-      "elemento": "mundano",
-      "icone": "shield",
-      "custo": "Vestida · –1 passo em Furtividade",
-      "cargas": 2,
-      "efeito": "**2 Pontos de Armadura**. Marque **1 PA** para reduzir **10 de dano físico** de um ataque.",
-      "flavor": "Couro reforçado e anéis de ferro marcados por estradas antigas.",
-      "tamanho": "poker",
-      "visibility": "public",
-      "ownerSheetId": "pj-jacques",
-      "origem": "01 - O Grupo/Jacques.md",
-      "sourceFile": "01 - O Grupo/Jacques.md"
-    },
-    {
       "id": "item-faca-de-herborista",
       "tipo": "item",
       "titulo": "Faca de Herborista",
@@ -1694,6 +1590,22 @@
       "ownerSheetId": "pj-louis",
       "origem": "01 - O Grupo/Louis.md",
       "sourceFile": "01 - O Grupo/Louis.md"
+    },
+    {
+      "id": "item-manto-da-coruja",
+      "tipo": "item",
+      "titulo": "Manto da Coruja",
+      "subtitulo": "Vestimenta · Menino",
+      "elemento": "mundano",
+      "icone": "feather",
+      "custo": "Vestido",
+      "efeito": "Grande manto com capuz decorado com o rosto de uma coruja, feito de galhos e penas.",
+      "flavor": "Quem vê de longe jura que é a própria ave pousada no menino.",
+      "tamanho": "poker",
+      "visibility": "public",
+      "ownerSheetId": "pj-menino",
+      "origem": "01 - O Grupo/Menino.md",
+      "sourceFile": "01 - O Grupo/Menino.md"
     },
     {
       "id": "item-espada-do-castelo",
@@ -1869,6 +1781,52 @@
       "visibility": "dm_only",
       "origem": "02 - Casos/A Noite de Yule/Itens e Recompensas de Yule.md",
       "sourceFile": "02 - Casos/A Noite de Yule/Itens e Recompensas de Yule.md"
+    },
+    {
+      "id": "item-lanca-de-mercenario",
+      "tipo": "item",
+      "titulo": "Lança de Mercenário",
+      "subtitulo": "Arma Corpo a Corpo · Jacques",
+      "elemento": "mundano",
+      "icone": "swords",
+      "custo": "1 ação (Corpo a corpo)",
+      "efeito": "**Físico + Luta** (`d8 + d8`) · Dano **`RA + 2`**. Recebe **`+1 passo`** no 1º ataque contra inimigo que ainda não o atacou.",
+      "flavor": "Haste de freixo gasta nas mãos de quem aprendeu a manter distância.",
+      "tamanho": "poker",
+      "visibility": "public",
+      "origem": "04 - Mundo/Pessoas/Jacques.md",
+      "sourceFile": "04 - Mundo/Pessoas/Jacques.md"
+    },
+    {
+      "id": "item-faca-de-guerra",
+      "tipo": "item",
+      "titulo": "Faca de Guerra",
+      "subtitulo": "Arma Corpo a Corpo · Jacques",
+      "elemento": "mundano",
+      "icone": "swords",
+      "custo": "1 ação (Corpo a corpo)",
+      "efeito": "**Físico + Luta** (`d8 + d8`) · Dano **`RA + 1`**. Leve, rápida e fácil de ocultar sob a capa ou na bota.",
+      "flavor": "Aço curto e sem enfeites — o último recurso de um mercenário.",
+      "tamanho": "poker",
+      "visibility": "public",
+      "origem": "04 - Mundo/Pessoas/Jacques.md",
+      "sourceFile": "04 - Mundo/Pessoas/Jacques.md"
+    },
+    {
+      "id": "item-armadura-simples-francesa",
+      "tipo": "item",
+      "titulo": "Armadura Simples Francesa",
+      "subtitulo": "Armadura · Jacques",
+      "elemento": "mundano",
+      "icone": "shield",
+      "custo": "Vestida · –1 passo em Furtividade",
+      "cargas": 2,
+      "efeito": "**2 Pontos de Armadura**. Marque **1 PA** para reduzir **10 de dano físico** de um ataque.",
+      "flavor": "Couro reforçado e anéis de ferro marcados por estradas antigas.",
+      "tamanho": "poker",
+      "visibility": "public",
+      "origem": "04 - Mundo/Pessoas/Jacques.md",
+      "sourceFile": "04 - Mundo/Pessoas/Jacques.md"
     }
   ],
   "castle": {
@@ -3760,7 +3718,7 @@
   },
   "counts": {
     "sheets": 4,
-    "cards": 86,
+    "cards": 87,
     "castleNodes": 12,
     "threats": 7,
     "challenges": 16

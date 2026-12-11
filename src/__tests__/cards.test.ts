@@ -134,7 +134,7 @@ describe('Cartas & Ateliê — Lógica de Posse, Cargas Interativas e Filtros', 
   it('permite ao jogador marcar/desmarcar cargas apenas nas próprias cartas ou do Grupo, e ao DM em qualquer carta', () => {
     const state = createInitialCampaignState('teste');
     const louis = state.sheets.find((s) => s.name === 'Louis')!;
-    const jacques = state.sheets.find((s) => s.name === 'Jacques')!;
+    const jacques = state.sheets.find((s) => s.name === 'Céline')!;
 
     const louisItem = makeCard({ id: 'item-louis-1', ownerSheetId: louis.id, cargas: 3 });
     const jacquesItem = makeCard({ id: 'item-jacques-1', ownerSheetId: jacques.id, cargas: 2 });
@@ -203,7 +203,7 @@ describe('Cartas & Ateliê — Lógica de Posse, Cargas Interativas e Filtros', 
 
   it('filtra a Galeria corretamente pelos 6 filtros + elemento + busca + visibilidade', () => {
     const state = createInitialCampaignState('teste');
-    const jacques = state.sheets.find((s) => s.name === 'Jacques')!;
+    const jacques = state.sheets.find((s) => s.name === 'Louis')!;
 
     const mine = filterGalleryCards(state.cards, {
       tab: 'mine',

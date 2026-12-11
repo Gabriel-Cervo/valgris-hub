@@ -207,7 +207,7 @@ function parseItems(vaultPath: string): CardData[] {
       visibility: 'public',
       ownerSheetId: 'pj-jacques',
       origem: 'Jacques',
-      sourceFile: '01 - O Grupo/Jacques.md',
+      sourceFile: '04 - Mundo/Pessoas/Jacques.md',
     },
     {
       id: 'item-pote-de-vespa',

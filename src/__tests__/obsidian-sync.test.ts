@@ -512,11 +512,14 @@ describe('vault-snapshot.json integridade (vault real França Medieval)', () => 
     expect(celine!.secretNotes).toContain('Espectro');
     expect(celine!.abilities.find((a) => a.name.includes('Amor pela Descoberta'))?.costPd).toBeUndefined();
 
-    const jacques = byId.get('pj-jacques');
-    expect(jacques).toBeDefined();
-    expect(jacques!.profile).toBe('Executor');
-    expect(jacques!.pa.max).toBe(2);
-    expect(jacques!.assignedCardIds).toContain('item-bencao-de-odile');
+    // Jacques saiu do grupo (NPC no castelo); Gustavo joga o Menino
+    expect(byId.has('pj-jacques')).toBe(false);
+    const menino = byId.get('pj-menino');
+    expect(menino).toBeDefined();
+    expect(menino!.profile).toBe('Executor');
+    expect(menino!.playerName).toBe('Gustavo');
+    expect(menino!.attributes).toEqual({ fisico: 'd10', mente: 'd4', emocao: 'd8' });
+    expect(menino!.assignedCardIds).toContain('item-manto-da-coruja');
 
     const louis = byId.get('pj-louis');
     expect(louis).toBeDefined();

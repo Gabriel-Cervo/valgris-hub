@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { Edit3, ExternalLink, Lock } from 'lucide-react';
+import { Edit3, ExternalLink, Lock, UserMinus } from 'lucide-react';
+import { useCampaign } from '../../lib/store';
+import { restoreAt, useUndoToast } from '../../components/UndoToast';
 import { TIER_BONUS } from '../../lib/op2-rules';
 import type { CharacterSheet, PlayerSheetPatch, ProfileType, TierType } from '../../types';
 import { PROFILES, TIERS } from './sheet-front-shared';
@@ -28,6 +30,24 @@ export const SheetHeader: React.FC<SheetHeaderProps> = ({
   onUpdateFullSheet,
 }) => {
   const [editingHeader, setEditingHeader] = useState(false);
+  const { updateCampaign } = useCampaign();
+  const offerUndo = useUndoToast();
+
+  // Mestre: tira o personagem do grupo (ex.: ficou no castelo como NPC). Dá 6 s para desfazer.
+  const removeFromGroup = () => {
+    const removed = sheet;
+    let index = -1;
+    void updateCampaign((prev) => {
+      index = prev.sheets.findIndex((s) => s.id === removed.id);
+      return { ...prev, sheets: prev.sheets.filter((s) => s.id !== removed.id) };
+    });
+    offerUndo(
+      <>
+        <strong className="font-medium">{removed.name}</strong> saiu do grupo.
+      </>,
+      () => void updateCampaign((prev) => ({ ...prev, sheets: restoreAt(prev.sheets, index, removed) }))
+    );
+  };
   const [prepDraft, setPrepDraft] = useState(sheet.prepAdvantage ?? '');
   const [editingPrep, setEditingPrep] = useState(false);
   const vitalState = getSheetVitalState(sheet);
@@ -275,6 +295,17 @@ export const SheetHeader: React.FC<SheetHeaderProps> = ({
               ))}
             </select>
           </label>
+          <div className="flex items-end sm:col-span-2 lg:col-span-4">
+            <button
+              type="button"
+              onClick={removeFromGroup}
+              className="btn-ghost ctl-md gap-1.5 px-2.5 text-crimson-text"
+              title="Tira a ficha do app (a nota no vault continua)"
+            >
+              <UserMinus className="h-3.5 w-3.5" aria-hidden="true" />
+              Tirar {sheet.name} do grupo
+            </button>
+          </div>
         </div>
       ) : null}
     </header>
