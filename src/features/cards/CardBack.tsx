@@ -49,30 +49,35 @@ export const CardBack: React.FC<CardBackProps> = ({
     return (
       <div
         className="w-full h-full relative flex flex-col items-center justify-center overflow-hidden select-none"
-        style={{ backgroundColor: '#141518', color: '#EFE0C0' }}
+        style={{
+          backgroundColor: '#0b0b0b',
+          color: '#f2f2f2',
+          WebkitPrintColorAdjust: 'exact',
+          printColorAdjust: 'exact',
+        }}
       >
         <div
-          className="absolute inset-[2.2mm] rounded-[0.8mm] pointer-events-none"
-          style={{ border: '0.6px solid rgba(201, 162, 99, 0.55)' }}
+          className="absolute inset-[2.2mm] pointer-events-none"
+          style={{ border: '1.5px solid #2b2b2b' }}
         />
         <div
-          className="absolute inset-[3.4mm] rounded-[0.5mm] pointer-events-none"
-          style={{ border: '0.5px solid rgba(201, 162, 99, 0.28)' }}
+          className="absolute inset-[3.6mm] pointer-events-none"
+          style={{ border: '1px solid #ffe600' }}
         />
         <div
-          className="w-[13.5mm] h-[13.5mm] rounded-full flex items-center justify-center mb-2"
+          className="w-[13.5mm] h-[13.5mm] flex items-center justify-center mb-2"
           style={{
-            backgroundColor: '#7A1C21',
-            border: '1.2px solid #C9A263',
-            boxShadow: 'inset 0 1px 4px rgba(0,0,0,0.45)',
+            backgroundColor: '#ffe600',
+            border: '2px solid #0b0b0b',
+            boxShadow: '3px 3px 0 #ff2fa0',
           }}
         >
-          <span className="font-display font-bold text-[15px] text-[#FDF7F6]">V</span>
+          <span className="font-gothic text-[20px] text-[#0b0b0b] leading-none">V</span>
         </div>
-        <div className="font-display font-bold text-[9px] tracking-[0.18em] uppercase text-[#EFE0C0]">
+        <div className="font-anton text-[10px] tracking-[0.14em] uppercase text-[#f2f2f2]">
           Boato Secreto
         </div>
-        <div className="font-serif italic text-[7.5px] text-[#C9A263] opacity-85 mt-0.5 text-center px-2">
+        <div className="font-typewriter text-[7.5px] text-[#ffe600] mt-0.5 text-center px-2">
           Vosges · Século XIII
         </div>
       </div>
@@ -101,53 +106,59 @@ export const CardBack: React.FC<CardBackProps> = ({
     );
   }
 
-  // Mundano & Medo Items/Conditions: classic medieval Valgris heraldic back
+  // Mundano & Medo Items/Conditions: verso Zine v5 chapado
+  const zineLine = card.elemento === 'medo' ? '#f2f2f2' : '#ffe600';
   return (
     <div
       className="w-full h-full relative flex flex-col items-center justify-center overflow-hidden select-none"
-      style={{ backgroundColor: palette.backBg, color: palette.backHighlight }}
+      style={{
+        backgroundColor: '#0b0b0b',
+        color: '#f2f2f2',
+        WebkitPrintColorAdjust: 'exact',
+        printColorAdjust: 'exact',
+      }}
     >
       <div
-        className="absolute inset-[3mm] rounded-[0.8mm] pointer-events-none"
-        style={{ border: `0.6px solid ${palette.backLine}73` }}
+        className="absolute inset-[2.6mm] pointer-events-none"
+        style={{ border: '1.5px solid #2b2b2b' }}
       />
       <div
-        className="absolute inset-[4.4mm] rounded-[0.5mm] pointer-events-none"
-        style={{ border: `0.5px solid ${palette.backLine}45` }}
+        className="absolute inset-[4mm] pointer-events-none"
+        style={{ border: `1px solid ${zineLine}` }}
       />
       <svg
         width="44"
         height="44"
         viewBox="0 0 64 64"
         fill="none"
-        className="mb-2 opacity-90"
+        className="mb-2"
       >
-        <circle
-          cx="32"
-          cy="32"
-          r="24"
-          stroke={palette.backLine}
-          strokeWidth="0.8"
+        <rect
+          x="10"
+          y="10"
+          width="44"
+          height="44"
+          stroke={zineLine}
+          strokeWidth="1.2"
           strokeOpacity="0.45"
         />
         <polygon
           points="32,6 38,26 58,32 38,38 32,58 26,38 6,32 26,26"
-          stroke={palette.backLine}
-          strokeWidth="1.2"
-          fill={`${palette.backLine}1C`}
+          stroke={zineLine}
+          strokeWidth="1.5"
+          fill={`${zineLine}20`}
         />
-        <circle cx="32" cy="32" r="7.5" stroke={palette.backHighlight} strokeWidth="1.1" />
-        <circle cx="32" cy="32" r="2.2" fill={palette.backHighlight} />
+        <rect x="27" y="27" width="10" height="10" fill={zineLine} transform="rotate(45 32 32)" />
       </svg>
       <div
-        className="font-display font-bold uppercase tracking-[0.18em] text-[9px]"
-        style={{ color: palette.backHighlight }}
+        className="font-anton uppercase tracking-[0.14em] text-[10px]"
+        style={{ color: '#f2f2f2' }}
       >
         {card.tipo === 'condicao' ? 'Estado de Mesa' : 'França Medieval'}
       </div>
       <div
-        className="font-serif italic text-[8px] mt-0.5 opacity-80"
-        style={{ color: palette.backLine }}
+        className="font-typewriter text-[7.5px] mt-0.5"
+        style={{ color: zineLine }}
       >
         {palette.label} · OP2
       </div>

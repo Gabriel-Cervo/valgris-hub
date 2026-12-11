@@ -274,9 +274,9 @@ export const InteractiveCardTile: React.FC<InteractiveCardTileProps> = ({
             )}
           </div>
 
-          {/* Flavor Quote (EB Garamond nas cartas) */}
+          {/* Flavor Quote */}
           {card.flavor ? (
-            <p className="font-serif italic text-[15px] leading-[1.35] text-z-ink3 border-t-[2px] border-z-rule pt-2.5 line-clamp-2">
+            <p className="font-typewriter italic text-[13px] leading-[1.4] text-z-ink3 border-t-[2px] border-z-rule pt-2.5 line-clamp-2">
               “{card.flavor}”
             </p>
           ) : null}

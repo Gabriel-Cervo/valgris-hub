@@ -240,7 +240,7 @@ const CardSlotBox: React.FC<{
                 e.stopPropagation();
                 onEditCard(card);
               }}
-              className="inline-flex items-center gap-1 px-2 py-1 rounded-[2px] text-[13px] font-medium bg-void/95 text-ink border border-line hover:border-crimson-line hover:bg-crimson hover:text-crimson-ink transition-colors duration-150"
+              className="z-btn-primary ctl-sm gap-1"
             >
               <Pencil size={12} aria-hidden="true" />
               <span>Editar</span>
@@ -253,7 +253,7 @@ const CardSlotBox: React.FC<{
                   e.stopPropagation();
                   onToggleFlip();
                 }}
-                className="inline-flex items-center gap-1 px-2 py-1 rounded-[2px] text-[13px] font-medium bg-void/95 text-ink border border-line hover:border-line-strong transition-colors duration-150"
+                className="z-btn ctl-sm gap-1"
               >
                 <FlipHorizontal2 size={12} aria-hidden="true" />
                 <span>{effectiveSide === 'front' ? 'Verso' : 'Frente'}</span>
@@ -287,11 +287,11 @@ export const PrintDeckSheets: React.FC<PrintDeckSheetsProps> = ({
 
   if (sheets.length === 0) {
     return (
-      <div className="no-print text-center py-20 px-6 text-ink-muted">
-        <p className="font-display font-semibold text-[22px] text-ink">
+      <div className="no-print text-center py-20 px-6 text-z-ink3">
+        <p className="z-title text-[26px] text-z-paper">
           Nenhuma carta selecionada para impressão
         </p>
-        <p className="text-[14px] mt-1.5 text-ink-muted">
+        <p className="font-typewriter text-[13px] mt-2 text-z-ink3">
           Marque uma ou mais cartas na barra lateral para montar as folhas A4.
         </p>
       </div>
@@ -303,12 +303,12 @@ export const PrintDeckSheets: React.FC<PrintDeckSheetsProps> = ({
   return (
     <div className="a4-preview-wrapper">
       {showMiniBleedWarning && (
-        <div className="no-print max-w-[760px] w-full rounded-[2px] px-3.5 py-2.5 text-[13px] flex items-center gap-2.5 border border-brass-line bg-brass-wash text-ink">
-          <AlertTriangle size={15} aria-hidden="true" className="shrink-0 text-brass" />
+        <div className="no-print max-w-[760px] w-full border-2 border-z-app bg-[#141414] px-3.5 py-2.5 text-[13px] flex items-center gap-2.5 text-z-paper">
+          <AlertTriangle size={15} aria-hidden="true" className="shrink-0 text-z-app" />
           <span>
-            <strong className="font-medium text-brass">Preflight A4:</strong> Mini Euro 4×4 com sangria (+3 mm) ocupa{' '}
-            <strong className="font-medium tabular-nums">296 mm</strong> de altura (margem A4 de{' '}
-            <strong className="font-medium tabular-nums">0,5 mm</strong>) — verifique impressão sem bordas ou desative a sangria.
+            <strong className="font-anton uppercase tracking-[0.04em] text-z-app">Preflight A4:</strong> Mini Euro 4×4 com sangria (+3 mm) ocupa{' '}
+            <strong className="tabular-nums text-z-paper">296 mm</strong> de altura (margem A4 de{' '}
+            <strong className="tabular-nums text-z-paper">0,5 mm</strong>) — verifique impressão sem bordas ou desative a sangria.
           </span>
         </div>
       )}

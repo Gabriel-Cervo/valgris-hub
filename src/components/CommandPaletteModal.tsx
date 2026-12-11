@@ -853,7 +853,7 @@ const QuickPeekContent: React.FC<{ item: CommandPaletteItem }> = ({ item }) => {
           ) : null}
 
           {c.flavor ? (
-            <p className="border-l-2 border-line pl-3 font-serif text-[15px] italic leading-relaxed text-ink-muted">
+            <p className="border-l-2 border-z-rule pl-3 font-typewriter text-[14px] italic leading-relaxed text-z-ink3">
               {c.flavor}
             </p>
           ) : null}

@@ -85,12 +85,12 @@ export const RitualCardBack: React.FC<RitualCardBackProps> = ({
         }}
       >
         <div
-          className="absolute inset-[3mm] rounded-[0.8mm] pointer-events-none"
-          style={{ border: `0.7px solid ${palette.backLine}80` }}
+          className="absolute inset-[3mm] pointer-events-none"
+          style={{ border: `1.5px solid ${palette.backLine}80` }}
         />
         <div
-          className="absolute inset-[4.4mm] rounded-[0.5mm] pointer-events-none"
-          style={{ border: `0.5px solid ${palette.backLine}48` }}
+          className="absolute inset-[4.4mm] pointer-events-none"
+          style={{ border: `1px solid ${palette.backLine}48` }}
         />
         <svg
           width="52"
@@ -132,13 +132,13 @@ export const RitualCardBack: React.FC<RitualCardBackProps> = ({
           <circle cx="32" cy="32" r="2.4" fill={palette.backHighlight} />
         </svg>
         <div
-          className="font-display font-bold uppercase tracking-[0.22em] text-[10px] text-center px-2"
+          className="font-anton uppercase tracking-[0.16em] text-[10px] text-center px-2"
           style={{ color: palette.backHighlight }}
         >
           {caption}
         </div>
         <div
-          className="font-serif italic text-[8px] mt-1 opacity-80 text-center px-3"
+          className="font-typewriter italic text-[7.5px] mt-1 opacity-85 text-center px-3"
           style={{ color: palette.backLine }}
         >
           {palette.motto}
@@ -279,8 +279,8 @@ export const RitualCardBack: React.FC<RitualCardBackProps> = ({
             fillOpacity="0.9"
             fontSize={caption.length > 14 ? '12.5' : '14'}
             letterSpacing={caption.length > 14 ? '3.4' : '4.6'}
-            fontFamily="Cinzel, Georgia, serif"
-            fontWeight="700"
+            fontFamily="var(--font-anton)"
+            fontWeight="400"
           >
             {`◆  ${caption}  ◆`}
           </text>

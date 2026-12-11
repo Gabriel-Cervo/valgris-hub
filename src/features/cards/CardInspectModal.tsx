@@ -225,7 +225,7 @@ export const CardInspectModal: React.FC<CardInspectModalProps> = ({
               ) : null}
 
               {card.flavor ? (
-                <blockquote className="font-serif italic text-[17px] leading-[1.35] text-z-ink3 border-l-[3px] border-z-rule pl-3.5">
+                <blockquote className="font-typewriter italic text-[14px] leading-[1.45] text-z-ink3 border-l-[3px] border-z-rule pl-3.5">
                   “{card.flavor}”
                 </blockquote>
               ) : null}
