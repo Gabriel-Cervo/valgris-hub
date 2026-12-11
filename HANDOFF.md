@@ -9,7 +9,16 @@
 
 ---
 
-## 0. Design System v4 "R3" aplicado (2026-12-11)
+## 0. Design System v5 "Zine do Fim" — Fase 1 aplicada (2026-12-11)
+
+Em **2026-12-11**, o mestre aprovou a nova direção visual **Zine do Fim (v5)** (fanzine punk de terror em xerox: fundo `#0b0b0b` chapado, tinta `#f2f2f2`, cor única `--main` por atribuição na ficha — `Vigilante #35e06a`, `Executor #ff2fa0`, `Analista #3ba3ff` — e amarelo `#ffe600` + rosa `#ff2fa0` fora da ficha, fontes locais `UnifrakturCook` + `Anton` + `Special Elite`, mantendo `EB Garamond` nas cartas/Ateliê, raio `0` e sombras duras).
+
+- **Especificação completa e protótipos:** [`docs/HANDOFF_ZINE.md`](./docs/HANDOFF_ZINE.md) e [`docs/prototypes/zine/`](./docs/prototypes/zine/).
+- **Handoff da Fase 2 (próximo passo):** [`docs/HANDOFF_ZINE_FASE2.md`](./docs/HANDOFF_ZINE_FASE2.md) — atualizar `DESIGN_SYSTEM.md` para **v5 · Zine** (arquivando o v4 R3), migrar todas as páginas/modais restantes (Verso, Cartas, Castelo, Mapa 3D HUD, Escudo DM, Folha A4 Zine) e remover classes/fontes legadas do R3.
+- **Já implementado e validado na Fase 1:** tokens `--z-*`, fontes `@fontsource/unifrakturcook`, `anton` e `special-elite`, primitivos globais `.z-*` (com remapeamento temporário das classes R3), **Ficha completa** (desktop 3 colunas + celular 1 coluna, retrato em retícula, dados poligonais, PV/PD/PA em quadrados, 20 perícias e dons recolhíveis com persistência local, alforge com `CardFace`, carimbo de rolagem e rodapé de etiquetas), **AppShell**, **SyncStatusBadge** e **WelcomeGate**.
+- **Validação:** `npm run lint` (0 erros), `npm test` (**137 testes**, 12 suites), `VITE_SUPABASE_URL= VITE_SUPABASE_ANON_KEY= npm run build` (`check:dist` verde, 0 vazamentos) e `npx playwright test --trace off` (**27 passando**, 0 falhas, axe WCAG 2.2 AA verde em desktop e celular).
+
+### Histórico anterior — Design System v4 "R3" (em substituição pela v5)
 
 O usuário revisou protótipos e **aprovou a direção "R3 · Referência mais leve"**, derivada do dossiê de referência `https://dossie.cildum.workers.dev/` (ficha da Rhiona). Ela **substituiu a v3 "Dossiê Gravado"**: `DESIGN_SYSTEM.md` foi reescrito como **v4 "R3"** e o sistema foi aplicado em **todas** as telas (Fichas, Cartas, Castelo, Mapa 3D, Escudo) com fontes `@fontsource` locais (`Cinzel 600/700/900`, `Barlow 500/600/700`, `Barlow Condensed 600/700`, `IBM Plex Sans 400/500/600`, `EB Garamond 400/400i/500/600`).
 

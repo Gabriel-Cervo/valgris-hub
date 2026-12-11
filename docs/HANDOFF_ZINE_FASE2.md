@@ -1,0 +1,97 @@
+# Handoff — Design "Zine do Fim" (v5) · Fase 2 (Design System + Demais Páginas)
+
+> **Para o próximo agente.** A **Fase 1** (fontes locais, tokens `--z-*`, primitivos globais `.z-*`, **Ficha completa** desktop + celular + animações + carimbo + rodapé de etiquetas, **AppShell**, **SyncStatusBadge** e **WelcomeGate**) foi implementada e validada com **100% verde** (`lint`, `137` testes Vitest, `build` + `check:dist` e `27` e2e Playwright com axe WCAG 2.2 AA).
+>
+> **Próximo passo:** atualizar `DESIGN_SYSTEM.md` para **v5 · "Zine do Fim"** e migrar **todas as páginas, modais e componentes restantes** para o padrão da nova ficha, removendo o legado R3 (`v4`) ao final.
+>
+> Leia também [`docs/HANDOFF_ZINE.md`](./HANDOFF_ZINE.md) (especificação completa e decisões do mestre) e [`HANDOFF.md`](../HANDOFF.md).
+
+---
+
+## 1. O que já está pronto (Fase 1 · 2026-12-11)
+
+| Área | Arquivos atualizados | Estado |
+| --- | --- | --- |
+| **Fontes & Tokens** | `package.json`, `src/main.tsx`, `tailwind.config.js`, `src/styles/theme.css` | `@fontsource/unifrakturcook`, `@fontsource/anton` e `@fontsource/special-elite` instalados e importados (subconjunto `latin`; `EB Garamond` mantida para `CardFace` e impressão A4). Tokens `--z-*`, `--main`, `--main-wash`, primitivos `.z-btn*`, `.z-tag*`, `.z-title`, `.z-panel`, `.z-input` e animações §5 (`zSlam`, `zStampA/B`, `zSpinA/B`, `zPopA/B`, `zDrop`, `zFlick`, zeradas em `prefers-reduced-motion`). |
+| **Ficha (Frente)** | `src/features/sheets/SheetFront.tsx`, `SheetHeader.tsx`, `SheetAttributesBracket.tsx`, `DieSeal.tsx`, `VitalMeter.tsx`, `SheetSkillsSection.tsx`, `SheetAbilitiesSection.tsx`, `SheetAttacksSection.tsx`, `SheetEquipmentSection.tsx`, `SheetMarksSection.tsx`, `SheetsPage.tsx`, `PartyVitalsBar.tsx`, `sheet-utils.ts` | Cor única `--main` por atribuição (`Vigilante #35e06a`, `Executor #ff2fa0`, `Analista #3ba3ff`), desktop 3 colunas + celular 1 coluna, retrato P&B em retícula (*halftone*) com troca/remoção, dados poligonais girando, PV/PD/PA em quadrados (`role="slider"` acessível), 20 perícias + aptidões/ofícios recolhíveis, acordeão de dons (1 aberto por vez), alforge com `■ □ □` e prévia/modal `CardFace`, carimbo fixo de rolagem, rodapé de etiquetas (condições/lesões/traumas + ações) e estado recolhido salvo em `valgris-hub:zine:collapsed:v1`. |
+| **Shell & Entrada** | `src/components/AppShell.tsx`, `SyncStatusBadge.tsx`, `WelcomeGate.tsx` | Fundo `#0b0b0b` chapado, barra lateral com marca gótica `Valgris` e aba ativa chapada, abas inferiores do celular no estilo Zine, indicador de sync quadrado e `WelcomeGate` com blocos tortos amarelo (`#ffe600`) e rosa (`#ff2fa0`). |
+| **Compatibilidade temporária** | `src/styles/theme.css` | As classes legadas `.r3-*`, `.btn-*`, `.ctl-*` e `.dossier-*` foram **remapeadas** para o visual Zine (raio `0`, preto `#0b0b0b`, `#111`, amarelo/rosa, Anton/Special Elite) para que o app não fique misturado durante a migração. Elas devem ser substituídas pelos primitivos `.z-*` e removidas na limpeza final. |
+
+### Validação atual (100% verde)
+- `npm run lint`: 0 erros, 0 avisos
+- `npm test`: 12 suites, 137 testes (incluindo testes de `profileAccent` e `toRoman` em `src/__tests__/sheets.test.ts`)
+- `VITE_SUPABASE_URL= VITE_SUPABASE_ANON_KEY= npm run build`: `seed:public` + `tsc --noEmit` + `vite build --mode public` + `check:dist` (348 trechos do mestre, 0 vazamentos)
+- `npx playwright test --trace off`: 27 passando, 1 skipped (desktop), 0 falhas — todas as 5 abas + `WelcomeGate` sem violações no axe WCAG 2.2 AA, `overflowX: false`, `smallInputs: 0`
+
+---
+
+## 2. Roteiro da Fase 2 (ordem sugerida)
+
+> **Paleta fora da ficha (decisão do mestre):** usar `--z-app: #ffe600` (amarelo principal) e `--z-app-2: #ff2fa0` (rosa secundário) sobre `--z-black: #0b0b0b` e `#111111`, com tinta `--z-paper: #f2f2f2` / `--z-ink-2: #bdbdbd` / `--z-ink-3: #9a9a9a`. Texto sobre amarelo e rosa é **sempre `#0b0b0b`**.
+>
+> **Atenção:** o mestre pediu para **prototipar e mostrar antes de aplicar** passos visuais grandes que ainda não têm protótipo (especialmente **Castelo**, **Mapa 3D HUD**, **Escudo DM** e **Folha A4 Zine**).
+
+### Passo 1 — Reescrever `DESIGN_SYSTEM.md` como **v5 · "Zine do Fim"**
+1. Mover o `DESIGN_SYSTEM.md` atual (`v4 · R3`) para `docs/archive/DESIGN_SYSTEM-v4-R3.md`.
+2. Reescrever `DESIGN_SYSTEM.md` documentando os tokens `--z-*`, a regra de cor dentro vs. fora da ficha, as 3 fontes (+ `EB Garamond` exclusiva das cartas/Ateliê), os primitivos `.z-btn*`, `.z-tag*`, `.z-title`, `.z-panel`, `.z-input`, a lista de animações (§5) e o checklist binário de aceite.
+
+### Passo 2 — Verso da ficha e Modais globais
+Substituir `.r3-*`, `.dossier-*`, `.btn-*` e cantos arredondados (`rounded-*`) por `.z-panel`, `.z-btn*`, `.z-tag`, `.z-title` e `.z-input`:
+- `src/features/sheets/SheetBack.tsx` (relações, relógios, notas públicas/DM — herda `--main` da ficha)
+- `src/features/sheets/DiceRollerModal.tsx`, `LesionTraumaModal.tsx`, `RestInterludeModal.tsx`, `RollHistoryDrawer.tsx`
+- `src/components/AccessGate.tsx`, `CommandPaletteModal.tsx`, `DmWhisperDrawer.tsx`, `ShortcutsDialog.tsx`, `UndoToast.tsx`, `WhisperOverlay.tsx`
+
+### Passo 3 — Cartas (`src/features/cards/*`)
+Conforme `HANDOFF_ZINE.md` §4.3:
+- `CardsPage.tsx`, `CardsGalleryView.tsx`, `InteractiveCardTile.tsx`, `CardInspectModal.tsx`, `CardEditorModal.tsx`, `MarkdownImportModal.tsx`, `RitualBackCustomizer.tsx`, `StudioToolbar.tsx`, `StudioSidebar.tsx`.
+- Tiles com borda `3px`, raio `0`, título em `Anton`, filtros como `.z-btn`. Cor da tela: `--z-app` (`#ffe600`); o **elemento** da carta aparece **apenas** como etiqueta `.z-tag`.
+- **NÃO alterar** o desenho interno de `CardFace.tsx` nem o isolamento de `src/styles/print.css` / `PrintDeckSheets.tsx` (mantêm `EB Garamond` e versos elementais para impressão física).
+
+### Passo 4 — Castelo (`src/features/castle/*`)
+Conforme `HANDOFF_ZINE.md` §4.4 (prototipar antes se o mestre quiser validar):
+- `CastleRadialTree.tsx`: manter a árvore radial SVG, trocar a filigrana azul-real por **traço branco `2px`** e nós como blocos chapados (desbloqueado = `--z-app` / cor de destaque; disponível = contorno branco; bloqueado = só borda `#555`, mesma lógica do quadrado vazio de PV).
+- `CastleStatusBar.tsx`, `CastleNodeTooltip.tsx`, `CastleDmDrawer.tsx`: títulos góticos `.z-title`, `.z-panel`, `.z-tag`, `.z-btn`.
+- **Atenção aos testes:** `src/__tests__/castle.test.ts` (linha ~375) hoje verifica `dossier-frame` e `dossier-drawer-surface` no HTML do Castelo; ao migrar para `.z-panel`, atualizar essa asserção no teste para o padrão v5.
+
+### Passo 5 — Mapa 3D (`src/features/hexcrawl/*`)
+Conforme `HANDOFF_ZINE.md` §4.5:
+- **Não alterar** a cena 3D (`Scene3D/*`, exceto erro/fallback se precisar).
+- Migrar `HexcrawlPage.tsx`, `UI/MapHudBar.tsx`, `UI/HexCard.tsx`, `UI/GmDrawer.tsx`, `UI/MapManagerModal.tsx` para `.z-panel`, `.z-title`, `.z-tag` e `.z-btn` (alvo `40px` no celular).
+
+### Passo 6 — Escudo DM (`src/features/dm/*`)
+Conforme `HANDOFF_ZINE.md` §4.6:
+- Migrar `DmScreenPage.tsx`, `ThreatBestiaryTab.tsx`, `ChallengesPoiTab.tsx`, `EncounterTrackerTab.tsx`, `EncounterSidePanel.tsx`, `ThreatEditorModal.tsx`, `ChallengeEditorModal.tsx`, `ObsidianSyncModal.tsx`, `DmPinsPanel.tsx`.
+- Títulos góticos `.z-title`, `.z-panel`, `.z-tag`, custos em PD na cor de destaque (`--z-app` ou `--z-app-2`).
+- Atenção ao teste `src/__tests__/dm.test.ts` (proíbe `rounded-xl`, `rounded-2xl`, `bg-slate-`, `bg-cobalt-`, `font-bold`, `transition-all`).
+
+### Passo 7 — Folha A4 Zine (`src/features/sheets/PrintableSheetA4.tsx`)
+Conforme `HANDOFF_ZINE.md` §4.7:
+- Prototipar antes de implementar: fundo branco com tinta preta (economia de toner e cara de xerox), cor da atribuição só no bloco do nome/retrato e etiquetas, quadrados vazios de PV/PD/PA para preencher à caneta, sem animações. Preservar `src/styles/print.css`.
+
+### Passo 8 — Limpeza final do legado R3
+1. Remover de `src/styles/theme.css` os aliases e classes R3 mortos (`.r3-*`, `.dossier-*`, `.btn-*`, tokens `--bg-mist`, `--valgris-blue-*`, `--brass-*`, `--line-ribbon` etc.) após confirmar com `grep` que nenhum arquivo em `src/` os usa.
+2. Desinstalar os pacotes `@fontsource` não usados (`@fontsource/cinzel`, `@fontsource/barlow`, `@fontsource/barlow-condensed`, `@fontsource/ibm-plex-sans`) — **manter `@fontsource/eb-garamond`**.
+3. Atualizar `HANDOFF.md` com o resumo final da v5 concluída.
+
+---
+
+## 3. Cuidados técnicos descobertos na Fase 1 (evitam regressões no CI)
+
+1. **Axe `color-contrast` + animações de entrada:** não iniciar keyframes montados no primeiro frame (`zSlam`, `zDrop`) em `opacity: 0` — o Playwright/axe roda logo após o carregamento e reprova textos que ainda estão em opacidade intermediária. Anime `transform` com `opacity: 1`.
+2. **Axe `target-size` (WCAG 2.2 AA ≥ 24×24px):**
+   - Qualquer `<button>` com `.no-hit` (como cargas `■` ou `×` de remoção) precisa ter no mínimo `h-6 w-6` (`24×24px`).
+   - Barras densas de quadrados (PV/PD/PA) devem usar um único container `role="slider"` com `<span>` clicáveis internos (em vez de 16 `<button>` estreitos no celular).
+3. **Axe `label-content-name-mismatch`:** em botões que já têm texto visível (atributos, carimbo, botões numéricos), prefira `<span className="sr-only">` complementar em vez de sobrescrever com `aria-label` diferente do texto visível.
+4. **Backdrop de modais sobre a página:** no `WelcomeGate` inicial (não dispensável), o `.app-shell` ao fundo fica com `invisible` + `aria-hidden="true"` para que o axe não analise contraste de elementos cobertos atrás do modal.
+5. **Testes e2e com seletor único:** manter apenas **um** `input[data-image-picker]` e **um** `<h1>` na ficha (layout responsivo único, sem duplicar o DOM para desktop/celular).
+6. **Regras permanentes do repositório:**
+   - **Nunca** commitar `.env` nem `supabase/schema.sql` (modificado em outra thread).
+   - Não alterar `hexcrawl-3d` nem `valgris-press`.
+   - Sem `rounded-xl`, `rounded-2xl`, `font-bold`, `transition-all`; opacidades Tailwind só em múltiplos de 5 ou arbitrárias; inputs `≥ 16px` no celular; UI `≥ 13px`.
+   - Rodar sempre antes de commitar/subir:
+     ```bash
+     npm run lint
+     npm test
+     VITE_SUPABASE_URL= VITE_SUPABASE_ANON_KEY= npm run build
+     npx playwright test --trace off
+     ```

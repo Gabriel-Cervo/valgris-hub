@@ -2,7 +2,7 @@
 
 > **Para o agente que vai implementar.** Este documento descreve a nova direção visual aprovada pelo mestre em **2026-12-11** e como levar o app inteiro do design `v4 · R3` (névoa cinza, Cinzel, carmesim) para o padrão **Zine do Fim**. Leia também `HANDOFF.md`, `DESIGN_SYSTEM.md` e `AGENTS.md`/`CLAUDE.md` do vault antes de mexer no código.
 >
-> **Status:** aprovado como protótipo. **Nada foi implementado ainda.** Comece pela ficha, depois o resto do app.
+> **Status:** **Fase 1 concluída em 2026-12-11** (tokens, fontes, ficha desktop + celular + animações + carimbo + rodapé de etiquetas, Shell, WelcomeGate e SyncStatusBadge — tudo verde no lint, Vitest, build/`check:dist` e Playwright/axe). **Próximo passo:** atualizar `DESIGN_SYSTEM.md` para v5 e migrar as páginas restantes — ver [`docs/HANDOFF_ZINE_FASE2.md`](./HANDOFF_ZINE_FASE2.md).
 
 ---
 
@@ -276,13 +276,13 @@ Antes de cada passo visual grande, o mestre pediu **prototipar e mostrar antes d
 
 ## 10. Checklist de aceite da ficha
 
-- [ ] Cores: só preto, branco e `--main`; Vigilante verde, Executor rosa, Analista azul.
-- [ ] Retrato do jogador em retícula P&B, com "trocar".
-- [ ] Atributos com ícone do formato do dado e rolagem ao clicar.
-- [ ] PV/PD em quadrados (cheio colorido, gasto só borda), número `x/max` à direita, só "N perdidos/gastos" embaixo.
-- [ ] Perícias (20) e dons recolhíveis clicando no título com setinha; "clique/toque para rolar" visível; estado salvo por aparelho.
-- [ ] Carimbo de rolagem centralizado, fixo; no celular acima das abas.
-- [ ] Cabeçalho do celular legível (etiquetas grandes), nome com respiro, sem área colorida sobrando.
-- [ ] Todas as animações do §5, zeradas em reduced-motion.
-- [ ] Nenhuma função da ficha atual perdida (cartas, condições, lesões, traumas, DM, sussurros, verso).
-- [ ] axe sem violações (atenção aos cinzas do §2.1), sem rolagem horizontal, testes e e2e verdes.
+- [x] Cores: só preto, branco e `--main`; Vigilante verde, Executor rosa, Analista azul.
+- [x] Retrato do jogador em retícula P&B, com "trocar".
+- [x] Atributos com ícone do formato do dado e rolagem ao clicar.
+- [x] PV/PD em quadrados (cheio colorido, gasto só borda), número `x/max` à direita, só "N perdidos/gastos" embaixo.
+- [x] Perícias (20) e dons recolhíveis clicando no título com setinha; "clique/toque para rolar" visível; estado salvo por aparelho.
+- [x] Carimbo de rolagem centralizado, fixo; no celular acima das abas.
+- [x] Cabeçalho do celular legível (etiquetas grandes), nome com respiro, sem área colorida sobrando.
+- [x] Todas as animações do §5, zeradas em reduced-motion.
+- [x] Nenhuma função da ficha atual perdida (cartas, condições, lesões, traumas, DM, sussurros, verso).
+- [x] axe sem violações (atenção aos cinzas do §2.1), sem rolagem horizontal, testes e e2e verdes.
