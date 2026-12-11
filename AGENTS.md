@@ -16,7 +16,7 @@ Regras operacionais para agentes de IA e contribuidores. Para o estado do projet
 - Texto sobre cor chapada: sempre `text-z-black`. Nunca `z-rule`/`z-empty` em texto.
 - Raio `0`, sombra dura sem blur, nada de `font-bold`, `transition-all` ou `rounded-*`.
 - Controles: `.z-btn`, `.z-btn-primary` (1 por visão), `.z-btn-ghost`, `.z-tag`, `.z-title`, `.z-panel`, `.z-input`. Não existe `.z-btn-danger`.
-- **Nunca** use os hexes da paleta antiga (`#0b0b0b`, `#f2f2f2`, `#ffe600`, `#ff2fa0`, `#35e06a`, `#3ba3ff`) em UI nova. Eles só existem, de propósito, em `CardFace`, `CardBack`, `PrintDeckSheets` e `print.css` (arte de impressão física): **não migre sem pedir**.
+- **Nunca** use os hexes da paleta antiga (`#0b0b0b`, `#f2f2f2`, `#ffe600`, `#ff2fa0`, `#35e06a`, `#3ba3ff`) em UI nova. Cartas e impressão (`CardFace`, `CardBack`, `print.css`…) também usam a A3: nenhuma exceção.
 - Novo token? Documente em `DESIGN_SYSTEM.md` §2 e adicione em `theme.css` **e** `tailwind.config.js` juntos.
 
 ## Segredos do Mestre

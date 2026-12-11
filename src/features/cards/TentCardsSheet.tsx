@@ -19,8 +19,8 @@ const TENT_H_MM = 136;
 
 const CornerMicroTick: React.FC = () => (
  <svg width="8" height="8" viewBox="0 0 10 10" fill="none" className="pointer-events-none block">
- <path d="M1 9V1H9" stroke="#555555" strokeWidth="1.1" strokeOpacity="0.85" />
- <polygon points="3.6,2.4 4.8,3.6 3.6,4.8 2.4,3.6" fill="#ffe600" fillOpacity="0.75" />
+ <path d="M1 9V1H9" stroke="#5c5246" strokeWidth="1.1" strokeOpacity="0.85" />
+ <polygon points="3.6,2.4 4.8,3.6 3.6,4.8 2.4,3.6" fill="#e8b83c" fillOpacity="0.75" />
  </svg>
 );
 
@@ -35,9 +35,9 @@ const PJTentCard: React.FC<{ character: CharacterTentData }> = ({ character }) =
  style={{
  width: `${TENT_W_MM}mm`,
  height: `${TENT_H_MM}mm`,
- backgroundColor: '#0b0b0b',
+ backgroundColor: '#14110f',
  border: '0.25mm solid rgba(140, 132, 120, 0.35)',
- color: '#f2f2f2',
+ color: '#eee4d2',
  }}
  >
  {/* TOP HALF (ROTATED 180°) = LADO DO MESTRE */}
@@ -64,29 +64,29 @@ const PJTentCard: React.FC<{ character: CharacterTentData }> = ({ character }) =
  style={{ borderBottom: '0.6px solid rgba(140, 132, 120, 0.38)' }}
  >
  <div className="min-w-0">
- <div className="font-anton font-bold text-[11px] leading-[1.1] text-[#141414] truncate">
+ <div className="font-anton font-bold text-[11px] leading-[1.1] text-[#1d1915] truncate">
  {displayName}
  </div>
- <div className="font-sans text-[7px] text-[#bdbdbd] truncate mt-0.5">
+ <div className="font-sans text-[7px] text-[#bfb3a0] truncate mt-0.5">
  {character.perfil} · {character.vocacao} · Nv. {character.nivel}
  {character.jogador ? ` · ${character.jogador}` : ''}
  </div>
  </div>
  <div className="flex items-center gap-1 shrink-0 font-sans tabular-nums">
- <span className="px-1.5 py-0.5 bg-[#ff2fa0] text-[#0b0b0b] font-bold text-[7.2px]">
+ <span className="px-1.5 py-0.5 bg-[#d65a6e] text-[#14110f] font-bold text-[7.2px]">
  PV {character.pv}
  </span>
- <span className="px-1.5 py-0.5 bg-[#ffe600] text-[#0b0b0b] font-bold text-[7.2px]">
+ <span className="px-1.5 py-0.5 bg-[#e8b83c] text-[#14110f] font-bold text-[7.2px]">
  PD {character.pd}
  </span>
- <span className="px-1.5 py-0.5 bg-[#2b2b2b] text-[#F2F2F3] font-bold text-[7.2px]">
+ <span className="px-1.5 py-0.5 bg-[#342d26] text-[#eee4d2] font-bold text-[7.2px]">
  PA {character.pa}
  </span>
  </div>
  </div>
 
  <div
- className="relative z-10 grid grid-cols-3 divide-x my-1.5 text-center bg-[#141414]"
+ className="relative z-10 grid grid-cols-3 divide-x my-1.5 text-center bg-[#1d1915]"
  style={{
  borderTop: '0.6px solid rgba(140, 132, 120, 0.4)',
  borderBottom: '0.6px solid rgba(140, 132, 120, 0.4)',
@@ -94,54 +94,54 @@ const PJTentCard: React.FC<{ character: CharacterTentData }> = ({ character }) =
  }}
  >
  <div className="py-1" style={{ borderColor: 'rgba(140, 132, 120, 0.32)' }}>
- <div className="font-sans text-[6.4px] uppercase tracking-[0.12em] text-[#9a9a9a] font-medium leading-tight">
+ <div className="font-sans text-[6.4px] uppercase tracking-[0.12em] text-[#9b8f7b] font-medium leading-tight">
  Físico
  </div>
- <div className="font-anton font-bold text-[10.5px] text-[#141414] leading-tight mt-0.5 tabular-nums">
+ <div className="font-anton font-bold text-[10.5px] text-[#1d1915] leading-tight mt-0.5 tabular-nums">
  {character.atributos.fisico}
  </div>
  </div>
  <div className="py-1" style={{ borderColor: 'rgba(140, 132, 120, 0.32)' }}>
- <div className="font-sans text-[6.4px] uppercase tracking-[0.12em] text-[#9a9a9a] font-medium leading-tight">
+ <div className="font-sans text-[6.4px] uppercase tracking-[0.12em] text-[#9b8f7b] font-medium leading-tight">
  Mente
  </div>
- <div className="font-anton font-bold text-[10.5px] text-[#141414] leading-tight mt-0.5 tabular-nums">
+ <div className="font-anton font-bold text-[10.5px] text-[#1d1915] leading-tight mt-0.5 tabular-nums">
  {character.atributos.mente}
  </div>
  </div>
  <div className="py-1" style={{ borderColor: 'rgba(140, 132, 120, 0.32)' }}>
- <div className="font-sans text-[6.4px] uppercase tracking-[0.12em] text-[#9a9a9a] font-medium leading-tight">
+ <div className="font-sans text-[6.4px] uppercase tracking-[0.12em] text-[#9b8f7b] font-medium leading-tight">
  Emoção
  </div>
- <div className="font-anton font-bold text-[10.5px] text-[#141414] leading-tight mt-0.5 tabular-nums">
+ <div className="font-anton font-bold text-[10.5px] text-[#1d1915] leading-tight mt-0.5 tabular-nums">
  {character.atributos.emocao}
  </div>
  </div>
  </div>
 
- <div className="relative z-10 font-typewriter text-[7.8px] leading-[1.28] text-[#f2f2f2] space-y-0.5 flex-1 overflow-hidden">
+ <div className="relative z-10 font-typewriter text-[7.8px] leading-[1.28] text-[#eee4d2] space-y-0.5 flex-1 overflow-hidden">
  {character.ataquePrincipal && (
  <div className="line-clamp-2">
- <strong className="font-sans text-[7px] text-[#ff2fa0]">Ataque:</strong>{' '}
+ <strong className="font-sans text-[7px] text-[#d65a6e]">Ataque:</strong>{' '}
  {character.ataquePrincipal}
  </div>
  )}
  {character.periciasDestaque && (
  <div className="line-clamp-2">
- <strong className="font-sans text-[7px] text-[#f2f2f2]">Perícias:</strong>{' '}
+ <strong className="font-sans text-[7px] text-[#eee4d2]">Perícias:</strong>{' '}
  {character.periciasDestaque}
  </div>
  )}
  {character.habilidadesChave.length > 0 && (
  <div className="truncate">
- <strong className="font-sans text-[7px] text-[#f2f2f2]">Habilidades:</strong>{' '}
+ <strong className="font-sans text-[7px] text-[#eee4d2]">Habilidades:</strong>{' '}
  {character.habilidadesChave.join(' · ')}
  </div>
  )}
  </div>
 
  <div
- className="relative z-10 flex justify-between font-sans font-medium text-[6.4px] uppercase tracking-[0.12em] text-[#9a9a9a] pt-1"
+ className="relative z-10 flex justify-between font-sans font-medium text-[6.4px] uppercase tracking-[0.12em] text-[#9b8f7b] pt-1"
  style={{ borderTop: '0.5px solid rgba(140, 132, 120, 0.35)' }}
  >
  <span>Lado do Mestre (180°)</span>
@@ -161,7 +161,7 @@ const PJTentCard: React.FC<{ character: CharacterTentData }> = ({ character }) =
  style={{
  height: `${TENT_H_MM / 2}mm`,
  padding: '4.6mm 5.2mm',
- backgroundColor: '#0b0b0b',
+ backgroundColor: '#14110f',
  }}
  >
  <div
@@ -185,32 +185,32 @@ const PJTentCard: React.FC<{ character: CharacterTentData }> = ({ character }) =
  <div className="absolute bottom-[1.6mm] left-[1.6mm] scale-y-[-1]"><CornerMicroTick /></div>
  <div className="absolute bottom-[1.6mm] right-[1.6mm] scale-[-1]"><CornerMicroTick /></div>
 
- <div className="relative z-10 font-sans uppercase tracking-[0.22em] text-[6.7px] font-medium text-[#ffe600]">
+ <div className="relative z-10 font-sans uppercase tracking-[0.22em] text-[6.7px] font-medium text-[#e8b83c]">
  Castelo de Valgris · Século XIII
  </div>
 
  <div className="relative z-10 my-auto">
- <div className="font-anton font-bold text-[22px] leading-[1.08] text-[#141414] tracking-[0.01em]">
+ <div className="font-anton font-bold text-[22px] leading-[1.08] text-[#1d1915] tracking-[0.01em]">
  {character.apelido ? character.apelido : character.nome}
  </div>
  {character.apelido && (
- <div className="font-typewriter italic text-[10px] text-[#bdbdbd] mt-0.5">
+ <div className="font-typewriter italic text-[10px] text-[#bfb3a0] mt-0.5">
  {character.nome}
  </div>
  )}
  <div className="flex items-center justify-center gap-2 my-2">
- <span className="w-8 h-px bg-[#ffe600]/55" />
- <span className="text-[9px] leading-none text-[#ffe600]">✦</span>
- <span className="w-8 h-px bg-[#ffe600]/55" />
+ <span className="w-8 h-px bg-[#e8b83c]/55" />
+ <span className="text-[9px] leading-none text-[#e8b83c]">✦</span>
+ <span className="w-8 h-px bg-[#e8b83c]/55" />
  </div>
  <div className="font-sans font-medium text-[8px] uppercase tracking-[0.16em] text-[#4E4C47]">
  {character.vocacao} · {character.perfil}
  </div>
  </div>
 
- <div className="relative z-10 flex items-center justify-between w-full px-2 font-sans text-[7.4px] text-[#bdbdbd]">
+ <div className="relative z-10 flex items-center justify-between w-full px-2 font-sans text-[7.4px] text-[#bfb3a0]">
  <span className="font-medium">Nível {character.nivel}</span>
- <span className="text-[#ffe600]">✦</span>
+ <span className="text-[#e8b83c]">✦</span>
  <span>
  {character.jogador ? `Jogador: ${character.jogador}` : 'França Medieval'}
  </span>
@@ -222,11 +222,11 @@ const PJTentCard: React.FC<{ character: CharacterTentData }> = ({ character }) =
 
 const MembranaCountdownTentCard: React.FC = () => {
  const states = [
- { n: '1', name: 'Intacta', desc: 'Sem paran.', bg: '#141414', color: '#111111', border: '#C9D6DF' },
- { n: '2', name: 'Estável', desc: '1º círculo', bg: '#E9F0F4', color: '#111111', border: '#B2C5D3' },
- { n: '3', name: 'Danific.', desc: 'Padrão', bg: '#ffe600', color: '#0b0b0b', border: '#ffe600' },
- { n: '4', name: 'Arruin.', desc: '1=Contrafl.', bg: '#ff2fa0', color: '#0b0b0b', border: '#ff2fa0' },
- { n: '5', name: 'Rompida', desc: 'DT10/Pavor', bg: '#450A0E', color: '#0b0b0b', border: '#450A0E' },
+ { n: '1', name: 'Intacta', desc: 'Sem paran.', bg: '#1d1915', color: '#14110f', border: '#C9D6DF' },
+ { n: '2', name: 'Estável', desc: '1º círculo', bg: '#E9F0F4', color: '#14110f', border: '#B2C5D3' },
+ { n: '3', name: 'Danific.', desc: 'Padrão', bg: '#e8b83c', color: '#14110f', border: '#e8b83c' },
+ { n: '4', name: 'Arruin.', desc: '1=Contrafl.', bg: '#d65a6e', color: '#14110f', border: '#d65a6e' },
+ { n: '5', name: 'Rompida', desc: 'DT10/Pavor', bg: '#450A0E', color: '#14110f', border: '#450A0E' },
  ];
 
  return (
@@ -245,7 +245,7 @@ const MembranaCountdownTentCard: React.FC = () => {
  height: `${TENT_H_MM / 2}mm`,
  padding: '3.6mm 4.4mm',
  transform: 'rotate(180deg)',
- backgroundColor: '#111111',
+ backgroundColor: '#1d1915',
  color: '#EDF5F9',
  }}
  >
@@ -289,7 +289,7 @@ const MembranaCountdownTentCard: React.FC = () => {
  height: `${TENT_H_MM / 2}mm`,
  padding: '3.8mm 4.2mm',
  backgroundColor: '#F6F9FB',
- color: '#111111',
+ color: '#14110f',
  }}
  >
  <div className="text-center">
@@ -319,7 +319,7 @@ const MembranaCountdownTentCard: React.FC = () => {
  </div>
 
  <div className="text-center mt-1">
- <div className="font-sans uppercase tracking-[0.18em] text-[6.7px] font-bold text-[#ff2fa0]">
+ <div className="font-sans uppercase tracking-[0.18em] text-[6.7px] font-bold text-[#d65a6e]">
  Contagem Regressiva da Ameaça / Solstício
  </div>
  <div className="grid grid-cols-5 gap-1.5 mt-1.5">
@@ -328,19 +328,19 @@ const MembranaCountdownTentCard: React.FC = () => {
  key={n}
  className=" py-1.5 flex flex-col items-center justify-center"
  style={{
- border: n === 5 ? '1px solid #ff2fa0' : '0.8px solid #B2C5D3',
- backgroundColor: n === 5 ? '#1a0e14' : '#141414',
+ border: n === 5 ? '1px solid #d65a6e' : '0.8px solid #B2C5D3',
+ backgroundColor: n === 5 ? '#1a0e14' : '#1d1915',
  }}
  >
  <span
  className="font-anton font-bold text-[14px] leading-none tabular-nums"
- style={{ color: n === 5 ? '#ff2fa0' : '#111111' }}
+ style={{ color: n === 5 ? '#d65a6e' : '#1d1915' }}
  >
  {n}
  </span>
  <span
  className="font-sans font-medium text-[6.4px] uppercase tracking-wider mt-0.5"
- style={{ color: n === 5 ? '#ff2fa0' : '#4D6C80' }}
+ style={{ color: n === 5 ? '#d65a6e' : '#4D6C80' }}
  >
  {n === 5 ? 'Clímax' : `M${n}`}
  </span>
@@ -432,7 +432,7 @@ export const TentCardsSheet: React.FC<TentCardsSheetProps> = ({
  y1={l.y1}
  x2={l.x2}
  y2={l.y2}
- stroke="#ffe600"
+ stroke="#e8b83c"
  strokeWidth="0.24"
  />
  </g>

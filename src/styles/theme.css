@@ -282,7 +282,7 @@ textarea:focus-visible,
 /* ── Inputs Zine ── */
 .z-input {
   background-color: var(--z-black);
-  border: 2px solid #333333;
+  border: 2px solid #3f372e;
   border-radius: 0px;
   color: var(--z-paper);
   font-family: var(--font-typewriter);

@@ -50,34 +50,34 @@ export const CardBack: React.FC<CardBackProps> = ({
       <div
         className="w-full h-full relative flex flex-col items-center justify-center overflow-hidden select-none"
         style={{
-          backgroundColor: '#0b0b0b',
-          color: '#f2f2f2',
+          backgroundColor: '#14110f',
+          color: '#eee4d2',
           WebkitPrintColorAdjust: 'exact',
           printColorAdjust: 'exact',
         }}
       >
         <div
           className="absolute inset-[2.2mm] pointer-events-none"
-          style={{ border: '1.5px solid #2b2b2b' }}
+          style={{ border: '1.5px solid #342d26' }}
         />
         <div
           className="absolute inset-[3.6mm] pointer-events-none"
-          style={{ border: '1px solid #ffe600' }}
+          style={{ border: '1px solid #e8b83c' }}
         />
         <div
           className="w-[13.5mm] h-[13.5mm] flex items-center justify-center mb-2"
           style={{
-            backgroundColor: '#ffe600',
-            border: '2px solid #0b0b0b',
-            boxShadow: '3px 3px 0 #ff2fa0',
+            backgroundColor: '#e8b83c',
+            border: '2px solid #14110f',
+            boxShadow: '3px 3px 0 #d65a6e',
           }}
         >
-          <span className="font-gothic text-[20px] text-[#0b0b0b] leading-none">V</span>
+          <span className="font-gothic text-[20px] text-[#14110f] leading-none">V</span>
         </div>
-        <div className="font-anton text-[10px] tracking-[0.14em] uppercase text-[#f2f2f2]">
+        <div className="font-anton text-[10px] tracking-[0.14em] uppercase text-[#eee4d2]">
           Boato Secreto
         </div>
-        <div className="font-typewriter text-[7.5px] text-[#ffe600] mt-0.5 text-center px-2">
+        <div className="font-typewriter text-[7.5px] text-[#e8b83c] mt-0.5 text-center px-2">
           Vosges · Século XIII
         </div>
       </div>
@@ -107,20 +107,20 @@ export const CardBack: React.FC<CardBackProps> = ({
   }
 
   // Mundano & Medo Items/Conditions: verso Zine v5 chapado
-  const zineLine = card.elemento === 'medo' ? '#f2f2f2' : '#ffe600';
+  const zineLine = card.elemento === 'medo' ? '#eee4d2' : '#e8b83c';
   return (
     <div
       className="w-full h-full relative flex flex-col items-center justify-center overflow-hidden select-none"
       style={{
-        backgroundColor: '#0b0b0b',
-        color: '#f2f2f2',
+        backgroundColor: '#14110f',
+        color: '#eee4d2',
         WebkitPrintColorAdjust: 'exact',
         printColorAdjust: 'exact',
       }}
     >
       <div
         className="absolute inset-[2.6mm] pointer-events-none"
-        style={{ border: '1.5px solid #2b2b2b' }}
+        style={{ border: '1.5px solid #342d26' }}
       />
       <div
         className="absolute inset-[4mm] pointer-events-none"
@@ -152,7 +152,7 @@ export const CardBack: React.FC<CardBackProps> = ({
       </svg>
       <div
         className="font-anton uppercase tracking-[0.14em] text-[10px]"
-        style={{ color: '#f2f2f2' }}
+        style={{ color: '#eee4d2' }}
       >
         {card.tipo === 'condicao' ? 'Estado de Mesa' : 'França Medieval'}
       </div>

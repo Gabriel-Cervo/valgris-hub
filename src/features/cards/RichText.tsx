@@ -49,7 +49,7 @@ export const RichText: React.FC<RichTextProps> = ({
           className="font-typewriter px-1"
           style={{
             backgroundColor: codeBg ?? '#1c1c1c',
-            color: codeColor ?? '#ffe600',
+            color: codeColor ?? '#e8b83c',
             fontSize: codeScale,
           }}
         >

@@ -4,7 +4,7 @@ Fonte única de regras visuais do app. Vale para **todas** as telas (Fichas, Car
 
 Este documento é escrito para **quem vai contribuir** (pessoas e agentes de IA). Se você só tem 2 minutos, leia a §0 e a §3 (guia de cores).
 
-- **Estado atual:** paleta **A3 "fosca / terrosa"**, aplicada no commit `bc59f7b`. Ela **substitui** a paleta vívida original da v5 (`#0b0b0b` / `#ffe600` / `#ff2fa0`). Se você vir esses hexes antigos em algum lugar fora das cartas impressas (§3.6), é resíduo a corrigir.
+- **Estado atual:** paleta **A3 "fosca / terrosa"**, aplicada no commit `bc59f7b`. Ela **substitui** a paleta vívida original da v5 (`#0b0b0b` / `#ffe600` / `#ff2fa0`). Se você vir esses hexes antigos em qualquer lugar (inclusive cartas e impressão), é resíduo a corrigir.
 - **Código é a verdade:** tokens em [`src/styles/theme.css`](./src/styles/theme.css) e [`tailwind.config.js`](./tailwind.config.js); cor de atribuição em [`src/features/sheets/sheet-utils.ts`](./src/features/sheets/sheet-utils.ts) (`PROFILE_ACCENTS`). Em caso de conflito, o código vence e este arquivo deve ser corrigido no mesmo PR.
 - **Galeria de prints (paleta A3):** [`docs/design/`](./docs/design/) — ver §9.
 - **Protótipos históricos (estrutura/layout ainda valem, cores NÃO):** [`docs/prototypes/zine/`](./docs/prototypes/zine/) e [`fase2/`](./docs/prototypes/zine/fase2/) estão na paleta vívida antiga. A comparação das variações de paleta está em [`docs/prototypes/zine/matte/`](./docs/prototypes/zine/matte/) (A3 foi a aprovada).
@@ -203,14 +203,17 @@ Texto **sobre cor chapada**: sempre `#14110f` (`text-z-black`). Nunca papel sobr
 
 ![Modo TV A3](./docs/design/a3-modo-tv.png)
 
-### 3.6 Exceção atual: as cartas impressas
+### 3.6 Cartas e impressão também são A3
 
-`CardFace`, `CardBack`, `PrintDeckSheets` e `print.css` **ainda usam a paleta vívida antiga** (`#0b0b0b`, `#f2f2f2`, `#ffe600`, `#ff2fa0`, `#3ba3ff`) e EB Garamond, de propósito: são arte para **impressão física** e não foram migrados na A3. Veja o resultado dentro do app (modal de item):
+`CardFace`, `CardBack`, `PrintDeckSheets`, `PocketmodSheet`, `TentCardsSheet`, `CastleBaseBoardSheet` e `print.css` usam a **mesma paleta A3** (sem exceção). Só a tipografia difere: EB Garamond nas faces de carta e Ateliê.
 
-![Carta em modal, celular](./docs/design/a3-carta-modal-celular.png)
+![Carta no modal](./docs/design/a3-carta-modal.png)
 
-- **Não "corrija" esses hexes** sem decisão do dono do projeto; a moldura ao redor (modal, tiles, filtros) é A3.
-- Se for migrar, trate como mudança própria: atualize `CardFace.tsx` (`ZINE_ELEMENT_ACCENT`), `CardBack.tsx`, impressão A4 e estas linhas.
+![Galeria de cartas](./docs/design/a3-cartas.png)
+
+- Cor do elemento na carta (`ZINE_ELEMENT_ACCENT` em `CardFace.tsx`): mundano e conhecimento `#e8b83c`, sangue `#d65a6e`, morte `#bfb3a0`, energia `#5a9ec4`, medo `#eee4d2`. Texto sobre o acento: `#14110f`.
+- Na impressão, fundo `#14110f`, tinta `#eee4d2`, fios `#342d26`, metadados `#9b8f7b`, texto de apoio `#bfb3a0`. Cuidado: a impressora fosca pode escurecer; confira uma prova antes de imprimir lote.
+- Exceção única: a escala de estados da Membrana em `TentCardsSheet` (azuis claros e `#450A0E`) é uma legenda própria, não parte da paleta.
 
 ---
 
@@ -289,7 +292,7 @@ Tudo zera em `prefers-reduced-motion: reduce`. **Proibido `transition: all`** �
 | **Shell & Entrada** (`AppShell`, `WelcomeGate`) | Fundo `#14110f`, barra lateral com fio `3px`, marca gótica, aba ativa chapada `z-app` com texto preto, abas inferiores no celular com borda superior `3px` âmbar, entrada com blocos tortos âmbar (Mestre) e rosa (Jogador). |
 | **Fichas** (`features/sheets`) | Cor única `--main`. Desktop 3 colunas, celular 1. Retrato P&B em retícula, dados poligonais, PV/PD/PA em quadrados (`role="slider"`), perícias em 2 colunas, dons em acordeão, alforge com `CardFace` via `createPortal`, carimbo de rolagem, rodapé de condições/lesões/traumas. Verso (`SheetBack`), recap público e modais herdam `--main`. |
 | **Folha A4** (`PrintableSheetA4`) | "Print" da ficha em A4 paisagem, `print-color-adjust: exact`, cor da atribuição, 3 colunas, dons abertos. Campos à mão: linha sublinhada (`border-bottom: 2px`). Quadrados vazados. |
-| **Cartas** (`features/cards`) | Moldura A3 (âmbar, filtros `.z-btn`, tiles com borda `3px`). **Faces e impressão = exceção** (§3.6). |
+| **Cartas** (`features/cards`) | Moldura A3 (âmbar, filtros `.z-btn`, tiles com borda `3px`); faces, versos e folhas de impressão também em A3 (§3.6). |
 | **Castelo** (`features/castle`) | Árvore radial em blocos de papel colado: ativa = âmbar + texto preto; disponível = borda papel `2px` + preço; trancada = tracejado `z-empty` + `ink-faint`; moradores em rosa. Barra de topo: Prata, 6 quadrados rosa de Atenção, dado de Suprimento. |
 | **Mapa 3D** (`features/hexcrawl`) | Cena 3D intacta. HUD âmbar torto, controles `.z-btn` (40px no celular), `HexCard` preto com borda papel, rumor e notas secretas em rosa tracejado, contadores de revelados/rumores. |
 | **Escudo DM** (`features/dm`) | Título gótico âmbar, abas `.z-btn`, faixa de cena, grupo com losango na cor da atribuição + PV rosa / PD papel, oponentes com borda rosa, Membrana e Contagem Regressiva em quadrados rosa. **Improviso** (`dm/improv`): subabas, chips, atividade por PJ. |
@@ -307,7 +310,7 @@ Tudo zera em `prefers-reduced-motion: reduce`. **Proibido `transition: all`** �
 | [`a3-escudo.png`](./docs/design/a3-escudo.png) · [`a3-improviso.png`](./docs/design/a3-improviso.png) | Escudo do Mestre e Improviso. |
 | [`a3-mapa.png`](./docs/design/a3-mapa.png) | Mapa 3D com `HexCard`. |
 | [`a3-modo-tv.png`](./docs/design/a3-modo-tv.png) | Modo TV. |
-| [`a3-carta-modal-celular.png`](./docs/design/a3-carta-modal-celular.png) | Carta (paleta vívida, exceção §3.6) no modal. |
+| [`a3-cartas.png`](./docs/design/a3-cartas.png) · [`a3-carta-modal.png`](./docs/design/a3-carta-modal.png) | Galeria de cartas e carta no modal. |
 
 **Como regenerar os prints** (Playwright já vem no projeto):
 
@@ -327,7 +330,7 @@ Entre como Mestre (senha da mesa nos testes `e2e/helpers.ts`) e capture `1440×9
 3. **Precisa de uma cor/token novo?** Proponha **neste arquivo** (§2) e adicione em `theme.css` **e** `tailwind.config.js` no mesmo commit. Justifique com a razão de contraste (§3.3).
 4. **Mudou o visual de uma tela?** Atualize o print correspondente em `docs/design/` e a linha da §8.
 5. **Commits pequenos** (um assunto por commit), mensagem em português: `D1: …`. Rode o checklist (§11) antes de empurrar.
-6. **Não mexa** em `CardFace`, `CardBack`, `print.css` e `PrintDeckSheets` sem pedir (§3.6).
+6. **Cartas e impressão** seguem a mesma paleta (§3.6); só a tipografia (EB Garamond) é própria delas.
 7. **Agentes de IA:** além disto, leia [`AGENTS.md`](./AGENTS.md) (regras operacionais) e [`HANDOFF.md`](./HANDOFF.md) (estado do projeto).
 
 ---
@@ -335,7 +338,7 @@ Entre como Mestre (senha da mesa nos testes `e2e/helpers.ts`) e capture `1440×9
 ## 11. Checklist binário (antes de cada entrega visual)
 
 - [ ] Fundo `#14110f` chapado, raio `0` (zero `rounded-*`), sombras duras sem blur.
-- [ ] Nenhum hex avulso fora de `theme.css`/`tailwind.config.js`/`sheet-utils.ts` (e das cartas impressas, §3.6). Nada de `#0b0b0b`, `#f2f2f2`, `#ffe600`, `#ff2fa0`, `#35e06a`, `#3ba3ff` em UI nova.
+- [ ] Nenhum hex avulso fora de `theme.css`/`tailwind.config.js`/`sheet-utils.ts` (inclusive nas cartas). Nada de `#0b0b0b`, `#f2f2f2`, `#ffe600`, `#ff2fa0`, `#35e06a`, `#3ba3ff` em UI nova.
 - [ ] Dentro da ficha: só preto, papel e `--main`; fora: `z-app` + `z-app2`. Texto sobre cor chapada = `#14110f`.
 - [ ] Contraste: nada de `z-rule`/`z-empty` em texto; `ink-faint` só sobre `#14110f`.
 - [ ] Fontes 100% locais; EB Garamond só em carta/Ateliê.

@@ -31,8 +31,8 @@
   position: relative;
   width: 297mm;
   height: 210mm;
-  background: #0b0b0b;
-  color: #f2f2f2;
+  background: #14110f;
+  color: #eee4d2;
   overflow: hidden;
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
@@ -45,7 +45,7 @@
   }
 
   .a4-sheet-zine {
-    border: 3px solid #2b2b2b;
+    border: 3px solid #342d26;
     box-shadow: 10px 10px 0 #000000;
   }
 
@@ -67,8 +67,8 @@
   width: 297mm;
   height: 210mm;
   position: relative;
-  background: #0b0b0b;
-  color: #f2f2f2;
+  background: #14110f;
+  color: #eee4d2;
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
 }
@@ -168,8 +168,8 @@
   .a4-scale-box:has(.a4-sheet-zine) {
     width: 297mm !important;
     height: 210mm !important;
-    background: #0b0b0b !important;
-    color: #f2f2f2 !important;
+    background: #14110f !important;
+    color: #eee4d2 !important;
   }
 
   .a4-sheet-zine {
@@ -178,8 +178,8 @@
     border: none !important;
     box-shadow: none !important;
     margin: 0 !important;
-    background: #0b0b0b !important;
-    color: #f2f2f2 !important;
+    background: #14110f !important;
+    color: #eee4d2 !important;
     page-break-inside: avoid;
     break-inside: avoid;
     -webkit-print-color-adjust: exact !important;

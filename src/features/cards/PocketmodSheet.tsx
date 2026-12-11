@@ -11,15 +11,15 @@ const PanelBox: React.FC<{
  rotated?: boolean;
  accent?: string;
  children: React.ReactNode;
-}> = ({ pageNum, title, rotated, accent = '#ffe600', children }) => (
+}> = ({ pageNum, title, rotated, accent = '#e8b83c', children }) => (
  <div
  className="relative overflow-hidden flex flex-col justify-between"
  style={{
  width: '74.25mm',
  height: '105mm',
  padding: '3.6mm 3.8mm 3.2mm',
- backgroundColor: '#0b0b0b',
- color: '#f2f2f2',
+ backgroundColor: '#14110f',
+ color: '#eee4d2',
  transform: rotated ? 'rotate(180deg)' : undefined,
  }}
  >
@@ -53,19 +53,19 @@ const PanelBox: React.FC<{
  >
  {title}
  </span>
- <span className="font-sans text-[6.8px] font-medium tabular-nums text-[#9a9a9a] shrink-0">
+ <span className="font-sans text-[6.8px] font-medium tabular-nums text-[#9b8f7b] shrink-0">
  {pageNum}/8
  </span>
  </div>
  </div>
 
- <div className="font-typewriter text-[7.6px] leading-[1.28] text-[#f2f2f2] space-y-1.5 flex-1 min-h-0">
+ <div className="font-typewriter text-[7.6px] leading-[1.28] text-[#eee4d2] space-y-1.5 flex-1 min-h-0">
  {children}
  </div>
  </div>
 
  <div
- className="relative z-10 pt-0.5 flex justify-between font-sans font-medium text-[6.4px] text-[#9a9a9a] uppercase tracking-[0.12em] shrink-0"
+ className="relative z-10 pt-0.5 flex justify-between font-sans font-medium text-[6.4px] text-[#9b8f7b] uppercase tracking-[0.12em] shrink-0"
  style={{ borderTop: '0.5px solid rgba(140, 132, 120, 0.35)' }}
  >
  <span>OP2 Beta 1.2 · Valgris</span>
@@ -125,7 +125,7 @@ export const PocketmodSheet: React.FC<PocketmodSheetProps> = ({ previewZoom }) =
  }}
  >
  {/* TOP ROW (ROTATED 180°): P1, P8, P7, P6 */}
- <PanelBox pageNum={1} title="Capa" rotated accent="#ff2fa0">
+ <PanelBox pageNum={1} title="Capa" rotated accent="#d65a6e">
  <div className="h-full relative flex flex-col items-center justify-between text-center py-2.5 px-1.5">
  <div
  className="absolute pointer-events-none"
@@ -137,32 +137,32 @@ export const PocketmodSheet: React.FC<PocketmodSheetProps> = ({ previewZoom }) =
  />
 
  <div className="relative z-10">
- <div className="font-sans uppercase tracking-[0.22em] text-[6.6px] font-bold text-[#ffe600]">
+ <div className="font-sans uppercase tracking-[0.22em] text-[6.6px] font-bold text-[#e8b83c]">
  França Medieval · Séc. XIII
  </div>
- <div className="w-10 h-px bg-[#ffe600]/55 mx-auto my-2" />
- <h1 className="font-anton text-[15.5px] font-bold text-[#141414] leading-[1.08]">
+ <div className="w-10 h-px bg-[#e8b83c]/55 mx-auto my-2" />
+ <h1 className="font-anton text-[15.5px] font-bold text-[#1d1915] leading-[1.08]">
  Ordem Paranormal 2
  </h1>
- <div className="font-sans text-[7.4px] font-medium uppercase tracking-[0.14em] text-[#ff2fa0] mt-1">
+ <div className="font-sans text-[7.4px] font-medium uppercase tracking-[0.14em] text-[#d65a6e] mt-1">
  Guia de Bolso · Beta 1.2
  </div>
  </div>
 
  <div className="relative z-10 my-1 flex flex-col items-center">
  <svg width="50" height="50" viewBox="0 0 64 64" fill="none">
- <circle cx="32" cy="32" r="27" stroke="#ffe600" strokeWidth="0.9" strokeOpacity="0.65" />
- <circle cx="32" cy="32" r="22" stroke="#ffe600" strokeWidth="0.7" strokeOpacity="0.7" />
+ <circle cx="32" cy="32" r="27" stroke="#e8b83c" strokeWidth="0.9" strokeOpacity="0.65" />
+ <circle cx="32" cy="32" r="22" stroke="#e8b83c" strokeWidth="0.7" strokeOpacity="0.7" />
  <polygon
  points="32,7 37,27 57,32 37,37 32,57 27,37 7,32 27,27"
- fill="#ffe600"
+ fill="#e8b83c"
  fillOpacity="0.14"
- stroke="#ffe600"
+ stroke="#e8b83c"
  strokeWidth="1.15"
  />
- <circle cx="32" cy="32" r="4" fill="#ffe600" stroke="#ffe600" strokeWidth="1" />
+ <circle cx="32" cy="32" r="4" fill="#e8b83c" stroke="#e8b83c" strokeWidth="1" />
  </svg>
- <p className="font-typewriter italic text-[8.6px] text-[#bdbdbd] mt-2 px-2 leading-tight">
+ <p className="font-typewriter italic text-[8.6px] text-[#bfb3a0] mt-2 px-2 leading-tight">
  &ldquo;Histórias contadas com medo afinam a Membrana.&rdquo;
  </p>
  </div>
@@ -170,12 +170,12 @@ export const PocketmodSheet: React.FC<PocketmodSheetProps> = ({ previewZoom }) =
  <div
  className="relative z-10 w-full px-2.5 py-2 text-left font-typewriter text-[7.4px] space-y-0.5"
  style={{
- backgroundColor: '#141414',
+ backgroundColor: '#1d1915',
  borderTop: '0.6px solid rgba(140,132,120,0.45)',
  borderBottom: '0.6px solid rgba(140,132,120,0.45)',
  }}
  >
- <div className="font-sans font-bold text-[6.6px] text-[#ffe600] uppercase tracking-[0.14em] text-center mb-1">
+ <div className="font-sans font-bold text-[6.6px] text-[#e8b83c] uppercase tracking-[0.14em] text-center mb-1">
  Regra em 10 Segundos
  </div>
  <div>
@@ -194,9 +194,9 @@ export const PocketmodSheet: React.FC<PocketmodSheetProps> = ({ previewZoom }) =
  </div>
  </PanelBox>
 
- <PanelBox pageNum={8} title="Ações Rápidas" rotated accent="#ffe600">
+ <PanelBox pageNum={8} title="Ações Rápidas" rotated accent="#e8b83c">
  <div>
- <strong className="font-sans uppercase text-[6.6px] tracking-[0.1em] text-[#ffe600]">
+ <strong className="font-sans uppercase text-[6.6px] tracking-[0.1em] text-[#e8b83c]">
  Fase Geral (Combate)
  </strong>
  <ul className="list-disc pl-3 mt-0.5 space-y-0.5">
@@ -224,11 +224,11 @@ export const PocketmodSheet: React.FC<PocketmodSheetProps> = ({ previewZoom }) =
  <div
  className="px-2 py-1.5"
  style={{
- backgroundColor: '#141414',
- borderLeft: '2px solid #ffe600',
+ backgroundColor: '#1d1915',
+ borderLeft: '2px solid #e8b83c',
  }}
  >
- <strong className="font-sans uppercase text-[6.6px] tracking-[0.1em] text-[#ffe600]">
+ <strong className="font-sans uppercase text-[6.6px] tracking-[0.1em] text-[#e8b83c]">
  Investigação
  </strong>
  <div className="mt-0.5">
@@ -241,10 +241,10 @@ export const PocketmodSheet: React.FC<PocketmodSheetProps> = ({ previewZoom }) =
  className="px-2 py-1.5"
  style={{
  backgroundColor: '#1a0e14',
- borderLeft: '2px solid #ff2fa0',
+ borderLeft: '2px solid #d65a6e',
  }}
  >
- <strong className="font-sans uppercase text-[6.6px] tracking-[0.1em] text-[#ff2fa0]">
+ <strong className="font-sans uppercase text-[6.6px] tracking-[0.1em] text-[#d65a6e]">
  Opções da Campanha
  </strong>
  <div className="mt-0.5">
@@ -256,25 +256,25 @@ export const PocketmodSheet: React.FC<PocketmodSheetProps> = ({ previewZoom }) =
  </div>
  </PanelBox>
 
- <PanelBox pageNum={7} title="Ciclo Elemental" rotated accent="#ffe600">
+ <PanelBox pageNum={7} title="Ciclo Elemental" rotated accent="#e8b83c">
  <div
  className="px-2 py-1.5 text-center"
  style={{
- backgroundColor: '#141414',
+ backgroundColor: '#1d1915',
  borderTop: '0.6px solid rgba(154, 103, 40, 0.45)',
  borderBottom: '0.6px solid rgba(154, 103, 40, 0.45)',
  }}
  >
- <div className="font-anton font-bold text-[7.8px] text-[#ffe600]">
+ <div className="font-anton font-bold text-[7.8px] text-[#e8b83c]">
  Sangue → Conhecimento → Energia → Morte → Sangue
  </div>
- <div className="font-sans text-[6.6px] text-[#bdbdbd] mt-0.5">
+ <div className="font-sans text-[6.6px] text-[#bfb3a0] mt-0.5">
  <strong>Medo</strong> fica fora do ciclo e permeia todos.
  </div>
  </div>
 
  <div>
- <strong className="font-sans uppercase text-[6.6px] tracking-[0.1em] text-[#ffe600]">
+ <strong className="font-sans uppercase text-[6.6px] tracking-[0.1em] text-[#e8b83c]">
  Opressão Elemental
  </strong>
  <ul className="list-disc pl-3 mt-0.5 space-y-0.5">
@@ -288,7 +288,7 @@ export const PocketmodSheet: React.FC<PocketmodSheetProps> = ({ previewZoom }) =
  </div>
 
  <div>
- <strong className="font-sans uppercase text-[6.6px] tracking-[0.1em] text-[#ffe600]">
+ <strong className="font-sans uppercase text-[6.6px] tracking-[0.1em] text-[#e8b83c]">
  5 Estados da Membrana
  </strong>
  <ol className="list-decimal pl-3.5 mt-0.5 space-y-0.5">
@@ -303,23 +303,23 @@ export const PocketmodSheet: React.FC<PocketmodSheetProps> = ({ previewZoom }) =
  <div
  className="px-2 py-1 text-[7.1px]"
  style={{
- backgroundColor: '#141414',
- borderLeft: '2px solid #ffe600',
+ backgroundColor: '#1d1915',
+ borderLeft: '2px solid #e8b83c',
  }}
  >
  <strong className="font-sans text-[6.8px]">Rituais:</strong> 1º DT 7 (3 PD) · 2º DT 10 (5 PD) · 3º DT 12 (7 PD). 2 ações (1 c/ símbolo).
  </div>
  </PanelBox>
 
- <PanelBox pageNum={6} title="Lesões, Traumas & Pavor" rotated accent="#ff2fa0">
+ <PanelBox pageNum={6} title="Lesões, Traumas & Pavor" rotated accent="#d65a6e">
  <div
  className="px-2 py-1.5"
  style={{
  backgroundColor: '#1a0e14',
- borderLeft: '2px solid #ff2fa0',
+ borderLeft: '2px solid #d65a6e',
  }}
  >
- <strong className="font-sans text-[7.1px] text-[#ff2fa0]">
+ <strong className="font-sans text-[7.1px] text-[#d65a6e]">
  0 PV → Teste de Lesão
  </strong>
  <div>
@@ -333,11 +333,11 @@ export const PocketmodSheet: React.FC<PocketmodSheetProps> = ({ previewZoom }) =
  <div
  className="px-2 py-1.5"
  style={{
- backgroundColor: '#141414',
- borderLeft: '2px solid #ffe600',
+ backgroundColor: '#1d1915',
+ borderLeft: '2px solid #e8b83c',
  }}
  >
- <strong className="font-sans text-[7.1px] text-[#ffe600]">
+ <strong className="font-sans text-[7.1px] text-[#e8b83c]">
  0 PD → Teste de Trauma
  </strong>
  <div>
@@ -365,25 +365,25 @@ export const PocketmodSheet: React.FC<PocketmodSheetProps> = ({ previewZoom }) =
  </PanelBox>
 
  {/* BOTTOM ROW (UPRIGHT 0°): P2, P3, P4, P5 */}
- <PanelBox pageNum={2} title="Passos & Ajuda" accent="#ffe600">
+ <PanelBox pageNum={2} title="Passos & Ajuda" accent="#e8b83c">
  <div>
- <strong className="font-sans uppercase text-[6.6px] tracking-[0.1em] text-[#ffe600]">
+ <strong className="font-sans uppercase text-[6.6px] tracking-[0.1em] text-[#e8b83c]">
  Escada de Passos
  </strong>
  <div className="mt-1 flex items-center justify-between gap-0.5 font-sans font-bold text-[7.4px] tabular-nums">
  {['d4', 'd6', 'd8', 'd10', 'd12'].map((d) => (
  <span
  key={d}
- className="px-1.5 py-0.5 bg-[#ffe600] text-[#0b0b0b]"
+ className="px-1.5 py-0.5 bg-[#e8b83c] text-[#14110f]"
  >
  {d}
  </span>
  ))}
- <span className="px-1.5 py-0.5 bg-[#ff2fa0] text-[#0b0b0b]">
+ <span className="px-1.5 py-0.5 bg-[#d65a6e] text-[#14110f]">
  d20*
  </span>
  </div>
- <div className="mt-1 font-sans text-[6.7px] text-[#bdbdbd]">
+ <div className="mt-1 font-sans text-[6.7px] text-[#bfb3a0]">
  • Nunca cai abaixo de <strong>d4</strong>. <strong>d20*</strong> só paranormal raro.
  </div>
  </div>
@@ -391,11 +391,11 @@ export const PocketmodSheet: React.FC<PocketmodSheetProps> = ({ previewZoom }) =
  <div
  className="px-2 py-1.5"
  style={{
- backgroundColor: '#141414',
- borderLeft: '2px solid #ffe600',
+ backgroundColor: '#1d1915',
+ borderLeft: '2px solid #e8b83c',
  }}
  >
- <strong className="font-sans uppercase text-[6.6px] tracking-[0.1em] text-[#ffe600]">
+ <strong className="font-sans uppercase text-[6.6px] tracking-[0.1em] text-[#e8b83c]">
  Dados Extras
  </strong>
  <div className="mt-0.5">
@@ -408,11 +408,11 @@ export const PocketmodSheet: React.FC<PocketmodSheetProps> = ({ previewZoom }) =
  <div
  className="px-2 py-1.5"
  style={{
- backgroundColor: '#141414',
- borderLeft: '2px solid #ffe600',
+ backgroundColor: '#1d1915',
+ borderLeft: '2px solid #e8b83c',
  }}
  >
- <strong className="font-sans uppercase text-[6.6px] tracking-[0.1em] text-[#ffe600]">
+ <strong className="font-sans uppercase text-[6.6px] tracking-[0.1em] text-[#e8b83c]">
  Ajuda (1 ação)
  </strong>
  <div className="mt-0.5">
@@ -422,7 +422,7 @@ export const PocketmodSheet: React.FC<PocketmodSheetProps> = ({ previewZoom }) =
  </div>
 
  <div>
- <strong className="font-sans uppercase text-[6.6px] tracking-[0.1em] text-[#ffe600]">
+ <strong className="font-sans uppercase text-[6.6px] tracking-[0.1em] text-[#e8b83c]">
  Atributos & Perícias
  </strong>
  <div className="text-[7px] leading-[1.24] mt-0.5">
@@ -433,7 +433,7 @@ export const PocketmodSheet: React.FC<PocketmodSheetProps> = ({ previewZoom }) =
  </div>
  </PanelBox>
 
- <PanelBox pageNum={3} title="Testes & Críticos" accent="#ffe600">
+ <PanelBox pageNum={3} title="Testes & Críticos" accent="#e8b83c">
  <div>
  <strong className="font-sans text-[7.1px]">Teste Básico:</strong> 1 dado de <strong>Atributo</strong> + 1 dado de <strong>Perícia</strong>. Soma <strong>≥ DT</strong> passa.
  <br />• <strong>DT padrão: 7</strong> (difícil: 10 · extremo: 13).
@@ -443,11 +443,11 @@ export const PocketmodSheet: React.FC<PocketmodSheetProps> = ({ previewZoom }) =
  <div
  className="px-2 py-1.5"
  style={{
- backgroundColor: '#141414',
- borderLeft: '2px solid #ffe600',
+ backgroundColor: '#1d1915',
+ borderLeft: '2px solid #e8b83c',
  }}
  >
- <strong className="font-sans text-[7.1px] text-[#ffe600]">
+ <strong className="font-sans text-[7.1px] text-[#e8b83c]">
  Sucesso Crítico
  </strong>
  <div>
@@ -461,10 +461,10 @@ export const PocketmodSheet: React.FC<PocketmodSheetProps> = ({ previewZoom }) =
  className="px-2 py-1.5"
  style={{
  backgroundColor: '#1a0e14',
- borderLeft: '2px solid #ff2fa0',
+ borderLeft: '2px solid #d65a6e',
  }}
  >
- <strong className="font-sans text-[7.1px] text-[#ff2fa0]">
+ <strong className="font-sans text-[7.1px] text-[#d65a6e]">
  Falha Crítica (todos = 1) · 1d8
  </strong>
  <div className="grid grid-cols-2 gap-x-1.5 gap-y-0.5 mt-0.5 font-sans text-[6.6px] leading-[1.24]">
@@ -480,16 +480,16 @@ export const PocketmodSheet: React.FC<PocketmodSheetProps> = ({ previewZoom }) =
  </div>
  </PanelBox>
 
- <PanelBox pageNum={4} title="Combate em 3 Fases" accent="#ff2fa0">
- <div className="font-typewriter italic text-[7.4px] text-[#bdbdbd]">
+ <PanelBox pageNum={4} title="Combate em 3 Fases" accent="#d65a6e">
+ <div className="font-typewriter italic text-[7.4px] text-[#bfb3a0]">
  Sem iniciativa fixa! Você age na fase escolhida (1 ação/rodada).
  </div>
  <ol className="space-y-1">
  <li
  className="px-2 py-1"
  style={{
- backgroundColor: '#141414',
- borderLeft: '2px solid #ffe600',
+ backgroundColor: '#1d1915',
+ borderLeft: '2px solid #e8b83c',
  }}
  >
  <strong className="font-sans text-[7px]">1. Fase Geral:</strong> mover de zona, item, habilidade, ritual, <em>Defender-se, Mirar, Fintar, Preparar</em>.
@@ -497,8 +497,8 @@ export const PocketmodSheet: React.FC<PocketmodSheetProps> = ({ previewZoom }) =
  <li
  className="px-2 py-1"
  style={{
- backgroundColor: '#141414',
- borderLeft: '2px solid #ffe600',
+ backgroundColor: '#1d1915',
+ borderLeft: '2px solid #e8b83c',
  }}
  >
  <strong className="font-sans text-[7px]">2. Distância:</strong> Físico + Pontaria (<strong>DT 7</strong> curto / <strong>10</strong> longo). Alvo em CaC: <strong>–2 passos</strong> (ou 1d6 ímpar acerta aliado).
@@ -507,7 +507,7 @@ export const PocketmodSheet: React.FC<PocketmodSheetProps> = ({ previewZoom }) =
  className="px-2 py-1"
  style={{
  backgroundColor: '#1a0e14',
- borderLeft: '2px solid #ff2fa0',
+ borderLeft: '2px solid #d65a6e',
  }}
  >
  <strong className="font-sans text-[7px]">3. Corpo a Corpo:</strong> Físico + Luta (<strong>DT 7</strong>). Mútuos viram <strong>oposto</strong> (empate: ambos se ≥ 7).
@@ -517,12 +517,12 @@ export const PocketmodSheet: React.FC<PocketmodSheetProps> = ({ previewZoom }) =
  <strong className="font-sans text-[6.9px]">Dano:</strong> <code>RA + mod arma</code> (crít. = 2 maiores).<br />
  <strong className="font-sans text-[6.9px]">Manobras:</strong> Agarrar, Derrubar, Desarmar, Empurrar, Quebrar.
  </div>
- <div className="font-sans text-[6.7px] text-[#bdbdbd]">
+ <div className="font-sans text-[6.7px] text-[#bfb3a0]">
  <strong>Cobertura/Caído:</strong> DT +3 · <strong>Ocultação:</strong> –1 / –2 passos.
  </div>
  </PanelBox>
 
- <PanelBox pageNum={5} title="Dano & Primeiros Socorros" accent="#ffe600">
+ <PanelBox pageNum={5} title="Dano & Primeiros Socorros" accent="#e8b83c">
  <div>
  <strong className="font-sans text-[7px]">PV (Físico)</strong> vs{' '}
  <strong className="font-sans text-[7px]">PD (Emocional):</strong> com ≥ 1, age normal. <strong>RD</strong> subtrai antes dos PV.
@@ -531,11 +531,11 @@ export const PocketmodSheet: React.FC<PocketmodSheetProps> = ({ previewZoom }) =
  <div
  className="px-2 py-1.5"
  style={{
- backgroundColor: '#141414',
- borderLeft: '2px solid #ffe600',
+ backgroundColor: '#1d1915',
+ borderLeft: '2px solid #e8b83c',
  }}
  >
- <strong className="font-sans text-[7.1px] text-[#ffe600]">
+ <strong className="font-sans text-[7.1px] text-[#e8b83c]">
  Pontos de Armadura (PA)
  </strong>
  <div>
@@ -546,11 +546,11 @@ export const PocketmodSheet: React.FC<PocketmodSheetProps> = ({ previewZoom }) =
  <div
  className="px-2 py-1.5"
  style={{
- backgroundColor: '#141414',
- borderLeft: '2px solid #ffe600',
+ backgroundColor: '#1d1915',
+ borderLeft: '2px solid #e8b83c',
  }}
  >
- <strong className="font-sans text-[7.1px] text-[#ffe600]">
+ <strong className="font-sans text-[7.1px] text-[#e8b83c]">
  Primeiros Socorros
  </strong>
  <div>
@@ -564,7 +564,7 @@ export const PocketmodSheet: React.FC<PocketmodSheetProps> = ({ previewZoom }) =
  <strong className="font-sans text-[7px]">Não Letal:</strong> chegar a 0 PV dá <strong>+d6</strong> na lesão e rola <strong>2d20</strong> (melhor). Arma letal não letal: –2 passos.
  </div>
 
- <div className="font-sans text-[6.7px] text-[#bdbdbd]">
+ <div className="font-sans text-[6.7px] text-[#bfb3a0]">
  <strong>Descanso:</strong> Acamp. +1d4 PV/PD · Estalagem ½ · Castelo total PV.
  </div>
  </PanelBox>
@@ -574,18 +574,18 @@ export const PocketmodSheet: React.FC<PocketmodSheetProps> = ({ previewZoom }) =
  viewBox="0 0 297 210"
  className="absolute inset-0 w-full h-full pointer-events-none z-20"
  >
- <line x1="74.25" y1="0" x2="74.25" y2="210" stroke="#555555" strokeWidth="0.24" strokeDasharray="2 2" strokeOpacity="0.6" />
- <line x1="148.5" y1="0" x2="148.5" y2="210" stroke="#555555" strokeWidth="0.24" strokeDasharray="2 2" strokeOpacity="0.6" />
- <line x1="222.75" y1="0" x2="222.75" y2="210" stroke="#555555" strokeWidth="0.24" strokeDasharray="2 2" strokeOpacity="0.6" />
- <line x1="0" y1="105" x2="74.25" y2="105" stroke="#555555" strokeWidth="0.24" strokeDasharray="2 2" strokeOpacity="0.6" />
- <line x1="222.75" y1="105" x2="297" y2="105" stroke="#555555" strokeWidth="0.24" strokeDasharray="2 2" strokeOpacity="0.6" />
- <line x1="74.25" y1="105" x2="222.75" y2="105" stroke="#ff2fa0" strokeWidth="0.6" strokeDasharray="3.5 1.8" />
- <circle cx="74.25" cy="105" r="1.15" fill="#ff2fa0" />
- <circle cx="222.75" cy="105" r="1.15" fill="#ff2fa0" />
+ <line x1="74.25" y1="0" x2="74.25" y2="210" stroke="#5c5246" strokeWidth="0.24" strokeDasharray="2 2" strokeOpacity="0.6" />
+ <line x1="148.5" y1="0" x2="148.5" y2="210" stroke="#5c5246" strokeWidth="0.24" strokeDasharray="2 2" strokeOpacity="0.6" />
+ <line x1="222.75" y1="0" x2="222.75" y2="210" stroke="#5c5246" strokeWidth="0.24" strokeDasharray="2 2" strokeOpacity="0.6" />
+ <line x1="0" y1="105" x2="74.25" y2="105" stroke="#5c5246" strokeWidth="0.24" strokeDasharray="2 2" strokeOpacity="0.6" />
+ <line x1="222.75" y1="105" x2="297" y2="105" stroke="#5c5246" strokeWidth="0.24" strokeDasharray="2 2" strokeOpacity="0.6" />
+ <line x1="74.25" y1="105" x2="222.75" y2="105" stroke="#d65a6e" strokeWidth="0.6" strokeDasharray="3.5 1.8" />
+ <circle cx="74.25" cy="105" r="1.15" fill="#d65a6e" />
+ <circle cx="222.75" cy="105" r="1.15" fill="#d65a6e" />
  </svg>
 
  <div
- className="absolute z-30 pointer-events-none flex items-center gap-1 px-2.5 py-0.5 bg-[#0b0b0b] border border-[#ff2fa0]/65 text-[#ff2fa0] text-[7px] font-sans font-bold uppercase tracking-wider shadow-sm"
+ className="absolute z-30 pointer-events-none flex items-center gap-1 px-2.5 py-0.5 bg-[#14110f] border border-[#d65a6e]/65 text-[#d65a6e] text-[7px] font-sans font-bold uppercase tracking-wider shadow-sm"
  style={{
  left: '148.5mm',
  top: '105mm',
