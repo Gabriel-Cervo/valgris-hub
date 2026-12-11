@@ -157,3 +157,14 @@ test('Improviso: recap público é publicado e passa no axe', async ({ page }) =
   expect(await axe(page)).toEqual([]);
   expect(await semRolagemHorizontal(page)).toBe(true);
 });
+
+test('Modo TV: ?view=display mostra a mesa, a cortina esconde em um toque e passa no axe', async ({ page }) => {
+  await page.goto('/?view=display');
+  await expect(page.getByRole('main', { name: 'Tela da mesa' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Editar|Salvar|Excluir/ })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Cortina' }).click();
+  await expect(page.getByRole('main', { name: 'Tela calma' })).toBeVisible();
+  expect(await axe(page)).toEqual([]);
+  await page.getByRole('button', { name: 'Mostrar a mesa' }).click();
+  await expect(page.getByRole('main', { name: 'Tela da mesa' })).toBeVisible();
+});

@@ -3,11 +3,13 @@ import { CommandPaletteModal } from './components/CommandPaletteModal';
 import { ShortcutsDialog } from './components/ShortcutsDialog';
 import { TAB_ORDER, isDmOnlyTab, setTabInUrl, tabFromUrl, useHotkeys } from './lib/hotkeys';
 import { AppShell } from './components/AppShell';
+import { isDisplayUrl } from './lib/display-view';
 import { MODULE_LOADERS, preloadTab } from './lib/module-loaders';
 import { CampaignProvider, useCampaign } from './lib/store';
 import type { AppTab } from './types';
 
 // Cada módulo vira um chunk próprio, baixado só quando a aba é aberta (ou pré-carregado antes)
+const DisplayView = lazy(() => import('./features/display/DisplayView').then((mod) => ({ default: mod.DisplayView })));
 const SheetsPage = lazy(() => MODULE_LOADERS.sheets().then((mod) => ({ default: mod.SheetsPage })));
 const CardsPage = lazy(() => MODULE_LOADERS.cards().then((mod) => ({ default: mod.CardsPage })));
 const CastlePage = lazy(() => MODULE_LOADERS.castle().then((mod) => ({ default: mod.CastlePage })));
@@ -167,6 +169,15 @@ const ValgrisWorkspace: React.FC = () => {
 };
 
 export const App: React.FC = () => {
+  if (isDisplayUrl()) {
+    return (
+      <CampaignProvider>
+        <Suspense fallback={<ModuleFallback />}>
+          <DisplayView />
+        </Suspense>
+      </CampaignProvider>
+    );
+  }
   return (
     <CampaignProvider>
       <ValgrisWorkspace />

@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { LocateFixed, Compass } from 'lucide-react';
+import { LocateFixed, Compass, Monitor } from 'lucide-react';
 import { TravelPanel } from '../dm/travel/TravelPanel';
 import { moveParty } from '../../lib/travel';
+import { displayUrl } from '../../lib/display-view';
 import { getDefaultVosgesMap } from '@campaign-seed';
 import { useCampaign } from '../../lib/store';
 import type { AtmospherePreset, AxialCoord, HexMapData, HexTile } from '../../types';
@@ -253,6 +254,15 @@ export function HexcrawlPage() {
           >
             <Compass className="h-4 w-4 shrink-0" aria-hidden="true" />
             Viagem
+          </button>
+          <button
+            type="button"
+            onClick={() => window.open(displayUrl(), '_blank', 'noopener')}
+            className="z-btn ctl-md gap-1.5 bg-z-black"
+            title="Abre a tela da mesa (somente leitura) em outra janela"
+          >
+            <Monitor className="h-4 w-4 shrink-0" aria-hidden="true" />
+            Tela da mesa
           </button>
           {travelOpen ? (
             <div className="max-h-[70vh] w-[min(26rem,100%)] overflow-y-auto border-[3px] border-z-rule bg-z-black p-3">
