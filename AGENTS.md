@@ -1,0 +1,49 @@
+# AGENTS.md — Valgris Hub
+
+Regras operacionais para agentes de IA e contribuidores. Para o estado do projeto, leia [`HANDOFF.md`](./HANDOFF.md); para qualquer UI, [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md) (v5.1, paleta A3). Tudo em **português do Brasil** (UI, commits, docs).
+
+## Antes de mexer
+
+1. `HANDOFF.md` §0 (estado atual) e §4 (notas técnicas).
+2. `DESIGN_SYSTEM.md` §0 (resumo), §3 (guia de cores) e §11 (checklist) se a mudança toca UI.
+3. Tokens reais: `src/styles/theme.css`, `tailwind.config.js`, `src/features/sheets/sheet-utils.ts` (`PROFILE_ACCENTS`). **Código vence documento**; se divergirem, corrija o documento no mesmo commit.
+
+## Design em 8 linhas
+
+- Fundo `bg-z-black` (`#14110f`), painel `.z-panel`, tinta `text-z-paper` / `z-ink2` / `z-ink3`.
+- Destaque fora da ficha: `z-app` (âmbar `#e8b83c`); secundário/alerta/"só o mestre vê": `z-app2` (rosa `#d65a6e`).
+- Dentro da ficha: só preto, papel e `--main` da atribuição.
+- Texto sobre cor chapada: sempre `text-z-black`. Nunca `z-rule`/`z-empty` em texto.
+- Raio `0`, sombra dura sem blur, nada de `font-bold`, `transition-all` ou `rounded-*`.
+- Controles: `.z-btn`, `.z-btn-primary` (1 por visão), `.z-btn-ghost`, `.z-tag`, `.z-title`, `.z-panel`, `.z-input`. Não existe `.z-btn-danger`.
+- **Nunca** use os hexes da paleta antiga (`#0b0b0b`, `#f2f2f2`, `#ffe600`, `#ff2fa0`, `#35e06a`, `#3ba3ff`) em UI nova. Eles só existem, de propósito, em `CardFace`, `CardBack`, `PrintDeckSheets` e `print.css` (arte de impressão física): **não migre sem pedir**.
+- Novo token? Documente em `DESIGN_SYSTEM.md` §2 e adicione em `theme.css` **e** `tailwind.config.js` juntos.
+
+## Segredos do Mestre
+
+Nada que seja só do Mestre pode ir para o build público. O que for do Mestre mora em `dm` (JSON), que a visão do jogador zera. Ao criar campo novo do Mestre, cubra-o em `src/lib/sanitize.ts` e nos testes (`dm-prep-sanitize.test.ts`, `public-build.test.ts`); o `check:dist` falha o build se algo vazar.
+
+## Validação (rode antes de empurrar)
+
+```bash
+npm run lint
+npm test
+VITE_SUPABASE_URL= VITE_SUPABASE_ANON_KEY= npm run build   # inclui check:dist
+npx playwright test --trace off                              # axe WCAG 2.2 AA, sem rolagem horizontal
+```
+
+O Mestre nos testes entra com a senha da mesa (veja `e2e/helpers.ts`). O `.env` local aponta para o Supabase real; por isso o build de teste zera as variáveis `VITE_SUPABASE_*`.
+
+## Armadilhas conhecidas
+
+- Tailwind v3: modificadores de opacidade só em múltiplos de 5 (`/85`, `/90`) ou `/[0.88]`.
+- `theme.css`: não coloque `position`/`z-index` unlayered em `.dossier-backdrop > *` ou `.dossier-frame`; overlays usam `createPortal(..., document.body)`.
+- `print.css`: preserve o isolamento entre `PrintableSheetA4` e o Ateliê.
+- `vite.config.ts` usa `manualChunks` em forma de função; confira que `dist/index.html` não referencia `three-vendor` nem `supabase-vendor`.
+- Vault Obsidian (`/Users/gabrielcervo/Documents/Obsidian/RPG/Ordem-2`): siga o `AGENTS.md` **do vault** (não inventar fatos canônicos; segredos em `> [!danger]-`). Os projetos `hexcrawl-3d` e `valgris-press` são backup, não altere.
+
+## Git
+
+- Commits **pequenos**, um assunto cada, mensagem em português com prefixo de trilha (`D1: …`, `B3: …`).
+- Empurre na `main` (o Vercel publica a cada push). Não force-push. Não commite `.env` nem o snapshot completo do vault em artefatos públicos.
+- Atualizou uma tela? Regenere o print em `docs/design/` (`DESIGN_SYSTEM.md` §9) e a linha do módulo em §8.
