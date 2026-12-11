@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Compass, Eye, Lock, MapPin, RotateCw, X } from 'lucide-react';
 import type { AxialCoord, HexTile, VisibilityState } from '../../../types';
+import { REGION_OPTIONS } from '../../../lib/travel';
 import {
   BASE_TILES,
   POI_MODELS,
@@ -14,6 +15,9 @@ interface GmDrawerProps {
   onUpdateHex: (q: number, r: number, patch: Partial<HexTile>) => void;
   onMoveParty: (coord: AxialCoord) => void;
   onRevealNeighbors: (coord: AxialCoord) => void;
+  /** Terreno de viagem do hex (vazio = deduzido do tile) */
+  region?: string;
+  onSetRegion?: (region: string) => void;
   onClose: () => void;
 }
 
@@ -123,6 +127,8 @@ export function GmDrawer({
   onUpdateHex,
   onMoveParty,
   onRevealNeighbors,
+  region = '',
+  onSetRegion,
   onClose,
 }: GmDrawerProps) {
   const baseId = useId();
@@ -289,6 +295,24 @@ export function GmDrawer({
             <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>{isPartyHere ? 'Grupo está aqui' : 'Mover grupo'}</span>
           </button>
+
+          {onSetRegion ? (
+            <label className="flex items-center gap-2 font-typewriter text-[13px] text-z-ink2">
+              Terreno de viagem
+              <select
+                value={region}
+                onChange={(e) => onSetRegion(e.target.value)}
+                className="z-input min-h-[38px] px-2 text-[16px] sm:text-[14px]"
+              >
+                <option value="">Automático</option>
+                {REGION_OPTIONS.map((r) => (
+                  <option key={r} value={r}>
+                    {r}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
         </div>
       </div>
 

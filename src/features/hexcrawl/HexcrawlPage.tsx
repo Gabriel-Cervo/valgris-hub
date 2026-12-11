@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { LocateFixed } from 'lucide-react';
+import { LocateFixed, Compass } from 'lucide-react';
+import { TravelPanel } from '../dm/travel/TravelPanel';
+import { moveParty } from '../../lib/travel';
 import { getDefaultVosgesMap } from '@campaign-seed';
 import { useCampaign } from '../../lib/store';
 import type { AtmospherePreset, AxialCoord, HexMapData, HexTile } from '../../types';
@@ -19,6 +21,7 @@ export function HexcrawlPage() {
   const [showLabels, setShowLabels] = useState(true);
   const [managerOpen, setManagerOpen] = useState(false);
   const [cameraResetTick, setCameraResetTick] = useState(0);
+  const [travelOpen, setTravelOpen] = useState(false);
 
   // Fecha o gerenciador de mapas se o DM ativar "Ver Jogador" ou trocar para Jogador
   useEffect(() => {
@@ -76,13 +79,21 @@ export function HexcrawlPage() {
   const handleMoveParty = useCallback(
     (coord: AxialCoord) => {
       if (!isGmView) return;
-      void updateCampaign((prev) => ({
-        ...prev,
-        hexcrawl: {
-          ...prev.hexcrawl,
-          partyHex: { q: coord.q, r: coord.r },
-        },
-      }));
+      void updateCampaign((prev) => moveParty(prev, coord));
+    },
+    [isGmView, updateCampaign]
+  );
+
+  const handleSetRegion = useCallback(
+    (q: number, r: number, region: string) => {
+      if (!isGmView) return;
+      void updateCampaign((prev) => {
+        if (!prev.dm) return prev;
+        const next = { ...(prev.dm.hexRegions ?? {}) };
+        if (region) next[`${q},${r}`] = region;
+        else delete next[`${q},${r}`];
+        return { ...prev, dm: { ...prev.dm, hexRegions: next } };
+      });
     },
     [isGmView, updateCampaign]
   );
@@ -231,6 +242,26 @@ export function HexcrawlPage() {
         </div>
       ) : null}
 
+      {/* Viagem e calendário (só Mestre) */}
+      {isGmView && state.dm ? (
+        <div className="absolute right-3 top-3 z-20 flex max-w-[calc(100%-1.5rem)] flex-col items-end gap-2 sm:right-4 sm:top-4">
+          <button
+            type="button"
+            onClick={() => setTravelOpen((v) => !v)}
+            aria-expanded={travelOpen}
+            className="z-btn ctl-md gap-1.5 bg-z-black"
+          >
+            <Compass className="h-4 w-4 shrink-0" aria-hidden="true" />
+            Viagem
+          </button>
+          {travelOpen ? (
+            <div className="max-h-[70vh] w-[min(26rem,100%)] overflow-y-auto border-[3px] border-z-rule bg-z-black p-3">
+              <TravelPanel compact state={state} onUpdateState={(fn) => void updateCampaign(fn)} />
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+
       {/* Editor do Mestre (somente DM fora da prévia de jogador) */}
       {selectedHex && isGmView ? (
         <GmDrawer
@@ -239,6 +270,8 @@ export function HexcrawlPage() {
           onUpdateHex={handleUpdateHex}
           onMoveParty={handleMoveParty}
           onRevealNeighbors={handleRevealNeighbors}
+          region={state.dm?.hexRegions?.[`${selectedHex.q},${selectedHex.r}`] ?? ''}
+          onSetRegion={(r) => handleSetRegion(selectedHex.q, selectedHex.r, r)}
           onClose={() => setSelectedKey(null)}
         />
       ) : null}

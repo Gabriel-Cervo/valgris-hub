@@ -46,6 +46,7 @@ describe('dados de preparo do Mestre nunca chegam ao jogador', () => {
       ],
       travel: { days: 3, watch: 1, weather: 'CLIMA-PRIVADO' },
       calendar: { year: 1243, dayOfYear: 350 },
+      hexRegions: { '0,0': 'TERRENO-PRIVADO-DO-MESTRE' },
     };
     const full = { ...state, dm: { ...dm, ...extra } };
     const pub = sanitizeCampaignForPlayer(full);
@@ -60,6 +61,7 @@ describe('dados de preparo do Mestre nunca chegam ao jogador', () => {
       'RELOGIO-PRIVADO',
       'PRESSAGIO-PRIVADO',
       'CLIMA-PRIVADO',
+      'TERRENO-PRIVADO-DO-MESTRE',
     ]) {
       expect(blob).not.toContain(probe);
     }

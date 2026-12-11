@@ -120,7 +120,7 @@ describe('Cmd+K e Improviso', () => {
   it('a aba Improviso renderiza com tabelas, NPC, lugar e segredos', () => {
     const state = createInitialCampaignState();
     const html = renderToStaticMarkup(
-      React.createElement(ImprovTab, { state, dm: state.dm as DmState, onUpdateDm: vi.fn() })
+      React.createElement(ImprovTab, { state, dm: state.dm as DmState, onUpdateDm: vi.fn(), onUpdateState: vi.fn() })
     );
     expect(html).toContain('Tabelas');
     expect(html).toContain('NPC na hora');

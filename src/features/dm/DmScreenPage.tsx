@@ -503,7 +503,7 @@ export const DmScreenPage: React.FC = () => {
           )}
 
           {activeSubTab === 'improv' && (
-            <ImprovTab state={state} dm={dm} onUpdateDm={handleUpdateDm} />
+            <ImprovTab state={state} dm={dm} onUpdateDm={handleUpdateDm} onUpdateState={(fn) => void updateCampaign(fn)} />
           )}
 
           {activeSubTab === 'encounter' && (

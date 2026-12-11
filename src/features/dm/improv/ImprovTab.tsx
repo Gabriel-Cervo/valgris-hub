@@ -1,17 +1,18 @@
 import React, { useEffect, useState } from 'react';
-import { Dices, Hourglass, MapPin, UserRound, EyeOff } from 'lucide-react';
+import { Compass, Dices, Hourglass, MapPin, UserRound, EyeOff } from 'lucide-react';
 import { consumeImprovRequest, IMPROV_NAV_EVENT, type ImprovNavRequest } from '../../../lib/improv-nav';
 import type { CampaignState, DmState } from '../../../types';
 import { NpcPanel } from './NpcPanel';
 import { ClocksPanel } from './ClocksPanel';
 import { PlacePanel } from './PlacePanel';
 import { SecretsPanel } from './SecretsPanel';
+import { TravelPanel } from '../travel/TravelPanel';
 import { TablesPanel } from './TablesPanel';
 import type { UpdateDm } from './improv-types';
 
-export type ImprovSection = 'tabelas' | 'npc' | 'lugar' | 'segredos' | 'relogios';
+export type ImprovSection = 'tabelas' | 'npc' | 'lugar' | 'segredos' | 'relogios' | 'viagem';
 
-const SECTIONS: readonly ImprovSection[] = ['tabelas', 'npc', 'lugar', 'segredos', 'relogios'];
+const SECTIONS: readonly ImprovSection[] = ['tabelas', 'npc', 'lugar', 'segredos', 'relogios', 'viagem'];
 
 const SECTION_KEY = 'valgris-hub:improv-section:v1';
 
@@ -19,9 +20,10 @@ interface ImprovTabProps {
   state: CampaignState;
   dm: DmState;
   onUpdateDm: UpdateDm;
+  onUpdateState: (updater: (prev: CampaignState) => CampaignState) => void;
 }
 
-export const ImprovTab: React.FC<ImprovTabProps> = ({ state, dm, onUpdateDm }) => {
+export const ImprovTab: React.FC<ImprovTabProps> = ({ state, dm, onUpdateDm, onUpdateState }) => {
   // Pedido de fora (Cmd+K, gaveta Mais) que chegou antes de a aba montar
   const [initialRequest] = useState<ImprovNavRequest | null>(() => consumeImprovRequest());
   const [openTableId, setOpenTableId] = useState<string | null>(initialRequest?.tableId ?? null);
@@ -62,6 +64,7 @@ export const ImprovTab: React.FC<ImprovTabProps> = ({ state, dm, onUpdateDm }) =
     { id: 'lugar', label: 'Lugar', icon: MapPin, count: null },
     { id: 'segredos', label: 'Segredos', icon: EyeOff, count: secretsOpen },
     { id: 'relogios', label: 'Relógios', icon: Hourglass, count: (dm.clocks ?? []).length },
+    { id: 'viagem', label: 'Viagem', icon: Compass, count: null },
   ] as const;
 
   return (
@@ -96,6 +99,7 @@ export const ImprovTab: React.FC<ImprovTabProps> = ({ state, dm, onUpdateDm }) =
       {section === 'npc' ? <NpcPanel dm={dm} onUpdateDm={onUpdateDm} /> : null}
       {section === 'lugar' ? <PlacePanel dm={dm} onUpdateDm={onUpdateDm} /> : null}
       {section === 'relogios' ? <ClocksPanel dm={dm} onUpdateDm={onUpdateDm} /> : null}
+      {section === 'viagem' ? <TravelPanel state={state} onUpdateState={onUpdateState} /> : null}
       {section === 'segredos' ? <SecretsPanel dm={dm} sheets={state.sheets} onUpdateDm={onUpdateDm} /> : null}
     </div>
   );

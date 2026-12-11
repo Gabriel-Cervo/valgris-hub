@@ -103,3 +103,17 @@ test('Improviso: relógio privado avança com presságio e passa no axe', async 
   expect(await axe(page)).toEqual([]);
   expect(await semRolagemHorizontal(page)).toBe(true);
 });
+
+test('Improviso: calendário avança com descanso e a viagem sorteia clima, sem violações axe', async ({ page }) => {
+  await abrirImproviso(page);
+  await page.getByRole('navigation', { name: 'Ferramentas de improviso' }).getByRole('button', { name: /Viagem/ }).click();
+  const painel = page.getByRole('region', { name: 'Viagem e calendário' });
+  await expect(painel.getByText('20 de', { exact: false }).first()).toBeVisible();
+  await painel.getByRole('button', { name: 'Descanso (+1 dia)' }).click();
+  await expect(painel.getByText('21 de', { exact: false }).first()).toBeVisible();
+  await painel.getByRole('button', { name: 'Sortear clima' }).click();
+  await expect(painel.getByText('não sorteado')).toHaveCount(0);
+  await painel.getByRole('button', { name: 'vigília', exact: true }).click();
+  expect(await axe(page)).toEqual([]);
+  expect(await semRolagemHorizontal(page)).toBe(true);
+});

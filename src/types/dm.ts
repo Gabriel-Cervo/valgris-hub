@@ -197,8 +197,6 @@ export interface DmClock {
   omensOn?: boolean;
 }
 
-export type TravelWatch = 'manha' | 'tarde' | 'noite' | 'madrugada';
-
 export interface TravelState {
   /** Dias de viagem desde o início da jornada */
   days: number;
@@ -211,9 +209,12 @@ export interface TravelState {
 }
 
 export interface CampaignCalendar {
-  /** Data do mundo, em dias desde 1 de janeiro do ano `year` (0 = 1º de janeiro) */
+  /** Ano do mundo (séc. XIII) */
   year: number;
+  /** Dia do ano, de 0 (1º de janeiro) a 364 */
   dayOfYear: number;
+  /** Ao mudar de estação, ajusta a atmosfera do mapa (sol, Yule, crepúsculo) */
+  syncAtmosphere?: boolean;
 }
 
 export interface DmState {
@@ -235,6 +236,8 @@ export interface DmState {
   clocks?: DmClock[];
   /** Viagem pelo mapa (dias, vigílias, clima) */
   travel?: TravelState;
+  /** Terreno de viagem por hex ("q,r" -> região). Sem entrada, deriva do terreno do hex. */
+  hexRegions?: Record<string, string>;
   /** Calendário do mundo */
   calendar?: CampaignCalendar;
 }

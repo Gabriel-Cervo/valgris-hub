@@ -1,0 +1,124 @@
+import { describe, expect, it } from 'vitest';
+import {
+  advanceCalendar,
+  atmosphereForSeason,
+  calendarDate,
+  dayOfYearOf,
+  formatCalendarDate,
+  nextFestival,
+  seasonOf,
+} from '../lib/calendar';
+import { FACTORY_TABLES } from '../lib/factory-tables';
+import { createInitialCampaignState } from '../lib/seed-campaign';
+import {
+  advanceTravel,
+  applyPartyMove,
+  deriveRegion,
+  regionOfHex,
+  rollTravelOptions,
+  rollWeather,
+  watchLabel,
+} from '../lib/travel';
+import type { DmState, HexTile } from '../types';
+
+const seq = (...v: number[]) => {
+  let i = 0;
+  return () => v[i++ % v.length];
+};
+
+function hex(partial: Partial<HexTile> = {}): HexTile {
+  return {
+    q: 1,
+    r: 0,
+    elevationMeters: 300,
+    heightLevel: 2,
+    baseTile: 'grass',
+    baseRotation: 0,
+    terrainFeature: null,
+    terrainRotation: 0,
+    poiModel: null,
+    poiRotation: 0,
+    visibility: 'terrain',
+    title: '',
+    description: '',
+    ...partial,
+  };
+}
+
+describe('calendário do mundo (C2)', () => {
+  it('converte dia do ano em data, estação e festa', () => {
+    const yule = calendarDate({ year: 1243, dayOfYear: dayOfYearOf(12, 21) });
+    expect(yule).toMatchObject({ day: 21, monthName: 'dezembro', season: 'inverno', festival: 'Yule (solstício de inverno)' });
+    expect(formatCalendarDate({ year: 1243, dayOfYear: 0 })).toBe('1 de janeiro de 1243');
+    expect(seasonOf(dayOfYearOf(3, 19))).toBe('inverno');
+    expect(seasonOf(dayOfYearOf(3, 20))).toBe('primavera');
+    expect(seasonOf(dayOfYearOf(6, 21))).toBe('verão');
+    expect(seasonOf(dayOfYearOf(9, 22))).toBe('outono');
+  });
+
+  it('avança dias e vira o ano', () => {
+    const next = advanceCalendar({ year: 1243, dayOfYear: dayOfYearOf(12, 31) }, 2);
+    expect(next).toMatchObject({ year: 1244, dayOfYear: 1 });
+    expect(advanceCalendar(undefined, 1).dayOfYear).toBeGreaterThan(0);
+    expect(nextFestival({ year: 1243, dayOfYear: dayOfYearOf(12, 20) })).toEqual({
+      name: 'Yule (solstício de inverno)',
+      inDays: 1,
+    });
+  });
+
+  it('a estação define a atmosfera do mapa', () => {
+    expect(atmosphereForSeason('inverno')).toBe('yule');
+    expect(atmosphereForSeason('outono')).toBe('twilight');
+    expect(atmosphereForSeason('verão')).toBe('sunny');
+  });
+});
+
+describe('viagem no hexcrawl (B1)', () => {
+  it('deriva o terreno do hex e respeita a escolha do Mestre', () => {
+    expect(deriveRegion(hex({ baseTile: 'road_m' }))).toBe('estrada');
+    expect(deriveRegion(hex({ baseTile: 'water' }))).toBe('rio');
+    expect(deriveRegion(hex({ terrainFeature: 'trees_a_large' }))).toBe('floresta');
+    expect(deriveRegion(hex({ terrainFeature: 'hills_a' }))).toBe('montanha');
+    expect(deriveRegion(hex())).toBe('campo');
+    const h = hex({ terrainFeature: 'trees_a_large' });
+    expect(regionOfHex(h, { '1,0': 'pântano de morte' })).toBe('pântano de morte');
+  });
+
+  it('vigílias viram dias a cada 4', () => {
+    expect(watchLabel(0)).toBe('Manhã');
+    expect(watchLabel(3)).toBe('Madrugada');
+    expect(advanceTravel({ days: 0, watch: 2 }, 1)).toEqual({ travel: { days: 0, watch: 3 }, daysAdvanced: 0 });
+    expect(advanceTravel({ days: 0, watch: 3 }, 1)).toEqual({ travel: { days: 1, watch: 0 }, daysAdvanced: 1 });
+    expect(advanceTravel(undefined, 9).travel).toEqual({ days: 2, watch: 1 });
+  });
+
+  it('oferece 3 opções distintas da tabela da região e mostra só a região pedida', () => {
+    const opts = rollTravelOptions(FACTORY_TABLES, 'pântano de morte', 3);
+    expect(opts).toHaveLength(3);
+    expect(new Set(opts.map((o) => o.text)).size).toBe(3);
+    expect(opts.every((o) => o.tableName.includes('pântano de morte'))).toBe(true);
+    expect(rollTravelOptions(FACTORY_TABLES, 'deserto', 3)).toEqual([]);
+    expect(rollTravelOptions(FACTORY_TABLES, 'estrada', 2)).toHaveLength(2);
+  });
+
+  it('sorteia o clima da estação', () => {
+    expect(rollWeather(FACTORY_TABLES, 'inverno', seq(1))).toMatch(/Nevasca/);
+    expect(rollWeather(FACTORY_TABLES, 'verão', seq(6))).toMatch(/Granizo/);
+  });
+
+  it('mover o grupo gasta uma vigília, sorteia clima, marca o hex pendente e vira o calendário no dia novo', () => {
+    const dm = {
+      ...(createInitialCampaignState().dm as DmState),
+      travel: { days: 0, watch: 3 },
+      calendar: { year: 1243, dayOfYear: dayOfYearOf(12, 20) },
+    };
+    const result = applyPartyMove(dm, hex({ title: 'Ponte Velha' }), FACTORY_TABLES, 'yule', seq(2));
+    expect(result.daysAdvanced).toBe(1);
+    expect(result.dm.travel).toMatchObject({ days: 1, watch: 0, pendingHex: { q: 1, r: 0 } });
+    expect(result.dm.travel?.weather).toBeTruthy();
+    expect(calendarDate(result.dm.calendar!)).toMatchObject({ day: 21, festival: 'Yule (solstício de inverno)' });
+    expect(result.logText).toContain('Ponte Velha (1, 0)');
+    // não mexe no dm original
+    expect(dm.travel).toEqual({ days: 0, watch: 3 });
+  });
+});

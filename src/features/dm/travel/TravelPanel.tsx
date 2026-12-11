@@ -1,0 +1,211 @@
+import React from 'react';
+import { CalendarDays, Dices, Minus, Moon, Plus, RefreshCw, Sunrise, X } from 'lucide-react';
+import {
+  atmosphereForSeason,
+  calendarDate,
+  formatCalendarDate,
+  nextFestival,
+  normalizeCalendar,
+} from '../../../lib/calendar';
+import {
+  advanceDaysOnState,
+  advanceTravel,
+  chooseEventOnState,
+  deriveRegion,
+  dismissEventOnState,
+  INITIAL_TRAVEL,
+  regionOfHex,
+  rollEventOnState,
+  rollWeather,
+  setCalendarOnState,
+  watchLabel,
+} from '../../../lib/travel';
+import { allTables } from '../../../lib/factory-tables';
+import type { CampaignState } from '../../../types';
+
+type UpdateState = (updater: (prev: CampaignState) => CampaignState) => void;
+
+interface TravelPanelProps {
+  state: CampaignState;
+  onUpdateState: UpdateState;
+  /** Versão compacta para o mapa (sem o editor de data) */
+  compact?: boolean;
+}
+
+/** Calendário do mundo e viagem: só Mestre. Jogadores nunca recebem este painel. */
+export const TravelPanel: React.FC<TravelPanelProps> = ({ state, onUpdateState, compact = false }) => {
+  const dm = state.dm;
+  if (!dm) return null;
+  const travel = dm.travel ?? INITIAL_TRAVEL;
+  const calendar = normalizeCalendar(dm.calendar);
+  const date = calendarDate(calendar);
+  const festivalSoon = nextFestival(calendar);
+  const here = state.hexcrawl.hexes.find(
+    (h) => h.q === state.hexcrawl.partyHex.q && h.r === state.hexcrawl.partyHex.r
+  );
+  const region = here ? regionOfHex(here, dm.hexRegions) : null;
+  const options = travel.pendingOptions ?? [];
+
+  const setWatches = (delta: number) =>
+    onUpdateState((prev) => {
+      if (!prev.dm) return prev;
+      const { travel: nextTravel, daysAdvanced } = advanceTravel(prev.dm.travel, delta);
+      let next: CampaignState = { ...prev, dm: { ...prev.dm, travel: { ...nextTravel, days: Math.max(0, nextTravel.days) } } };
+      if (daysAdvanced !== 0) next = advanceDaysOnState(next, daysAdvanced, 'Viagem');
+      return next;
+    });
+
+  const rollNewWeather = () =>
+    onUpdateState((prev) => {
+      if (!prev.dm) return prev;
+      const season = calendarDate(normalizeCalendar(prev.dm.calendar)).season;
+      const weather = rollWeather(allTables(prev.dm.tables), season);
+      return { ...prev, dm: { ...prev.dm, travel: { ...(prev.dm.travel ?? INITIAL_TRAVEL), weather } } };
+    });
+
+  return (
+    <section aria-label="Viagem e calendário" className={compact ? 'space-y-3' : 'grid items-start gap-8 lg:grid-cols-2'}>
+      <div className="space-y-3">
+        <h2 className="z-tag text-[14px]">Calendário</h2>
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <span className="font-anton text-[26px] uppercase leading-none tracking-[0.03em] text-z-paper tabular-nums">
+            {formatCalendarDate(calendar)}
+          </span>
+          <span className="z-tag--outline">{date.season}</span>
+          {date.festival ? <span className="z-tag--pink">{date.festival}</span> : null}
+        </div>
+        <p className="font-typewriter text-[13px] text-z-ink3">
+          {date.festival
+            ? 'Hoje é dia de festa.'
+            : `Próxima festa: ${festivalSoon.name}, em ${festivalSoon.inDays} dia${festivalSoon.inDays === 1 ? '' : 's'}.`}
+        </p>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <button type="button" onClick={() => onUpdateState((p) => advanceDaysOnState(p, 1, 'Descanso'))} className="z-btn ctl-md gap-1.5" title="Descanso longo: passa um dia no mundo">
+            <Moon className="h-4 w-4 shrink-0" aria-hidden="true" />
+            Descanso (+1 dia)
+          </button>
+          <button type="button" onClick={() => onUpdateState((p) => advanceDaysOnState(p, 1, 'Dia passado'))} className="z-btn ctl-md gap-1.5">
+            <Sunrise className="h-4 w-4 shrink-0" aria-hidden="true" />
+            +1 dia
+          </button>
+          <button type="button" onClick={() => onUpdateState((p) => advanceDaysOnState(p, -1, 'Ajuste'))} className="z-btn ctl-md" title="Voltar um dia">
+            −1 dia
+          </button>
+        </div>
+        {!compact ? (
+          <div className="space-y-2 border-t-2 border-z-rule pt-3">
+            <div className="flex flex-wrap items-end gap-2">
+              <label className="font-typewriter text-[13px] text-z-ink3">
+                Dia
+                <input
+                  type="number"
+                  min={1}
+                  max={31}
+                  value={date.day}
+                  onChange={(e) =>
+                    onUpdateState((p) =>
+                      setCalendarOnState(p, {
+                        ...calendar,
+                        dayOfYear: calendar.dayOfYear - date.day + 1 + Math.max(0, Math.min(30, Number(e.target.value) - 1)),
+                      })
+                    )
+                  }
+                  className="z-input mt-1 block w-20 px-2 py-1.5 text-[15px] tabular-nums"
+                />
+              </label>
+              <label className="font-typewriter text-[13px] text-z-ink3">
+                Ano
+                <input
+                  type="number"
+                  value={calendar.year}
+                  onChange={(e) => onUpdateState((p) => setCalendarOnState(p, { ...calendar, year: Number(e.target.value) || calendar.year }))}
+                  className="z-input mt-1 block w-24 px-2 py-1.5 text-[15px] tabular-nums"
+                />
+              </label>
+            </div>
+            <label className="flex items-center gap-2 font-typewriter text-[13px] text-z-ink2">
+              <input
+                type="checkbox"
+                checked={Boolean(calendar.syncAtmosphere)}
+                onChange={(e) => onUpdateState((p) => setCalendarOnState(p, { ...calendar, syncAtmosphere: e.target.checked }))}
+                className="h-4 w-4 accent-[var(--z-app)]"
+              />
+              Ajustar a atmosfera do mapa à estação ({atmosphereForSeason(date.season) === 'yule' ? 'Yule' : atmosphereForSeason(date.season) === 'twilight' ? 'crepúsculo' : 'sol'})
+            </label>
+          </div>
+        ) : null}
+      </div>
+
+      <div className="space-y-3">
+        <h2 className="z-tag--pink text-[14px]">Viagem</h2>
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="font-anton text-[22px] uppercase leading-none tracking-[0.03em] text-z-paper tabular-nums">
+            Dia {travel.days + 1} · {watchLabel(travel.watch)}
+          </span>
+          <div className="flex items-center gap-1.5">
+            <button type="button" onClick={() => setWatches(-1)} className="z-btn flex h-8 w-8 items-center justify-center p-0" aria-label="Voltar uma vigília">
+              <Minus className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+            <button type="button" onClick={() => setWatches(1)} className="z-btn flex h-8 items-center justify-center gap-1 px-2" title="Avançar uma vigília">
+              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="text-[13px]">vigília</span>
+            </button>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 font-typewriter text-[14px] text-z-ink2">
+          <span>
+            Clima: <span className="text-z-paper">{travel.weather ?? 'não sorteado'}</span>
+          </span>
+          <button type="button" onClick={rollNewWeather} className="z-btn ctl-sm gap-1.5">
+            <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+            Sortear clima
+          </button>
+        </div>
+
+        <p className="font-typewriter text-[13px] text-z-ink3">
+          {here
+            ? `Grupo em ${here.title?.trim() || `hex (${here.q}, ${here.r})`} · terreno: ${region}${region === deriveRegion(here) ? '' : ' (definido por você)'}`
+            : 'Grupo fora do mapa.'}
+        </p>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <button type="button" onClick={() => onUpdateState((p) => rollEventOnState(p, 3))} className="z-btn-primary ctl-md gap-2" disabled={!here}>
+            <Dices className="h-4 w-4 shrink-0" aria-hidden="true" />
+            {options.length > 0 ? 'Rolar de novo' : 'Rolar evento de viagem'}
+          </button>
+          {travel.pendingHex ? <span className="z-tag--pink">hex novo sem evento</span> : null}
+        </div>
+
+        {options.length > 0 ? (
+          <div role="status" aria-live="polite" className="space-y-2">
+            <p className="font-typewriter text-[13px] text-z-ink3">Escolha uma opção (ou ignore):</p>
+            <ul className="space-y-2">
+              {options.map((o) => (
+                <li key={o.id} className="z-panel flex items-start justify-between gap-3 border-l-[6px] border-l-z-app px-3 py-2.5">
+                  <div className="min-w-0">
+                    <p className="font-typewriter text-[15px] leading-snug text-z-paper">{o.text}</p>
+                    <p className="mt-0.5 font-typewriter text-[13px] text-z-ink3">{o.tableName}</p>
+                  </div>
+                  <button type="button" onClick={() => onUpdateState((p) => chooseEventOnState(p, o.id))} className="z-btn ctl-sm shrink-0">
+                    Usar
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <button type="button" onClick={() => onUpdateState(dismissEventOnState)} className="z-btn-ghost ctl-sm gap-1.5">
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+              Ignorar eventos
+            </button>
+          </div>
+        ) : null}
+      </div>
+      {compact ? null : (
+        <p className="col-span-full max-w-3xl font-typewriter text-[13px] text-z-ink3">
+          <CalendarDays className="mr-1.5 inline h-3.5 w-3.5 align-text-bottom" aria-hidden="true" />
+          Só o Mestre vê o calendário e a viagem. Os jogadores não recebem contador, régua nem painel.
+        </p>
+      )}
+    </section>
+  );
+};
