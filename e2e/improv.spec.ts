@@ -1,0 +1,92 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+import { entrarComoMestre } from './helpers';
+
+async function abrirEscudo(page: Page) {
+  const celular = (page.viewportSize()?.width ?? 1280) < 768;
+  if (celular) {
+    await page
+      .getByRole('navigation', { name: 'Módulos da campanha (mobile)' })
+      .getByRole('button', { name: 'Mais', exact: true })
+      .click();
+    await page.getByRole('dialog', { name: 'Mais opções' }).getByRole('button', { name: 'Escudo DM' }).click();
+  } else {
+    await page
+      .getByRole('navigation', { name: 'Módulos da campanha', exact: true })
+      .getByRole('button', { name: 'Escudo DM', exact: true })
+      .click();
+  }
+  await expect(page.getByText('Carregando módulo…')).toHaveCount(0, { timeout: 20_000 });
+}
+
+async function abrirImproviso(page: Page) {
+  await page.goto('/');
+  await entrarComoMestre(page);
+  await abrirEscudo(page);
+  await page.getByRole('navigation', { name: 'Seções do Escudo DM' }).getByRole('button', { name: /Improviso/ }).click();
+  await expect(page.getByRole('navigation', { name: 'Ferramentas de improviso' })).toBeVisible();
+}
+
+async function axe(page: Page) {
+  await page.evaluate(() => window.scrollTo(0, 0));
+  // Deixa terminar as transições de cor dos botões antes de medir contraste
+  await page.waitForTimeout(400);
+  const result = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  return result.violations.map(
+    (v) => `${v.id} (${v.nodes.length}): ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`
+  );
+}
+
+async function semRolagemHorizontal(page: Page) {
+  return page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
+}
+
+test('Improviso: rola uma tabela com um toque, rerrola e fixa no resumo', async ({ page }) => {
+  await abrirImproviso(page);
+  await page.getByRole('button', { name: /Reação de NPC/ }).click();
+  const resultado = page.getByRole('status').filter({ hasText: /2d6 = \d+/ });
+  await expect(resultado).toBeVisible();
+  await page.getByRole('button', { name: 'Rerrolar' }).click();
+  await expect(resultado).toBeVisible();
+  await page.getByRole('button', { name: /Fixar no resumo/ }).click();
+  await expect(page.getByRole('button', { name: /Fixado/ })).toBeVisible();
+  expect(await axe(page)).toEqual([]);
+  expect(await semRolagemHorizontal(page)).toBe(true);
+});
+
+test('Improviso: NPC na hora gera, rerrola uma linha e guarda', async ({ page }) => {
+  await abrirImproviso(page);
+  await page.getByRole('button', { name: 'NPC na hora' }).click();
+  await page.getByRole('button', { name: 'Gerar NPC' }).click();
+  await expect(page.getByText('O que esconde').first()).toBeVisible();
+  await page.getByRole('button', { name: 'Rerrolar o que quer' }).click();
+  await page.getByRole('button', { name: /Guardar na sessão/ }).click();
+  await expect(page.getByText('Guardados nesta sessão (1)')).toBeVisible();
+  expect(await axe(page)).toEqual([]);
+  expect(await semRolagemHorizontal(page)).toBe(true);
+});
+
+test('Improviso: lugar e segredos passam no axe', async ({ page }) => {
+  await abrirImproviso(page);
+  await page.getByRole('button', { name: 'Lugar', exact: true }).click();
+  await page.getByRole('button', { name: 'Gerar lugar' }).click();
+  await expect(page.getByRole('list').filter({ hasText: /\w/ }).first()).toBeVisible();
+  expect(await axe(page)).toEqual([]);
+  await page.getByRole('button', { name: /^Segredos/ }).click();
+  await page.getByLabel('Novo segredo ou pista solta').fill('O poço guarda uma pegada de criança.');
+  await page.getByRole('button', { name: 'Adicionar' }).click();
+  await expect(page.getByText('O poço guarda uma pegada de criança.').first()).toBeVisible();
+  expect(await axe(page)).toEqual([]);
+  expect(await semRolagemHorizontal(page)).toBe(true);
+});
+
+test('celular: gaveta Mais abre o Improviso em um toque', async ({ page }, info) => {
+  test.skip(info.project.name !== 'celular', 'só no celular');
+  await page.goto('/');
+  await entrarComoMestre(page);
+  await page.getByRole('navigation', { name: 'Módulos da campanha (mobile)' }).getByRole('button', { name: 'Mais', exact: true }).click();
+  await page.getByRole('dialog', { name: 'Mais opções' }).getByRole('button', { name: 'Improviso' }).click();
+  await expect(page.getByRole('navigation', { name: 'Ferramentas de improviso' })).toBeVisible({ timeout: 20_000 });
+});

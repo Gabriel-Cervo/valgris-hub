@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { useHotkeys } from '../../lib/hotkeys';
+import React, { useEffect, useState } from 'react';
+import { DM_SUBTAB_EVENT, dmSubTabFromUrl, setUrlParam, DM_SUBTAB_SLUGS, useHotkeys } from '../../lib/hotkeys';
 import { buildSessionSummaryMarkdown, localDateKey } from '../../lib/session-summary';
 import {
   Check,
@@ -7,6 +7,7 @@ import {
   Compass,
   Dices,
   EyeOff,
+  Sparkles,
   FileCode2,
   KeyRound,
   Lock,
@@ -21,6 +22,7 @@ import { COMBAT_PHASES } from '../../lib/op2-rules';
 import { useCampaign } from '../../lib/store';
 import { restoreAt, useUndoToast } from '../../components/UndoToast';
 import type {
+  DmState,
   EncounterState,
   NamedDescription,
   PointOfInterestEntry,
@@ -37,10 +39,17 @@ import {
 import { DmPinsPanel } from './DmPinsPanel';
 import { EncounterSidePanel } from './EncounterSidePanel';
 import { EncounterTrackerTab } from './EncounterTrackerTab';
+import { ImprovTab } from './improv/ImprovTab';
 import { ObsidianSyncModal } from './ObsidianSyncModal';
 import { ThreatBestiaryTab } from './ThreatBestiaryTab';
 
-export type DmSubTab = 'threats' | 'challenges' | 'encounter';
+export type DmSubTab = 'threats' | 'challenges' | 'encounter' | 'improv';
+
+const DM_SUBTABS: readonly DmSubTab[] = ['encounter', 'threats', 'challenges', 'improv'];
+
+function isDmSubTab(value: string | null | undefined): value is DmSubTab {
+  return DM_SUBTABS.includes(value as DmSubTab);
+}
 
 interface DmRestrictedViewProps {
   isPreviewMode?: boolean;
@@ -93,7 +102,22 @@ export const DmScreenPage: React.FC = () => {
   } = useCampaign();
   const offerUndo = useUndoToast();
 
-  const [activeSubTab, setActiveSubTab] = useState<DmSubTab>('encounter');
+  const [activeSubTab, setActiveSubTabState] = useState<DmSubTab>(() => {
+    const fromUrl = dmSubTabFromUrl();
+    return isDmSubTab(fromUrl) ? fromUrl : 'encounter';
+  });
+  const setActiveSubTab = (tab: DmSubTab) => {
+    setActiveSubTabState(tab);
+    setUrlParam('escudo', tab === 'encounter' ? null : DM_SUBTAB_SLUGS[tab]);
+  };
+  useEffect(() => {
+    const onRequest = (e: Event) => {
+      const sub = (e as CustomEvent<string>).detail;
+      if (isDmSubTab(sub)) setActiveSubTabState(sub);
+    };
+    window.addEventListener(DM_SUBTAB_EVENT, onRequest);
+    return () => window.removeEventListener(DM_SUBTAB_EVENT, onRequest);
+  }, []);
   const [splitEncounterOpen, setSplitEncounterOpen] = useState<boolean>(false);
   const [obsidianOpen, setObsidianOpen] = useState<boolean>(false);
   const [pinsOpen, setPinsOpen] = useState<boolean>(false);
@@ -103,6 +127,7 @@ export const DmScreenPage: React.FC = () => {
     '1': () => setActiveSubTab('encounter'),
     '2': () => setActiveSubTab('threats'),
     '3': () => setActiveSubTab('challenges'),
+    '4': () => setActiveSubTab('improv'),
   });
 
   // Guarda estrita de papel: nunca expõe dados do DM para jogadores ou em modo prévia
@@ -230,6 +255,10 @@ export const DmScreenPage: React.FC = () => {
     });
   };
 
+  const handleUpdateDm = (updater: (prev: DmState) => DmState) => {
+    void updateCampaign((prev) => (prev.dm ? { ...prev, dm: updater(prev.dm) } : prev));
+  };
+
   const handleAddToEncounter = (threat: ThreatEntry, count: number) => {
     handleUpdateEncounter((prev) => addThreatToEncounter(prev, threat, count));
     setSplitEncounterOpen(true);
@@ -292,6 +321,12 @@ export const DmScreenPage: React.FC = () => {
                   count: dm.challenges.length,
                   icon: Compass,
                 },
+                {
+                  id: 'improv',
+                  label: 'Improviso',
+                  count: null,
+                  icon: Sparkles,
+                },
               ] as const
             ).map((tab) => {
               const Icon = tab.icon;
@@ -306,7 +341,9 @@ export const DmScreenPage: React.FC = () => {
                 >
                   <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>{tab.label}</span>
-                  <span className="tabular-nums opacity-80">({tab.count})</span>
+                  {tab.count !== null ? (
+                    <span className="tabular-nums opacity-80">({tab.count})</span>
+                  ) : null}
                 </button>
               );
             })}
@@ -463,6 +500,10 @@ export const DmScreenPage: React.FC = () => {
               onSaveChallenge={handleSaveChallenge}
               onDeleteChallenge={handleDeleteChallenge}
             />
+          )}
+
+          {activeSubTab === 'improv' && (
+            <ImprovTab state={state} dm={dm} onUpdateDm={handleUpdateDm} />
           )}
 
           {activeSubTab === 'encounter' && (

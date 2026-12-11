@@ -62,7 +62,7 @@ export function sheetFromUrl(search: string = window.location.search): string | 
 }
 
 /** Atualiza um parâmetro sem recarregar nem empilhar histórico a cada clique. */
-export function setUrlParam(name: 'aba' | 'ficha', value: string | null): void {
+export function setUrlParam(name: 'aba' | 'ficha' | 'escudo', value: string | null): void {
   const url = new URL(window.location.href);
   if (value) url.searchParams.set(name, value);
   else url.searchParams.delete(name);
@@ -90,4 +90,31 @@ export const DM_ONLY_TABS: readonly AppTab[] = ['cards', 'dm'];
 
 export function isDmOnlyTab(tab: AppTab): boolean {
   return DM_ONLY_TABS.includes(tab);
+}
+
+// --- Sub-aba do Escudo no endereço (?aba=escudo&escudo=improviso) e pedido de qualquer lugar do app ---
+
+export const DM_SUBTAB_SLUGS: Record<string, string> = {
+  encounter: 'encontro',
+  threats: 'ameacas',
+  challenges: 'desafios',
+  improv: 'improviso',
+};
+
+export const DM_SUBTAB_EVENT = 'valgris:dm-subtab';
+
+export function dmSubTabFromUrl(
+  search: string = typeof window === 'undefined' ? '' : window.location.search
+): string | null {
+  const slug = new URLSearchParams(search).get('escudo');
+  const entry = Object.entries(DM_SUBTAB_SLUGS).find(([, value]) => value === slug);
+  return entry ? entry[0] : null;
+}
+
+/** Pede ao Escudo para abrir uma sub-aba (funciona com o Escudo ainda não montado). */
+export function requestDmSubTab(sub: string): void {
+  const slug = DM_SUBTAB_SLUGS[sub];
+  if (!slug) return;
+  setUrlParam('escudo', slug);
+  window.dispatchEvent(new CustomEvent<string>(DM_SUBTAB_EVENT, { detail: sub }));
 }

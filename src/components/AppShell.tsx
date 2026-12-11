@@ -13,6 +13,7 @@ import {
   ScrollText,
   Search,
   ShieldAlert,
+  Sparkles,
   Sun,
   X,
   UserRound,
@@ -31,6 +32,7 @@ import { isWelcomePending } from '../lib/auth';
 import { DmWhisperButton } from './DmWhisperDrawer';
 import { UndoToastProvider } from './UndoToast';
 import { WhisperOverlay } from './WhisperOverlay';
+import { requestImprov } from '../lib/improv-nav';
 
 interface AppShellProps {
   activeTab: AppTab;
@@ -498,6 +500,20 @@ export const AppShell: React.FC<AppShellProps> = ({
               >
                 <ShieldAlert className="h-5 w-5 shrink-0" aria-hidden={true} />
                 Escudo DM
+              </button>
+            ) : null}
+            {effectiveRole === 'dm' ? (
+              <button
+                type="button"
+                className="more-row"
+                onClick={() => {
+                  setMoreOpen(false);
+                  requestImprov({ section: 'tabelas' });
+                  onSelectTab('dm');
+                }}
+              >
+                <Sparkles className="h-5 w-5 shrink-0 text-brass" aria-hidden={true} />
+                Improviso
               </button>
             ) : null}
             {effectiveRole === 'dm' && onOpenCommandPalette ? (

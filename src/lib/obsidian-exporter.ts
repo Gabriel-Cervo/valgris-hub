@@ -570,23 +570,36 @@ export function exportSecretsToMarkdown(secrets: readonly CaseSecret[], caseName
   return lines.join('\n');
 }
 
-/** NPC guardado na sessão, pronto para virar nota em `04 - Mundo/Pessoas/` (Template - NPC). */
+/** NPC guardado na sessão, no formato do `Template - NPC` (vai para `04 - Mundo/Pessoas/`). */
 export function exportNpcToMarkdown(npc: SessionNpc): string {
   const lines = [
     '---',
     'tipo: npc',
     'campanha: França Medieval',
+    'caso:',
+    'local:',
+    `papel: ${npc.trade}`,
+    'status: vivo',
     '---',
     '',
     `# ${npc.name}`,
     '',
-    `- **Ofício:** ${npc.trade}`,
-    `- **Traço de voz ou gesto:** ${npc.trait}`,
+    `**Maneirismo / voz:** ${npc.trait}`,
+    '',
+    '## Papel na campanha',
+    '',
     `- **O que quer:** ${npc.wants}`,
-    `- **O que sabe:** ${npc.knows}`,
-    `- **O que esconde:** ${npc.hides}`,
     `- **O que faz sob pressão:** ${npc.underPressure}`,
+    '',
+    '## O que sabe e o que esconde',
+    '',
+    '| Assunto | O que diz | O que esconde |',
+    '|---|---|---|',
+    `| Geral | ${npc.knows} | ${npc.hides} |`,
+    '',
+    '## Estado persistente',
+    '',
+    `- ${npc.relationNote?.trim() || 'Criado em mesa; ainda sem mudanças.'}`,
   ];
-  if (npc.relationNote) lines.push(`- **Relação/estado:** ${npc.relationNote}`);
   return lines.join('\n');
 }

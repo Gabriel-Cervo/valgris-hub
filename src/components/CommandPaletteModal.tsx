@@ -6,6 +6,7 @@ import {
   BookOpen,
   Castle,
   Compass,
+  Dices,
   EyeOff,
   Layers,
   MapPin,
@@ -17,6 +18,9 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { requestSheetSelection } from '../lib/hotkeys';
+import { allTables } from '../lib/factory-tables';
+import { requestImprov, type ImprovNavRequest } from '../lib/improv-nav';
+import { diceLabel, rollTable, type TableRollResult } from '../lib/roll-tables';
 import { OP2_QUICK_RULES, type QuickRuleEntry } from '../lib/op2-quick-rules';
 import { ELEMENTS } from '../lib/op2-rules';
 import { useCampaign } from '../lib/store';
@@ -29,11 +33,20 @@ import type {
   ElementType,
   HexTile,
   PointOfInterestEntry,
+  RollTable,
   ThreatEntry,
   UserRole,
 } from '../types';
 
-export type CommandCategory = 'threat' | 'poi' | 'card' | 'hex' | 'castle' | 'sheet' | 'rule';
+export type CommandCategory =
+  | 'threat'
+  | 'poi'
+  | 'card'
+  | 'hex'
+  | 'castle'
+  | 'sheet'
+  | 'rule'
+  | 'improv';
 export type CommandCategoryFilter = 'all' | CommandCategory;
 
 export interface CommandPaletteItem {
@@ -50,6 +63,8 @@ export interface CommandPaletteItem {
   targetTab?: AppTab;
   targetTabLabel?: string;
   targetSheetId?: string;
+  /** Abre o Improviso do Escudo nesta seção/tabela */
+  improv?: ImprovNavRequest;
   payload:
     | { kind: 'threat'; data: ThreatEntry }
     | { kind: 'poi'; data: PointOfInterestEntry }
@@ -57,7 +72,8 @@ export interface CommandPaletteItem {
     | { kind: 'hex'; data: HexTile }
     | { kind: 'castle'; data: CastleNode }
     | { kind: 'sheet'; data: CharacterSheet }
-    | { kind: 'rule'; data: QuickRuleEntry };
+    | { kind: 'rule'; data: QuickRuleEntry }
+    | { kind: 'improv'; data: { table?: RollTable; tool?: string } };
 }
 
 export interface CommandPaletteScoredItem {
@@ -81,6 +97,7 @@ export const COMMAND_CATEGORIES: readonly CategoryMeta[] = [
   { id: 'castle', label: 'Alas do Castelo', shortLabel: 'Castelo', icon: Castle, priority: 5 },
   { id: 'hex', label: 'Hexes do Mapa 3D', shortLabel: 'Mapa 3D', icon: Compass, priority: 6 },
   { id: 'card', label: 'Cartas', shortLabel: 'Cartas', icon: Layers, priority: 7 },
+  { id: 'improv', label: 'Improviso', shortLabel: 'Improviso', icon: Dices, priority: 8 },
 ] as const;
 
 const CATEGORY_MAP: Record<CommandCategory, CategoryMeta> = Object.fromEntries(
@@ -363,6 +380,44 @@ export function buildCommandPaletteItems(
     });
   }
 
+  // 4b. Improviso: ferramentas e tabelas roláveis (fábrica + vault + do Mestre)
+  const IMPROV_TOOLS: ReadonlyArray<{ id: string; title: string; subtitle: string; req: ImprovNavRequest; words: string }> = [
+    { id: 'npc', title: 'NPC na hora', subtitle: 'Nome, ofício, voz e 4 linhas de roteiro', req: { section: 'npc' }, words: 'npc improviso gerar personagem' },
+    { id: 'lugar', title: 'Lugar na hora', subtitle: 'Nome e três detalhes marcantes', req: { section: 'lugar' }, words: 'lugar local improviso gerar' },
+    { id: 'segredos', title: 'Segredos e pistas soltos', subtitle: 'Pistas sem cena, reveladas a quem', req: { section: 'segredos' }, words: 'segredo pista flutuante revelar' },
+    { id: 'relogios', title: 'Relógios do Mestre', subtitle: 'Contagens privadas fora do combate', req: { section: 'relogios' }, words: 'relogio contagem frente presságio' },
+  ];
+  for (const tool of IMPROV_TOOLS) {
+    items.push({
+      id: `improv-tool:${tool.id}`,
+      category: 'improv',
+      title: tool.title,
+      subtitle: tool.subtitle,
+      badge: 'Improviso',
+      keywords: tool.words,
+      body: '',
+      targetTab: 'dm',
+      targetTabLabel: 'Abrir Improviso',
+      improv: tool.req,
+      payload: { kind: 'improv', data: { tool: tool.id } },
+    });
+  }
+  for (const table of allTables(rawState.dm?.tables)) {
+    items.push({
+      id: `improv-table:${table.id}`,
+      category: 'improv',
+      title: table.name,
+      subtitle: `Tabela · ${diceLabel(table.dice)}${table.category ? ` · ${table.category}` : ''}${table.region ? ` · ${table.region}` : ''}`,
+      badge: diceLabel(table.dice),
+      keywords: ['tabela rolar oraculo improviso sortear', table.category ?? '', table.region ?? '', table.element ?? ''].join(' '),
+      body: table.entries.map((e) => e.text).join(' '),
+      targetTab: 'dm',
+      targetTabLabel: 'Rolar no Improviso',
+      improv: { section: 'tabelas', tableId: table.id },
+      payload: { kind: 'improv', data: { table } },
+    });
+  }
+
   // 5. Alas do Castelo de Valgris
   for (const node of rawState.castle.nodes) {
     const statusLabel = CASTLE_STATUS_LABELS[node.status] ?? node.status;
@@ -517,6 +572,7 @@ export function countMatchesByCategory(
     castle: 0,
     hex: 0,
     card: 0,
+    improv: 0,
   };
   const allMatches = searchCommandPaletteItems(items, query, 'all');
   counts.all = allMatches.length;
@@ -552,6 +608,35 @@ const QuickPeekSection: React.FC<{ title: string; children: React.ReactNode }> =
     {children}
   </section>
 );
+
+const ImprovTablePeek: React.FC<{ table: RollTable }> = ({ table }) => {
+  const [result, setResult] = useState<TableRollResult | null>(null);
+  useEffect(() => setResult(null), [table.id]);
+  return (
+    <div className="space-y-3">
+      <button type="button" onClick={() => setResult(rollTable(table))} className="z-btn-primary ctl-md gap-2">
+        <Dices className="h-4 w-4 shrink-0" aria-hidden="true" />
+        {result ? 'Rerrolar' : 'Rolar aqui'}
+      </button>
+      {result?.entry ? (
+        <div role="status" className="border-l-[6px] border-z-app bg-z-black px-3.5 py-2.5">
+          <span className="z-tag tabular-nums">{result.label}</span>
+          <p className="mt-2 font-typewriter text-[16px] leading-snug text-z-paper">{result.text}</p>
+        </div>
+      ) : null}
+      <ol className="divide-y divide-z-rule border-y-2 border-z-rule">
+        {table.entries.map((e, i) => (
+          <li key={`${e.min}-${i}`} className="flex gap-3 py-1.5 font-typewriter text-[13px] text-z-ink2">
+            <span className="w-12 shrink-0 tabular-nums text-z-ink3">
+              {table.dice === 'lista' ? i + 1 : e.min === e.max ? e.min : `${e.min}–${e.max}`}
+            </span>
+            <span>{e.text}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+};
 
 const QuickPeekContent: React.FC<{ item: CommandPaletteItem }> = ({ item }) => {
   const { payload } = item;
@@ -1043,6 +1128,20 @@ const QuickPeekContent: React.FC<{ item: CommandPaletteItem }> = ({ item }) => {
       );
     }
 
+    case 'improv': {
+      const { table, tool } = payload.data;
+      if (!table) {
+        return (
+          <p className="font-typewriter text-[14px] leading-relaxed text-z-ink2">
+            {tool === 'relogios'
+              ? 'Contagens privadas do Mestre, com presságio sugerido a cada marca. Enter abre no Escudo.'
+              : 'Enter abre esta ferramenta na aba Improviso do Escudo.'}
+          </p>
+        );
+      }
+      return <ImprovTablePeek table={table} />;
+    }
+
     case 'rule': {
       const r = payload.data;
       return (
@@ -1156,6 +1255,9 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
       if (!item?.targetTab) return;
       if (item.targetSheetId) {
         requestSheetSelection(item.targetSheetId);
+      }
+      if (item.improv) {
+        requestImprov(item.improv);
       }
       onSelectTab(item.targetTab);
       onClose();
