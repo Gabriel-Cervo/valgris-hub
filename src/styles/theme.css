@@ -1244,3 +1244,92 @@ p {
   outline: 1px solid oklch(1 0 0 / 0.1);
   outline-offset: -1px;
 }
+
+/* ==========================================================================
+   TELA DE BOAS-VINDAS (Mestre | Jogador) — WelcomeGate
+   ========================================================================== */
+.welcome-choice,
+.welcome-pc {
+  box-sizing: border-box;
+  cursor: pointer;
+  border: 1px solid var(--line-default);
+  border-radius: 4px;
+  background: rgba(233, 228, 218, 0.03);
+  color: var(--ink);
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    transform 160ms var(--ease-out);
+}
+.welcome-choice {
+  flex: 1 1 200px;
+  min-height: 168px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+}
+.welcome-pc {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 72px;
+  padding: 12px 16px;
+}
+.welcome-choice:hover,
+.welcome-pc:hover:not(:disabled) {
+  background: rgba(233, 228, 218, 0.08);
+  border-color: rgba(233, 228, 218, 0.5);
+}
+.welcome-choice:active,
+.welcome-pc:active:not(:disabled) {
+  transform: scale(0.96);
+}
+.welcome-pc:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.welcome-hint {
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+}
+.welcome-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 8px;
+  margin-left: -8px;
+  border-radius: 4px;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+.welcome-back:hover {
+  color: var(--ink);
+}
+.welcome-secret {
+  height: 48px;
+  padding: 0 16px;
+  font-family: var(--font-ui);
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: 0.4em;
+}
+@media (prefers-reduced-motion: reduce) {
+  .welcome-choice,
+  .welcome-pc {
+    transition: none;
+  }
+  .welcome-choice:active,
+  .welcome-pc:active:not(:disabled) {
+    transform: none;
+  }
+}

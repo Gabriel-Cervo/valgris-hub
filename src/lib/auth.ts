@@ -107,6 +107,78 @@ export function scrubSecretsFromUrl(): void {
   history.replaceState(history.state, '', url.toString());
 }
 
+/**
+ * Senha fixa do Mestre na tela de boas-vindas. É só um portão de mesa entre amigos:
+ * fica no código publicado. A proteção real dos segredos continua sendo a chave do
+ * Mestre (RLS + RPCs no Supabase).
+ */
+export const DM_PASSWORD = '2001';
+
+const REMEMBER_CHOICE_KEY = 'valgris-hub:welcome-choice:v1';
+const REMEMBERED_GM_PREFIX = 'valgris-hub:gm-remembered:';
+
+export interface RememberedChoice {
+  slug: string;
+  role: 'dm' | 'player';
+  sheetId: string | null;
+}
+
+export function loadRememberedChoice(slug: string): RememberedChoice | null {
+  try {
+    const raw = localStorage.getItem(REMEMBER_CHOICE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as RememberedChoice;
+    if (parsed.slug !== slug || (parsed.role !== 'dm' && parsed.role !== 'player')) return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+export function saveRememberedChoice(choice: RememberedChoice): void {
+  try {
+    localStorage.setItem(REMEMBER_CHOICE_KEY, JSON.stringify(choice));
+  } catch {
+    // Ignora storage indisponível
+  }
+}
+
+export function clearRememberedChoice(): void {
+  try {
+    localStorage.removeItem(REMEMBER_CHOICE_KEY);
+  } catch {
+    // Ignora
+  }
+}
+
+/** Guarda neste aparelho a chave do Mestre já validada, para a senha curta bastar depois. */
+export function rememberGmSecret(slug: string, secret: string): void {
+  try {
+    localStorage.setItem(`${REMEMBERED_GM_PREFIX}${slug}`, secret);
+  } catch {
+    // Ignora
+  }
+}
+
+export function loadRememberedGmSecret(slug: string): string | null {
+  try {
+    return localStorage.getItem(`${REMEMBERED_GM_PREFIX}${slug}`);
+  } catch {
+    return null;
+  }
+}
+
+let welcomePending = false;
+
+/** Verdadeiro quando o app abriu sem papel definido e deve perguntar "Mestre ou Jogador". */
+export function isWelcomePending(): boolean {
+  return welcomePending;
+}
+
+export function markWelcomeResolved(): void {
+  welcomePending = false;
+}
+
 export function createInitialAuthSession(): AuthSession {
   const parsed = parseAccessFromUrl();
   const mode = getDefaultSyncMode();
@@ -114,6 +186,7 @@ export function createInitialAuthSession(): AuthSession {
 
   // URL explícita sempre vence sessão salva
   if (parsed.gmSecret) {
+    rememberGmSecret(parsed.slug, parsed.gmSecret);
     return {
       role: 'dm',
       slug: parsed.slug,
@@ -146,20 +219,37 @@ export function createInitialAuthSession(): AuthSession {
     return { ...saved, mode };
   }
 
-  // Em Modo Local sem parâmetros, abre direto como DM para agilizar o primeiro uso
-  if (mode === 'local') {
+  // Escolha lembrada neste aparelho pela tela de boas-vindas
+  const remembered = loadRememberedChoice(parsed.slug);
+  if (remembered?.role === 'player' && remembered.sheetId) {
     return {
-      role: 'dm',
+      role: 'player',
       slug: parsed.slug,
-      gmSecret: getOrCreateLocalGmSecret(parsed.slug),
-      playerSheetId: null,
+      gmSecret: null,
+      playerSheetId: remembered.sheetId,
       playerPin: null,
       previewAsPlayer: false,
-      mode: 'local',
+      mode,
     };
   }
+  if (remembered?.role === 'dm') {
+    const secret =
+      mode === 'local' ? getOrCreateLocalGmSecret(parsed.slug) : loadRememberedGmSecret(parsed.slug);
+    if (secret) {
+      return {
+        role: 'dm',
+        slug: parsed.slug,
+        gmSecret: secret,
+        playerSheetId: null,
+        playerPin: null,
+        previewAsPlayer: false,
+        mode,
+      };
+    }
+  }
 
-  // Em Supabase sem chave DM na URL, entra com segurança como Jogador
+  // Sem papel definido: abre como Jogador sem ficha (nada do mestre carrega) e pergunta
+  welcomePending = true;
   return {
     role: 'player',
     slug: parsed.slug,
@@ -167,7 +257,7 @@ export function createInitialAuthSession(): AuthSession {
     playerSheetId: null,
     playerPin: null,
     previewAsPlayer: false,
-    mode: 'supabase',
+    mode,
   };
 }
 

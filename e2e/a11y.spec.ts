@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { entrarComoMestre } from './helpers';
 
 /**
  * Acessibilidade das 5 abas (WCAG 2.2 AA, via axe), no desktop e no celular.
@@ -10,6 +11,7 @@ const TABS = ['fichas', 'cartas', 'castelo', 'mapa', 'escudo'] as const;
 for (const tab of TABS) {
   test(`aba ${tab} passa no axe (WCAG 2.2 AA)`, async ({ page }) => {
     await page.goto(`/?aba=${tab}`);
+    await entrarComoMestre(page);
     await expect(page.getByText('Carregando módulo…')).toHaveCount(0, { timeout: 20_000 });
     if (tab === 'mapa') await expect(page.locator('canvas').first()).toBeVisible({ timeout: 30_000 });
 
@@ -36,3 +38,12 @@ for (const tab of TABS) {
     expect(layout).toEqual({ overflowX: false, smallInputs: 0 });
   });
 }
+
+test('tela de boas-vindas passa no axe (WCAG 2.2 AA)', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('dialog', { name: 'Quem está à mesa?' })).toBeVisible({ timeout: 20_000 });
+  const result = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  expect(result.violations.map((v) => `${v.id}: ${v.nodes[0]?.target.join(' ')}`)).toEqual([]);
+});

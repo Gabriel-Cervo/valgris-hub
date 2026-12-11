@@ -100,6 +100,13 @@ App web único unificado em **React 18 + Vite 6 + TypeScript + Tailwind 3 + Thre
 - **PWA:** `vite-plugin-pwa` (manifest, ícones em `public/icons/`, cache offline do app, fontes e versos; modelos 3D entram no cache na primeira abertura do mapa). Tela acesa (Wake Lock) na ficha e no escudo, com botão na barra.
 - **Assets:** fontes servidas localmente pelo app (`@fontsource`: Cinzel 600/700/900, Barlow 500/600/700, Barlow Condensed 600/700, IBM Plex Sans 400/500/600 e EB Garamond 400/400i/500/600); versos de carta em WebP com PNG de reserva (`npm run optimize:images`); modelos KayKit comprimidos com Meshopt, 11,9 MB → 4,4 MB, mesmos caminhos (`npm run optimize:models`, idempotente).
 
+### Acesso por tela de boas-vindas (2026-12-11)
+
+- Ao abrir sem papel definido (sem `#gm=`, `?sheet=`, sessão da aba ou escolha lembrada), o app mostra `WelcomeGate` (`src/components/WelcomeGate.tsx`): **Mestre** (senha fixa `DM_PASSWORD = '2001'` em `src/lib/auth.ts`) ou **Jogador** (escolhe uma das fichas; se a ficha tiver PIN, pede o PIN depois).
+- "Lembrar neste aparelho" grava a escolha em `localStorage` (`valgris-hub:welcome-choice:v1`). No Supabase, a senha `2001` só libera o Mestre se o aparelho já conhece a chave real (gravada ao abrir o link `#gm=` uma vez ou digitada no campo "Chave do Mestre" que aparece na primeira vez). A senha é só um portão de mesa; a proteção real continua sendo a chave + RLS.
+- Na barra, o botão com o nome atual reabre a tela para trocar; o Mestre tem o ícone de chave para Links e PINs (`AccessGate`).
+- **e2e local:** o `.env` local aponta para o Supabase, onde o Mestre precisa da chave real. Para rodar os testes, gere o build sem Supabase: `VITE_SUPABASE_URL= VITE_SUPABASE_ANON_KEY= npm run build && npm run e2e` (o CI já roda assim, sem `.env`). O helper `e2e/helpers.ts` entra como Mestre com `2001`.
+
 ### Sincronização (Supabase)
 
 - Mestre grava por `GmSyncQueue` (`src/lib/gm-sync.ts`): agrupa cliques (400 ms), manda `p_base_revision`; se um jogador gravou no meio, o servidor responde `conflito_de_versao` e a fila relê, reaplica as edições pendentes e tenta de novo. O mestre também ouve o Realtime.

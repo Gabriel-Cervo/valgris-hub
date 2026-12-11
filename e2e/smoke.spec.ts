@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { entrarComoMestre } from './helpers';
 
 /** Junta erros do console e da página; o teste falha se algum aparecer. */
 function watchErrors(page: Page): string[] {
@@ -27,6 +28,7 @@ async function openTab(page: Page, name: string) {
 test('mestre abre as 5 abas sem erro', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto('/');
+  await entrarComoMestre(page);
   await expect(page.locator('#main-content')).toBeVisible();
 
   await openTab(page, 'Cartas');
@@ -43,6 +45,7 @@ test('mestre abre as 5 abas sem erro', async ({ page }) => {
 
 test('link direto para uma aba abre nela', async ({ page }) => {
   await page.goto('/?aba=castelo');
+  await entrarComoMestre(page);
   await expect(page.getByText('Carregando módulo…')).toHaveCount(0, { timeout: 20_000 });
   await expect(page).toHaveURL(/aba=castelo/);
 });
@@ -66,6 +69,7 @@ test('jogador não vê o Escudo do mestre', async ({ page }) => {
 
 test('apagar um ataque oferece Desfazer e devolve o ataque', async ({ page }) => {
   await page.goto('/?aba=fichas');
+  await entrarComoMestre(page);
   const remove = page.getByRole('button', { name: /^Remover ataque / }).first();
   const label = (await remove.getAttribute('aria-label')) ?? '';
   await remove.click();
@@ -77,6 +81,7 @@ test('apagar um ataque oferece Desfazer e devolve o ataque', async ({ page }) =>
 test('no celular as abas ficam numa barra embaixo', async ({ page }) => {
   test.skip((page.viewportSize()?.width ?? 1280) >= 768, 'só no celular');
   await page.goto('/');
+  await entrarComoMestre(page);
   const nav = page.getByRole('navigation', { name: 'Módulos da campanha (mobile)', exact: true });
   const box = await nav.boundingBox();
   const viewport = page.viewportSize();
@@ -103,7 +108,8 @@ test('jogador troca o próprio retrato na ficha', async ({ page }) => {
 
 test('modal de Acesso abre fixo sobre o conteúdo na viewport', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Abrir acesso à mesa e chaves' }).click();
+  await entrarComoMestre(page);
+  await page.getByRole('button', { name: 'Links da mesa e PINs dos jogadores' }).click();
   const dialog = page.getByRole('dialog', { name: 'Acesso à mesa e chaves' });
   await expect(dialog).toBeVisible();
   const pos = await dialog.evaluate((el) => getComputedStyle(el).position);
@@ -112,4 +118,31 @@ test('modal de Acesso abre fixo sobre o conteúdo na viewport', async ({ page })
   expect(box && Math.round(box.y)).toBe(0);
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
+});
+
+test('ao abrir sem papel, pergunta Mestre ou Jogador', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('/');
+  const dialog = page.getByRole('dialog', { name: 'Quem está à mesa?' });
+  await expect(dialog).toBeVisible({ timeout: 20_000 });
+
+  // Senha errada não entra
+  await dialog.getByRole('button', { name: /Mestre/ }).click();
+  await page.getByLabel('Senha do Mestre').fill('1234');
+  await page.getByRole('button', { name: 'Entrar como Mestre' }).click();
+  await expect(page.getByRole('alert').filter({ hasText: 'Senha incorreta' })).toBeVisible();
+
+  // Jogador escolhe a ficha e cai nela, sem o Escudo
+  await page.getByRole('button', { name: 'Voltar' }).click();
+  await dialog.getByRole('button', { name: /^Jogador/ }).click();
+  await page.getByRole('dialog').getByRole('button', { name: /^Louis/ }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /^Louis: trocar/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Escudo DM', exact: true })).toHaveCount(0);
+
+  // Lembrado neste aparelho: recarregar não pergunta de novo
+  await page.reload();
+  await expect(page.locator('#main-content')).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Quem está à mesa?' })).toHaveCount(0);
+  expect(errors).toEqual([]);
 });

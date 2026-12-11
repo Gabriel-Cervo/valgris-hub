@@ -12,6 +12,7 @@ import {
   ShieldAlert,
   Sun,
   X,
+  UserRound,
 } from 'lucide-react';
 import { useWakeLock } from '../lib/useWakeLock';
 import { preloadTab } from '../lib/module-loaders';
@@ -19,6 +20,8 @@ import { SyncStatusBadge } from './SyncStatusBadge';
 import { useCampaign } from '../lib/store';
 import type { AppTab } from '../types';
 import { AccessGate } from './AccessGate';
+import { WelcomeGate } from './WelcomeGate';
+import { isWelcomePending } from '../lib/auth';
 import { DmWhisperButton } from './DmWhisperDrawer';
 import { UndoToastProvider } from './UndoToast';
 import { WhisperOverlay } from './WhisperOverlay';
@@ -62,9 +65,13 @@ export const AppShell: React.FC<AppShellProps> = ({
     error,
     togglePreviewAsPlayer,
     dismissNotice,
+    loading,
   } = useCampaign();
 
   const [accessOpen, setAccessOpen] = useState(false);
+  // Ao abrir sem papel definido, pergunta "Mestre ou Jogador" antes de tudo
+  const [welcomeOpen, setWelcomeOpen] = useState<boolean>(() => isWelcomePending());
+  const [welcomeDismissible, setWelcomeDismissible] = useState<boolean>(false);
 
   // Ao trocar de aba, leva o foco (teclado e leitor de tela) ao conteúdo novo, sem rolar.
   // Na primeira renderização não mexe: o foco do carregamento fica onde o navegador pôs.
@@ -283,16 +290,33 @@ export const AppShell: React.FC<AppShellProps> = ({
               </button>
             ) : null}
 
-            {/* Botão Acesso */}
+            {/* Trocar quem está jogando (reabre a tela de boas-vindas) */}
             <button
               type="button"
-              onClick={() => setAccessOpen(true)}
-              aria-label="Abrir acesso à mesa e chaves"
-              className="btn-secondary inline-flex h-8 items-center gap-1.5 px-2.5 text-[13px] font-medium sm:px-3"
+              onClick={() => {
+                setWelcomeDismissible(true);
+                setWelcomeOpen(true);
+              }}
+              aria-label={`${roleLabel}: trocar quem está jogando`}
+              title="Trocar entre Mestre e Jogador"
+              className="btn-secondary ctl-md gap-1.5 px-2.5 sm:px-3"
             >
-              <KeyRound className="h-3.5 w-3.5 shrink-0 text-ink-muted" aria-hidden={true} />
-              <span className="hidden sm:inline">Acesso</span>
+              <UserRound className="h-3.5 w-3.5 shrink-0 text-ink-muted" aria-hidden={true} />
+              <span className="hidden max-w-[140px] truncate sm:inline">{roleLabel}</span>
             </button>
+
+            {/* Links e PINs da mesa (só Mestre) */}
+            {isDm ? (
+              <button
+                type="button"
+                onClick={() => setAccessOpen(true)}
+                aria-label="Links da mesa e PINs dos jogadores"
+                title="Links da mesa e PINs dos jogadores"
+                className="btn-ghost inline-flex h-8 w-8 items-center justify-center"
+              >
+                <KeyRound className="h-3.5 w-3.5 shrink-0 text-ink-muted" aria-hidden={true} />
+              </button>
+            ) : null}
           </div>
         </div>
 
@@ -365,6 +389,14 @@ export const AppShell: React.FC<AppShellProps> = ({
       </nav>
 
       <AccessGate open={accessOpen} onClose={() => setAccessOpen(false)} />
+      <WelcomeGate
+        open={welcomeOpen && !loading}
+        dismissible={welcomeDismissible}
+        onClose={() => setWelcomeOpen(false)}
+        onEntered={(role) => {
+          if (role === 'player') onSelectTab('sheets');
+        }}
+      />
       <WhisperOverlay />
     </div>
   );

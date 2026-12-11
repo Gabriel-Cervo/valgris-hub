@@ -10,6 +10,7 @@ import type {
 } from '../types';
 import {
   createInitialAuthSession,
+  isWelcomePending,
   getOrCreateLocalGmSecret,
   saveAuthSession,
   validateLocalPlayerPin,
@@ -267,7 +268,7 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             const localSecret = getOrCreateLocalGmSecret(cur.slug);
             const localData = readLocalCampaign(cur.slug) ?? createInitialCampaignState(cur.slug);
             writeLocalCampaign(cur.slug, localData);
-            const isLocalDm = cur.role === 'dm' || !cur.playerSheetId;
+            const isLocalDm = cur.role === 'dm' || (!cur.playerSheetId && !isWelcomePending());
             const nextSession: AuthSession = {
               ...cur,
               mode: 'local',
