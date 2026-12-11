@@ -20,7 +20,7 @@ export const LootPanel: React.FC<LootPanelProps> = ({ state, onUpdateState }) =>
     setMessage('');
     setLoot(rollLoot(dm?.tables));
   };
-  const useCustom = () => {
+  const applyCustom = () => {
     if (!custom.trim()) return;
     setMessage('');
     setLoot(parseLoot(custom));
@@ -45,11 +45,11 @@ export const LootPanel: React.FC<LootPanelProps> = ({ state, onUpdateState }) =>
           id="loot-custom"
           value={custom}
           onChange={(e) => setCustom(e.target.value)}
-          onKeyDown={(e) => e.key === 'Enter' && useCustom()}
+          onKeyDown={(e) => e.key === 'Enter' && applyCustom()}
           placeholder="Ou digite: 5 moedas de prata, lanterna velha…"
           className="z-input min-w-0 flex-1 px-3 py-2 text-[16px] sm:text-[15px]"
         />
-        <button type="button" onClick={useCustom} className="z-btn ctl-md">Usar</button>
+        <button type="button" onClick={applyCustom} className="z-btn ctl-md">Usar</button>
       </div>
 
       {loot ? (

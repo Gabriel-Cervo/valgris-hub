@@ -56,7 +56,7 @@ const clamp = (n: number) => Math.max(0, Math.min(MAX_SILVER, Math.round(n)));
 export function deliverLoot(state: CampaignState, loot: LootResult, target: string): CampaignState {
   if (!state.dm) return state;
   const sheet = state.sheets.find((s) => s.id === target);
-  let next: CampaignState = state;
+  let next: CampaignState;
   let where: string;
 
   if (loot.kind === 'silver') {
