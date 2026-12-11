@@ -79,7 +79,7 @@ revoke all on table public.player_whispers from anon, authenticated;
 revoke all on table public.campaigns from anon, authenticated;
 
 -- Apenas SELECT público liberado em `campaigns_public`; escrita restrita a RPCs security definer
-revoke insert, update, delete on table public.campaigns_public from anon, authenticated;
+revoke insert, update, delete, truncate, references, trigger on table public.campaigns_public from anon, authenticated;
 grant select on table public.campaigns_public to anon, authenticated;
 
 drop policy if exists "Public read sanitized campaigns" on public.campaigns_public;
@@ -112,6 +112,7 @@ create or replace function public.sanitize_hex_tile(h jsonb)
 returns jsonb
 language sql
 immutable
+set search_path = public
 as $$
   select case (h->>'visibility')
     when 'hidden' then jsonb_build_object(
@@ -170,6 +171,7 @@ create or replace function public.sanitize_hex_map(raw_map jsonb)
 returns jsonb
 language sql
 immutable
+set search_path = public
 as $$
   select case
     when raw_map is null or jsonb_typeof(raw_map) <> 'object' then null
@@ -199,6 +201,7 @@ create or replace function public.sanitize_castle_node(n jsonb)
 returns jsonb
 language sql
 immutable
+set search_path = public
 as $$
   select case
     when (n->>'status') = 'locked' then
@@ -228,6 +231,7 @@ create or replace function public.sanitize_castle_state(raw_castle jsonb)
 returns jsonb
 language sql
 immutable
+set search_path = public
 as $$
   select case
     when raw_castle is null or jsonb_typeof(raw_castle) <> 'object' then null
@@ -255,6 +259,7 @@ create or replace function public.sanitize_cards(raw_cards jsonb)
 returns jsonb
 language sql
 immutable
+set search_path = public
 as $$
   select coalesce(
     (
@@ -277,6 +282,7 @@ create or replace function public.sanitize_sheet(s jsonb, hidden_card_ids text[]
 returns jsonb
 language sql
 immutable
+set search_path = public
 as $$
   select jsonb_set(
     jsonb_set(
@@ -311,6 +317,7 @@ create or replace function public.sanitize_roll_history(raw_rolls jsonb)
 returns jsonb
 language sql
 immutable
+set search_path = public
 as $$
   select coalesce(
     (
@@ -333,6 +340,7 @@ create or replace function public.sanitize_campaign_data(raw_data jsonb)
 returns jsonb
 language plpgsql
 immutable
+set search_path = public
 as $$
 declare
   v_hidden_card_ids text[];
@@ -522,6 +530,7 @@ create or replace function public.bump_campaign_revision(p_data jsonb)
 returns jsonb
 language plpgsql
 immutable
+set search_path = public
 as $$
 declare
   v_data jsonb := p_data;
@@ -546,6 +555,7 @@ create or replace function public.apply_player_sheet_patch(
 returns jsonb
 language plpgsql
 immutable
+set search_path = public
 as $$
 declare
   v_next jsonb := p_sheet;

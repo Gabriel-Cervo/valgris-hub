@@ -58,7 +58,7 @@ O usuário revisou protótipos e **aprovou a direção "R3 · Referência mais l
 - Linguagem R3 (névoa cinza, fitas `.r3-ribbon`, botões Barlow `4px` e superfícies translúcidas `1px`) aplicada também em `AppShell`, Cartas, Castelo, Mapa 3D e Escudo DM.
 - Validado com `npm run lint`, `npm test` (110 testes), `npm run build` (`check:dist` verde) e `npm run e2e` (axe WCAG 2.2 AA e sem rolagem horizontal em desktop e Pixel 7).
 
-**Pendência fora do app:** o usuário precisa rodar o `supabase/schema.sql` de novo no Supabase (o retrato do PJ entrou na RPC `apply_player_sheet_patch`).
+**Banco Supabase (`valgris-hub` / `dmzsiihbyzofeepaoibe`):** `supabase/schema.sql` aplicado e verificado em produção (todas as 23 funções com `search_path` fixo, `apply_player_sheet_patch` com suporte a `avatarUrl` e `campaigns_public` restrita a `SELECT`).
 
 ---
 
