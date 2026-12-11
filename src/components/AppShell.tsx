@@ -167,7 +167,7 @@ export const AppShell: React.FC<AppShellProps> = ({
         }`}
         data-collapsed={collapsed ? 'true' : undefined}
       >
-        <div className="flex h-10 shrink-0 items-center gap-3 px-1.5">
+        <div className={`flex h-10 shrink-0 items-center gap-3 ${collapsed ? 'justify-center' : 'px-1.5'}`}>
           {brandMark(28)}
           {!collapsed ? (
             <div className="flex min-w-0 flex-col leading-tight">
