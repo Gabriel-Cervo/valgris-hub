@@ -49,17 +49,31 @@ export const CardFace: React.FC<CardFaceProps> = ({
         : 'text-[12.8px] leading-[1.08]';
 
   const effectLen = (card.efeito ?? '').length + (card.flavor ? 40 : 0);
+  // Texto do corpo o maior possível: textos curtos ganham corpo grande (legível no celular),
+  // textos longos descem de degrau para caber na carta.
   const bodyClass = isMini
-    ? effectLen > 180
-      ? 'text-[7.2px] leading-[1.28]'
-      : 'text-[7.8px] leading-[1.32]'
+    ? effectLen > 220
+      ? 'text-[8px] leading-[1.28]'
+      : effectLen > 120
+        ? 'text-[9.4px] leading-[1.3]'
+        : 'text-[10.6px] leading-[1.32]'
     : isTarot
-      ? effectLen > 290
-        ? 'text-[8.8px] leading-[1.34]'
-        : 'text-[9.6px] leading-[1.38]'
-      : effectLen > 245
-        ? 'text-[8px] leading-[1.3]'
-        : 'text-[8.6px] leading-[1.34]';
+      ? effectLen > 380
+        ? 'text-[10px] leading-[1.32]'
+        : effectLen > 260
+          ? 'text-[11.4px] leading-[1.34]'
+          : effectLen > 150
+            ? 'text-[13px] leading-[1.36]'
+            : 'text-[14.5px] leading-[1.38]'
+      : effectLen > 300
+        ? 'text-[9px] leading-[1.28]'
+        : effectLen > 230
+          ? 'text-[10px] leading-[1.3]'
+          : effectLen > 150
+            ? 'text-[11.4px] leading-[1.32]'
+            : effectLen > 90
+              ? 'text-[12.6px] leading-[1.34]'
+              : 'text-[13.6px] leading-[1.36]';
 
   return (
     <div
@@ -123,7 +137,7 @@ export const CardFace: React.FC<CardFaceProps> = ({
                 <div
                   className="mt-0.5 truncate font-typewriter"
                   style={{
-                    fontSize: isMini ? '6.2px' : isTarot ? '7.4px' : '6.8px',
+                    fontSize: isMini ? '7px' : isTarot ? '8.6px' : '8px',
                     color: '#0b0b0b',
                     opacity: 0.85,
                   }}
@@ -139,8 +153,8 @@ export const CardFace: React.FC<CardFaceProps> = ({
               <span
                 className="font-anton uppercase tracking-[0.04em]"
                 style={{
-                  fontSize: '6.6px',
-                  padding: '1px 5px',
+                  fontSize: '8px',
+                  padding: '2px 6px',
                   backgroundColor: '#0b0b0b',
                   color: accent,
                 }}
@@ -152,8 +166,8 @@ export const CardFace: React.FC<CardFaceProps> = ({
               <span
                 className="font-anton uppercase tracking-[0.04em]"
                 style={{
-                  fontSize: '6.6px',
-                  padding: '1px 5px',
+                  fontSize: '8px',
+                  padding: '2px 6px',
                   backgroundColor: '#0b0b0b',
                   color: card.ativa ? '#ffe600' : '#bdbdbd',
                 }}
@@ -165,8 +179,8 @@ export const CardFace: React.FC<CardFaceProps> = ({
               <span
                 className="font-anton tabular-nums"
                 style={{
-                  fontSize: '6.6px',
-                  padding: '1px 5px',
+                  fontSize: '8px',
+                  padding: '2px 6px',
                   backgroundColor: '#0b0b0b',
                   color: accent,
                 }}
@@ -178,10 +192,10 @@ export const CardFace: React.FC<CardFaceProps> = ({
               <span
                 className="font-anton uppercase tracking-[0.04em]"
                 style={{
-                  fontSize: '6.4px',
-                  padding: '1px 5px',
+                  fontSize: isMini ? '7.2px' : '8.6px',
+                  padding: '2px 6px',
                   backgroundColor: '#0b0b0b',
-                  color: accent,
+                  color: '#f2f2f2',
                 }}
               >
                 {palette.label}
@@ -205,7 +219,7 @@ export const CardFace: React.FC<CardFaceProps> = ({
             >
               <div className="px-1 py-1" style={{ borderColor: '#2b2b2b' }}>
                 <div
-                  className="font-typewriter text-[6px] uppercase leading-tight"
+                  className="font-typewriter text-[7.2px] uppercase leading-tight"
                   style={{ color: '#9a9a9a' }}
                 >
                   Elemento
@@ -219,7 +233,7 @@ export const CardFace: React.FC<CardFaceProps> = ({
               </div>
               <div className="px-1 py-1" style={{ borderColor: '#2b2b2b' }}>
                 <div
-                  className="font-typewriter text-[6px] uppercase leading-tight"
+                  className="font-typewriter text-[7.2px] uppercase leading-tight"
                   style={{ color: '#9a9a9a' }}
                 >
                   Custo · DT
@@ -233,7 +247,7 @@ export const CardFace: React.FC<CardFaceProps> = ({
               </div>
               <div className="px-1 py-1" style={{ borderColor: '#2b2b2b' }}>
                 <div
-                  className="font-typewriter text-[6px] uppercase leading-tight"
+                  className="font-typewriter text-[7.2px] uppercase leading-tight"
                   style={{ color: '#9a9a9a' }}
                 >
                   Alcance
@@ -250,7 +264,7 @@ export const CardFace: React.FC<CardFaceProps> = ({
               className="flex items-center justify-between gap-1.5 px-1 py-1 font-typewriter"
               style={{
                 borderBottom: '1.5px solid #2b2b2b',
-                fontSize: isTarot ? '7.1px' : '6.6px',
+                fontSize: isTarot ? '8.2px' : '7.8px',
                 color: '#bdbdbd',
               }}
             >
@@ -278,7 +292,7 @@ export const CardFace: React.FC<CardFaceProps> = ({
               backgroundColor: '#141414',
               borderTop: '1.5px solid #2b2b2b',
               borderBottom: '1.5px solid #2b2b2b',
-              fontSize: isMini ? '6.6px' : '7.1px',
+              fontSize: isMini ? '7.6px' : '8.8px',
             }}
           >
             <span className="min-w-0 font-typewriter leading-tight text-[#bdbdbd]">
@@ -292,8 +306,8 @@ export const CardFace: React.FC<CardFaceProps> = ({
               <span
                 className="font-anton shrink-0 uppercase tracking-[0.04em]"
                 style={{
-                  fontSize: '6.4px',
-                  padding: '1px 5px',
+                  fontSize: '8px',
+                  padding: '2px 6px',
                   backgroundColor: chargesUsed > 0 ? '#2b2b2b' : accent,
                   color: chargesUsed > 0 ? '#9a9a9a' : '#0b0b0b',
                   textDecoration: chargesUsed > 0 ? 'line-through' : undefined,
@@ -470,7 +484,7 @@ export const CardFace: React.FC<CardFaceProps> = ({
                   className="text-center font-typewriter italic"
                   style={{
                     color: '#bdbdbd',
-                    fontSize: isMini ? '6.6px' : isTarot ? '8px' : '7.3px',
+                    fontSize: isMini ? '7.6px' : isTarot ? '9.6px' : '8.8px',
                     lineHeight: 1.28,
                   }}
                 >
@@ -491,7 +505,7 @@ export const CardFace: React.FC<CardFaceProps> = ({
               backgroundColor: '#141414',
               borderLeft: `3px solid ${accent}`,
               color: '#bdbdbd',
-              fontSize: isTarot ? '6.9px' : '6.4px',
+              fontSize: isTarot ? '8px' : '7.6px',
             }}
           >
             <span
@@ -509,7 +523,7 @@ export const CardFace: React.FC<CardFaceProps> = ({
             className="flex items-center justify-between pt-1"
             style={{
               borderTop: '1.5px solid #2b2b2b',
-              fontSize: isMini ? '6.4px' : '6.8px',
+              fontSize: isMini ? '7.4px' : '8.2px',
             }}
           >
             <span
