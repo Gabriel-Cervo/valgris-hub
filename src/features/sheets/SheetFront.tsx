@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { executeOp2Roll } from '../../lib/op2-rules';
 import type {
   CardData,
@@ -118,6 +119,8 @@ export const SheetFront: React.FC<SheetFrontProps> = ({
     latestRoll ? formatRollForStamp(latestRoll) : null
   );
   const [rollTick, setRollTick] = useState(0);
+  // No celular o carimbo some com um toque; reaparece na próxima rolagem
+  const [mobileStampHidden, setMobileStampHidden] = useState(false);
   const [lastRolledKey, setLastRolledKey] = useState('');
   const [shouldSlam, setShouldSlam] = useState(() => !slammedSheetIds.has(sheet.id));
 
@@ -136,6 +139,7 @@ export const SheetFront: React.FC<SheetFrontProps> = ({
     if (!latestRoll) return;
     setStamp(formatRollForStamp(latestRoll));
     setRollTick((n) => n + 1);
+    setMobileStampHidden(false);
   }, [latestRoll]);
 
   const toggleSection = (key: keyof CollapsedState) => {
@@ -200,6 +204,30 @@ export const SheetFront: React.FC<SheetFrontProps> = ({
       style={{ '--main': accent } as React.CSSProperties}
       className="zine-sheet pb-24 lg:pb-8"
     >
+      {/* Carimbo de rolagem (celular): vai para o <body> para ficar fixo na parte visível da tela
+          (dentro das colunas animadas, `fixed` seguia a coluna e aparecia no fim da página). Um toque dispensa. */}
+      {!mobileStampHidden && typeof document !== 'undefined'
+        ? createPortal(
+            <div className="fixed bottom-[76px] right-3.5 z-30 lg:hidden" style={{ '--main': accent } as React.CSSProperties}>
+              <button
+                type="button"
+                onClick={() => setMobileStampHidden(true)}
+                title="Toque para fechar"
+                className={`zine-stamp px-3.5 py-1.5 ${stampAnimClass}`}
+              >
+                <span className="font-anton tabular-nums text-[42px] leading-none">
+                  {stamp ? stamp.total : '?'}
+                </span>
+                <span className="max-w-[160px] font-typewriter text-[14px] leading-snug">
+                  {stamp ? stamp.label : 'clique num dado ou perícia'}
+                </span>
+                <span className="sr-only"> — fechar resultado</span>
+              </button>
+            </div>,
+            document.body
+          )
+        : null}
+
       {/* Grade Zine: 3 colunas no desktop (330px | 380px | 1fr), 1 coluna no celular */}
       <div className="grid grid-cols-1 gap-7 px-4 pt-6 lg:grid-cols-[280px_330px_minmax(0,1fr)] lg:gap-7 lg:px-6 lg:pt-8 2xl:grid-cols-[330px_380px_minmax(0,1fr)] 2xl:gap-9 xl:px-10">
         {/* Coluna 1 — Identidade (bloco --main torto + retrato em retícula + nome gótico) */}
@@ -321,18 +349,18 @@ export const SheetFront: React.FC<SheetFrontProps> = ({
             handleSpendPv={handleSpendPv}
           />
 
-          {/* Carimbo de rolagem: fixo acima das abas no celular, canto inferior direito no desktop */}
-          <div className="fixed bottom-[76px] right-3.5 z-30 lg:static lg:mt-auto lg:self-end lg:pt-4">
+          {/* Carimbo de rolagem (desktop): canto inferior direito da coluna */}
+          <div className="hidden lg:static lg:mt-auto lg:block lg:self-end lg:pt-4">
             <button
               type="button"
               onClick={() => onOpenHistory?.()}
               title="Abrir histórico de rolagens"
-              className={`zine-stamp px-3.5 py-1.5 lg:px-4 lg:py-2 ${stampAnimClass}`}
+              className={`zine-stamp px-4 py-2 ${stampAnimClass}`}
             >
-              <span className="font-anton tabular-nums text-[42px] leading-none lg:text-[56px]">
+              <span className="font-anton tabular-nums text-[56px] leading-none">
                 {stamp ? stamp.total : '?'}
               </span>
-              <span className="max-w-[160px] font-typewriter text-[14px] leading-snug lg:max-w-[220px] lg:text-[16px]">
+              <span className="max-w-[220px] font-typewriter text-[16px] leading-snug">
                 {stamp ? stamp.label : 'clique num dado ou perícia'}
               </span>
               <span className="sr-only"> — abrir histórico</span>

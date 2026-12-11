@@ -94,7 +94,7 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
               minHeight: 0,
             }}
           >
-          {/* ── COLUNA 1: Identidade (bloco inclinado na cor da atribuição + retrato halftone) ── */}
+          {/* ── COLUNA 1: Identidade (bloco inclinado na cor da atribuição + retrato) ── */}
           <div style={{ position: 'relative', minWidth: 0 }}>
             <div
               aria-hidden="true"
@@ -109,7 +109,7 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
               }}
             />
 
-            {/* Retrato halftone inclinado + fita adesiva */}
+            {/* Retrato inclinado (cores originais) + fita adesiva */}
             <div
               style={{
                 position: 'relative',
@@ -132,7 +132,6 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
                     height: '100%',
                     objectFit: 'cover',
                     objectPosition: 'top',
-                    filter: 'grayscale(1) contrast(1.35)',
                   }}
                 />
               ) : (
@@ -147,16 +146,6 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
                   }}
                 />
               )}
-              <div
-                aria-hidden="true"
-                style={{
-                  position: 'absolute',
-                  inset: 0,
-                  backgroundImage: 'radial-gradient(#0b0b0b 1.1px, transparent 1.3px)',
-                  backgroundSize: '5px 5px',
-                  opacity: 0.5,
-                }}
-              />
             </div>
 
             <div

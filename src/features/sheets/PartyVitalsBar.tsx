@@ -118,7 +118,7 @@ export const PartyVitalsBar: React.FC<PartyVitalsBarProps> = ({
               src={sheet.avatarUrl}
               alt=""
               aria-hidden="true"
-              className={`h-full w-full object-cover object-top grayscale contrast-125 ${
+              className={`h-full w-full object-cover object-top ${
                 vitalState === 'morrendo' ? 'opacity-50' : ''
               }`}
             />
@@ -184,7 +184,7 @@ export const PartyVitalsBar: React.FC<PartyVitalsBarProps> = ({
               src={sheet.avatarUrl}
               alt=""
               aria-hidden="true"
-              className="h-full w-full object-cover object-top grayscale contrast-125"
+              className="h-full w-full object-cover object-top"
             />
           ) : (
             <span className="font-anton text-[12px] tracking-[0.04em] text-z-ink2">
@@ -309,7 +309,7 @@ export const PartyVitalsBar: React.FC<PartyVitalsBarProps> = ({
                   src={activeSheet.avatarUrl}
                   alt=""
                   aria-hidden="true"
-                  className="h-full w-full object-cover object-top grayscale contrast-125"
+                  className="h-full w-full object-cover object-top"
                 />
               ) : (
                 <span className="font-anton text-[13px] text-z-paper">

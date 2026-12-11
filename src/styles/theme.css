@@ -705,7 +705,7 @@ textarea:focus-visible,
   overflow-x: clip;
 }
 
-/* Retrato em P&B com retícula (halftone) + moldura preta + fita adesiva */
+/* Retrato (cores originais) + moldura preta + fita adesiva; só o placeholder vazio é cinza */
 .zine-portrait-frame {
   position: relative;
   border: 6px solid var(--z-black);
@@ -719,7 +719,6 @@ textarea:focus-visible,
   height: 100%;
   object-fit: cover;
   object-position: top center;
-  filter: grayscale(1) contrast(1.4);
   display: block;
 }
 

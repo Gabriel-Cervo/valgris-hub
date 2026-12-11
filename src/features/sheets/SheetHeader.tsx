@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useState } from 'react';
-import { Edit3, ExternalLink, Lock, Trash2, UserMinus } from 'lucide-react';
+import { Edit3, ExternalLink, Lock, Trash2, Upload, UserMinus } from 'lucide-react';
 import { useCampaign } from '../../lib/store';
 import { restoreAt, useUndoToast } from '../../components/UndoToast';
 import { resizeImageToDataUrl } from '../../lib/image-resize';
@@ -120,18 +120,23 @@ export const SheetHeader: React.FC<SheetHeaderProps> = ({
                 ) : (
                   <div aria-hidden="true" className="zine-portrait-placeholder" />
                 )}
-                <div aria-hidden="true" className="zine-halftone" />
 
                 {canEditOperational ? (
-                  <div className="absolute bottom-2 left-2 right-2 z-10 flex items-center justify-between gap-1">
+                  <div className="absolute bottom-2 right-2 z-10 flex items-center gap-1">
+                    {imgBusy ? (
+                      <span className="bg-z-black px-1.5 py-0.5 font-typewriter text-[13px] text-z-paper">
+                        enviando…
+                      </span>
+                    ) : null}
                     <label
                       htmlFor={inputId}
-                      className={`cursor-pointer bg-z-black px-1.5 py-0.5 font-typewriter text-[13px] text-z-paper hover:underline ${
+                      title={sheet.avatarUrl ? 'Trocar retrato' : 'Enviar retrato'}
+                      className={`no-hit inline-flex h-7 w-7 cursor-pointer items-center justify-center bg-z-black text-z-paper hover:text-[var(--main)] ${
                         imgBusy ? 'pointer-events-none opacity-60' : ''
                       }`}
                     >
-                      {imgBusy ? 'enviando…' : 'retrato · trocar'}
-                      <span className="sr-only"> (retrato de {sheet.name})</span>
+                      <Upload className="h-4 w-4" aria-hidden="true" />
+                      <span className="sr-only">{sheet.avatarUrl ? 'Trocar' : 'Enviar'} retrato de {sheet.name}</span>
                     </label>
                     {sheet.avatarUrl ? (
                       <button
@@ -139,9 +144,9 @@ export const SheetHeader: React.FC<SheetHeaderProps> = ({
                         onClick={() => onUpdateOperational({ avatarUrl: null })}
                         aria-label={`Remover retrato de ${sheet.name}`}
                         title="Remover retrato"
-                        className="no-hit inline-flex h-6 w-6 items-center justify-center bg-z-black text-z-paper hover:text-[var(--main)]"
+                        className="no-hit inline-flex h-7 w-7 items-center justify-center bg-z-black text-z-paper hover:text-[var(--main)]"
                       >
-                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                        <Trash2 className="h-4 w-4" aria-hidden="true" />
                       </button>
                     ) : null}
                   </div>
