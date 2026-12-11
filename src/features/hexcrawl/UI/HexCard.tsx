@@ -43,20 +43,19 @@ export function HexCard({ hex, partyHex, hexScaleKm, onClose }: HexCardProps) {
   return (
     <aside
       key={`${hex.q},${hex.r}`}
-      className={`dossier-frame animate-dossier-in absolute bottom-4 left-4 right-4 z-20 mx-auto max-w-md rounded-[4px] border-line-strong bg-canvas/95 p-4 backdrop-blur-[6px] sm:left-4 sm:right-auto sm:mx-0 sm:p-5 ${
-        isRumored ? 'border-t-2 border-t-brass' : 'border-t-2 border-t-line-strong'
+      className={`zine-drop z-panel absolute bottom-4 left-4 right-4 z-20 mx-auto max-w-md border-z-paper bg-z-black p-4 sm:left-4 sm:right-auto sm:mx-0 sm:p-5 ${
+        isRumored ? 'shadow-[6px_6px_0_#ff2fa0]' : 'shadow-[6px_6px_0_#ffe600]'
       }`}
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2
-            className={`font-display text-[20px] font-bold leading-tight tracking-[0.04em] ${
-              isRumored ? 'text-brass' : 'text-ink'
-            }`}
-          >
+          {isRumored ? (
+            <span className="z-tag z-tag--pink mb-1.5 text-[13px]">Rumor local</span>
+          ) : null}
+          <h2 className="font-gothic text-[28px] leading-none text-z-paper">
             {isRumored ? `? ${heading}` : heading}
           </h2>
-          <p className="font-ui mt-1 text-[13px] font-medium tabular-nums text-ink-muted">
+          <p className="mt-1.5 text-[13px] tabular-nums text-z-ink3">
             {metaParts.join(' · ')}
           </p>
         </div>
@@ -64,16 +63,16 @@ export function HexCard({ hex, partyHex, hexScaleKm, onClose }: HexCardProps) {
         <button
           type="button"
           onClick={onClose}
-          className="btn-ghost shrink-0 p-1.5 text-ink-muted"
+          className="z-btn-ghost flex h-8 w-8 shrink-0 items-center justify-center p-0"
           aria-label="Fechar detalhes do hexágono"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>
 
-      <div className="dossier-rule my-3.5" />
+      <div className="my-3.5 border-t-[3px] border-z-rule" />
 
-      <p className="max-w-[64ch] text-[14px] leading-relaxed text-ink-secondary">{body}</p>
+      <p className="max-w-[64ch] text-[14px] leading-relaxed text-z-ink2">{body}</p>
     </aside>
   );
 }

@@ -165,24 +165,24 @@ export function MapManagerModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="hexcrawl-manager-title"
-        className="dossier-frame dossier-modal-surface animate-dossier-in max-h-[90dvh] w-full max-w-xl overflow-y-auto rounded-[3px] border-line-strong bg-surface p-5 sm:p-6"
+        className="z-panel z-panel--shadow max-h-[90dvh] w-full max-w-xl overflow-y-auto p-5 sm:p-6"
       >
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <h2
               id="hexcrawl-manager-title"
-              className="font-display text-[24px] font-semibold leading-tight tracking-[-0.015em] text-ink"
+              className="z-title text-[30px] leading-none"
             >
-              Mapas e JSON do Hexcrawl
+              mapas e json do hexcrawl
             </h2>
-            <p className="mt-1 text-[13px] text-ink-muted">
+            <p className="mt-1.5 text-[13px] text-z-ink3">
               Ajuste os metadados da região, importe/exporte JSON ou restaure o relevo dos Vosges.
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="btn-ghost shrink-0 p-1.5 text-ink-muted"
+            className="z-z-btn-ghost flex h-9 w-9 shrink-0 items-center justify-center p-0"
             aria-label="Fechar gerenciador de mapas"
           >
             <X className="h-4 w-4" aria-hidden="true" />
@@ -193,13 +193,13 @@ export function MapManagerModal({
           <div
             role="alert"
             aria-live="polite"
-            className="mt-4 rounded-[2px] border border-crimson-line bg-crimson-wash px-3 py-2 text-[13px] text-crimson-text"
+            className="mt-4 border-l-[4px] border-z-app2 bg-z-black px-3 py-2 text-[13px] text-z-app2"
           >
             {error}
           </div>
         ) : null}
 
-        <div className="dossier-rule my-5" />
+        <div className="my-5 border-t-[3px] border-z-rule" />
 
         {/* Seção 1: Mapa atual */}
         <section className="space-y-3.5">
@@ -216,7 +216,7 @@ export function MapManagerModal({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 onBlur={handleSaveMeta}
-                className="dossier-input w-full px-3 py-2 text-[14px]"
+                className="z-input w-full px-3 py-2 text-[14px]"
                 placeholder="Vosges do Norte…"
               />
             </div>
@@ -230,7 +230,7 @@ export function MapManagerModal({
                 value={subtitle}
                 onChange={(e) => setSubtitle(e.target.value)}
                 onBlur={handleSaveMeta}
-                className="dossier-input w-full px-3 py-2 text-[14px]"
+                className="z-input w-full px-3 py-2 text-[14px]"
                 placeholder="França Medieval · Séc. XIII…"
               />
             </div>
@@ -247,7 +247,7 @@ export function MapManagerModal({
                 value={scaleKm}
                 onChange={(e) => setScaleKm(Math.max(1, Number(e.target.value)))}
                 onBlur={handleSaveMeta}
-                className="dossier-input w-full px-3 py-2 text-[14px] tabular-nums"
+                className="z-input w-full px-3 py-2 text-[14px] tabular-nums"
               />
             </div>
           </div>
@@ -257,7 +257,7 @@ export function MapManagerModal({
               type="button"
               onClick={() => fileRef.current?.click()}
               disabled={busy}
-              className="btn-primary ctl-lg min-h-[38px] gap-1.5"
+              className="z-btn-primary ctl-lg min-h-[38px] gap-1.5"
             >
               <Upload className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>Importar JSON</span>
@@ -273,7 +273,7 @@ export function MapManagerModal({
             <button
               type="button"
               onClick={handleExport}
-              className="btn-secondary ctl-lg min-h-[38px] gap-1.5"
+              className="z-btn ctl-lg min-h-[38px] gap-1.5"
             >
               <Download className="h-3.5 w-3.5 shrink-0 text-brass" aria-hidden="true" />
               <span>Exportar JSON</span>
@@ -283,7 +283,7 @@ export function MapManagerModal({
               type="button"
               onClick={handleReset}
               disabled={busy}
-              className="btn-ghost ctl-lg min-h-[38px] gap-1.5"
+              className="z-btn-ghost ctl-lg min-h-[38px] gap-1.5"
             >
               <RotateCcw className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>Restaurar Vosges</span>
@@ -291,7 +291,7 @@ export function MapManagerModal({
           </div>
         </section>
 
-        <div className="dossier-rule my-5" />
+        <div className="my-5 border-t-[3px] border-z-rule" />
 
         {/* Seção 2: Criar novo mapa */}
         <section className="space-y-3.5">
@@ -311,7 +311,7 @@ export function MapManagerModal({
                 value={newTitle}
                 onChange={(e) => setNewTitle(e.target.value)}
                 placeholder="Vale do Reno…"
-                className="dossier-input w-full px-3 py-2 text-[14px]"
+                className="z-input w-full px-3 py-2 text-[14px]"
               />
             </div>
             <div>
@@ -327,7 +327,7 @@ export function MapManagerModal({
                 value={newSubtitle}
                 onChange={(e) => setNewSubtitle(e.target.value)}
                 placeholder="França Medieval…"
-                className="dossier-input w-full px-3 py-2 text-[14px]"
+                className="z-input w-full px-3 py-2 text-[14px]"
               />
             </div>
           </div>
@@ -348,7 +348,7 @@ export function MapManagerModal({
                 max={7}
                 value={newRadius}
                 onChange={(e) => setNewRadius(Math.min(7, Math.max(2, Number(e.target.value))))}
-                className="dossier-input w-full px-3 py-2 text-[14px] tabular-nums"
+                className="z-input w-full px-3 py-2 text-[14px] tabular-nums"
               />
             </div>
             <div>
@@ -366,7 +366,7 @@ export function MapManagerModal({
                 max={50}
                 value={newScaleKm}
                 onChange={(e) => setNewScaleKm(Math.max(1, Number(e.target.value)))}
-                className="dossier-input w-full px-3 py-2 text-[14px] tabular-nums"
+                className="z-input w-full px-3 py-2 text-[14px] tabular-nums"
               />
             </div>
             <div>
@@ -380,7 +380,7 @@ export function MapManagerModal({
                 id={`${baseId}-new-atmo`}
                 value={newAtmosphere}
                 onChange={(e) => setNewAtmosphere(e.target.value as AtmospherePreset)}
-                className="dossier-input w-full px-3 py-2 text-[14px]"
+                className="z-input w-full px-3 py-2 text-[14px]"
               >
                 <option value="sunny">Sol</option>
                 <option value="yule">Yule</option>
@@ -394,7 +394,7 @@ export function MapManagerModal({
               type="button"
               onClick={handleCreateBlank}
               disabled={busy}
-              className="btn-secondary ctl-lg min-h-[38px] gap-1.5"
+              className="z-btn ctl-lg min-h-[38px] gap-1.5"
             >
               <Plus className="h-3.5 w-3.5 shrink-0 text-crimson-text" aria-hidden="true" />
               <span>Criar mapa novo</span>

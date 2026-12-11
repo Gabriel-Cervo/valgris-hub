@@ -87,10 +87,10 @@ function GroupedSelect({
         <button
           type="button"
           onClick={onRotate}
-          className="btn-ghost ctl-sm gap-1 tabular-nums text-ink-muted"
+          className="z-btn-ghost ctl-sm gap-1 tabular-nums"
           title="Girar peça em 60°"
         >
-          <RotateCw className="h-3.5 w-3.5 shrink-0 text-brass" aria-hidden="true" />
+          <RotateCw className="h-3.5 w-3.5 shrink-0 text-z-app" aria-hidden="true" />
           <span>{rotationDeg}°</span>
         </button>
       </div>
@@ -98,7 +98,7 @@ function GroupedSelect({
         id={id}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="dossier-input w-full px-3 py-2 text-[14px]"
+        className="z-input w-full px-3 py-2 text-[14px]"
       >
         {allowNone ? <option value="">Nenhum</option> : null}
         {groups.map((grp) => (
@@ -211,16 +211,16 @@ export function GmDrawer({
   return (
     <aside
       aria-label="Editor do hexágono"
-      className="dossier-frame dossier-drawer-surface animate-dossier-in absolute bottom-3 right-3 top-[4.5rem] z-20 flex w-[calc(100%-1.5rem)] max-w-sm flex-col overflow-hidden rounded-[4px] border-line-strong bg-canvas/95 backdrop-blur-[6px]"
+      className="zine-drop z-panel absolute bottom-3 right-3 top-[4.75rem] z-20 flex w-[calc(100%-1.5rem)] max-w-sm flex-col overflow-hidden border-z-paper bg-z-black shadow-[-6px_6px_0_#ffe600]"
     >
-      {/* Cabeçalho R3 */}
-      <div className="flex items-start justify-between gap-3 px-4 pb-3 pt-4">
+      {/* Cabeçalho Zine */}
+      <div className="flex items-start justify-between gap-3 border-b-[3px] border-z-rule px-4 pb-3 pt-4">
         <div className="min-w-0">
-          <h2 className="truncate font-display text-[20px] font-bold leading-tight tracking-[0.04em] text-ink">
-            {draft.title || `Hex (${hex.q}, ${hex.r})`}
+          <h2 className="truncate font-gothic text-[30px] leading-none text-z-paper">
+            {(draft.title || `hex (${hex.q}, ${hex.r})`).toLowerCase()}
           </h2>
-          <p className="font-ui mt-0.5 text-[13px] font-medium tabular-nums text-ink-muted">
-            ({hex.q}, {hex.r}) · {hex.elevationMeters} m de altitude
+          <p className="mt-1 text-[13px] tabular-nums text-z-ink3">
+            hex ({hex.q}, {hex.r}) · {hex.elevationMeters} m de altitude
           </p>
         </div>
         <button
@@ -229,24 +229,22 @@ export function GmDrawer({
             flushPending();
             onClose();
           }}
-          className="btn-ghost shrink-0 p-1.5 text-ink-muted"
+          className="z-btn flex h-8 w-8 shrink-0 items-center justify-center p-0"
           aria-label="Fechar editor do hexágono"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>
 
-      <div className="dossier-rule" />
-
-      {/* Fog of War em controle segmentado reto de 4 estados (0ms no clique) */}
+      {/* Fog of War em grupo Zine de 4 estados */}
       <div className="space-y-3 px-4 py-3.5">
-        <div className="flex items-center gap-1.5 text-[13px] font-medium text-ink-secondary">
-          <Eye className="h-3.5 w-3.5 shrink-0 text-brass" aria-hidden="true" />
-          <span>Visão dos jogadores</span>
+        <div className="flex items-center gap-1.5 text-[13px] text-z-ink3">
+          <Eye className="h-3.5 w-3.5 shrink-0 text-z-app" aria-hidden="true" />
+          <span>o que os jogadores veem</span>
         </div>
 
         <div
-          className="grid grid-cols-4 divide-x divide-line rounded-[2px] border border-line bg-input"
+          className="grid grid-cols-4 border-[2px] border-z-rule divide-x-[2px] divide-z-rule bg-z-black"
           role="group"
           aria-label="Estado de visibilidade do hexágono"
         >
@@ -257,31 +255,25 @@ export function GmDrawer({
                 key={opt.state}
                 type="button"
                 onClick={() => patchImmediate({ visibility: opt.state })}
-                className={`relative min-h-[36px] px-1 py-1.5 text-center text-[13px] font-medium ${
+                className={`min-h-[36px] px-1 py-1.5 text-center font-anton text-[13px] ${
                   active
-                    ? `bg-surface-hover ${opt.textClass}`
-                    : 'text-ink-muted hover:bg-surface/70 hover:text-ink-secondary'
+                    ? 'bg-z-app text-z-black'
+                    : 'text-z-ink3 hover:text-z-paper'
                 }`}
                 aria-pressed={active}
               >
                 {opt.label}
-                {active ? (
-                  <span
-                    aria-hidden="true"
-                    className={`pointer-events-none absolute inset-x-0 bottom-0 h-[2px] ${opt.barClass}`}
-                  />
-                ) : null}
               </button>
             );
           })}
         </div>
 
-        {/* 1 ação primária (Lacre) + 1 secundária */}
-        <div className="grid grid-cols-2 gap-2 pt-0.5">
+        {/* 1 ação primária (amarela) + 1 secundária rosa */}
+        <div className="grid grid-cols-2 gap-2.5 pt-0.5">
           <button
             type="button"
             onClick={() => onRevealNeighbors({ q: hex.q, r: hex.r })}
-            className="btn-primary ctl-md min-h-[38px] gap-1.5"
+            className="z-btn-primary ctl-md min-h-[38px] gap-1.5"
             title="Revela o terreno dos 6 hexágonos vizinhos ainda ocultos"
           >
             <Compass className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -292,51 +284,35 @@ export function GmDrawer({
             type="button"
             onClick={() => onMoveParty({ q: hex.q, r: hex.r })}
             disabled={isPartyHere}
-            className="btn-secondary ctl-md min-h-[38px] gap-1.5"
+            className="z-btn ctl-md min-h-[38px] gap-1.5 border-z-app2 text-z-app2"
           >
-            <MapPin className="h-3.5 w-3.5 shrink-0 text-brass" aria-hidden="true" />
+            <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>{isPartyHere ? 'Grupo está aqui' : 'Mover grupo'}</span>
           </button>
         </div>
       </div>
 
-      {/* Abas editoriais secas (0ms, largura estável) */}
-      <div className="grid grid-cols-2 border-y border-line bg-void/40 text-[13px] font-medium">
+      {/* Abas com sublinhado amarelo */}
+      <div className="grid grid-cols-2 border-y-[3px] border-z-rule bg-z-black">
         <button
           type="button"
           onClick={() => setTab('info')}
-          className={`relative min-h-[38px] py-2 text-center ${
-            tab === 'info' ? 'bg-surface text-ink' : 'text-ink-muted hover:text-ink-secondary'
+          className={`min-h-[38px] border-b-[4px] py-2 text-center font-anton text-[14px] ${
+            tab === 'info' ? 'border-z-app text-z-paper' : 'border-transparent text-z-ink3 hover:text-z-paper'
           }`}
           aria-pressed={tab === 'info'}
         >
-          <span className="nav-tab-stable" data-text="Texto e notas">
-            Texto e notas
-          </span>
-          {tab === 'info' ? (
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-crimson"
-            />
-          ) : null}
+          Texto e notas
         </button>
         <button
           type="button"
           onClick={() => setTab('3d')}
-          className={`relative min-h-[38px] py-2 text-center ${
-            tab === '3d' ? 'bg-surface text-ink' : 'text-ink-muted hover:text-ink-secondary'
+          className={`min-h-[38px] border-b-[4px] py-2 text-center font-anton text-[14px] ${
+            tab === '3d' ? 'border-z-app text-z-paper' : 'border-transparent text-z-ink3 hover:text-z-paper'
           }`}
           aria-pressed={tab === '3d'}
         >
-          <span className="nav-tab-stable" data-text="Peças 3D">
-            Peças 3D
-          </span>
-          {tab === '3d' ? (
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-crimson"
-            />
-          ) : null}
+          Peças 3D
         </button>
       </div>
 
@@ -347,9 +323,9 @@ export function GmDrawer({
             <div>
               <label
                 htmlFor={`${baseId}-title`}
-                className="mb-1.5 block text-[13px] font-medium text-ink-secondary"
+                className="mb-1.5 block text-[13px] text-z-ink3"
               >
-                Nome do local (público em Populado)
+                nome do local (público em populado)
               </label>
               <input
                 id={`${baseId}-title`}
@@ -358,16 +334,16 @@ export function GmDrawer({
                 onChange={(e) => handleTextChange('title', e.target.value)}
                 onBlur={flushPending}
                 placeholder="Castelo de Valgris…"
-                className="dossier-input w-full px-3 py-2 text-[14px]"
+                className="z-input w-full px-3 py-2 text-[14px]"
               />
             </div>
 
             <div>
               <label
                 htmlFor={`${baseId}-desc`}
-                className="mb-1.5 block text-[13px] font-medium text-ink-secondary"
+                className="mb-1.5 block text-[13px] text-z-ink3"
               >
-                Descrição pública
+                descrição pública
               </label>
               <textarea
                 id={`${baseId}-desc`}
@@ -376,20 +352,18 @@ export function GmDrawer({
                 onChange={(e) => handleTextChange('description', e.target.value)}
                 onBlur={flushPending}
                 placeholder="Descrição exibida aos jogadores ao descobrir o local…"
-                className="dossier-input w-full resize-none px-3 py-2 text-[14px] leading-relaxed"
+                className="z-input w-full resize-none px-3 py-2 text-[14px] leading-relaxed"
               />
             </div>
 
-            <div className="dossier-rule" />
-
-            <div className="space-y-3">
-              <div className="text-[13px] font-medium text-brass">Quando em estado de Rumor</div>
+            <div className="border-t-[3px] border-z-rule pt-3 space-y-3">
+              <span className="z-tag z-tag--pink text-[14px]">quando for rumor</span>
               <div>
                 <label
                   htmlFor={`${baseId}-rumor-title`}
-                  className="mb-1.5 block text-[13px] font-medium text-ink-secondary"
+                  className="mb-1.5 block text-[13px] text-z-ink3"
                 >
-                  Título do rumor
+                  título do rumor
                 </label>
                 <input
                   id={`${baseId}-rumor-title`}
@@ -398,15 +372,15 @@ export function GmDrawer({
                   onChange={(e) => handleTextChange('rumorTitle', e.target.value)}
                   onBlur={flushPending}
                   placeholder="Ruínas ao sudeste?…"
-                  className="dossier-input w-full px-3 py-2 text-[14px]"
+                  className="z-input w-full px-3 py-2 text-[14px]"
                 />
               </div>
               <div>
                 <label
                   htmlFor={`${baseId}-rumor-desc`}
-                  className="mb-1.5 block text-[13px] font-medium text-ink-secondary"
+                  className="mb-1.5 block text-[13px] text-z-ink3"
                 >
-                  Boato ouvido pelo grupo
+                  boato ouvido pelo grupo
                 </label>
                 <textarea
                   id={`${baseId}-rumor-desc`}
@@ -415,20 +389,18 @@ export function GmDrawer({
                   onChange={(e) => handleTextChange('rumorDescription', e.target.value)}
                   onBlur={flushPending}
                   placeholder="O que ouviram falar antes de chegar lá…"
-                  className="dossier-input w-full resize-none px-3 py-2 text-[14px] leading-relaxed"
+                  className="z-input w-full resize-none px-3 py-2 text-[14px] leading-relaxed"
                 />
               </div>
             </div>
 
-            <div className="dossier-rule" />
-
-            <div className="space-y-1.5 border-l-2 border-brass pl-3">
+            <div className="space-y-1.5 border-[2px] border-dashed border-z-app2 bg-[#111111] p-3">
               <label
                 htmlFor={`${baseId}-secret`}
-                className="flex items-center gap-1.5 text-[13px] font-medium text-brass"
+                className="flex items-center gap-1.5 font-anton text-[14px] text-z-app2"
               >
                 <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span>Notas secretas do Mestre (somente DM)</span>
+                <span>Só o mestre vê · notas secretas</span>
               </label>
               <textarea
                 id={`${baseId}-secret`}
@@ -437,7 +409,7 @@ export function GmDrawer({
                 onChange={(e) => handleTextChange('secretNotes', e.target.value)}
                 onBlur={flushPending}
                 placeholder="Armadilhas, criaturas, ganchos e segredos ocultos dos jogadores…"
-                className="dossier-input w-full resize-none border-brass-line px-3 py-2 text-[14px] leading-relaxed"
+                className="z-input w-full resize-none px-3 py-2 text-[14px] leading-relaxed"
               />
             </div>
           </>
@@ -445,10 +417,10 @@ export function GmDrawer({
           <>
             <div>
               <div className="mb-1.5 flex items-center justify-between text-[13px]">
-                <label htmlFor={`${baseId}-height`} className="font-medium text-ink-secondary">
+                <label htmlFor={`${baseId}-height`} className="text-z-ink2">
                   Altura do relevo
                 </label>
-                <span className="tabular-nums font-medium text-ink">
+                <span className="tabular-nums font-anton text-[14px] text-z-app">
                   Nível {hex.heightLevel} · {hex.elevationMeters} m
                 </span>
               </div>
@@ -460,11 +432,11 @@ export function GmDrawer({
                 step={1}
                 value={hex.heightLevel}
                 onChange={(e) => patchImmediate({ heightLevel: Number(e.target.value) })}
-                className="w-full accent-crimson"
+                className="w-full accent-[#ffe600]"
               />
             </div>
 
-            <div className="dossier-rule" />
+            <div className="border-t-[3px] border-z-rule" />
 
             <GroupedSelect
               id={`${baseId}-base`}
@@ -501,10 +473,10 @@ export function GmDrawer({
             {hex.poiModel ? (
               <div>
                 <div className="mb-1.5 flex items-center justify-between text-[13px]">
-                  <label htmlFor={`${baseId}-scale`} className="font-medium text-ink-secondary">
+                  <label htmlFor={`${baseId}-scale`} className="text-z-ink2">
                     Escala da miniatura
                   </label>
-                  <span className="tabular-nums font-medium text-ink">
+                  <span className="tabular-nums font-anton text-[14px] text-z-app">
                     {(hex.poiScale ?? 0.85).toFixed(2)}x
                   </span>
                 </div>
@@ -516,7 +488,7 @@ export function GmDrawer({
                   step={0.05}
                   value={hex.poiScale ?? 0.85}
                   onChange={(e) => patchImmediate({ poiScale: Number(e.target.value) })}
-                  className="w-full accent-crimson"
+                  className="w-full accent-[#ffe600]"
                 />
               </div>
             ) : null}

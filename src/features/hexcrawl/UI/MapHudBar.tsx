@@ -34,33 +34,33 @@ export function MapHudBar({
 
   return (
     <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-start justify-between gap-2 p-3 sm:p-4">
-      {/* Placa cartográfica R3 */}
-      <div className="dossier-frame pointer-events-auto min-w-0 max-w-[58vw] rounded-[4px] border-line-strong bg-canvas/90 px-3.5 py-2 backdrop-blur-[6px] sm:max-w-md xl:max-w-lg">
+      {/* Placa cartográfica Zine: bloco amarelo torto */}
+      <div className="pointer-events-auto min-w-0 max-w-[58vw] -rotate-[1.5deg] bg-z-app px-3.5 py-2 text-z-black shadow-[5px_5px_0_#0b0b0b] sm:max-w-md xl:max-w-lg">
         <div className="flex items-baseline justify-between gap-3">
-          <h1 className="min-w-0 truncate font-display text-[17px] font-bold leading-tight tracking-[0.06em] text-ink sm:text-[19px]">
-            {map.title}
+          <h1 className="min-w-0 truncate font-gothic text-[24px] leading-none text-z-black sm:text-[30px]">
+            {map.title.toLowerCase()}
           </h1>
           {isGmView && saving ? (
             <span
               role="status"
               aria-live="polite"
-              className="shrink-0 text-[13px] font-medium text-brass"
+              className="shrink-0 font-anton text-[13px] text-z-black"
             >
               Salvando…
             </span>
           ) : null}
         </div>
-        <p className="mt-0.5 truncate text-[13px] tabular-nums text-ink-muted">
+        <p className="mt-1 truncate text-[13px] tabular-nums text-z-black">
           {subtitleParts.join(' · ')}
         </p>
       </div>
 
-      {/* Faixa contínua de controles cartográficos R3 */}
-      <div className="font-ui pointer-events-auto flex shrink-0 items-stretch divide-x divide-line rounded-[4px] border border-line-strong bg-canvas/90 backdrop-blur-[6px]">
+      {/* Faixa de controles cartográficos Zine */}
+      <div className="pointer-events-auto flex shrink-0 items-center gap-1.5 border-[3px] border-z-rule bg-z-black p-1.5">
         {/* Atmosfera — somente DM fora da prévia */}
         {isGmView ? (
           <div
-            className="flex items-stretch divide-x divide-line"
+            className="inline-flex items-center"
             role="group"
             aria-label="Atmosfera do mapa"
           >
@@ -72,26 +72,15 @@ export function MapHudBar({
                   key={opt.id}
                   type="button"
                   onClick={() => onChangeAtmosphere(opt.id)}
-                  className={`relative inline-flex min-h-[40px] items-center gap-1.5 px-2.5 text-[13px] font-medium sm:min-h-[36px] ${
-                    active
-                      ? 'bg-crimson-wash text-ink'
-                      : 'text-ink-muted hover:bg-surface-hover/70 hover:text-ink'
+                  className={`z-btn -ml-[2px] first:ml-0 min-h-[40px] px-2.5 text-[14px] sm:min-h-[34px] ${
+                    active ? 'is-active' : ''
                   }`}
                   title={`Atmosfera: ${opt.label}`}
                   aria-label={`Atmosfera: ${opt.label}`}
                   aria-pressed={active}
                 >
-                  <Icon
-                    className={`h-3.5 w-3.5 shrink-0 ${active ? 'text-crimson-text' : ''}`}
-                    aria-hidden="true"
-                  />
+                  <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   <span className="hidden xl:inline">{opt.label}</span>
-                  {active ? (
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-crimson"
-                    />
-                  ) : null}
                 </button>
               );
             })}
@@ -102,26 +91,15 @@ export function MapHudBar({
         <button
           type="button"
           onClick={onToggleLabels}
-          className={`relative inline-flex min-h-[40px] items-center gap-1.5 px-3 text-[13px] font-medium sm:min-h-[36px] ${
-            showLabels
-              ? 'bg-surface/75 text-ink'
-              : 'text-ink-muted hover:bg-surface-hover/70 hover:text-ink'
+          className={`z-btn min-h-[40px] px-3 text-[14px] sm:min-h-[34px] ${
+            showLabels ? 'is-active' : ''
           }`}
           title="Mostrar ou ocultar nomes dos locais"
           aria-label="Mostrar ou ocultar nomes dos locais"
           aria-pressed={showLabels}
         >
-          <Tag
-            className={`h-3.5 w-3.5 shrink-0 ${showLabels ? 'text-brass' : ''}`}
-            aria-hidden="true"
-          />
+          <Tag className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span className="hidden lg:inline">Nomes</span>
-          {showLabels ? (
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-brass"
-            />
-          ) : null}
         </button>
 
         {/* Gerenciar mapas e JSON — somente DM */}
@@ -130,11 +108,11 @@ export function MapHudBar({
             type="button"
             onClick={onOpenManager}
             data-pressable=""
-            className="inline-flex min-h-[40px] items-center gap-1.5 px-3 text-[13px] font-medium text-ink-secondary hover:bg-surface-hover/75 hover:text-ink sm:min-h-[36px]"
+            className="z-btn min-h-[40px] px-3 text-[14px] sm:min-h-[34px]"
             title="Importar/Exportar JSON, Restaurar Vosges ou criar novo mapa"
             aria-label="Gerenciar mapas e JSON"
           >
-            <FolderOpen className="h-3.5 w-3.5 shrink-0 text-brass" aria-hidden="true" />
+            <FolderOpen className="h-3.5 w-3.5 shrink-0 text-z-app" aria-hidden="true" />
             <span className="hidden sm:inline">Mapas e JSON</span>
           </button>
         ) : null}

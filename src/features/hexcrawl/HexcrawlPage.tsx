@@ -160,10 +160,10 @@ export function HexcrawlPage() {
 
   if (!map) {
     return (
-      <div className="flex h-[calc(100dvh-var(--app-top-h)-var(--mobile-nav-h))] w-full items-center justify-center bg-void p-6">
-        <div className="dossier-frame max-w-md rounded-[3px] p-6 text-center">
-          <h1 className="font-display text-[22px] font-semibold text-ink">Mapa indisponível</h1>
-          <p className="mt-2 text-[14px] text-ink-secondary">
+      <div className="flex h-[calc(100dvh-var(--app-top-h)-var(--mobile-nav-h))] w-full items-center justify-center bg-z-black p-6">
+        <div className="z-panel z-panel--shadow max-w-md p-6 text-center">
+          <h1 className="z-title text-[28px]">mapa indisponível</h1>
+          <p className="mt-2 text-[14px] text-z-ink2">
             Nenhum dado de mapa foi encontrado no estado atual da campanha.
           </p>
         </div>
@@ -175,15 +175,10 @@ export function HexcrawlPage() {
     selectedHex && !isGmView && selectedHex.visibility !== 'hidden'
   );
 
-  const rumorText =
-    fogStats && fogStats.rumored > 0
-      ? ` · ${fogStats.rumored} ${fogStats.rumored === 1 ? 'rumor' : 'rumores'}`
-      : '';
-
   return (
     <section
       aria-label="Mapa 3D Hexcrawl"
-      className="relative h-[calc(100dvh-var(--app-top-h)-var(--mobile-nav-h))] w-full overflow-hidden bg-void"
+      className="relative h-[calc(100dvh-var(--app-top-h)-var(--mobile-nav-h))] w-full overflow-hidden bg-z-black"
     >
       <MapHudBar
         map={map}
@@ -206,26 +201,32 @@ export function HexcrawlPage() {
         onSelectHex={(h) => setSelectedKey(h ? hexKey(h.q, h.r) : null)}
       />
 
-      {/* Rodapé esquerdo: faixa cartográfica seca (N↑ Centralizar + resumo discreto do DM) */}
+      {/* Rodapé esquerdo Zine: Centralizar + etiquetas de revelados e rumores */}
       {!showPlayerCard ? (
-        <div className="absolute bottom-4 left-4 z-20 flex items-stretch divide-x divide-line rounded-[2px] border border-line-strong bg-void/90 backdrop-blur-[6px]">
+        <div className="absolute bottom-3 left-3 z-20 flex flex-wrap items-center gap-2 border-[3px] border-z-rule bg-z-black p-1.5 sm:bottom-4 sm:left-4">
           <button
             type="button"
             onClick={() => setCameraResetTick((t) => t + 1)}
             data-pressable=""
-            className="inline-flex min-h-[38px] items-center gap-1.5 px-3 py-1.5 text-[13px] font-medium text-ink hover:bg-surface-hover/75"
+            className="z-btn min-h-[38px] gap-1.5 px-3 text-[14px]"
             title="Centralizar câmera e alinhar ao Norte"
           >
-            <LocateFixed className="h-3.5 w-3.5 shrink-0 text-brass" aria-hidden="true" />
-            <span className="font-medium text-brass">N ↑</span>
-            <span className="hidden text-ink-faint sm:inline">·</span>
+            <LocateFixed className="h-3.5 w-3.5 shrink-0 text-z-app" aria-hidden="true" />
+            <span className="text-z-app">N ↑</span>
             <span className="hidden sm:inline">Centralizar</span>
           </button>
 
           {isGmView && fogStats ? (
-            <div className="hidden items-center px-3 py-1.5 text-[13px] tabular-nums text-ink-muted md:flex">
-              {fogStats.revealed} de {fogStats.total} revelados{rumorText}
-            </div>
+            <>
+              <span className="hidden bg-z-app px-2.5 py-1 font-anton text-[15px] leading-none tabular-nums text-z-black md:inline-block">
+                {fogStats.revealed} de {fogStats.total} revelados
+              </span>
+              {fogStats.rumored > 0 ? (
+                <span className="hidden border-[2px] border-z-app2 px-2 py-0.5 font-anton text-[15px] leading-none tabular-nums text-z-app2 md:inline-block">
+                  {fogStats.rumored} {fogStats.rumored === 1 ? 'rumor' : 'rumores'}
+                </span>
+              ) : null}
+            </>
           ) : null}
         </div>
       ) : null}
