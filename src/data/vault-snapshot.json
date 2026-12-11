@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11T11:49:57.956Z",
+  "generatedAt": "2026-12-11T21:23:57.514Z",
   "vaultPath": "/Users/gabrielcervo/Documents/Obsidian/RPG/Ordem-2",
   "sheets": [
     {
@@ -1422,7 +1422,7 @@
       "subtitulo": "A Noite de Yule · Pista",
       "elemento": "mundano",
       "icone": "feather",
-      "efeito": "Gautier `(-1, 1)` guarda um raro **pão de açúcar** e **barbante cru** para escambo *(e deixa tirar **leite** direto das suas vacas/ovelhas no cercado)* — também ouviu rodas rangendo e pragas vindo da **Encruzilhada `(0, 1)`** logo cedo.",
+      "efeito": "Gautier guarda um raro **pão de açúcar** e **barbante cru** para escambo *(e deixa tirar **leite** direto das suas vacas/ovelhas no cercado)* — também ouviu rodas rangendo e pragas vindo da **Encruzilhada** logo cedo.",
       "flavor": "Solstício de Inverno · 21 de dezembro.",
       "tamanho": "mini",
       "visibility": "dm_only",
@@ -1436,7 +1436,7 @@
       "subtitulo": "A Noite de Yule · Pista",
       "elemento": "mundano",
       "icone": "feather",
-      "efeito": "A carroça do **Mascate Benoît** atolou na neve na **Encruzilhada `(0, 1)`** carregando **laranjas** raras do sul e **incenso de canela**; se não negociar antes do entardecer, a fruta congela.",
+      "efeito": "A carroça do **Mascate Benoît** atolou na neve na **Encruzilhada** carregando **laranjas** raras do sul e **incenso de canela**; se não negociar antes do entardecer, a fruta congela.",
       "flavor": "Solstício de Inverno · 21 de dezembro.",
       "tamanho": "mini",
       "visibility": "dm_only",
@@ -1450,7 +1450,7 @@
       "subtitulo": "A Noite de Yule · Pista",
       "elemento": "conhecimento",
       "icone": "feather",
-      "efeito": "No **Pomar Velho** `(2, 0)`, as abelhas ainda zumbem no frio — é preciso *\"contar as notícias da casa às abelhas\"* pelo **mel**; junto ao muro quente, sob a palha, há um canteiro inteiro de **amendoins** para colher.",
+      "efeito": "No **Pomar Velho**, as abelhas ainda zumbem no frio — é preciso *\"contar as notícias da casa às abelhas\"* pelo **mel**; junto ao muro quente, sob a palha, há um canteiro inteiro de **amendoins** para colher.",
       "flavor": "Solstício de Inverno · 21 de dezembro.",
       "tamanho": "mini",
       "visibility": "dm_only",
@@ -1478,7 +1478,7 @@
       "subtitulo": "A Noite de Yule · Pista",
       "elemento": "mundano",
       "icone": "feather",
-      "efeito": "Atrás da queda que não congela na **Cachoeira `(1, -2)`**, além de **frutinhas vermelhas** e da **Água do Solstício** para o chá, um antigo eremita deixou um nicho seco com **incenso de canela**.",
+      "efeito": "Atrás da queda que não congela na **Cachoeira**, além de **frutinhas vermelhas** e da **Água do Solstício** para o chá, um antigo eremita deixou um nicho seco com **incenso de canela**.",
       "flavor": "Solstício de Inverno · 21 de dezembro.",
       "tamanho": "mini",
       "visibility": "dm_only",
@@ -1492,7 +1492,7 @@
       "subtitulo": "A Noite de Yule · Pista",
       "elemento": "sangue",
       "icone": "feather",
-      "efeito": "O verdadeiro **Tronco de Yule** vem de um carvalho atingido por raio no **Bosque do Visco** `(-2, 0)` — lá também nascem os cipós das **guirlandas**, o **matinho** e as **frutinhas**.",
+      "efeito": "O verdadeiro **Tronco de Yule** vem de um carvalho atingido por raio no **Bosque do Visco** — lá também nascem os cipós das **guirlandas**, o **matinho** e as **frutinhas**.",
       "flavor": "Solstício de Inverno · 21 de dezembro.",
       "tamanho": "mini",
       "visibility": "dm_only",
@@ -1506,7 +1506,7 @@
       "subtitulo": "A Noite de Yule · Pista",
       "elemento": "sangue",
       "icone": "skull",
-      "efeito": "Fumaça recente sai da **Mina Velha de Ferro** `(-1, -3)` *(longe, a noroeste)* — homens armados tomaram o lugar *(gancho futuro)*.",
+      "efeito": "Fumaça recente sai da **Mina Velha de Ferro** *(longe, a noroeste)* — homens armados tomaram o lugar *(gancho futuro)*.",
       "flavor": "Solstício de Inverno · 21 de dezembro.",
       "tamanho": "mini",
       "visibility": "dm_only",
@@ -1520,7 +1520,7 @@
       "subtitulo": "A Noite de Yule · Pista",
       "elemento": "morte",
       "icone": "skull",
-      "efeito": "Todos nos bosques baixam a voz ao falar das **Ruínas de Monet** `(1, 3)` *(longe, a sudeste)*: queimou há 40 anos sem toque de finados e ninguém deve ir lá antes de estar preparado *(gancho futuro)*.",
+      "efeito": "Todos nos bosques baixam a voz ao falar das **Ruínas de Monet** *(longe, a sudeste)*: queimou há 40 anos sem toque de finados e ninguém deve ir lá antes de estar preparado *(gancho futuro)*.",
       "flavor": "Solstício de Inverno · 21 de dezembro.",
       "tamanho": "mini",
       "visibility": "dm_only",
@@ -2478,13 +2478,13 @@
       "anchors": [
         {
           "name": "Gancho de Campanha",
-          "desc": "Limpar a Mina Velha de Ferro (-1, -3) não é obrigatório no Solstício — serve como objetivo futuro para abastecer a Forja do Castelo de Valgris."
+          "desc": "Limpar a Mina Velha de Ferro não é obrigatório no Solstício — serve como objetivo futuro para abastecer a Forja do Castelo de Valgris."
         }
       ],
       "caseName": "A Noite de Yule",
       "status": "em preparação",
       "sourceFile": "02 - Casos/A Noite de Yule/Criaturas/Bandido da Mina.md",
-      "dmNotes": "Escala:\n- **Entrada da Mina Velha de Ferro `(-1, -3)` (risco alto na sessão 3):** **2 vigias** do lado de fora + **3 bandidos** dentro do acampamento/galeria (**5 ao todo**). Se o grupo for em dupla ou atacar de frente sem preparo, o risco é alto — telegrafe claramente a superioridade numérica para incentivar reconhecimento furtivo, retirada estratégica ou negociação. - **Patrulha reduzida (se encontrarem 1 ou 2 na estrada):** use apenas **2 Bandidos da Mina** sem reforço de corneta. - **Para um caso futuro focado na Mina:** acrescente um **Capitão Bandido** (Nível 2, `20 PV`, `2 PA`, espada `d8 + d8`, `RA + 2`).\n\nNotas:\n- **Uso na sessão 3 (A Noite de Yule):** serve principalmente para mostrar que o mapa 3D tem perigos reais e objetivos maiores do que o solstício. Se o grupo apenas mapear a Mina furtivamente (usando Jacques com `Furtividade d8` ou Céline à distância) e voltar para o castelo, já ganha informação valiosa e o ponto revelado no Hexcrawl 3D. - **Conexão com a Base:** retomar a Mina em um caso futuro fornece minério e ferramentas para construir a **Forja** no Castelo de Valgris com grande desconto em moedas de prata."
+      "dmNotes": "Escala:\n- **Entrada da Mina Velha de Ferro (risco alto na sessão 3):** **2 vigias** do lado de fora + **3 bandidos** dentro do acampamento/galeria (**5 ao todo**). Se o grupo for em dupla ou atacar de frente sem preparo, o risco é alto — telegrafe claramente a superioridade numérica para incentivar reconhecimento furtivo, retirada estratégica ou negociação. - **Patrulha reduzida (se encontrarem 1 ou 2 na estrada):** use apenas **2 Bandidos da Mina** sem reforço de corneta. - **Para um caso futuro focado na Mina:** acrescente um **Capitão Bandido** (Nível 2, `20 PV`, `2 PA`, espada `d8 + d8`, `RA + 2`).\n\nNotas:\n- **Uso na sessão 3 (A Noite de Yule):** serve principalmente para mostrar que o mapa 3D tem perigos reais e objetivos maiores do que o solstício. Se o grupo apenas mapear a Mina furtivamente (usando Jacques com `Furtividade d8` ou Céline à distância) e voltar para o castelo, já ganha informação valiosa e o ponto revelado no Hexcrawl 3D. - **Conexão com a Base:** retomar a Mina em um caso futuro fornece minério e ferramentas para construir a **Forja** no Castelo de Valgris com grande desconto em moedas de prata."
     },
     {
       "id": "threat-javali-de-yule",
@@ -2548,7 +2548,7 @@
       "caseName": "A Noite de Yule",
       "status": "em preparação",
       "sourceFile": "02 - Casos/A Noite de Yule/Criaturas/Javali de Yule.md",
-      "dmNotes": "Escala:\n- **Grupo de 4 personagens de Nível 3 (padrão da sessão):** **1 Javali de Yule** (`22 PV`, `RD 1`). Combate curto e vibrante de 2 a 3 rodadas na **Trilha da Caçada** `(-1, 2)`. - **Se apenas 2 personagens forem caçar em dupla:** reduza os PV para **16 PV** e remova a `RD 1`. - **Opção não-letal:** se Céline usar `Animais d10` para acalmá-lo ou guiá-lo para longe, o javali recua deixando um trilho claro até uma toca abandonada com peles secas, bolotas e trufas de inverno (e um momento marcante para a personagem!).\n\nNotas:\n- **Inspiração:** o javali de Yule (*Sonargöltr* / tradições de caça de inverno medievais) — símbolo pagão de fartura, coragem e banquete do solstício, 100% mundano. - **Recompensa prática:** carne farta para o banquete de Yule (sobe o **Dado de Suprimento** para `d6` ou rende comida festiva na cozinha da Pierre) + pele espessa de inverno (usável em escambo ou para adiantar o conforto do **Salão Comunal** do Castelo de Valgris)."
+      "dmNotes": "Escala:\n- **Grupo de 4 personagens de Nível 3 (padrão da sessão):** **1 Javali de Yule** (`22 PV`, `RD 1`). Combate curto e vibrante de 2 a 3 rodadas na **Trilha da Caçada**. - **Se apenas 2 personagens forem caçar em dupla:** reduza os PV para **16 PV** e remova a `RD 1`. - **Opção não-letal:** se Céline usar `Animais d10` para acalmá-lo ou guiá-lo para longe, o javali recua deixando um trilho claro até uma toca abandonada com peles secas, bolotas e trufas de inverno (e um momento marcante para a personagem!).\n\nNotas:\n- **Inspiração:** o javali de Yule (*Sonargöltr* / tradições de caça de inverno medievais) — símbolo pagão de fartura, coragem e banquete do solstício, 100% mundano. - **Recompensa prática:** carne farta para o banquete de Yule (sobe o **Dado de Suprimento** para `d6` ou rende comida festiva na cozinha da Pierre) + pele espessa de inverno (usável em escambo ou para adiantar o conforto do **Salão Comunal** do Castelo de Valgris)."
     },
     {
       "id": "threat-zumbi-de-sangue",
@@ -2595,20 +2595,20 @@
       "strategy": [
         {
           "name": "Tática",
-          "desc": "Ronda as adegas e muralhas caídas das Ruínas de Monet (1, 3) em pequenos bandos. Reage a barulho alto, fogo vivo e sangue derramado; se um grupo pequeno tentar invadir fundo, os uivos despertam mais Zumbis e o pulso distante da Abominação Principal."
+          "desc": "Ronda as adegas e muralhas caídas das Ruínas de Monet em pequenos bandos. Reage a barulho alto, fogo vivo e sangue derramado; se um grupo pequeno tentar invadir fundo, os uivos despertam mais Zumbis e o pulso distante da Abominação Principal."
         }
       ],
       "legend": "Há quarenta anos, Monet foi saqueada e incendiada sem enterro nem dobre de finados. O terror das famílias presas sob as vigas afinou a Membrana e alimentou uma fome de Sangue que recusa o descanso.",
       "anchors": [
         {
           "name": "Vínculo com Monet — Caso Futuro",
-          "desc": "Estes Zumbis de Sangue são controlados pela Abominação Principal sob a casa senhorial de Monet (1, 3). Na sessão 3, eles protegem o perímetro — libertar a vila inteira é um caso futuro."
+          "desc": "Estes Zumbis de Sangue são controlados pela Abominação Principal sob a casa senhorial de Monet. Na sessão 3, eles protegem o perímetro — libertar a vila inteira é um caso futuro."
         }
       ],
       "caseName": "A Noite de Yule",
       "status": "em preparação",
       "sourceFile": "02 - Casos/A Noite de Yule/Criaturas/Zumbi de Sangue.md",
-      "dmNotes": "Escala:\n- **Forrageio furtivo na borda das Ruínas de Monet `(1, 3)` (sessão 3):** **1 ou 2 Zumbis de Sangue** rondando perto das adegas externas, com outros **3+ visíveis ao fundo** entre as casas queimadas e o pulsar surdo da **Abominação Principal** sob o chão. Telegrafe que enfrentar Monet inteira hoje é suicídio — o objetivo na sessão 3 é apenas espiar, saquear furtivamente uma adega periférica (especiarias antigas, garrafas seladas ou ferramentas) e recuar. - **Se um único Zumbi de Sangue isolado interceptar o grupo:** `15 PV` e `RD 2` formam um susto memorável de 2 rodadas sem matar ninguém, mostrando o perigo real do elemento **Sangue** na região.\n\nNotas:\n- **Inspiração (Ordem Paranormal 1):** o clássico **Zumbi de Sangue** — criatura cega, esfolada e movida por instinto, dor e fome visceral, adaptada para a matemática do Playtest Beta 1.2 (`Criação de Ameaças (Homebrew)`). - **Conexão com o Handout - Diário da Fazenda Queimada:** se o grupo já leu o diário na Fazenda Queimada `(-2, 3)` e usar **cinza fria**, sal de finados ou algum efeito ligado à **Morte**, recompense a engenhosidade aplicando a opressão **Morte → Sangue** (`+1 passo` e ignora `RD 2`)."
+      "dmNotes": "Escala:\n- **Forrageio furtivo na borda das Ruínas de Monet (sessão 3):** **1 ou 2 Zumbis de Sangue** rondando perto das adegas externas, com outros **3+ visíveis ao fundo** entre as casas queimadas e o pulsar surdo da **Abominação Principal** sob o chão. Telegrafe que enfrentar Monet inteira hoje é suicídio — o objetivo na sessão 3 é apenas espiar, saquear furtivamente uma adega periférica (especiarias antigas, garrafas seladas ou ferramentas) e recuar. - **Se um único Zumbi de Sangue isolado interceptar o grupo:** `15 PV` e `RD 2` formam um susto memorável de 2 rodadas sem matar ninguém, mostrando o perigo real do elemento **Sangue** na região.\n\nNotas:\n- **Inspiração (Ordem Paranormal 1):** o clássico **Zumbi de Sangue** — criatura cega, esfolada e movida por instinto, dor e fome visceral, adaptada para a matemática do Playtest Beta 1.2 (`Criação de Ameaças (Homebrew)`). - **Conexão com o Handout - Diário da Fazenda Queimada:** se o grupo já leu o diário na Fazenda Queimada e usar **cinza fria**, sal de finados ou algum efeito ligado à **Morte**, recompense a engenhosidade aplicando a opressão **Morte → Sangue** (`+1 passo` e ignora `RD 2`)."
     },
     {
       "id": "threat-existidos-de-valgris",
@@ -3710,6 +3710,89 @@
       "sourceFile": "02 - Casos/O Castelo Sem Nome/Cenas/Cena 2 - As Ruínas de Valgris/Pontos de Interesse/Porta da Torre Pequena.md"
     }
   ],
+  "tables": [],
+  "secrets": [
+    {
+      "id": "segredo-a-noite-de-yule-av0odb",
+      "text": "No Castelo de Valgris, o livro aberto na Torre Pequena escreveu hoje uma linha nova sobre *\"a quarta hóspede\"* e *\"um lobo de dois corações\"*.",
+      "caseName": "A Noite de Yule",
+      "revealed": false,
+      "revealedTo": [],
+      "sourceFile": "02 - Casos/A Noite de Yule/A Noite de Yule.md"
+    },
+    {
+      "id": "segredo-a-noite-de-yule-gawjcl",
+      "text": "A guirlanda de solstício dos Vosges exige **matinho verde** *(visco sem tocar o chão)* e **fio tingido de vermelho** — os aldeões usam **frutinhas vermelhas** esmagadas, mas os velhos dizem que **sangue** *(de caça ou juramento)* sela a casa com mais força.",
+      "caseName": "A Noite de Yule",
+      "revealed": false,
+      "revealedTo": [],
+      "sourceFile": "02 - Casos/A Noite de Yule/A Noite de Yule.md"
+    },
+    {
+      "id": "segredo-a-noite-de-yule-vs0yje",
+      "text": "Gautier guarda um raro **pão de açúcar** e **barbante cru** para escambo *(e deixa tirar **leite** direto das suas vacas/ovelhas no cercado)* — também ouviu rodas rangendo e pragas vindo da **Encruzilhada** logo cedo.",
+      "caseName": "A Noite de Yule",
+      "revealed": false,
+      "revealedTo": [],
+      "sourceFile": "02 - Casos/A Noite de Yule/A Noite de Yule.md"
+    },
+    {
+      "id": "segredo-a-noite-de-yule-1prv05x",
+      "text": "A carroça do **Mascate Benoît** atolou na neve na **Encruzilhada** carregando **laranjas** raras do sul e **incenso de canela**; se não negociar antes do entardecer, a fruta congela.",
+      "caseName": "A Noite de Yule",
+      "revealed": false,
+      "revealedTo": [],
+      "sourceFile": "02 - Casos/A Noite de Yule/A Noite de Yule.md"
+    },
+    {
+      "id": "segredo-a-noite-de-yule-z3ip85",
+      "text": "No **Pomar Velho**, as abelhas ainda zumbem no frio — é preciso *\"contar as notícias da casa às abelhas\"* pelo **mel**; junto ao muro quente, sob a palha, há um canteiro inteiro de **amendoins** para colher.",
+      "caseName": "A Noite de Yule",
+      "revealed": false,
+      "revealedTo": [],
+      "sourceFile": "02 - Casos/A Noite de Yule/A Noite de Yule.md"
+    },
+    {
+      "id": "segredo-a-noite-de-yule-2fjys4",
+      "text": "Quando **Espectro** se aproxima de abelhas, vacas/ovelhas ou do cervo na cachoeira, os animais não recuam como diante de um lobo selvagem — ficam parados, olhando-o nos olhos.",
+      "caseName": "A Noite de Yule",
+      "revealed": false,
+      "revealedTo": [],
+      "sourceFile": "02 - Casos/A Noite de Yule/A Noite de Yule.md"
+    },
+    {
+      "id": "segredo-a-noite-de-yule-xokg8s",
+      "text": "Atrás da queda que não congela na **Cachoeira**, além de **frutinhas vermelhas** e da **Água do Solstício** para o chá, um antigo eremita deixou um nicho seco com **incenso de canela**.",
+      "caseName": "A Noite de Yule",
+      "revealed": false,
+      "revealedTo": [],
+      "sourceFile": "02 - Casos/A Noite de Yule/A Noite de Yule.md"
+    },
+    {
+      "id": "segredo-a-noite-de-yule-1blbeb1",
+      "text": "O verdadeiro **Tronco de Yule** vem de um carvalho atingido por raio no **Bosque do Visco** — lá também nascem os cipós das **guirlandas**, o **matinho** e as **frutinhas**.",
+      "caseName": "A Noite de Yule",
+      "revealed": false,
+      "revealedTo": [],
+      "sourceFile": "02 - Casos/A Noite de Yule/A Noite de Yule.md"
+    },
+    {
+      "id": "segredo-a-noite-de-yule-3bq31c",
+      "text": "Fumaça recente sai da **Mina Velha de Ferro** *(longe, a noroeste)* — homens armados tomaram o lugar *(gancho futuro)*.",
+      "caseName": "A Noite de Yule",
+      "revealed": false,
+      "revealedTo": [],
+      "sourceFile": "02 - Casos/A Noite de Yule/A Noite de Yule.md"
+    },
+    {
+      "id": "segredo-a-noite-de-yule-1slcmcc",
+      "text": "Todos nos bosques baixam a voz ao falar das **Ruínas de Monet** *(longe, a sudeste)*: queimou há 40 anos sem toque de finados e ninguém deve ir lá antes de estar preparado *(gancho futuro)*.",
+      "caseName": "A Noite de Yule",
+      "revealed": false,
+      "revealedTo": [],
+      "sourceFile": "02 - Casos/A Noite de Yule/A Noite de Yule.md"
+    }
+  ],
   "resources": {
     "silver": 10,
     "balms": 1,
@@ -3721,6 +3804,8 @@
     "cards": 87,
     "castleNodes": 12,
     "threats": 7,
-    "challenges": 16
+    "challenges": 16,
+    "tables": 0,
+    "secrets": 10
   }
 }

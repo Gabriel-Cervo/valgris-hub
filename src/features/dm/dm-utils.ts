@@ -1,7 +1,9 @@
 import {
   exportCastleStateToMarkdown,
   exportPoiToMarkdown,
+  exportSecretsToMarkdown,
   exportSheetToMarkdown,
+  exportTableToMarkdown,
   exportThreatToMarkdown,
 } from '../../lib/obsidian-exporter';
 import {
@@ -9,6 +11,7 @@ import {
   slugify,
   type ParsedObsidianNote,
 } from '../../lib/obsidian-parser';
+import { mergeSecrets, mergeTables } from '../../lib/prep-merge';
 import { COMBAT_PHASES, executeOp2Roll, parseDieStep } from '../../lib/op2-rules';
 import type {
   CampaignState,
@@ -66,6 +69,10 @@ export interface ImportSummary {
   sheetsUpdated: number;
   cardsAdded: number;
   cardsUpdated: number;
+  tablesAdded: number;
+  tablesUpdated: number;
+  secretsAdded: number;
+  secretsUpdated: number;
   totalImported: number;
 }
 
@@ -522,6 +529,8 @@ export function mergeImportedNotesIntoCampaign(
   let challenges = prev.dm ? [...prev.dm.challenges] : [];
   let sheets = [...prev.sheets];
   let cards = [...prev.cards];
+  let tables = prev.dm?.tables ?? [];
+  let secrets = prev.dm?.secrets ?? [];
 
   const summary: ImportSummary = {
     threatsAdded: 0,
@@ -532,10 +541,26 @@ export function mergeImportedNotesIntoCampaign(
     sheetsUpdated: 0,
     cardsAdded: 0,
     cardsUpdated: 0,
+    tablesAdded: 0,
+    tablesUpdated: 0,
+    secretsAdded: 0,
+    secretsUpdated: 0,
     totalImported: 0,
   };
 
   for (const item of parsedItems) {
+    if (item.kind === 'prep') {
+      const t = mergeTables(tables, item.tables);
+      tables = t.list;
+      summary.tablesAdded += t.added;
+      summary.tablesUpdated += t.updated;
+      const sec = mergeSecrets(secrets, item.secrets);
+      secrets = sec.list;
+      summary.secretsAdded += sec.added;
+      summary.secretsUpdated += sec.updated;
+      summary.totalImported += item.tables.length + item.secrets.length;
+      continue;
+    }
     if (item.kind === 'threat') {
       // A imagem é enviada no app, não vem do vault: preserva a que já existia
       const previousImage = threats.find((t) => t.id === item.threat.id)?.imageUrl;
@@ -599,6 +624,8 @@ export function mergeImportedNotesIntoCampaign(
             ...prev.dm,
             threats,
             challenges,
+            tables,
+            secrets,
           }
         : null,
     },
@@ -636,6 +663,29 @@ export function buildCampaignMarkdownBundle(state: CampaignState): string {
       sections.push(`<!-- Arquivo sugerido: ${poi.name}.md -->`);
       sections.push(exportPoiToMarkdown(poi));
       sections.push('', '---', '');
+    }
+
+    const customTables = (state.dm.tables ?? []).filter((t) => t.origin !== 'fabrica');
+    if (customTables.length > 0) {
+      sections.push('## Tabelas de Improviso', '');
+      for (const table of customTables) {
+        sections.push(`### ${table.name}`, '', exportTableToMarkdown(table), '');
+      }
+      sections.push('---', '');
+    }
+
+    const secrets = state.dm.secrets ?? [];
+    if (secrets.length > 0) {
+      const byCase = new Map<string, typeof secrets>();
+      for (const secret of secrets) {
+        const key = secret.caseName ?? '';
+        byCase.set(key, [...(byCase.get(key) ?? []), secret]);
+      }
+      for (const [caseName, list] of byCase) {
+        sections.push(`<!-- Arquivo sugerido: ${caseName || 'Caso'}.md (seção) -->`);
+        sections.push(exportSecretsToMarkdown(list, caseName));
+        sections.push('', '---', '');
+      }
     }
   }
 

@@ -4,6 +4,7 @@ import {
   Check,
   Compass,
   Copy,
+  Dices,
   Download,
   FileCode2,
   FileText,
@@ -144,10 +145,14 @@ export const ObsidianSyncModal: React.FC<ObsidianSyncModalProps> = ({
     const challengeTotal = summary.challengesAdded + summary.challengesUpdated;
     const sheetTotal = summary.sheetsAdded + summary.sheetsUpdated;
     const cardTotal = summary.cardsAdded + summary.cardsUpdated;
+    const tableTotal = summary.tablesAdded + summary.tablesUpdated;
+    const secretTotal = summary.secretsAdded + summary.secretsUpdated;
     if (threatTotal > 0) parts.push(pluralizePt(threatTotal, 'ameaça', 'ameaças'));
     if (challengeTotal > 0) parts.push(pluralizePt(challengeTotal, 'desafio', 'desafios'));
     if (sheetTotal > 0) parts.push(pluralizePt(sheetTotal, 'ficha de PJ', 'fichas de PJ'));
     if (cardTotal > 0) parts.push(pluralizePt(cardTotal, 'carta', 'cartas'));
+    if (tableTotal > 0) parts.push(pluralizePt(tableTotal, 'tabela', 'tabelas'));
+    if (secretTotal > 0) parts.push(pluralizePt(secretTotal, 'segredo', 'segredos'));
     setImportMessage(`Importado com sucesso: ${parts.join(', ')}.`);
     setUploadedFiles([]);
     setPastedText('');
@@ -335,7 +340,7 @@ export const ObsidianSyncModal: React.FC<ObsidianSyncModalProps> = ({
                           >
                             <span className="font-medium">{item.sourceLabel}</span> — formato não
                             reconhecido (precisa de frontmatter <code>tipo</code>, bloco{' '}
-                            <code>statblock</code> ou <code>card</code>).
+                            <code>statblock</code>, <code>card</code>, <code>tabela</code> ou a seção Segredos e Pistas).
                           </div>
                         );
                       }
@@ -420,6 +425,25 @@ export const ObsidianSyncModal: React.FC<ObsidianSyncModalProps> = ({
                             >
                               {isUpdate ? 'Atualizará ficha' : 'Nova ficha'}
                             </span>
+                          </div>
+                        );
+                      }
+
+                      if (p.kind === 'prep') {
+                        return (
+                          <div
+                            key={item.id}
+                            className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 text-[13px]"
+                          >
+                            <div className="flex min-w-0 items-center gap-2">
+                              <Dices className="h-4 w-4 shrink-0 text-z-app" aria-hidden="true" />
+                              <span className="font-medium text-ink">{item.sourceLabel}</span>
+                              <span className="text-z-ink3">
+                                {pluralizePt(p.tables.length, 'tabela', 'tabelas')} ·{' '}
+                                {pluralizePt(p.secrets.length, 'segredo', 'segredos')}
+                              </span>
+                            </div>
+                            <span className="shrink-0 font-medium text-[#6bbd7a]">Improviso</span>
                           </div>
                         );
                       }

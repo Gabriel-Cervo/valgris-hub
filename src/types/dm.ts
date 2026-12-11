@@ -111,6 +111,111 @@ export interface EncounterState {
   dmNotes: string;
 }
 
+/** Dados aceitos pelas tabelas roláveis; `lista` sorteia uma linha qualquer. */
+export type RollTableDice = '1d4' | '1d6' | '1d8' | '1d10' | '1d12' | '1d20' | '2d6' | 'd66' | 'lista';
+
+export const ROLL_TABLE_DICE: readonly RollTableDice[] = [
+  '1d4',
+  '1d6',
+  '1d8',
+  '1d10',
+  '1d12',
+  '1d20',
+  '2d6',
+  'd66',
+  'lista',
+];
+
+export interface RollTableEntry {
+  /** Faixa do dado (inclusive). Em `lista`, `min === max === posição`. */
+  min: number;
+  max: number;
+  text: string;
+}
+
+export interface RollTable {
+  id: string;
+  name: string;
+  dice: RollTableDice;
+  /** Agrupa na tela (nomes, rumores, clima, oráculo, achados…) */
+  category?: string;
+  element?: ElementType;
+  /** Região ou terreno a que a tabela se aplica (viagem no hexcrawl) */
+  region?: string;
+  entries: RollTableEntry[];
+  /** `fabrica` vem do app, `vault` do bloco ```tabela```, `custom` foi criada na tela */
+  origin: 'fabrica' | 'vault' | 'custom';
+  sourceFile?: string;
+}
+
+export type SessionLogKind = 'tabela' | 'caso' | 'relogio' | 'viagem' | 'espolio' | 'calendario';
+
+/** Linha do diário da sessão atual (vira seção do Resumo da sessão). */
+export interface SessionLogEntry {
+  id: string;
+  kind: SessionLogKind;
+  text: string;
+  at: string;
+}
+
+/** NPC improvisado na mesa e guardado para virar nota em `NPC/` do Obsidian. */
+export interface SessionNpc {
+  id: string;
+  name: string;
+  trade: string;
+  trait: string;
+  wants: string;
+  knows: string;
+  hides: string;
+  underPressure: string;
+  savedAt: string;
+  /** Mudança de relação/estado combinada na sessão (opcional) */
+  relationNote?: string;
+}
+
+/** Segredo ou pista solta de um caso, não preso a uma cena. Só o Mestre vê. */
+export interface CaseSecret {
+  id: string;
+  text: string;
+  caseName?: string;
+  revealed: boolean;
+  /** Nomes (ou ids) dos PJs que já sabem */
+  revealedTo: string[];
+  revealedAt?: string;
+  sourceFile?: string;
+}
+
+/** Relógio privado do Mestre (fora do combate). Nunca público. */
+export interface DmClock {
+  id: string;
+  name: string;
+  current: number;
+  max: number;
+  /** Presságio sugerido ao chegar em cada marca (índice 0 = marca 1) */
+  omens: string[];
+  /** Presságio gerado automaticamente a cada marca? */
+  omensOn?: boolean;
+}
+
+export type TravelWatch = 'manha' | 'tarde' | 'noite' | 'madrugada';
+
+export interface TravelState {
+  /** Dias de viagem desde o início da jornada */
+  days: number;
+  /** Vigílias de 6h dentro do dia (0..3) */
+  watch: number;
+  weather?: string;
+  /** Opções oferecidas ao mover o peão (2 ou 3), para o Mestre escolher */
+  pendingOptions?: Array<{ id: string; tableName: string; text: string }>;
+  pendingHex?: { q: number; r: number };
+}
+
+export interface CampaignCalendar {
+  /** Data do mundo, em dias desde 1 de janeiro do ano `year` (0 = 1º de janeiro) */
+  year: number;
+  dayOfYear: number;
+}
+
 export interface DmState {
   threats: ThreatEntry[];
   challenges: PointOfInterestEntry[];
@@ -118,6 +223,20 @@ export interface DmState {
   /** Mapa sheetId -> PIN configurado pelo DM (nunca exposto no público) */
   playerPins: Record<string, string>;
   sessionNotes: string;
+  /** Tabelas roláveis criadas na tela ou importadas do vault */
+  tables?: RollTable[];
+  /** Segredos e pistas soltos dos casos */
+  secrets?: CaseSecret[];
+  /** NPCs guardados nesta sessão */
+  sessionNpcs?: SessionNpc[];
+  /** Diário da sessão (resultados fixados, relógios, viagem, espólio…) */
+  sessionLog?: SessionLogEntry[];
+  /** Relógios privados do Mestre */
+  clocks?: DmClock[];
+  /** Viagem pelo mapa (dias, vigílias, clima) */
+  travel?: TravelState;
+  /** Calendário do mundo */
+  calendar?: CampaignCalendar;
 }
 
 export type PlayerWhisperKind = 'note' | 'blind_roll';

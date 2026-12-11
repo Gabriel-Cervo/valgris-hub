@@ -6,7 +6,9 @@ import type {
   DmState,
   PlayerWhisper,
   PlayerWhisperKind,
+  CaseSecret,
   PointOfInterestEntry,
+  RollTable,
   ThreatEntry,
 } from './dm';
 import type { HexMapData, SyncMode } from './hexcrawl';
@@ -89,6 +91,10 @@ export interface VaultSnapshot {
   castle: CastleState;
   threats: ThreatEntry[];
   challenges: PointOfInterestEntry[];
+  /** Tabelas ```tabela``` do vault (opcional em snapshots antigos) */
+  tables?: RollTable[];
+  /** Segredos e pistas soltos dos casos (opcional em snapshots antigos) */
+  secrets?: CaseSecret[];
   resources: PartyResources;
   counts: {
     sheets: number;
@@ -96,6 +102,8 @@ export interface VaultSnapshot {
     castleNodes: number;
     threats: number;
     challenges: number;
+    tables?: number;
+    secrets?: number;
   };
 }
 

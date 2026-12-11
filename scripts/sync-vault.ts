@@ -4,6 +4,8 @@ import { fileURLToPath } from 'node:url';
 import {
   cleanWikiLinks,
   extractCardsFromMarkdown,
+  extractSecretsFromMarkdown,
+  extractTablesFromMarkdown,
   parseCharacterMarkdown,
   parseFrontmatter,
   parseMarkdownTableRows,
@@ -22,7 +24,7 @@ import type {
   CastleResident,
   CastleState,
 } from '../src/types/castle';
-import type { PointOfInterestEntry, ThreatEntry } from '../src/types/dm';
+import type { CaseSecret, PointOfInterestEntry, RollTable, ThreatEntry } from '../src/types/dm';
 import type { CharacterSheet } from '../src/types/sheet';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -996,6 +998,8 @@ export function buildVaultSnapshot(vaultPath: string): VaultSnapshot {
   const threats: ThreatEntry[] = [];
   const challenges: PointOfInterestEntry[] = [];
   const explicitCards: CardData[] = [];
+  const tableList: RollTable[] = [];
+  const secretList: CaseSecret[] = [];
 
   for (const file of allFiles) {
     const content = fs.readFileSync(file, 'utf-8');
@@ -1012,6 +1016,13 @@ export function buildVaultSnapshot(vaultPath: string): VaultSnapshot {
     } else if (tipo === 'ponto de interesse') {
       const parsed = parsePointOfInterestMarkdown(content, rel);
       if (parsed) challenges.push(parsed);
+    }
+
+    if (content.includes('```tabela')) {
+      tableList.push(...extractTablesFromMarkdown(content, rel));
+    }
+    if (/segredos? e pistas/i.test(content) && !rel.startsWith('90 - Templates/')) {
+      secretList.push(...extractSecretsFromMarkdown(content, rel));
     }
 
     if (content.includes('```card')) {
@@ -1083,6 +1094,8 @@ export function buildVaultSnapshot(vaultPath: string): VaultSnapshot {
     castle,
     threats,
     challenges,
+    tables: uniqueById(tableList),
+    secrets: uniqueById(secretList),
     resources,
     counts: {
       sheets: sheets.length,
@@ -1090,8 +1103,16 @@ export function buildVaultSnapshot(vaultPath: string): VaultSnapshot {
       castleNodes: castle.nodes.length,
       threats: threats.length,
       challenges: challenges.length,
+      tables: uniqueById(tableList).length,
+      secrets: uniqueById(secretList).length,
     },
   };
+}
+
+function uniqueById<T extends { id: string }>(list: T[]): T[] {
+  const byId = new Map<string, T>();
+  for (const item of list) byId.set(item.id, item);
+  return Array.from(byId.values());
 }
 
 function main() {
@@ -1118,6 +1139,7 @@ function main() {
   );
   console.log(`  Criaturas: ${snapshot.counts.threats}`);
   console.log(`  Pontos de Interesse: ${snapshot.counts.challenges}`);
+  console.log(`  Tabelas: ${snapshot.counts.tables ?? 0} · Segredos soltos: ${snapshot.counts.secrets ?? 0}`);
   console.log(`  Cards: ${snapshot.counts.cards}`, cardsByType);
   console.log(
     `  Castelo: ${snapshot.counts.castleNodes} nós (${snapshot.castle.nodes.filter((n) => n.status === 'active').length} ativos, ${snapshot.castle.nodes.filter((n) => n.status === 'available').length} disponíveis, ${snapshot.castle.nodes.filter((n) => n.status === 'locked').length} bloqueados) · ${snapshot.castle.tarotArcana.length} arcanos · ${snapshot.castle.silver} pratas · Atenção ${snapshot.castle.attention}`

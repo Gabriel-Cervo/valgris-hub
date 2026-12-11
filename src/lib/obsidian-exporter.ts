@@ -1,6 +1,6 @@
 import type { CardData, ElementType } from '../types/cards';
 import type { CastleState } from '../types/castle';
-import type { PointOfInterestEntry, ThreatEntry } from '../types/dm';
+import type { CaseSecret, PointOfInterestEntry, RollTable, SessionNpc, ThreatEntry } from '../types/dm';
 import type { CharacterSheet, SkillId } from '../types/sheet';
 import { ALL_SKILL_IDS, SKILL_LABELS } from './obsidian-parser';
 
@@ -536,5 +536,57 @@ export function exportCastleStateToMarkdown(castle: CastleState): string {
     );
   }
 
+  return lines.join('\n');
+}
+
+/** Bloco ```tabela``` que o `sync:vault` e a importação do Escudo leem de volta. */
+export function exportTableToMarkdown(table: RollTable): string {
+  const lines = ['```tabela', `nome: ${table.name}`];
+  if (table.dice !== 'lista') lines.push(`dado: ${table.dice}`);
+  if (table.category) lines.push(`categoria: ${table.category}`);
+  if (table.element) lines.push(`elemento: ${table.element}`);
+  if (table.region) lines.push(`regiao: ${table.region}`);
+  for (const entry of table.entries) {
+    const text = entry.text.replace(/\s*\n+\s*/g, ' ');
+    if (table.dice === 'lista') {
+      lines.push(`- ${text}`);
+    } else {
+      const range = entry.min === entry.max ? `${entry.min}` : `${entry.min}-${entry.max}`;
+      lines.push(`${range}: ${text}`);
+    }
+  }
+  lines.push('```');
+  return lines.join('\n');
+}
+
+/** Seção de segredos soltos de um caso, no formato lido pelo `sync:vault`. */
+export function exportSecretsToMarkdown(secrets: readonly CaseSecret[], caseName?: string): string {
+  const lines = ['## Segredos e Pistas Flutuantes', ''];
+  if (caseName) lines.splice(1, 0, `<!-- Caso: ${caseName} -->`);
+  for (const secret of secrets) {
+    const who = secret.revealedTo.length > 0 ? ` *(revelado a ${secret.revealedTo.join(', ')})*` : '';
+    lines.push(`- [${secret.revealed ? 'x' : ' '}] ${secret.text.replace(/\n+/g, ' ')}${who}`);
+  }
+  return lines.join('\n');
+}
+
+/** NPC guardado na sessão, pronto para virar nota em `04 - Mundo/Pessoas/` (Template - NPC). */
+export function exportNpcToMarkdown(npc: SessionNpc): string {
+  const lines = [
+    '---',
+    'tipo: npc',
+    'campanha: França Medieval',
+    '---',
+    '',
+    `# ${npc.name}`,
+    '',
+    `- **Ofício:** ${npc.trade}`,
+    `- **Traço de voz ou gesto:** ${npc.trait}`,
+    `- **O que quer:** ${npc.wants}`,
+    `- **O que sabe:** ${npc.knows}`,
+    `- **O que esconde:** ${npc.hides}`,
+    `- **O que faz sob pressão:** ${npc.underPressure}`,
+  ];
+  if (npc.relationNote) lines.push(`- **Relação/estado:** ${npc.relationNote}`);
   return lines.join('\n');
 }

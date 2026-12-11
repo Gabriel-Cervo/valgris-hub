@@ -1,17 +1,20 @@
 /** Detecta o tipo de uma nota do Obsidian e chama o leitor certo. */
 import type { CardData } from '../../types/cards';
-import type { PointOfInterestEntry, ThreatEntry } from '../../types/dm';
+import type { CaseSecret, PointOfInterestEntry, RollTable, ThreatEntry } from '../../types/dm';
 import type { CharacterSheet } from '../../types/sheet';
 import { asString, parseFrontmatter, stripAccents } from './shared';
 import { extractCardsFromMarkdown } from './cards';
 import { parseCharacterMarkdown } from './characters';
 import { parsePointOfInterestMarkdown, parseThreatMarkdown } from './dm-notes';
+import { extractSecretsFromMarkdown } from './secrets';
+import { extractTablesFromMarkdown } from './tables';
 
 export type ParsedObsidianNote =
   | { kind: 'sheet'; sheet: CharacterSheet; cards: CardData[] }
   | { kind: 'threat'; threat: ThreatEntry }
   | { kind: 'poi'; poi: PointOfInterestEntry }
   | { kind: 'cards'; cards: CardData[] }
+  | { kind: 'prep'; tables: RollTable[]; secrets: CaseSecret[] }
   | { kind: 'unknown' };
 
 /**
@@ -63,6 +66,10 @@ export function parseObsidianMarkdown(
 
   const cards = extractCardsFromMarkdown(markdown, sourceFile);
   if (cards.length > 0) return { kind: 'cards', cards };
+
+  const tables = extractTablesFromMarkdown(markdown, sourceFile);
+  const secrets = extractSecretsFromMarkdown(markdown, sourceFile);
+  if (tables.length > 0 || secrets.length > 0) return { kind: 'prep', tables, secrets };
 
   return { kind: 'unknown' };
 }

@@ -6,4 +6,6 @@ export * from './obsidian/shared';
 export * from './obsidian/cards';
 export * from './obsidian/characters';
 export * from './obsidian/dm-notes';
+export * from './obsidian/tables';
+export * from './obsidian/secrets';
 export * from './obsidian/index';
