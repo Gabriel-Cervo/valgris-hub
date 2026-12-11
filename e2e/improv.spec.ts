@@ -90,3 +90,16 @@ test('celular: gaveta Mais abre o Improviso em um toque', async ({ page }, info)
   await page.getByRole('dialog', { name: 'Mais opções' }).getByRole('button', { name: 'Improviso' }).click();
   await expect(page.getByRole('navigation', { name: 'Ferramentas de improviso' })).toBeVisible({ timeout: 20_000 });
 });
+
+test('Improviso: relógio privado avança com presságio e passa no axe', async ({ page }) => {
+  await abrirImproviso(page);
+  await page.getByRole('button', { name: /^Relógios/ }).click();
+  await page.getByLabel('Novo relógio').fill('O pântano se espalha');
+  await page.getByRole('button', { name: 'Criar relógio' }).click();
+  await expect(page.getByText('0/6').first()).toBeVisible();
+  await page.getByRole('button', { name: 'Avançar O pântano se espalha' }).click();
+  await expect(page.getByText('1/6').first()).toBeVisible();
+  await expect(page.getByText('Presságio').first()).toBeVisible();
+  expect(await axe(page)).toEqual([]);
+  expect(await semRolagemHorizontal(page)).toBe(true);
+});

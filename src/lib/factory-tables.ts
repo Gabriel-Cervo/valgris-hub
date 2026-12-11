@@ -297,6 +297,28 @@ export const FACTORY_TABLES: readonly RollTable[] = [
     'Fica estranhamente calmo e perigoso', 'Tenta distrair e barganhar',
   ]),
 
+  // ── Presságios de relógio (B2) ──
+  lista(
+    'fab-pressagios',
+    'Presságios de relógio',
+    'relógio',
+    [
+      'Os animais da região andam inquietos e fogem em silêncio.',
+      'Um cheiro estranho, de terra revirada, chega com o vento.',
+      'Alguém na aldeia amanhece com uma marca que não tinha.',
+      'O sino da capela toca uma batida a menos que o normal.',
+      'A água do poço ficou turva e fria demais.',
+      'Pessoas repetem a mesma frase sem perceber, em lugares diferentes.',
+      'A neve ou a poeira recusa-se a cobrir um caminho específico.',
+      'Uma estrela some do céu por uma noite inteira.',
+      'Velas apagam sozinhas quando alguém menciona o nome do lugar.',
+      'Uma criança desenha o que viu em sonho e todos reconhecem.',
+      'O tempo pára por um instante, e todos pestanejam juntos.',
+      'Um forasteiro pergunta o caminho para um lugar que não existe no mapa.',
+    ],
+    { dice: '1d12' }
+  ),
+
   // ── Eventos de viagem por terreno (B1) ──
   faixas('fab-viagem-pantano', 'Viagem — pântano de morte', 'viagem', '1d8', [
     [1, 1, 'O lodo começa a subir pelas botas; é preciso sair já, ou perder equipamento.'],
@@ -366,6 +388,7 @@ export const TABLE_IDS = {
   lugarNome: 'fab-lugar-nome',
   lugarDetalhes: 'fab-lugar-detalhes',
   achados: 'fab-achados',
+  pressagios: 'fab-pressagios',
 } as const;
 
 /** Junta as tabelas de fábrica com as do Mestre (a do Mestre vence quando o id é o mesmo). */

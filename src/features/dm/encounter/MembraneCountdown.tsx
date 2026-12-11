@@ -2,6 +2,7 @@ import React from 'react';
 import { Minus, Plus } from 'lucide-react';
 import { MEMBRANE_STATES } from '../../../lib/op2-rules';
 import type { EncounterState, MembraneState } from '../../../types';
+import { CountdownMarks } from '../CountdownMarks';
 
 interface MembraneCountdownProps {
   encounter: EncounterState;
@@ -126,29 +127,11 @@ export const MembraneCountdown: React.FC<MembraneCountdownProps> = ({
         </div>
       </div>
 
-      <div className="flex items-center gap-2">
-        {Array.from({ length: countdownMax }).map((_, i) => {
-          const filled = i < countdownCurrent;
-          return (
-            <button
-              key={i}
-              type="button"
-              onClick={() =>
-                onUpdateEncounter((prev) => ({
-                  ...prev,
-                  countdownCurrent: i + 1 === countdownCurrent ? i : i + 1,
-                }))
-              }
-              className={`h-9 flex-1 border-[3px] ${
-                filled
-                  ? 'border-z-app2 bg-z-app2'
-                  : 'border-z-rule bg-z-black hover:border-z-paper'
-              }`}
-              aria-label={`Marco ${i + 1} de ${countdownMax}`}
-            />
-          );
-        })}
-      </div>
+      <CountdownMarks
+        current={countdownCurrent}
+        max={countdownMax}
+        onSet={(next) => onUpdateEncounter((prev) => ({ ...prev, countdownCurrent: next }))}
+      />
     </div>
   </section>
   );
