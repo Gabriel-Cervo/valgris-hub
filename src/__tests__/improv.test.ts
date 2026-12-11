@@ -156,3 +156,20 @@ describe('espólio em um toque (B5)', () => {
     expect(withItem.sheets[0].assignedCardIds).toContain(card.id);
   });
 });
+
+describe('atividade por PJ (C4)', () => {
+  it('conta rolagens, acertos e críticos de cada ficha', async () => {
+    const { pcActivity } = await import('../lib/pc-activity');
+    const state = createInitialCampaignState();
+    const id = state.sheets[0].id;
+    const base = { actorName: 'x', label: 'Atletismo', dice: [], ra: 5, rb: 2, isCritSuccess: false, isCritFailure: false };
+    const history = [
+      { ...base, id: '1', timestamp: '2026-12-13T10:00:00Z', sheetId: id, total: 9, success: true },
+      { ...base, id: '2', timestamp: '2026-12-13T10:05:00Z', sheetId: id, total: 4, success: false, isCritFailure: true },
+      { ...base, id: '3', timestamp: '2026-12-13T10:06:00Z', sheetId: 'outro', total: 20 },
+    ] as never[];
+    const [a] = pcActivity(state, history);
+    expect(a).toMatchObject({ rolls: 2, successRate: 50, critFailure: 1, highestTotal: 9, averageTotal: 6.5 });
+    expect(a.lastRolls[0].id).toBe('2');
+  });
+});

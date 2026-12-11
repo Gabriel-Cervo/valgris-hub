@@ -168,3 +168,11 @@ test('Modo TV: ?view=display mostra a mesa, a cortina esconde em um toque e pass
   await page.getByRole('button', { name: 'Mostrar a mesa' }).click();
   await expect(page.getByRole('main', { name: 'Tela da mesa' })).toBeVisible();
 });
+
+test('Improviso: atividade dos personagens passa no axe', async ({ page }) => {
+  await abrirImproviso(page);
+  await page.getByRole('navigation', { name: 'Ferramentas de improviso' }).getByRole('button', { name: /Atividade/ }).click();
+  await expect(page.getByRole('region', { name: 'Atividade dos personagens' })).toBeVisible();
+  expect(await axe(page)).toEqual([]);
+  expect(await semRolagemHorizontal(page)).toBe(true);
+});
