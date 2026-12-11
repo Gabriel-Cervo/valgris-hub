@@ -83,3 +83,20 @@ test('no celular as abas ficam numa barra embaixo', async ({ page }) => {
   expect(box && viewport && Math.round(box.y + box.height)).toBe(viewport?.height);
   await expect(nav.getByRole('button')).toHaveCount(5);
 });
+
+test('mestre envia um retrato e ele aparece grande na ficha', async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 1280) < 1024, 'retrato grande só no desktop');
+  await page.goto('/?aba=fichas&ficha=pj-louis');
+  await page.getByRole('button', { name: 'Editar identidade' }).click();
+  // PNG 1×1 gerado na hora
+  const png = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+    'base64'
+  );
+  await page.locator('input[type=file][aria-labelledby="portrait-label"]').setInputFiles({
+    name: 'retrato.png',
+    mimeType: 'image/png',
+    buffer: png,
+  });
+  await expect(page.getByRole('img', { name: 'Retrato de Louis' })).toBeVisible();
+});

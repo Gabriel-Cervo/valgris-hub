@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Edit3, ExternalLink, Lock } from 'lucide-react';
+import { Edit3, ExternalLink, ImageUp, Lock } from 'lucide-react';
+import { resizeImageToDataUrl } from '../../lib/image-resize';
 import { TIER_BONUS } from '../../lib/op2-rules';
 import type { CharacterSheet, PlayerSheetPatch, ProfileType, TierType } from '../../types';
 import { getCharacterMonogram } from './sheet-utils';
@@ -17,6 +18,7 @@ interface SheetHeaderProps {
 export const SheetHeader: React.FC<SheetHeaderProps> = ({ sheet, canEditOperational, canEditStructural, onUpdateOperational, onUpdateFullSheet }) => {
   const [editingHeader, setEditingHeader] = useState(false);
   const [prepDraft, setPrepDraft] = useState(sheet.prepAdvantage ?? '');
+  const [portraitError, setPortraitError] = useState<string | null>(null);
   const [editingPrep, setEditingPrep] = useState(false);
 
   // Trocar de ficha fecha formulários e descarta rascunhos
@@ -226,21 +228,60 @@ export const SheetHeader: React.FC<SheetHeaderProps> = ({ sheet, canEditOperatio
               className="dossier-input mt-1 w-full rounded-[2px] px-2.5 py-1.5 text-[14px]"
             />
           </label>
-          <label className="text-[13px] text-ink-secondary">
-            URL do retrato (opcional)
-            <input
-              type="url"
-              value={sheet.avatarUrl ?? ''}
-              onChange={(e) =>
-                onUpdateFullSheet((prev) => ({
-                  ...prev,
-                  avatarUrl: e.target.value || undefined,
-                }))
-              }
-              placeholder="https://…"
-              className="dossier-input mt-1 w-full rounded-[2px] px-2.5 py-1.5 text-[14px]"
-            />
-          </label>
+          <div className="text-[13px] text-ink-secondary sm:col-span-2">
+            <span id="portrait-label">Retrato (aparece grande à direita da ficha)</span>
+            <div className="mt-1 flex flex-wrap items-center gap-2">
+              <label className="btn-secondary inline-flex cursor-pointer items-center gap-1.5 rounded-[2px] px-2.5 py-1.5 text-[13px] font-medium">
+                <ImageUp className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
+                <span>{sheet.avatarUrl ? 'Trocar imagem' : 'Enviar imagem'}</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  aria-labelledby="portrait-label"
+                  className="sr-only"
+                  onChange={async (e) => {
+                    const file = e.target.files?.[0];
+                    e.target.value = '';
+                    if (!file) return;
+                    try {
+                      const avatarUrl = await resizeImageToDataUrl(file);
+                      onUpdateFullSheet((prev) => ({ ...prev, avatarUrl }));
+                      setPortraitError(null);
+                    } catch (err) {
+                      setPortraitError(err instanceof Error ? err.message : 'Não foi possível ler a imagem.');
+                    }
+                  }}
+                />
+              </label>
+              <input
+                type="url"
+                value={sheet.avatarUrl?.startsWith('data:') ? '' : (sheet.avatarUrl ?? '')}
+                onChange={(e) =>
+                  onUpdateFullSheet((prev) => ({
+                    ...prev,
+                    avatarUrl: e.target.value || undefined,
+                  }))
+                }
+                placeholder={sheet.avatarUrl?.startsWith('data:') ? 'Imagem enviada' : 'ou cole um link https://…'}
+                aria-label="Link do retrato"
+                className="dossier-input min-w-0 flex-1 rounded-[2px] px-2.5 py-1.5 text-[14px]"
+              />
+              {sheet.avatarUrl ? (
+                <button
+                  type="button"
+                  onClick={() => onUpdateFullSheet((prev) => ({ ...prev, avatarUrl: undefined }))}
+                  className="btn-ghost rounded-[2px] px-2 py-1.5 text-[13px] text-ink-muted"
+                >
+                  Remover
+                </button>
+              ) : null}
+            </div>
+            {portraitError ? (
+              <p role="alert" className="mt-1 text-[13px] text-crimson-text">
+                {portraitError}
+              </p>
+            ) : null}
+          </div>
           <label className="text-[13px] text-ink-secondary">
             Perfil
             <select

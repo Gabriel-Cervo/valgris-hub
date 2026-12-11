@@ -9,7 +9,7 @@ import { SheetMarksSection } from './SheetMarksSection';
 import { SheetHeader } from './SheetHeader';
 import { SheetSkillsSection } from './SheetSkillsSection';
 import { VitalMeter } from './VitalMeter';
-import { getCardChargesUsed, getCardMaxCharges, toggleCardChargePip, type DiceRollDraft } from './sheet-utils';
+import { getCardChargesUsed, getCharacterMonogram, getCardMaxCharges, toggleCardChargePip, type DiceRollDraft } from './sheet-utils';
 
 interface SheetFrontProps {
   sheet: CharacterSheet;
@@ -75,6 +75,8 @@ export const SheetFront: React.FC<SheetFrontProps> = ({
 
 
 
+  const showPortraitSlot = Boolean(sheet.avatarUrl) || canEditStructural;
+
   return (
     <div className="space-y-6">
       {/* Cabeçalho Monumental de Dossiê (direto sobre o canvas, sem caixa SaaS) */}
@@ -89,7 +91,7 @@ export const SheetFront: React.FC<SheetFrontProps> = ({
       {/* Faixa do topo (dossiê): atributos na chave ‹, PV/PD/PA em medalhões e, se houver, o retrato */}
       <div
         className={`grid gap-6 border-b border-line pb-6 lg:items-center ${
-          sheet.avatarUrl
+          showPortraitSlot
             ? 'lg:grid-cols-[minmax(0,5fr)_minmax(0,5fr)_minmax(0,3fr)]'
             : 'lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]'
         }`}
@@ -147,13 +149,21 @@ export const SheetFront: React.FC<SheetFrontProps> = ({
           ) : null}
         </section>
 
+        {/* Retrato grande à direita (desktop). Sem retrato, o Mestre vê um espaço que indica onde enviar. */}
         {sheet.avatarUrl ? (
-          <div className="dossier-frame hidden h-[260px] overflow-hidden rounded-[2px] lg:block">
+          <figure className="dossier-frame hidden h-[340px] overflow-hidden rounded-[2px] lg:block">
             <img
               src={sheet.avatarUrl}
               alt={`Retrato de ${sheet.name}`}
               className="h-full w-full object-cover object-top"
             />
+          </figure>
+        ) : showPortraitSlot ? (
+          <div className="hidden h-[340px] flex-col items-center justify-center gap-1.5 rounded-[2px] border border-dashed border-line px-4 text-center lg:flex">
+            <span className="font-display text-[40px] font-semibold leading-none text-ink-muted">
+              {getCharacterMonogram(sheet.name)}
+            </span>
+            <span className="text-[13px] text-ink-muted">Sem retrato. Envie em “Editar identidade”.</span>
           </div>
         ) : null}
       </div>
