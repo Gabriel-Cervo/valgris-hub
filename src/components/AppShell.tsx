@@ -48,7 +48,8 @@ interface NavItem {
 
 const NAV_ITEMS: readonly NavItem[] = [
   { id: 'sheets', label: 'Fichas', icon: ScrollText },
-  { id: 'cards', label: 'Cartas', icon: Layers },
+  // Jogadores veem só as cartas da própria ficha (no Alforge), sem o baralho inteiro
+  { id: 'cards', label: 'Cartas', icon: Layers, dmOnly: true },
   { id: 'castle', label: 'Castelo', icon: Castle },
   { id: 'hexcrawl', label: 'Mapa 3D', icon: Compass },
   { id: 'dm', label: 'Escudo DM', icon: ShieldAlert, dmOnly: true },
@@ -114,7 +115,10 @@ export const AppShell: React.FC<AppShellProps> = ({
   const wakeLock = useWakeLock(activeTab === 'sheets' || activeTab === 'dm');
 
   const visibleNavItems = NAV_ITEMS.filter((item) => !item.dmOnly || effectiveRole === 'dm');
-  const mobileTabs = NAV_ITEMS.filter((item) => !item.dmOnly);
+  // O Escudo DM fica no menu "Mais" do celular; as Cartas só aparecem para o Mestre
+  const mobileTabs = NAV_ITEMS.filter(
+    (item) => item.id !== 'dm' && (!item.dmOnly || effectiveRole === 'dm')
+  );
 
   const boundSheet = session.playerSheetId
     ? state.sheets.find((s) => s.id === session.playerSheetId)

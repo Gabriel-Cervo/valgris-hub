@@ -84,3 +84,10 @@ export function setTabInUrl(tab: AppTab): void {
 }
 
 export const TAB_ORDER: readonly AppTab[] = ['sheets', 'cards', 'castle', 'hexcrawl', 'dm'];
+
+/** Abas só do Mestre: o Escudo DM e o baralho inteiro de Cartas (jogadores veem só as cartas da ficha). */
+export const DM_ONLY_TABS: readonly AppTab[] = ['cards', 'dm'];
+
+export function isDmOnlyTab(tab: AppTab): boolean {
+  return DM_ONLY_TABS.includes(tab);
+}

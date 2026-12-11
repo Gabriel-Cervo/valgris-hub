@@ -10,6 +10,8 @@ interface Shortcut {
   keys: string[];
   label: string;
   dmOnly?: boolean;
+  /** Só aparece para jogadores (o Mestre vê a versão completa). */
+  playerOnly?: boolean;
 }
 
 const GROUPS: { title: string; items: Shortcut[] }[] = [
@@ -17,7 +19,8 @@ const GROUPS: { title: string; items: Shortcut[] }[] = [
     title: 'Em qualquer aba',
     items: [
       { keys: ['⌘/Ctrl', 'K'], label: 'Paleta de comandos e busca global', dmOnly: true },
-      { keys: ['Alt', '1…4'], label: 'Fichas, Cartas, Castelo, Mapa 3D' },
+      { keys: ['Alt', '1…4'], label: 'Fichas, Cartas, Castelo, Mapa 3D', dmOnly: true },
+      { keys: ['Alt', '1', '3', '4'], label: 'Fichas, Castelo, Mapa 3D', playerOnly: true },
       { keys: ['Alt', '5'], label: 'Escudo do mestre', dmOnly: true },
       { keys: ['?'], label: 'Esta lista' },
     ],
@@ -25,7 +28,7 @@ const GROUPS: { title: string; items: Shortcut[] }[] = [
   {
     title: 'Cartas',
     items: [
-      { keys: ['/'], label: 'Buscar carta' },
+      { keys: ['/'], label: 'Buscar carta', dmOnly: true },
       { keys: ['N'], label: 'Nova carta', dmOnly: true },
       { keys: ['+', '−', '0'], label: 'Zoom da prévia no Ateliê (aumentar, diminuir, ajustar)', dmOnly: true },
     ],
@@ -83,7 +86,7 @@ export const ShortcutsDialog: React.FC<ShortcutsDialogProps> = ({ isDm, onClose 
         </div>
         <div className="space-y-5 px-6 py-5">
           {GROUPS.map((group) => {
-            const items = group.items.filter((item) => isDm || !item.dmOnly);
+            const items = group.items.filter((item) => (isDm ? !item.playerOnly : !item.dmOnly));
             if (items.length === 0) return null;
             return (
               <section key={group.title}>

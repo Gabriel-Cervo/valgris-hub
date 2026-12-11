@@ -1,7 +1,7 @@
 import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { CommandPaletteModal } from './components/CommandPaletteModal';
 import { ShortcutsDialog } from './components/ShortcutsDialog';
-import { TAB_ORDER, setTabInUrl, tabFromUrl, useHotkeys } from './lib/hotkeys';
+import { TAB_ORDER, isDmOnlyTab, setTabInUrl, tabFromUrl, useHotkeys } from './lib/hotkeys';
 import { AppShell } from './components/AppShell';
 import { MODULE_LOADERS, preloadTab } from './lib/module-loaders';
 import { CampaignProvider, useCampaign } from './lib/store';
@@ -18,9 +18,9 @@ const HexcrawlPage = lazy(() => MODULE_LOADERS.hexcrawl().then((mod) => ({ defau
 // Mapa 3D (pesado, ~1 MB) de antemão, porque costuma abri-lo durante a sessão.
 function preloadModules(isDm: boolean): void {
   preloadTab('sheets');
-  preloadTab('cards');
   preloadTab('castle');
   if (isDm) {
+    preloadTab('cards');
     preloadTab('dm');
     preloadTab('hexcrawl');
   }
@@ -77,7 +77,7 @@ const ValgrisWorkspace: React.FC = () => {
       TAB_ORDER.map((tab, index) => [
         `alt+${index + 1}`,
         () => {
-          if (tab !== 'dm' || effectiveRole === 'dm') setActiveTab(tab);
+          if (!isDmOnlyTab(tab) || effectiveRole === 'dm') setActiveTab(tab);
         },
       ])
     ),
@@ -107,9 +107,9 @@ const ValgrisWorkspace: React.FC = () => {
     idle(() => preloadModules(effectiveRole === 'dm'));
   }, [loading, effectiveRole]);
 
-  // Impede que um jogador (ou DM em prévia) permaneça na aba Escudo DM
+  // Impede que um jogador (ou DM em prévia) permaneça no Escudo DM ou no baralho de Cartas
   useEffect(() => {
-    if (effectiveRole !== 'dm' && activeTab === 'dm') {
+    if (effectiveRole !== 'dm' && isDmOnlyTab(activeTab)) {
       setActiveTab('sheets');
     }
   }, [effectiveRole, activeTab, setActiveTab]);
@@ -119,7 +119,7 @@ const ValgrisWorkspace: React.FC = () => {
       case 'sheets':
         return <SheetsPage />;
       case 'cards':
-        return <CardsPage />;
+        return effectiveRole === 'dm' ? <CardsPage /> : <SheetsPage />;
       case 'castle':
         return <CastlePage />;
       case 'hexcrawl':

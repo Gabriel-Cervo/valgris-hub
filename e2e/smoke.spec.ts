@@ -55,13 +55,13 @@ test('link direto para uma aba abre nela', async ({ page }) => {
   await expect(page).toHaveURL(/aba=castelo/);
 });
 
-test('jogador não vê o Escudo do mestre', async ({ page }) => {
+test('jogador não vê o Escudo do mestre nem o baralho de Cartas', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto('/?view=player&sheet=pj-louis');
   await expect(page.locator('#main-content')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Escudo DM', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Cartas', exact: true })).toHaveCount(0);
 
-  await openTab(page, 'Cartas');
   await openTab(page, 'Castelo');
   await openTab(page, 'Mapa 3D');
   await openTab(page, 'Fichas');
@@ -69,6 +69,11 @@ test('jogador não vê o Escudo do mestre', async ({ page }) => {
   // Escudo pedido pelo endereço cai na ficha
   await page.goto('/?view=player&sheet=pj-louis&aba=escudo');
   await expect(page.getByRole('button', { name: /Resumo da sessão/ })).toHaveCount(0);
+
+  // Cartas pedidas pelo endereço também caem na ficha
+  await page.goto('/?view=player&sheet=pj-louis&aba=cartas');
+  await expect(page.locator('#main-content')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'perícias' })).toBeVisible({ timeout: 20_000 });
   expect(errors).toEqual([]);
 });
 
