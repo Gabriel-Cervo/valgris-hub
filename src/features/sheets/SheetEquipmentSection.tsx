@@ -63,9 +63,9 @@ export const SheetEquipmentSection: React.FC<SheetEquipmentSectionProps> = ({ sh
       <div className="flex items-baseline justify-between gap-2">
         <h2
           id="section-equipment"
-          className="font-display text-[22px] font-semibold leading-tight text-ink"
+          className="sheet-banner"
         >
-          Equipamento e cartas
+          Equipamento
         </h2>
         {canEditStructural ? (
           <button

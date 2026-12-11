@@ -47,7 +47,7 @@ export const SheetMarksSection: React.FC<SheetMarksSectionProps> = ({ sheet, can
         >
           <h2
             id="section-marks"
-            className="font-display text-[22px] font-semibold leading-tight text-crimson-text"
+            className="sheet-banner sheet-banner--alert"
           >
             Sequelas e condições ({totalActiveMarks})
           </h2>

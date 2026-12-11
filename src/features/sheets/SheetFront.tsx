@@ -78,7 +78,7 @@ export const SheetFront: React.FC<SheetFrontProps> = ({
   const showPortraitSlot = Boolean(sheet.avatarUrl) || canEditStructural;
 
   return (
-    <div className="space-y-6">
+    <div className="sheet-dossier space-y-6">
       {/* Cabeçalho Monumental de Dossiê (direto sobre o canvas, sem caixa SaaS) */}
       <SheetHeader
         sheet={sheet}
@@ -151,15 +151,15 @@ export const SheetFront: React.FC<SheetFrontProps> = ({
 
         {/* Retrato grande à direita (desktop). Sem retrato, o Mestre vê um espaço que indica onde enviar. */}
         {sheet.avatarUrl ? (
-          <figure className="dossier-frame hidden h-[340px] overflow-hidden rounded-[2px] lg:block">
+          <figure className="sheet-portrait hidden h-[400px] lg:block">
             <img
               src={sheet.avatarUrl}
               alt={`Retrato de ${sheet.name}`}
-              className="h-full w-full object-cover object-top"
+              className="h-full w-full object-contain object-top"
             />
           </figure>
         ) : showPortraitSlot ? (
-          <div className="hidden h-[340px] flex-col items-center justify-center gap-1.5 rounded-[2px] border border-dashed border-line px-4 text-center lg:flex">
+          <div className="hidden h-[400px] flex-col items-center justify-center gap-1.5 rounded-[2px] border border-dashed border-line px-4 text-center lg:flex">
             <span className="font-display text-[40px] font-semibold leading-none text-ink-muted">
               {getCharacterMonogram(sheet.name)}
             </span>

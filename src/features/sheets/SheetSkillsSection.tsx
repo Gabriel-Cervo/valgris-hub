@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Check, Plus, Search, X } from 'lucide-react';
-import { DieGlyph } from './DieGlyph';
+import { DieSeal } from './DieSeal';
 import { ATTRIBUTES, DIE_STEPS, SKILLS } from '../../lib/op2-rules';
 import type { CharacterSheet, DieStep } from '../../types';
 import { buildSkillRollDraft, type DiceRollDraft } from './sheet-utils';
@@ -67,7 +67,7 @@ export const SheetSkillsSection: React.FC<SheetSkillsSectionProps> = ({
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2
           id="section-skills"
-          className="font-display text-[22px] font-semibold leading-tight text-ink"
+          className="sheet-banner"
         >
           Perícias
         </h2>
@@ -141,37 +141,27 @@ export const SheetSkillsSection: React.FC<SheetSkillsSectionProps> = ({
                         type="button"
                         onClick={() => onOpenRoller(buildSkillRollDraft(sheet, def.id))}
                         title={`${def.desc} — Clique para rolar ${attr.label} (${sheet.attributes[def.attribute]}) + ${def.label} (${die})`}
-                        className="group flex min-w-0 flex-1 items-center justify-between gap-2 rounded-[2px] px-1.5 py-1.5 text-left transition-colors duration-[120ms] [@media(hover:hover)]:hover:bg-surface-hover"
+                        className="group grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto_auto_auto_4.75rem] items-center gap-2 rounded-[2px] px-1.5 py-1 text-left transition-colors duration-[120ms] [@media(hover:hover)]:hover:bg-surface-hover"
                       >
-                        <span className="flex min-w-0 items-baseline gap-2">
-                          <span
-                            className={`truncate text-[14px] ${
-                              isTrained ? 'font-medium text-ink' : 'text-ink-muted'
-                            }`}
-                          >
-                            {def.label}
-                          </span>
+                        <span
+                          className={`truncate text-right text-[13px] font-semibold uppercase tracking-[0.06em] ${
+                            isTrained ? 'text-ink' : 'text-ink-secondary'
+                          }`}
+                        >
+                          {def.label}
                         </span>
 
                         {/* Dado da perícia + dado do atributo (o que de fato se rola) */}
-                        <span className="flex shrink-0 items-center gap-2">
-                          {/* Quem edita vê o dado só no seletor ao lado; o selo fica para a leitura */}
-                          {canEditStructural ? null : (
-                            <span
-                              className={`tabular-nums inline-flex min-w-[40px] items-center justify-center rounded-[2px] px-1.5 py-0.5 text-[13px] ${
-                                isTrained
-                                  ? 'border border-line-strong bg-surface font-medium text-ink'
-                                  : 'text-ink-muted'
-                              }`}
-                            >
-                              <DieGlyph step={die} size={14} className="mr-1 text-current opacity-70" />
-                              {die}
-                            </span>
-                          )}
-                          <span className="tabular-nums whitespace-nowrap text-[13px] text-ink-muted">
-                            + {sheet.attributes[def.attribute]}{' '}
-                            <span className="tracking-[0.04em]">{attr.short}</span>
+                        <DieSeal step={die} size={26} />
+                        <span aria-hidden="true" className="text-[13px] text-ink-muted">
+                          +
+                        </span>
+                        <DieSeal step={sheet.attributes[def.attribute]} size={22} />
+                        <span className="truncate text-[13px] uppercase tracking-[0.06em] text-ink-muted">
+                          <span className="sr-only">
+                            {die} + {sheet.attributes[def.attribute]}{' '}
                           </span>
+                          {attr.label}
                         </span>
                       </button>
 

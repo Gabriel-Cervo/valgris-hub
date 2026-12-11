@@ -30,11 +30,11 @@ export const SheetHeader: React.FC<SheetHeaderProps> = ({ sheet, canEditOperatio
   }, [sheet.id, sheet.prepAdvantage]);
 
   return (
-    <header className="border-b border-line-strong pb-5">
+    <header className="relative border-b border-line-strong pb-5">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex min-w-0 items-start gap-4">
           {/* Selo / Monograma ou Retrato em .dossier-frame reto */}
-          <div className="dossier-frame relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-[2px] bg-surface">
+          <div className="dossier-frame relative flex h-16 w-16 shrink-0 items-center lg:hidden justify-center overflow-hidden rounded-[2px] bg-surface">
             {sheet.avatarUrl ? (
               <img
                 src={sheet.avatarUrl}
@@ -68,11 +68,11 @@ export const SheetHeader: React.FC<SheetHeaderProps> = ({ sheet, canEditOperatio
 
           <div className="min-w-0">
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
-              <h1 className="font-display text-[clamp(2.15rem,3.4vw,3rem)] font-semibold leading-[1.05] tracking-[-0.025em] text-ink">
+              <h1 className="sheet-name font-display text-[clamp(2.15rem,3.4vw,3rem)] font-semibold leading-[1.05] tracking-[-0.025em] text-ink">
                 {sheet.name}
               </h1>
               {sheet.alias ? (
-                <span className="font-display text-[22px] font-medium italic text-ink-muted">
+                <span className="sheet-alias font-display text-[22px] font-medium italic text-ink-muted">
                   {sheet.alias}
                 </span>
               ) : null}
@@ -86,12 +86,12 @@ export const SheetHeader: React.FC<SheetHeaderProps> = ({ sheet, canEditOperatio
               ) : null}
             </div>
 
-            <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[14px] text-ink-secondary">
-              <span className="font-medium text-ink">{sheet.profile}</span>
+            <div className="sheet-meta mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[14px] text-ink-secondary lg:absolute lg:right-0 lg:top-2 lg:mt-0 lg:justify-end">
+              <span className="sheet-profile font-medium text-ink">{sheet.profile}</span>
               <span className="text-ink-faint" aria-hidden="true">·</span>
-              <span>{sheet.vocation}</span>
+              <span className="sheet-vocation">{sheet.vocation}</span>
               <span className="text-ink-faint" aria-hidden="true">·</span>
-              <span className="inline-flex items-center gap-1.5 tabular-nums">
+              <span className="sheet-level inline-flex items-center gap-1.5 tabular-nums">
                 Nível
                 <span className="font-display inline-flex h-7 w-7 items-center justify-center rounded-full border border-line-strong text-[17px] [font-variant-numeric:lining-nums] font-semibold leading-none text-ink">
                   {sheet.level}

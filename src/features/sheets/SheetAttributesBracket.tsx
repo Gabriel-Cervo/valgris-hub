@@ -1,7 +1,7 @@
 import React from 'react';
 import { ATTRIBUTES, stepDie } from '../../lib/op2-rules';
 import type { AttributeKey, CharacterSheet } from '../../types';
-import { DieGlyph } from './DieGlyph';
+import { DieSeal } from './DieSeal';
 import type { DiceRollDraft } from './sheet-utils';
 
 interface SheetAttributesBracketProps {
@@ -27,21 +27,18 @@ export const SheetAttributesBracket: React.FC<SheetAttributesBracketProps> = ({
     }));
 
   return (
-    <section aria-labelledby="section-attributes" className="flex items-center gap-3 sm:gap-4">
-      <h2
-        id="section-attributes"
-        className="font-display shrink-0 text-[22px] font-semibold leading-tight text-ink"
-      >
+    <section aria-labelledby="section-attributes" className="flex min-w-0 flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-4">
+      <h2 id="section-attributes" className="sheet-banner shrink-0">
         Atributos
       </h2>
 
-      {/* Chave ‹ em fio fino, ligando o rótulo aos três atributos */}
-      <svg width="16" height="132" viewBox="0 0 16 132" aria-hidden="true" className="shrink-0 text-line-strong">
-        <path d="M15 2 L2 66 L15 130" fill="none" stroke="currentColor" strokeWidth="1.2" />
+      {/* Chave ‹ em fio claro, ligando o rótulo aos três atributos */}
+      <svg width="22" height="150" viewBox="0 0 22 150" aria-hidden="true" className="hidden shrink-0 text-ink sm:block">
+        <path d="M20 2 Q 9 60 2 75 Q 9 90 20 148" fill="none" stroke="currentColor" strokeWidth="1.6" />
       </svg>
 
-      <ul className="min-w-0 flex-1 space-y-1">
-        {ORDER.map((key) => {
+      <ul className="w-full min-w-0 flex-1 space-y-0.5">
+        {ORDER.map((key, index) => {
           const meta = ATTRIBUTES[key];
           const die = sheet.attributes[key];
           return (
@@ -52,19 +49,13 @@ export const SheetAttributesBracket: React.FC<SheetAttributesBracketProps> = ({
                   onOpenRoller({ label: `Teste de ${meta.label}`, dice: [die], useDreadDie: Boolean(sheet.dreadDie) })
                 }
                 title={`${meta.desc} Clique para rolar ${die}`}
-                className="group flex min-w-0 flex-1 items-center gap-3 rounded-[2px] px-1.5 py-1 text-left [@media(hover:hover)]:hover:bg-surface-hover"
+                className={`group flex min-w-0 flex-1 items-center gap-3 rounded-[2px] px-1.5 py-0.5 text-left [@media(hover:hover)]:hover:bg-surface-hover ${
+                  index === 1 ? '' : 'pl-6'
+                }`}
               >
-                <span className="font-display min-w-[5.5rem] text-[26px] font-semibold leading-none tracking-[-0.01em] text-ink">
-                  {meta.label}
-                </span>
-                <DieGlyph
-                  step={die}
-                  size={22}
-                  className="text-ink-muted [@media(hover:hover)]:group-hover:text-crimson-text"
-                />
-                <span className="font-display tabular-nums text-[26px] font-semibold leading-none text-ink">
-                  {die}
-                </span>
+                <span className="sheet-caps text-[26px] leading-none text-ink sm:text-[32px]">{meta.label}</span>
+                <DieSeal step={die} size={34} />
+                <span className="sr-only">{die}</span>
               </button>
 
               {canEditStructural ? (

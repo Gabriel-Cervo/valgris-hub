@@ -52,7 +52,7 @@ export const SheetAbilitiesSection: React.FC<SheetAbilitiesSectionProps> = ({ sh
       <div className="flex items-baseline justify-between gap-2">
         <h2
           id="section-abilities"
-          className="font-display text-[22px] font-semibold leading-tight text-ink"
+          className="sheet-banner"
         >
           Habilidades e rituais
         </h2>

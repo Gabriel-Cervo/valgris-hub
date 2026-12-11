@@ -168,7 +168,8 @@ export const VitalMeter: React.FC<VitalMeterProps> = ({
                   key={pipNum}
                   data-pip={pipNum}
                   title={editable ? `Definir ${shortLabel} em ${pipNum}/${safeMax}` : undefined}
-                  className={`block h-3 min-w-[12px] flex-1 rounded-[1px] border ${
+                  data-filled={filled ? 'true' : 'false'}
+                  className={`vital-pip block h-3 min-w-[12px] flex-1 rounded-[1px] border ${
                     filled ? styles.pipActive : styles.pipEmpty
                   }`}
                 />
@@ -274,33 +275,36 @@ export const VitalMeter: React.FC<VitalMeterProps> = ({
     // Faixa do topo da ficha: medalhão com o número grande à esquerda, trilha e −/+ à direita
     return (
       <div className="flex items-center gap-4 py-2">
-        <div
-          className={`relative flex h-[72px] w-[72px] shrink-0 flex-col items-center justify-center rounded-full border ${styles.ring}`}
-        >
-          <span className={`text-[13px] font-medium leading-none tracking-[0.08em] ${styles.accentText}`}>
+        {/* Faixa com a sigla e o número num selo redondo (layout de dossiê) */}
+        <div className="vital-ribbon flex shrink-0 items-center gap-2 py-1 pl-3 pr-0">
+          <span className="sheet-caps text-[22px] leading-none text-ink sm:w-[2.6em] sm:text-[28px]" aria-hidden="true">
             {shortLabel}
           </span>
-          {editingNumbers ? null : (
-            <button
-              type="button"
-              onClick={openInlineEdit}
-              disabled={!editable}
-              title={editable ? 'Clique para editar valor atual e máximo' : undefined}
-              aria-label={`${label}: ${safeCurrent} de ${safeMax}${editable ? ' (editar)' : ''}`}
-              className={`tabular-nums font-display mt-0.5 text-[30px] [font-variant-numeric:lining-nums_tabular-nums] font-semibold leading-none tracking-[-0.02em] ${
-                safeCurrent === 0 && safeMax > 0
-                  ? 'text-crimson-text'
-                  : isCriticalLow && variant === 'pv'
-                    ? 'text-brass'
-                    : 'text-ink'
-              } ${editable ? '' : 'cursor-default'}`}
-            >
-              {safeCurrent}
-            </button>
-          )}
-          <span aria-hidden="true" className="tabular-nums text-[13px] leading-none text-ink-muted">
-            /{safeMax}
-          </span>
+          <div
+            className={`vital-seal relative flex h-[64px] w-[64px] sm:h-[76px] sm:w-[76px] flex-col items-center justify-center rounded-full border ${styles.ring}`}
+          >
+            {editingNumbers ? null : (
+              <button
+                type="button"
+                onClick={openInlineEdit}
+                disabled={!editable}
+                title={editable ? 'Clique para editar valor atual e máximo' : undefined}
+                aria-label={`${label}: ${safeCurrent} de ${safeMax}${editable ? ' (editar)' : ''}`}
+                className={`sheet-caps tabular-nums text-[28px] leading-none sm:text-[34px] ${
+                  safeCurrent === 0 && safeMax > 0
+                    ? 'text-crimson-text'
+                    : isCriticalLow && variant === 'pv'
+                      ? 'text-brass'
+                      : 'text-ink'
+                } ${editable ? '' : 'cursor-default'}`}
+              >
+                {safeCurrent}
+              </button>
+            )}
+            <span aria-hidden="true" className="tabular-nums mt-0.5 text-[13px] leading-none text-ink-muted">
+              /{safeMax}
+            </span>
+          </div>
         </div>
 
         <div className="min-w-0 flex-1">

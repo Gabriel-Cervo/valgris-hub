@@ -557,3 +557,158 @@ textarea:focus-visible,
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(236, 230, 218, 0.34);
 }
+
+/* ───────────────────────────────────────────────────────────────────────────
+ * Ficha em layout de dossiê (frente da ficha). Pedido do Mestre: letras gravadas
+ * em caixa alta (Cinzel, só aqui), faixas nos títulos, dados em selo cheio,
+ * fundo enevoado e moldura com cantos. Desenho próprio do Valgris, sem arte de terceiros.
+ * ─────────────────────────────────────────────────────────────────────────── */
+.sheet-dossier {
+  --sheet-mist: #6f8b88;
+  position: relative;
+  isolation: isolate;
+  padding: clamp(16px, 3vw, 44px);
+  border: 1px solid var(--line-strong);
+  background:
+    radial-gradient(ellipse 70% 45% at 18% 8%, color-mix(in srgb, var(--sheet-mist) 16%, transparent), transparent 70%),
+    radial-gradient(ellipse 55% 50% at 85% 75%, color-mix(in srgb, var(--sheet-mist) 11%, transparent), transparent 70%),
+    radial-gradient(ellipse 40% 30% at 50% 45%, color-mix(in srgb, var(--ink) 4%, transparent), transparent 70%),
+    var(--bg-canvas);
+}
+
+/* Grão de papel/névoa por cima do fundo */
+.sheet-dossier::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.09;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Moldura interna com cantos em L */
+.sheet-dossier::before {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  z-index: -1;
+  pointer-events: none;
+  border: 1px solid var(--line-default);
+  --c: var(--ink);
+  background:
+    linear-gradient(var(--c), var(--c)) top left / 26px 2px,
+    linear-gradient(var(--c), var(--c)) top left / 2px 26px,
+    linear-gradient(var(--c), var(--c)) top right / 26px 2px,
+    linear-gradient(var(--c), var(--c)) top right / 2px 26px,
+    linear-gradient(var(--c), var(--c)) bottom left / 26px 2px,
+    linear-gradient(var(--c), var(--c)) bottom left / 2px 26px,
+    linear-gradient(var(--c), var(--c)) bottom right / 26px 2px,
+    linear-gradient(var(--c), var(--c)) bottom right / 2px 26px;
+  background-repeat: no-repeat;
+  opacity: 0.55;
+}
+
+.sheet-caps,
+.sheet-dossier .sheet-name,
+.sheet-dossier .sheet-alias,
+.sheet-dossier .sheet-profile,
+.sheet-dossier .sheet-vocation,
+.sheet-dossier .sheet-level {
+  font-family: 'Cinzel', var(--font-display);
+  font-weight: 700;
+  font-variant-numeric: lining-nums;
+}
+
+.sheet-dossier .sheet-name {
+  letter-spacing: 0.05em;
+  font-size: clamp(2.2rem, 4vw, 3.4rem);
+}
+.sheet-dossier .sheet-alias {
+  font-style: normal;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--ink-secondary);
+}
+.sheet-dossier .sheet-meta {
+  font-size: 15px;
+}
+@media (min-width: 1024px) {
+  .sheet-dossier .sheet-meta {
+    font-size: 18px;
+  }
+}
+.sheet-dossier .sheet-profile,
+.sheet-dossier .sheet-vocation,
+.sheet-dossier .sheet-level {
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.sheet-dossier .sheet-profile {
+  padding: 3px 14px 4px;
+  border-block: 1px solid var(--line-strong);
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+  clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 50%, calc(100% - 8px) 100%, 8px 100%, 0 50%);
+}
+
+/* Faixa dos títulos de seção */
+.sheet-banner {
+  display: inline-block;
+  padding: 4px 20px 5px;
+  font-family: 'Cinzel', var(--font-display);
+  max-width: 100%;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+  text-transform: uppercase;
+  color: var(--ink);
+  border-block: 1px solid var(--line-strong);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--ink) 9%, transparent) 14%,
+    color-mix(in srgb, var(--ink) 9%, transparent) 86%,
+    transparent
+  );
+  clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 10px 100%, 0 50%);
+}
+.sheet-banner--alert {
+  color: var(--accent-text);
+  border-color: var(--accent-line);
+}
+
+/* PV/PD/PA: faixa com a sigla, selo de anel duplo e trilha de marcas claras */
+.vital-ribbon {
+  border-block: 1px solid var(--line-default);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--ink) 9%, transparent), transparent 85%);
+}
+.vital-seal {
+  background: radial-gradient(circle, color-mix(in srgb, var(--ink) 6%, transparent), transparent 70%), var(--bg-canvas);
+  box-shadow:
+    inset 0 0 0 4px var(--bg-canvas),
+    inset 0 0 0 5px var(--line-strong);
+}
+.sheet-dossier .vital-pip {
+  height: 15px;
+  border-radius: 2px;
+}
+.sheet-dossier .vital-pip[data-filled='true'] {
+  background: var(--ink);
+  border-color: var(--ink);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--ink) 30%, transparent);
+}
+
+/* Retrato recortado, sem moldura, dissolvendo no fundo embaixo */
+.sheet-portrait {
+  -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent);
+  mask-image: linear-gradient(to bottom, #000 78%, transparent);
+}
+
+@media print {
+  .sheet-dossier::before,
+  .sheet-dossier::after {
+    display: none;
+  }
+}

@@ -54,7 +54,7 @@ export const SheetAttacksSection: React.FC<SheetAttacksSectionProps> = ({ sheet,
       <div className="flex items-baseline justify-between gap-2">
         <h2
           id="section-attacks"
-          className="font-display text-[22px] font-semibold leading-tight text-ink"
+          className="sheet-banner"
         >
           Ataques
         </h2>
