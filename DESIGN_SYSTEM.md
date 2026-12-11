@@ -1,151 +1,357 @@
-# Valgris Hub — Sistema de Design `v5` · "Zine do Fim"
+# Valgris Hub — Sistema de Design `v5.1` · "Zine do Fim" · paleta fosca A3
 
-Fonte única de regras visuais do app. Vale para **todas** as telas (Fichas, Cartas, Castelo, Mapa 3D, Escudo do Mestre) em desktop `1440px` / `1280px`, celular `390px` e impressão A4.
+Fonte única de regras visuais do app. Vale para **todas** as telas (Fichas, Cartas, Castelo, Mapa 3D, Escudo do Mestre, Improviso, Modo TV) em desktop `1440px` / `1280px`, celular `390px` e impressão A4.
 
-- **Fonte da verdade visual (Fase 1 — Ficha):** [`docs/prototypes/zine/`](./docs/prototypes/zine/) (`ficha-zine-desktop.dc.html` e `ficha-zine-celular.dc.html`, aprovados em 2026-12-11).
-- **Fonte da verdade visual (Fase 2 — Demais telas e A4):** [`docs/prototypes/zine/fase2/`](./docs/prototypes/zine/fase2/) (`castelo.dc.html`, `escudo.dc.html`, `mapa-hud.dc.html`, `folha-a4.dc.html`).
-- **Versão arquivada:** [`docs/archive/DESIGN_SYSTEM-v4-R3.md`](./docs/archive/DESIGN_SYSTEM-v4-R3.md) (R3 · névoa cinza, substituído pela v5).
-- **Referência de UX/gosto:** [`docs/skills-taste-digest.md`](./docs/skills-taste-digest.md).
+Este documento é escrito para **quem vai contribuir** (pessoas e agentes de IA). Se você só tem 2 minutos, leia a §0 e a §3 (guia de cores).
 
-> **Regra de ouro:** antes de inventar um valor, use um token daqui (`src/styles/theme.css` e `tailwind.config.js`). Se nenhum serve, o token muda aqui primeiro e depois no app inteiro.
+- **Estado atual:** paleta **A3 "fosca / terrosa"**, aplicada no commit `bc59f7b`. Ela **substitui** a paleta vívida original da v5 (`#0b0b0b` / `#ffe600` / `#ff2fa0`). Se você vir esses hexes antigos em algum lugar fora das cartas impressas (§3.6), é resíduo a corrigir.
+- **Código é a verdade:** tokens em [`src/styles/theme.css`](./src/styles/theme.css) e [`tailwind.config.js`](./tailwind.config.js); cor de atribuição em [`src/features/sheets/sheet-utils.ts`](./src/features/sheets/sheet-utils.ts) (`PROFILE_ACCENTS`). Em caso de conflito, o código vence e este arquivo deve ser corrigido no mesmo PR.
+- **Galeria de prints (paleta A3):** [`docs/design/`](./docs/design/) — ver §9.
+- **Protótipos históricos (estrutura/layout ainda valem, cores NÃO):** [`docs/prototypes/zine/`](./docs/prototypes/zine/) e [`fase2/`](./docs/prototypes/zine/fase2/) estão na paleta vívida antiga. A comparação das variações de paleta está em [`docs/prototypes/zine/matte/`](./docs/prototypes/zine/matte/) (A3 foi a aprovada).
+- **Arquivo:** [`docs/archive/DESIGN_SYSTEM-v4-R3.md`](./docs/archive/DESIGN_SYSTEM-v4-R3.md) (R3, névoa cinza). Referência de gosto: [`docs/skills-taste-digest.md`](./docs/skills-taste-digest.md).
+
+> **Regra de ouro:** antes de inventar um valor, use um token daqui. Se nenhum serve, o token muda **aqui primeiro** e depois no app inteiro. Nunca cole um hex solto em componente novo.
+
+---
+
+## 0. Resumo de bolso
+
+| Pergunta | Resposta |
+| --- | --- |
+| Fundo da página? | `bg-z-black` (`#14110f`, marrom-preto quente, **não** `#000`). |
+| Painel / modal / gaveta? | `.z-panel` (`#1d1915`, borda `3px` `--z-rule`). |
+| Texto principal / secundário / dica? | `text-z-paper` / `text-z-ink2` / `text-z-ink3`. |
+| Destaque principal (fora da ficha)? | `z-app` âmbar `#e8b83c`. |
+| Destaque secundário / alerta / "só o mestre vê"? | `z-app2` rosa-queimado `#d65a6e`. |
+| Dentro da ficha? | Só preto, papel e **`--main`** da atribuição. Nada de amarelo nem rosa avulsos. |
+| Texto sobre cor chapada? | **Sempre** `#14110f` (`text-z-black`). |
+| Cantos? | Raio `0`. Sombras? Duras, sem blur. |
+| Fontes? | Gótica (títulos), Anton CAIXA ALTA (controles), Special Elite (texto), Garamond só em carta. |
+| Botão principal? | `.z-btn-primary`, **no máximo 1 por visão**. |
 
 ---
 
 ## 1. Direção
 
-- **Fanzine punk de terror em xerox:** fundo preto chapado (`#0b0b0b`), tinta branca (`#f2f2f2`), tipografia gótica + condensada pesada + máquina de escrever, blocos levemente tortos como papel colado, **raio `0` em tudo** e **sombras duras** deslocadas (sem `blur`).
-- **Cor única dentro da ficha (`--main`):** cada personagem usa apenas preto, branco e a cor da sua atribuição (`Vigilante #35e06a`, `Executor #ff2fa0`, `Analista #3ba3ff`). Sem vermelho (`#ff3b3b` rejeitado pelo mestre) e sem misturar duas cores de destaque na ficha.
-- **Paleta fora da ficha (`--z-app` + `--z-app-2`):** Shell, entrada (`WelcomeGate`), Cartas, Castelo, Mapa 3D HUD e Escudo DM usam **amarelo `#ffe600`** como destaque principal e **rosa `#ff2fa0`** como destaque secundário (alertas, etiquetas de perigo, custos/rumores, elementos secundários). Texto sobre amarelo ou rosa é **sempre `#0b0b0b`**.
+- **Fanzine punk de terror em xerox, agora em papel envelhecido:** fundo marrom-preto chapado (`#14110f`), tinta de papel creme (`#eee4d2`), tipografia gótica + condensada pesada + máquina de escrever, blocos levemente tortos como papel colado, **raio `0` em tudo** e **sombras duras** deslocadas (sem `blur`).
+- **Por que A3?** A paleta vívida original (amarelo/rosa/verde néon sobre preto puro) cansava a vista numa mesa de RPG por horas e brigava com a luz do ambiente. A3 mantém o mesmo contraste de hierarquia, mas com cores **menos saturadas e quentes** (comparativo em [`docs/prototypes/zine/matte/paleta-fosca-v2.png`](./docs/prototypes/zine/matte/paleta-fosca-v2.png)).
+- **Cor única dentro da ficha (`--main`):** cada personagem usa apenas preto, papel e a cor da sua atribuição (Vigilante verde, Executor rosa, Analista azul). Sem vermelho puro e sem misturar duas cores de destaque na ficha.
+- **Fora da ficha:** `z-app` (âmbar) como destaque principal e `z-app2` (rosa-queimado) como secundário. Texto sobre qualquer um dos dois é **sempre** `#14110f`.
+
+![Entrada do app](./docs/design/a3-entrada.png)
 
 ---
 
-## 2. Cor e superfícies
+## 2. Tokens (a única lista de cores permitida)
+
+### 2.1 Superfícies, tinta e fios
+
+| Token CSS | Tailwind | Valor | Papel |
+| --- | --- | --- | --- |
+| `--z-black` | `bg-z-black` `text-z-black` | `#14110f` | Fundo global **e** cor do texto sobre blocos chapados. |
+| `--bg-surface` | `bg-surface` | `#1d1915` | Painéis, modais, gavetas (`.z-panel`). |
+| `--bg-surface-hover` | `bg-surface-hover` | `#26211b` | Hover de linha/lista sobre painel. |
+| `--z-paper` | `text-z-paper` `bg-z-paper` | `#eee4d2` | Tinta principal: títulos, valores, etiqueta "papel", quadrados de Determinação. |
+| `--z-ink-2` | `text-z-ink2` | `#bfb3a0` | Texto corrido (descrições, notas, citações). |
+| `--z-ink-3` | `text-z-ink3` | `#9b8f7b` | Metadados, dicas, controles inativos. |
+| `--z-muted-skill` | `text-ink-faint` | `#8a7f6c` | Perícias `d4` e texto desbotado. **Só sobre `#14110f`** (ver contraste). |
+| `--z-rule` | `border-z-rule` | `#342d26` | Fios de `3px`, bordas de painéis e controles. |
+| `--line-default` | `border-line` | `#3f372e` | Borda um pouco mais forte (campos). |
+| `--z-empty` | `border-z-empty` | `#5c5246` | Quadrados vazios (PV/PD/PA gastos), nós trancados. |
+
+### 2.2 Destaques
+
+| Token CSS | Tailwind | Valor | Papel |
+| --- | --- | --- | --- |
+| `--z-app` | `bg-z-app` `text-z-app` `border-z-app` | `#e8b83c` (âmbar) | Destaque **principal** fora da ficha: aba ativa, ação principal, nó ativo, título de painel. |
+| `--z-app-2` | `bg-z-app2` `text-z-app2` `border-z-app2` | `#d65a6e` (rosa-queimado) | Destaque **secundário**: Atenção, perigo, rumores, oponentes, "só o mestre vê", moradores. |
+| `--main` | `bg-z-main` `text-z-main` | por atribuição (§2.3) | **Única** cor de destaque **dentro da ficha**. Definida no contêiner raiz via `profileAccent(sheet.profile)`. Fora da ficha vale `--z-app`. |
+| `--main-wash` | — | `color-mix(--main 10%, transparent)` | Realce sutil em hover/rolagem na ficha. |
+
+### 2.3 Cor por atribuição (`CharacterSheet.profile`)
+
+| `profile` | `--main` | Texto sobre `--main` | Nome |
+| --- | --- | --- | --- |
+| `Vigilante` | `#6bbd7a` | `#14110f` | verde-musgo |
+| `Executor` | `#d65a6e` | `#14110f` | rosa-queimado (mesmo `z-app2`) |
+| `Analista` | `#5a9ec4` | `#14110f` | azul-aço |
+
+> Atribuição desconhecida cai em Vigilante. Para mudar essas cores, edite `PROFILE_ACCENTS` em `sheet-utils.ts` **e** esta tabela (há teste em `src/__tests__/sheets.test.ts`).
+
+### 2.4 Elementos (etiquetas de carta) e status
 
 | Token | Valor | Uso |
 | --- | --- | --- |
-| `--z-black` | `#0b0b0b` | Fundo global do app e texto sobre blocos coloridos (`--main`, `--z-app`, `--z-app-2`, `--z-paper`). |
-| `--z-surface` | `#111111` | Painéis, modais, gavetas e cartões `.z-panel`. |
-| `--z-paper` | `#f2f2f2` | Tinta principal (títulos, valores, etiqueta branca, quadrados de Determinação). |
-| `--z-ink-2` | `#bdbdbd` | Texto corrido em máquina de escrever (descrições, notas, citações). |
-| `--z-ink-3` | `#9a9a9a` | Metadados, dicas ("clique para rolar"), controles inativos (contraste AA sobre `#0b0b0b`). |
-| `--z-rule` | `#2b2b2b` | Fios divisórios `3px` e bordas padrão de painéis e controles. |
-| `--z-empty` | `#555555` | Borda de quadrados vazios (PV/PD/PA gastos) e nós trancados. |
-| `--z-app` | `#ffe600` | Destaque principal **fora da ficha** (aba ativa, ação principal, ala ativa, título de painel). |
-| `--z-app-2` | `#ff2fa0` | Destaque secundário **fora da ficha** (Atenção, Contagem Regressiva, rumores, oponentes, "só o mestre vê", moradores). |
-| `--main` | Por atribuição (abaixo) | **Única cor de destaque na ficha.** Definida no container raiz da ficha via `profileAccent(sheet.profile)`. |
-| `--main-wash` | `color-mix(in srgb, var(--main) 10%, transparent)` | Fundo sutil de realce em hover/rolagem na ficha. |
+| `--elem-sangue` | `#d65a6e` | Etiqueta/`.z-tag` do elemento Sangue. |
+| `--elem-morte` | `#bfb3a0` | Morte. |
+| `--elem-conhecimento` | `#e8b83c` | Conhecimento. |
+| `--elem-energia` | `#5a9ec4` | Energia. |
+| `--elem-medo` | `#eee4d2` | Medo. |
+| `--elem-mundano` | `#9b8f7b` | Mundano. |
+| `--status-ok` | `#6bbd7a` | Sucesso/confirmação (`--status-ok-wash` = fundo `14%`). |
+| `--status-warn` | `#e8b83c` | Aviso (`--status-warn-wash`). |
+| `--status-danger` | `#d65a6e` | Erro/destrutivo (`--status-danger-wash`). |
 
-### Cor por atribuição (`CharacterSheet.profile`)
-
-| `profile` | `--main` | Texto sobre `--main` |
-| --- | --- | --- |
-| `Vigilante` | `#35e06a` (verde) | `#0b0b0b` |
-| `Executor` | `#ff2fa0` (rosa) | `#0b0b0b` |
-| `Analista` | `#3ba3ff` (azul) | `#0b0b0b` |
-
-- **Piso de contraste (WCAG 2.2 AA):** nunca usar cinzas abaixo de `#8a8a8a` em texto legível sobre `#0b0b0b` (perícias `d4` usam `#8a8a8a`; dicas usam `#9a9a9a`).
-- **Retícula (*halftone*):** o retrato do PJ é renderizado em P&B de alto contraste (`grayscale(1) contrast(1.4)`) com retícula `radial-gradient(#0b0b0b 1.1px, transparent 1.3px)` em `5px 5px`, moldura preta e fita adesiva translúcida.
+> Os tokens legados do Tailwind (`brass`, `crimson`, `valgris`, `obsidian`, `ivory`) existem só por compatibilidade e já apontam para A3. **Em código novo use `z-*`.**
 
 ---
 
-## 3. Tipografia (100% local via `@fontsource`)
+## 3. Guia de cores: qual usar e quando
 
-Quatro famílias servidas localmente (subconjunto `latin`, sem Google Fonts):
+### 3.1 Árvore de decisão
 
-| Família | Pacote | Classe Tailwind | Papel |
+```
+É fundo de página?                          → z-black
+É superfície que "flutua" (painel/modal)?   → surface (.z-panel)
+É texto?
+  ├─ título ou valor que importa            → z-paper
+  ├─ parágrafo / descrição                  → z-ink2
+  └─ dica, metadado, desativado             → z-ink3  (d4: ink-faint, só sobre z-black)
+É a única ação principal da tela?           → .z-btn-primary (z-app, ou --main na ficha)
+É algo ativo/selecionado?                   → chapado z-app (ou --main na ficha) + texto z-black
+É alerta, perigo, segredo do Mestre?        → z-app2 (rosa), nunca vermelho puro
+É confirmação ("ok", sucesso)?              → status-ok
+Está dentro de uma ficha?                   → só z-black / z-paper / --main (+ cinzas de tinta)
+É divisória ou borda?                       → z-rule (padrão) · z-empty (vazio/trancado)
+```
+
+### 3.2 Matriz de uso
+
+| Cor | Use para | Não use para |
+| --- | --- | --- |
+| **Âmbar `z-app`** | Aba ativa, botão principal, nó ativo do Castelo, título de painel, rodada atual, "Prata", contadores de progresso, borda de foco fora da ficha. | Texto corrido, dentro da ficha, alertas, mais de um botão principal. |
+| **Rosa `z-app2`** | Atenção/Contagem Regressiva, rumores, oponentes, "só o mestre vê" (tracejado), moradores/vantagens, PV do grupo no Escudo, ações destrutivas. | Ação principal, decoração gratuita, dentro da ficha (exceto Executor, que o usa como `--main`). |
+| **`--main`** | Tudo que é destaque **na ficha**: título, retrato, quadrados PV/PD/PA, rolagem, botão principal da ficha. | Fora da ficha (use `z-app`). |
+| **Papel `z-paper`** | Títulos, números grandes, `.z-tag--paper`, quadrados de Determinação, bordas de modais ativos. | Texto longo (cansa; use `z-ink2`). |
+| **`z-ink2` / `z-ink3`** | Corpo de texto / dicas. | Texto de ação (botão), títulos. |
+| **`z-rule` / `z-empty`** | Fios, bordas, vazios, trancados. | Texto (contraste `1,4:1` e `2,5:1`: **proibido**). |
+| **Verde/azul de atribuição** | Só como `--main` de Vigilante/Analista. | Decoração fora da ficha. |
+| **`status-ok`** | Confirmações discretas. | Substituir `--main`. |
+
+### 3.3 Pares aprovados (contraste real, WCAG 2.2)
+
+Medidos sobre o fundo `#14110f` (em painel `#1d1915` o valor cai ~7%):
+
+| Par | Razão | Uso permitido |
+| --- | --- | --- |
+| `z-paper` `#eee4d2` | `14,9:1` | Qualquer texto. |
+| `z-ink2` `#bfb3a0` | `9,1:1` | Qualquer texto. |
+| `z-ink3` `#9b8f7b` | `5,9:1` | Texto ≥ `13px`. |
+| `ink-faint` `#8a7f6c` | `4,8:1` (`4,4:1` em painel) | Só `d4` sobre fundo, ≥ `13px`. **Nunca** em `.z-panel`. |
+| `z-app` `#e8b83c` | `10,2:1` | Texto e chapado. |
+| `z-app2` `#d65a6e` | `5,0:1` | Texto ≥ `13px` e chapado (texto `#14110f` sobre ele: `5,0:1`). |
+| Vigilante `#6bbd7a` / Analista `#5a9ec4` | `8,2:1` / `6,4:1` | Texto e chapado. |
+| `z-rule` / `z-empty` | `1,4:1` / `2,5:1` | **Só bordas/preenchimentos**, nunca texto. |
+
+Texto **sobre cor chapada**: sempre `#14110f` (`text-z-black`). Nunca papel sobre âmbar/rosa/verde/azul.
+
+### 3.4 Exemplos de uso (TSX)
+
+```tsx
+{/* Painel com título gótico e ação principal única */}
+<section className="z-panel z-panel--shadow p-4">
+  <h2 className="z-title text-z-app text-3xl">escudo tático do mestre</h2>
+  <p className="font-typewriter text-z-ink2">Rodada 1 · Geral</p>
+  <button className="z-btn-primary ctl-md px-4">Avançar fase</button>
+  <button className="z-btn ctl-md px-3">Distância</button>
+</section>
+
+{/* Alerta / só o Mestre vê (rosa, tracejado) */}
+<div className="border-2 border-dashed border-z-app2 p-3">
+  <span className="z-tag z-tag--pink">Só o mestre vê</span>
+</div>
+
+{/* Estado ativo: chapado + texto preto, aria-pressed faz o resto */}
+<button className="z-btn ctl-sm" aria-pressed={ativo}>Combate</button>
+
+{/* Metadado e dica */}
+<p className="font-typewriter text-z-ink3 text-[13px]">clique para rolar</p>
+```
+
+```tsx
+{/* ERRADO: hex solto, canto redondo, vermelho, font-bold, transição genérica */}
+<button className="rounded-xl bg-[#ff3b3b] font-bold transition-all" style={{ color: '#fff' }} />
+```
+
+### 3.5 Exemplos visuais (A3)
+
+**Ficha (Vigilante, `--main` verde):** cor única, retrato P&B em retícula, quadrados de PV em `--main`, Determinação em papel.
+
+![Ficha A3](./docs/design/a3-ficha.png)
+
+**Ficha no celular (390px):** uma coluna, alvos de toque de 44px.
+
+![Ficha celular A3](./docs/design/a3-ficha-celular.png)
+
+**Castelo:** ativo = bloco âmbar torto; disponível = borda papel + preço; trancado = tracejado cinza; morador = rosa.
+
+![Castelo A3](./docs/design/a3-castelo.png)
+
+**Escudo do Mestre:** abas `.z-btn` (ativa âmbar), PV em quadrados rosa, PD em quadrados papel, oponentes com rosa.
+
+![Escudo A3](./docs/design/a3-escudo.png)
+
+**Improviso:** subabas `.z-btn`, filtros em chips, vazio em tracejado com título gótico.
+
+![Improviso A3](./docs/design/a3-improviso.png)
+
+**Mapa 3D (HUD sobre a cena):** bloco âmbar torto, `HexCard` preto com borda papel, rumor em rosa.
+
+![Mapa A3](./docs/design/a3-mapa.png)
+
+**Modo TV (`?view=display`):** somente leitura, **sem dados do Mestre**, botão Cortina de um toque.
+
+![Modo TV A3](./docs/design/a3-modo-tv.png)
+
+### 3.6 Exceção atual: as cartas impressas
+
+`CardFace`, `CardBack`, `PrintDeckSheets` e `print.css` **ainda usam a paleta vívida antiga** (`#0b0b0b`, `#f2f2f2`, `#ffe600`, `#ff2fa0`, `#3ba3ff`) e EB Garamond, de propósito: são arte para **impressão física** e não foram migrados na A3. Veja o resultado dentro do app (modal de item):
+
+![Carta em modal, celular](./docs/design/a3-carta-modal-celular.png)
+
+- **Não "corrija" esses hexes** sem decisão do dono do projeto; a moldura ao redor (modal, tiles, filtros) é A3.
+- Se for migrar, trate como mudança própria: atualize `CardFace.tsx` (`ZINE_ELEMENT_ACCENT`), `CardBack.tsx`, impressão A4 e estas linhas.
+
+---
+
+## 4. Tipografia (100% local via `@fontsource`)
+
+Quatro famílias, subconjunto `latin`, sem Google Fonts:
+
+| Família | Classe Tailwind | Papel |
+| --- | --- | --- |
+| **UnifrakturCook** `700` | `font-gothic` | Marca `Valgris`, nome do PJ, títulos de página e seção (`.z-title`). Minúsculas, exceto nomes próprios. |
+| **Anton** `400` | `font-display` / `font-anton` | Condensada pesada, **sempre CAIXA ALTA**: atributos, perícias, valores de PV/PD/PA, etiquetas (`.z-tag`), botões, abas. |
+| **Special Elite** `400` | `font-typewriter` | Máquina de escrever: texto corrido, descrições, dicas, contadores, custos, campos `.z-input`. |
+| **EB Garamond** | `font-serif` | **Exclusiva** das faces de carta (`CardFace`) e do Ateliê A4. |
+
+- **Piso da UI:** `13px` em todo controle, rótulo e metadado (exceção: faces de carta impressas). Inputs `≥ 16px` no celular (evita zoom no iOS).
+- `tabular-nums` em todo número dinâmico (PV, PD, PA, pratas, contadores, rolagens).
+- **Sem `font-bold`** (Anton e UnifrakturCook têm peso único; teste automatizado protege).
+
+---
+
+## 5. Forma, espaçamento e componentes `.z-*`
+
+- **Raio `0`:** proibido `rounded-*`. Nada tem canto arredondado.
+- **"Papel colado":** blocos de destaque e etiquetas usam rotação sutil (`±1,5deg` a `-5deg`). **Nunca** rotacionar texto corrido, tabelas ou listas.
+- **Sombras duras:** deslocamento sólido sem blur: `4px 4px 0 #000`, `6px 6px 0 var(--z-app)`. Os valores em `shadow-[…]` devem usar os hexes A3 (`#e8b83c`, `#d65a6e`, `#14110f`) ou `#000`.
+- **Escala:** `4 · 8 · 12 · 16 · 24 · 32 · 40 · 48`. Margem de página `16px` celular · `24px` desktop. Largura máxima `1600px` (Castelo e Mapa 3D usam a tela cheia).
+
+### 5.1 Quando usar cada componente
+
+| Componente | Visual | Use quando | Não use quando |
 | --- | --- | --- | --- |
-| **UnifrakturCook** `700` | `@fontsource/unifrakturcook` | `font-gothic` | Marca `Valgris`, nome do PJ, títulos de página e títulos de seção (`.z-title`). Sempre em minúsculas, exceto nomes próprios. |
-| **Anton** `400` | `@fontsource/anton` | `font-display` | Condensada pesada, **sempre em caixa alta**: atributos, nomes de perícia, valores de PV/PD/PA, nomes de dom/arma, etiquetas (`.z-tag`), botões (`.z-btn*`) e abas. |
-| **Special Elite** `400` | `@fontsource/special-elite` | `font-typewriter` | Máquina de escrever: texto corrido, descrições, citação do PJ, dicas, contadores ("perdidos/gastos"), custos em PD, campos `.z-input`, itens do alforge. |
-| **EB Garamond** `400 / 400i / 500 / 600` | `@fontsource/eb-garamond` | `font-serif` | **Exclusiva** para dentro das faces de carta (`CardFace`) e impressão do Ateliê A4. |
+| `.z-btn` | Anton caixa alta, borda `2px` `--z-rule`, fundo `#14110f`. `aria-pressed="true"`/`.is-active` → chapado `--main`/`z-app` + texto preto. | Ação comum, filtro, alternador, aba em grupo. Combine com `ctl-sm` (28px), `ctl-md` (32px) ou `ctl-lg` (40px). | A ação é a principal da tela. |
+| `.z-btn-primary` | Chapado `--main` (ficha) / `z-app`, texto `#14110f`, sombra dura `4px`; `:active` desce `2px`. | A **uma** ação principal da visão (Rolar dados, Novo nó, Avançar fase). | Mais de 1 por visão; ação destrutiva. |
+| `.z-btn-ghost` | Special Elite `--z-ink-3`, transparente, sublinhado no hover. | Cancelar, fechar, ação discreta. | Qualquer ação que precise ser descoberta rápido. |
+| Ação destrutiva / alerta forte | Não existe `.z-btn-danger`. Use `.z-btn` com `border-z-app2 text-z-app2`, ou chapado `bg-z-app2 text-z-black` quando for confirmação final. | Apagar, limpar, "Grupo está aqui". | Ação neutra. |
+| `.z-tag` | Etiqueta Anton `14–18px`, chapada `--main`; variantes `--paper`, `--pink`, `--outline`, `--muted`; rotação `±1,5deg`. | Rótulo de seção, condição, lesão, elemento, "só o mestre vê". | Frases longas. |
+| `.z-title` | UnifrakturCook minúscula, cor `--main` (ou `text-z-app`/`text-z-paper`). | Título de página, seção recolhível, cabeçalho de painel. | Rótulos de campo (use Special Elite). |
+| `.z-panel` | `#1d1915`, borda `3px` `--z-rule`; `.z-panel--shadow` adiciona sombra dura `6px`. | Modal, gaveta, cartão, HUD, painel do Escudo. | Aninhar painel dentro de painel. |
+| `.z-input` | Fundo `#14110f`, borda `2px` `#333`, foco `--main`, Special Elite `16px`. | Texto, `select`, `textarea`. | — |
 
-- **Piso da UI:** `13px` em todo controle, rótulo e metadado (exceção: faces de carta impressas). Inputs mantêm `≥ 16px` no celular para evitar zoom automático no iOS.
-- `tabular-nums` em todo número dinâmico (`PV`, `PD`, `PA`, pratas, contadores, rolagens).
-- **Sem `font-bold`** em classes Tailwind (Anton e UnifrakturCook já têm peso único; há teste automatizado protegendo isso).
+- **Toque (WCAG 2.2 AA):** todo controle `≥ 24×24px` (mesmo com `.no-hit`). Em `(pointer: coarse)` botões ganham alvo invisível de `44px`.
+- **Foco visível:** `outline: 3px solid var(--main)` com `offset 2px`. Nunca remova.
 
 ---
 
-## 4. Forma, espaçamento e primitivos `.z-*`
+## 6. Movimento
 
-- **Raio `0`:** proibido `rounded-*` (testes bloqueiam `rounded-xl`, `rounded-2xl`; na v5 nada tem canto arredondado).
-- **Rotação de "papel colado":** blocos de destaque e etiquetas usam rotação sutil (`±1.5deg` a `-5deg`). **Nunca** rotacionar texto corrido, tabelas ou listas.
-- **Sombras duras:** deslocamento sólido sem blur (`4px 4px 0 #000`, `6px 6px 0 var(--z-app)`, `7px 7px 0 #0b0b0b`).
-- **Escala base:** `4 · 8 · 12 · 16 · 24 · 32 · 40 · 48`. Margem de página `16px` celular · `24px` desktop (`px-4 sm:px-6`). Largura máxima `1600px` para páginas de conteúdo; Castelo e Mapa 3D ocupam a tela inteira (`--app-top-h`).
+Tudo zera em `prefers-reduced-motion: reduce`. **Proibido `transition: all`** — liste propriedades.
 
-| Primitivo | Visual | Uso |
+| Momento | Regra | Comportamento |
 | --- | --- | --- |
-| `.z-btn` | Anton caixa alta, borda `2px var(--z-rule)`, fundo `#111`, raio `0`; hover branco; `[aria-pressed="true"]` chapado `--z-app`/`--main` + texto preto | Ações padrão, filtros, alternadores, abas em grupo. Combinar com `ctl-sm` (`28px`), `ctl-md` (`32px`) ou `ctl-lg` (`40px`). |
-| `.z-btn-primary` | Fundo `--main` / `--z-app` chapado, texto `#0b0b0b`, sombra dura `4px 4px 0 #000`; `:active` desce `2px` e some a sombra | Ação principal da visão (**no máximo 1 por visão**). |
-| `.z-btn-danger` | Fundo `--z-app-2` (`#ff2fa0`) chapado, texto `#0b0b0b`, sombra dura `4px 4px 0 #000` | Ações de alerta/perigo ou destaque secundário forte ("Grupo está aqui", ações destrutivas). |
-| `.z-btn-ghost` | Texto Special Elite `--z-ink-3`, transparente, sublinhado no hover | Ações secundárias discretas, fechar, cancelar. |
-| `.z-tag` | Etiqueta Anton `14–18px` caixa alta, fundo chapado (`--main` / `--z-app` / `--z-app-2` / `--z-paper` ou só borda), rotação opcional `±1.5deg` | Rótulos de seção, condições, lesões, traumas, badges de elemento/status. |
-| `.z-title` | UnifrakturCook `700` minúsculas, cor `--main` ou `--z-app` / `--z-paper` | Títulos de página, seções recolhíveis (`perícias`, `dons`), cabeçalhos de painel. |
-| `.z-panel` | Fundo `#111111`, borda `3px solid var(--z-rule)`, raio `0` (sombra dura opcional) | Modais, gavetas, cartões de conteúdo, HUD do mapa, painéis do Escudo. |
-| `.z-input` | Fundo `#0b0b0b`, borda `2px solid #333`, foco `--main`/`--z-app` + outline `3px`, texto Special Elite `16px` | Campos de texto, `select` e `textarea`. |
-
-- **Toque (WCAG 2.2 AA):** todo controle interativo garante `≥ 24×24px` (mesmo com `.no-hit`). Em `(pointer: coarse)` botões ganham alvo invisível de `44px` via `::before`.
+| Troca de abas / filtros | `0ms` | Instantâneo. |
+| Abrir a ficha | `zSlam` | Colunas batem na mesa em `0.5s`, **sempre `opacity: 1`** (axe). |
+| Rolar atributo | `zSpinA/B` | Dado gira `720deg` em `0.6s`; linha ganha `--main-wash`. |
+| Carimbo de rolagem | `zStampA/B` | `scale(1.6)` → `-3deg` em `0.42s`. |
+| Marcar PV/PD/PA ou nó | `zPopA/B` | Pulso `scale(1.25)` em `0.28s`. |
+| Expandir seção/dom | `zDrop` | `translateY(-6px)` → `0` em `0.22s`. |
+| Nome do PJ | `zFlick` | Falha de luz a cada `6s`. |
+| Pressão de botão | `:active` | `translate(2px, 2px)` e a sombra recolhe. |
 
 ---
 
-## 5. Movimento
+## 7. Ordenação das perícias (Ficha digital + Folha A4)
 
-Todas as animações zeram em `prefers-reduced-motion: reduce`. **Proibido `transition: all`** — sempre liste propriedades.
-
-| Momento | Keyframe / Regra | Comportamento |
-| --- | --- | --- |
-| Troca de abas / filtros | `0ms` | Resposta instantânea. |
-| Abrir a ficha (montagem) | `zSlam` | Colunas batem na mesa (`translateY(-28px) rotate(-3deg) scale(1.03)` → repouso em `0.5s`, **sempre `opacity: 1`** para não reprovar axe). |
-| Rolar atributo | `zSpinA` / `zSpinB` | Dado poligonal gira `720deg` em `0.6s`; linha ganha `--main-wash`. |
-| Carimbo de rolagem | `zStampA` / `zStampB` | Carimbo cai com `scale(1.6)` → `-3deg` em `0.42s`. |
-| Marcar/recuperar PV, PD, PA ou nó do Castelo | `zPopA` / `zPopB` | Quadrado/nó pulsa `scale(1.25)` em `0.28s`. |
-| Expandir seção ou dom | `zDrop` | Conteúdo desce `translateY(-6px)` → `0` em `0.22s` (`opacity: 1`). |
-| Nome do PJ | `zFlick` | Breve falha de luz a cada `6s`. |
-| Pressão de botão | `:active` | `translate(2px, 2px)` com recolhimento da sombra dura. |
+1. Unir **20 perícias** + **aptidões** + **ofícios** numa lista.
+2. Ordenar por **dado decrescente** (`d12 → d10 → d8 → d6 → d4`) e, dentro de cada dado, **alfabética pt-BR**.
+3. `d4` por último, em `#8a7f6c` (`ink-faint`).
+4. Em 2 colunas, lê-se a esquerda inteira e depois a direita (`grid-auto-flow: column`).
 
 ---
 
-## 6. Regra de ordenação das perícias (Ficha digital + Folha A4)
+## 8. Padrões por módulo
 
-1. Unir numa única lista as **20 perícias** + **aptidões** (`aptitudes`) + **ofícios** (`crafts`).
-2. Ordenar por **passo do dado decrescente** (`d12 → d10 → d8 → d6 → d4`) e, dentro de cada passo, em **ordem alfabética pt-BR**. Aptidões e ofícios entram no grupo do seu dado (não no fim).
-3. Perícias `d4` ficam sempre por último, em cinza acessível `#8a8a8a` (nome e dado).
-4. Em 2 colunas, a leitura desce a coluna da esquerda e depois a da direita (`grid-auto-flow: column`).
-
----
-
-## 7. Padrões por módulo
-
-| Módulo | Aplicação do Zine (`v5`) |
+| Módulo | Aplicação (v5.1 / A3) |
 | --- | --- |
-| **Shell & Entrada (`AppShell`, `WelcomeGate`, `SyncStatusBadge`)** | Fundo `#0b0b0b` chapado, barra lateral com fio `3px` e marca gótica `Valgris`, aba ativa chapada `--z-app` com texto preto, abas inferiores do celular com borda superior `3px` amarela, `WelcomeGate` com blocos tortos amarelo e rosa. |
-| **Fichas (`src/features/sheets/*`)** | Cor única `--main` por atribuição. Desktop 3 colunas + celular 1 coluna. Retrato P&B em retícula com troca/remoção, dados poligonais, PV/PD/PA em quadrados (`role="slider"`), 20 perícias + aptidões/ofícios em 2 colunas (fluxo por coluna), acordeão de dons (1 aberto por vez), alforge com `■ □ □` e `CardFace` via `createPortal`, carimbo fixo de rolagem, rodapé de etiquetas (condições/lesões/traumas). Verso (`SheetBack`) e modais herdam `--main`. |
-| **Folha A4 (`PrintableSheetA4`)** | "Print" fiel da ficha digital em **A4 paisagem** (fundo preto com `print-color-adjust: exact`, cor da atribuição, 3 colunas, dons todos abertos, perícias pela regra de ordenação em fluxo de coluna). Campos preenchíveis à mão usam **linha sublinhada** (`border-bottom: 2px`, sem caixas brancas); quadrados de PV/PD/PA, Pavor e cargas vêm vazados. |
-| **Cartas (`src/features/cards/*`)** | Moldura Zine (`--z-app` amarelo, filtros `.z-btn`, tiles com borda `3px` e título Anton, elemento apenas como `.z-tag`). **`CardFace` e `PrintDeckSheets`/`print.css` permanecem intocados** (EB Garamond e versos elementais para impressão física). |
-| **Castelo (`src/features/castle/*`)** | Árvore radial em blocos de papel colado: ativa = bloco amarelo `#ffe600` texto preto; disponível = borda branca `2px` + preço amarelo; trancada = borda tracejada `#555` texto `#8a8a8a`; moradores/vantagens em rosa `#ff2fa0`. Núcleo "castelo de valgris" em gótica sobre amarelo com sombra dura rosa. Barra de topo com Prata, 6 quadrados rosa de Atenção e dado poligonal de Suprimento. Painel lateral direito ao clicar no nó. |
-| **Mapa 3D (`src/features/hexcrawl/*`)** | Cena 3D intacta. HUD superior com bloco amarelo torto, controles `.z-btn` (alvo `40px` no celular), `HexCard` preto com borda branca e sombra dura amarela, seção de rumor e notas secretas "só o mestre vê" em rosa tracejado, barra inferior com contadores de revelados e rumores. |
-| **Escudo DM (`src/features/dm/*`)** | Título gótico, abas `.z-btn` (ativa amarela), faixa de cena atual com rodada grande em Anton amarelo e fases OP2, lista do grupo com losango na cor da atribuição de cada PJ + PV em quadrados rosa e PD em quadrados brancos, oponentes com borda esquerda rosa, Membrana em 5 botões e Contagem Regressiva em 5 quadrados rosa. |
+| **Shell & Entrada** (`AppShell`, `WelcomeGate`) | Fundo `#14110f`, barra lateral com fio `3px`, marca gótica, aba ativa chapada `z-app` com texto preto, abas inferiores no celular com borda superior `3px` âmbar, entrada com blocos tortos âmbar (Mestre) e rosa (Jogador). |
+| **Fichas** (`features/sheets`) | Cor única `--main`. Desktop 3 colunas, celular 1. Retrato P&B em retícula, dados poligonais, PV/PD/PA em quadrados (`role="slider"`), perícias em 2 colunas, dons em acordeão, alforge com `CardFace` via `createPortal`, carimbo de rolagem, rodapé de condições/lesões/traumas. Verso (`SheetBack`), recap público e modais herdam `--main`. |
+| **Folha A4** (`PrintableSheetA4`) | "Print" da ficha em A4 paisagem, `print-color-adjust: exact`, cor da atribuição, 3 colunas, dons abertos. Campos à mão: linha sublinhada (`border-bottom: 2px`). Quadrados vazados. |
+| **Cartas** (`features/cards`) | Moldura A3 (âmbar, filtros `.z-btn`, tiles com borda `3px`). **Faces e impressão = exceção** (§3.6). |
+| **Castelo** (`features/castle`) | Árvore radial em blocos de papel colado: ativa = âmbar + texto preto; disponível = borda papel `2px` + preço; trancada = tracejado `z-empty` + `ink-faint`; moradores em rosa. Barra de topo: Prata, 6 quadrados rosa de Atenção, dado de Suprimento. |
+| **Mapa 3D** (`features/hexcrawl`) | Cena 3D intacta. HUD âmbar torto, controles `.z-btn` (40px no celular), `HexCard` preto com borda papel, rumor e notas secretas em rosa tracejado, contadores de revelados/rumores. |
+| **Escudo DM** (`features/dm`) | Título gótico âmbar, abas `.z-btn`, faixa de cena, grupo com losango na cor da atribuição + PV rosa / PD papel, oponentes com borda rosa, Membrana e Contagem Regressiva em quadrados rosa. **Improviso** (`dm/improv`): subabas, chips, atividade por PJ. |
+| **Modo TV** (`?view=display`) | Somente leitura, zero dados do Mestre, botão **Cortina** em um toque (anti-padrão nº 5). |
 
 ---
 
-## 8. Checklist binário (antes de cada entrega visual)
+## 9. Galeria de referência (`docs/design/`)
 
-- [ ] Fundo `#0b0b0b` chapado, raio `0` (zero `rounded-xl`/`rounded-2xl`), sombras duras sem blur.
-- [ ] Dentro da ficha: só preto, branco e `--main` da atribuição; fora da ficha: `--z-app` (`#ffe600`) + `--z-app-2` (`#ff2fa0`).
-- [ ] Fontes 100% locais (`UnifrakturCook`, `Anton`, `Special Elite`; `EB Garamond` exclusiva de `CardFace`/Ateliê).
-- [ ] Todo controle usa `.z-btn*` / `.z-tag` / `.z-panel` / `.z-input`, piso `13px` (`16px` em inputs no celular), sem `font-bold` nem `transition-all`.
-- [ ] Números dinâmicos com `tabular-nums`; alvos clicáveis `≥ 24×24px` (mesmo com `.no-hit`).
-- [ ] `CardFace` real no hover/clique de equipamento (via `createPortal`) e `print.css` isolado.
-- [ ] `npm run lint`, `npm test`, `VITE_SUPABASE_URL= VITE_SUPABASE_ANON_KEY= npm run build` (`check:dist` verde) e `npx playwright test --trace off` (axe WCAG 2.2 AA e sem rolagem horizontal em desktop e celular) 100% verdes.
+| Arquivo | Mostra |
+| --- | --- |
+| [`a3-entrada.png`](./docs/design/a3-entrada.png) | Tela "Quem está à mesa?" |
+| [`a3-ficha.png`](./docs/design/a3-ficha.png) · [`a3-ficha-celular.png`](./docs/design/a3-ficha-celular.png) | Ficha Vigilante, desktop e celular. |
+| [`a3-castelo.png`](./docs/design/a3-castelo.png) | Castelo com nós ativos, disponíveis, trancados e morador. |
+| [`a3-escudo.png`](./docs/design/a3-escudo.png) · [`a3-improviso.png`](./docs/design/a3-improviso.png) | Escudo do Mestre e Improviso. |
+| [`a3-mapa.png`](./docs/design/a3-mapa.png) | Mapa 3D com `HexCard`. |
+| [`a3-modo-tv.png`](./docs/design/a3-modo-tv.png) | Modo TV. |
+| [`a3-carta-modal-celular.png`](./docs/design/a3-carta-modal-celular.png) | Carta (paleta vívida, exceção §3.6) no modal. |
+
+**Como regenerar os prints** (Playwright já vem no projeto):
+
+```bash
+VITE_SUPABASE_URL= VITE_SUPABASE_ANON_KEY= npm run build
+npx vite preview --mode public --port 4177
+```
+
+Entre como Mestre (senha da mesa nos testes `e2e/helpers.ts`) e capture `1440×900` (desktop) e `390×844` com `deviceScaleFactor: 2` (celular). Use as URLs `?view=player&sheet=pj-louis` (ficha), `?aba=castelo`, `?aba=mapa` e `?view=display`. Salve em `docs/design/` com o prefixo `a3-`.
 
 ---
 
-## 9. Anti-padrões de mesa (o que NÃO fazer)
+## 10. Como contribuir (pessoas e agentes)
 
-Regras permanentes para preservar a mesa presencial/híbrida limpa, rápida e "olhos na mesa":
+1. **Leia** §0, §3 e §5. Abra [`src/styles/theme.css`](./src/styles/theme.css) para ver os tokens reais.
+2. **Reuse** `.z-btn*`, `.z-tag`, `.z-title`, `.z-panel`, `.z-input` e as classes `z-*` do Tailwind. Não crie variantes de cor locais.
+3. **Precisa de uma cor/token novo?** Proponha **neste arquivo** (§2) e adicione em `theme.css` **e** `tailwind.config.js` no mesmo commit. Justifique com a razão de contraste (§3.3).
+4. **Mudou o visual de uma tela?** Atualize o print correspondente em `docs/design/` e a linha da §8.
+5. **Commits pequenos** (um assunto por commit), mensagem em português: `D1: …`. Rode o checklist (§11) antes de empurrar.
+6. **Não mexa** em `CardFace`, `CardBack`, `print.css` e `PrintDeckSheets` sem pedir (§3.6).
+7. **Agentes de IA:** além disto, leia [`AGENTS.md`](./AGENTS.md) (regras operacionais) e [`HANDOFF.md`](./HANDOFF.md) (estado do projeto).
 
-1. **Não virar um VTT de grid tático:** nada de tokens com visão dinâmica, medição de quadrados em combate ou automação pesada que transforme a mesa presencial em videogame lento e mate o teatro da mente de Ordem Paranormal.
-2. **Não usar notificações barulhentas nem animações de distração contínua:** feedback sutil (micro-pulso em PV/PD, retrato reativo discreto) soma; popups frequentes e efeitos chamativos causam fadiga e roubam atenção da mesa.
-3. **Não esconder ações recorrentes em submenus no celular:** o jogador precisa resolver 90% da sessão na tela principal da ficha (rolar perícia, marcar PV/PD/carga, ver carta, receber sussurro) em 1–2 toques.
-4. **Não duplicar a autoria do Obsidian:** o Obsidian continua sendo a fonte única de narrativa, casos, handouts longos e preparação; o Valgris Hub consome snapshots/sync e foca na **execução ao vivo na mesa**.
-5. **Não deixar tela brilhante poluindo cenas de RP:** qualquer futuro Modo TV / Segunda Tela precisa de um botão **"Tela Calma / Cortina"** em 1 clique para não competir com o contato visual durante cenas dramáticas.
-6. **Não digitalizar o que a mesa prefere físico:** handouts impressos, cartas de Tarot na mesa e áudio externo continuam fora do Hub para manter o app enxuto e fiel ao ritmo presencial.
+---
+
+## 11. Checklist binário (antes de cada entrega visual)
+
+- [ ] Fundo `#14110f` chapado, raio `0` (zero `rounded-*`), sombras duras sem blur.
+- [ ] Nenhum hex avulso fora de `theme.css`/`tailwind.config.js`/`sheet-utils.ts` (e das cartas impressas, §3.6). Nada de `#0b0b0b`, `#f2f2f2`, `#ffe600`, `#ff2fa0`, `#35e06a`, `#3ba3ff` em UI nova.
+- [ ] Dentro da ficha: só preto, papel e `--main`; fora: `z-app` + `z-app2`. Texto sobre cor chapada = `#14110f`.
+- [ ] Contraste: nada de `z-rule`/`z-empty` em texto; `ink-faint` só sobre `#14110f`.
+- [ ] Fontes 100% locais; EB Garamond só em carta/Ateliê.
+- [ ] Controles com `.z-btn*`/`.z-tag`/`.z-panel`/`.z-input`; piso `13px` (`16px` em input no celular); sem `font-bold` nem `transition-all`; no máximo 1 `.z-btn-primary` por visão.
+- [ ] Números dinâmicos com `tabular-nums`; alvos `≥ 24×24px`.
+- [ ] `npm run lint`, `npm test`, `VITE_SUPABASE_URL= VITE_SUPABASE_ANON_KEY= npm run build` (`check:dist` verde) e `npx playwright test --trace off` (axe WCAG 2.2 AA, sem rolagem horizontal) verdes.
+
+---
+
+## 12. Anti-padrões de mesa (o que NÃO fazer)
+
+Regras permanentes para manter a mesa presencial/híbrida limpa, rápida e "olhos na mesa":
+
+1. **Não virar um VTT de grid tático:** nada de tokens com visão dinâmica, medição de quadrados ou automação pesada que mate o teatro da mente de Ordem Paranormal.
+2. **Sem notificações barulhentas nem animações de distração contínua:** feedback sutil (micro-pulso em PV/PD) soma; popups frequentes roubam a mesa.
+3. **Não esconder ações recorrentes em submenus no celular:** 90% da sessão (rolar, marcar PV/PD/carga, ver carta, receber sussurro) em 1–2 toques na ficha.
+4. **Não duplicar a autoria do Obsidian:** o Obsidian é a fonte de narrativa, casos e handouts; o Hub consome snapshots e foca na **execução ao vivo**.
+5. **Não deixar tela brilhante poluindo cenas de RP:** o Modo TV/Segunda Tela tem **Cortina** em 1 clique.
+6. **Não digitalizar o que a mesa prefere físico:** handouts impressos, cartas de Tarot e áudio externo ficam fora do Hub.
