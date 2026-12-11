@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { SELECT_SHEET_EVENT, setUrlParam, sheetFromUrl } from '../../lib/hotkeys';
+import { SELECT_SHEET_EVENT, requestSheetSelection, setUrlParam, sheetFromUrl } from '../../lib/hotkeys';
 import { Dices, Download, History, Moon, Printer } from 'lucide-react';
 import { applyPlayerSheetPatch } from '../../lib/sanitize';
 import { useCampaign } from '../../lib/store';
@@ -194,14 +194,18 @@ export const SheetsPage: React.FC = () => {
         style={{ '--main': sheetAccent } as React.CSSProperties}
         className="no-print mx-auto max-w-[1600px] px-2 pb-10 pt-3 sm:px-4 lg:px-6"
       >
-        {/* Barra de Grupo ao Vivo (4 PJs: avatar, PV/PD, condições, troca de ficha) */}
+        {/* Seletor compacto do grupo apenas no celular (no desktop fica na barra lateral sob Fichas) */}
         <PartyVitalsBar
+          variant="mobile-only"
           sheets={state.sheets}
           activeSheetId={activeSheet.id}
           ownSheetId={session.playerSheetId}
           isDmView={isDmView}
           canSwitch
-          onSelectSheet={(id) => setSelectedSheetId(id)}
+          onSelectSheet={(id) => {
+            setSelectedSheetId(id);
+            requestSheetSelection(id);
+          }}
         />
 
         {/* Barra de ações enxuta abaixo do grupo: Frente/Verso + Estado + Descanso + Rolar */}

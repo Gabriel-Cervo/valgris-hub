@@ -19,7 +19,9 @@ import {
 } from 'lucide-react';
 import { useWakeLock } from '../lib/useWakeLock';
 import { preloadTab } from '../lib/module-loaders';
-import { requestSheetSelection } from '../lib/hotkeys';
+import { SELECT_SHEET_EVENT, requestSheetSelection, sheetFromUrl } from '../lib/hotkeys';
+import { PartyVitalsBar } from '../features/sheets/PartyVitalsBar';
+import { resolveInitialSheetId } from '../features/sheets/sheet-utils';
 import { SyncStatusBadge } from './SyncStatusBadge';
 import { useCampaign } from '../lib/store';
 import type { AppTab } from '../types';
@@ -134,7 +136,30 @@ export const AppShell: React.FC<AppShellProps> = ({
     setWelcomeOpen(true);
   };
 
-  const groupSheets = effectiveRole === 'dm' ? state.sheets : [];
+  const [activeSheetId, setActiveSheetId] = useState<string | null>(() =>
+    resolveInitialSheetId(
+      state.sheets,
+      session,
+      typeof window !== 'undefined' ? sheetFromUrl() : null
+    )
+  );
+
+  useEffect(() => {
+    setActiveSheetId((prev) =>
+      resolveInitialSheetId(state.sheets, { playerSheetId: session.playerSheetId }, prev)
+    );
+  }, [state.sheets, session.playerSheetId]);
+
+  useEffect(() => {
+    const onSelect = (e: Event) => {
+      const id = (e as CustomEvent<string>).detail;
+      if (id) setActiveSheetId(id);
+    };
+    window.addEventListener(SELECT_SHEET_EVENT, onSelect);
+    return () => window.removeEventListener(SELECT_SHEET_EVENT, onSelect);
+  }, []);
+
+  const currentSheetId = activeSheetId ?? state.sheets[0]?.id ?? '';
 
   const brandMark = (size: number) => (
     <svg width={size} height={size} viewBox="0 0 32 32" fill="none" aria-hidden="true" className="shrink-0">
@@ -191,67 +216,42 @@ export const AppShell: React.FC<AppShellProps> = ({
             const Icon = item.icon;
             const active = activeTab === item.id;
             return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => onSelectTab(item.id)}
-                onPointerEnter={() => preloadTab(item.id)}
-                onFocus={() => preloadTab(item.id)}
-                aria-current={active ? 'page' : undefined}
-                aria-label={collapsed ? item.label : undefined}
-                title={collapsed ? item.label : undefined}
-                className={`side-nav-btn ${active ? 'is-active' : ''}`}
-              >
-                <span aria-hidden="true" className="side-nav-bar" />
-                <Icon aria-hidden={true} className="h-[18px] w-[18px] shrink-0" />
-                {!collapsed ? <span className="truncate">{item.label}</span> : null}
-              </button>
+              <div key={item.id} className="flex flex-col">
+                <button
+                  type="button"
+                  onClick={() => onSelectTab(item.id)}
+                  onPointerEnter={() => preloadTab(item.id)}
+                  onFocus={() => preloadTab(item.id)}
+                  aria-current={active ? 'page' : undefined}
+                  aria-label={collapsed ? item.label : undefined}
+                  title={collapsed ? item.label : undefined}
+                  className={`side-nav-btn ${active ? 'is-active' : ''}`}
+                >
+                  <span aria-hidden="true" className="side-nav-bar" />
+                  <Icon aria-hidden={true} className="h-[18px] w-[18px] shrink-0" />
+                  {!collapsed ? <span className="truncate">{item.label}</span> : null}
+                </button>
+
+                {item.id === 'sheets' && state.sheets.length > 0 ? (
+                  <PartyVitalsBar
+                    variant="sidebar"
+                    collapsed={collapsed}
+                    sheets={state.sheets}
+                    activeSheetId={currentSheetId}
+                    ownSheetId={session.playerSheetId}
+                    isDmView={effectiveRole === 'dm'}
+                    canSwitch
+                    onSelectSheet={(sheetId) => {
+                      setActiveSheetId(sheetId);
+                      requestSheetSelection(sheetId);
+                      onSelectTab('sheets');
+                    }}
+                  />
+                ) : null}
+              </div>
             );
           })}
         </nav>
-
-        {!collapsed && groupSheets.length > 0 ? (
-          <section aria-label="Grupo" className="flex flex-col gap-1">
-            <h2 className="side-label">Grupo</h2>
-            {groupSheets.map((sheet) => (
-              <button
-                key={sheet.id}
-                type="button"
-                onClick={() => {
-                  requestSheetSelection(sheet.id);
-                  onSelectTab('sheets');
-                }}
-                className="side-tool h-11 justify-between"
-                title={`Abrir a ficha de ${sheet.name}`}
-              >
-                <span className="flex min-w-0 items-center gap-2.5">
-                  {sheet.avatarUrl ? (
-                    <img
-                      src={sheet.avatarUrl}
-                      alt=""
-                      className="img-outline h-7 w-7 shrink-0 object-cover object-top grayscale contrast-125"
-                    />
-                  ) : (
-                    <span
-                      aria-hidden="true"
-                      className="grid h-7 w-7 shrink-0 place-items-center border border-z-rule bg-[#161616] font-anton text-[13px] text-z-paper"
-                    >
-                      {sheet.name.slice(0, 2)}
-                    </span>
-                  )}
-                  <span className="truncate font-anton text-[15px] text-z-paper">
-                    {sheet.alias || sheet.name.split(' ')[0]}
-                  </span>
-                </span>
-                <span className="shrink-0 text-[13px] tabular-nums">
-                  <span className="text-crimson-text">{sheet.pv.current}</span>
-                  <span className="text-ink-faint"> · </span>
-                  <span className="text-valgris-bright">{sheet.pd.current}</span>
-                </span>
-              </button>
-            ))}
-          </section>
-        ) : null}
 
         <div className="mt-auto flex flex-col gap-1 border-t border-line-subtle pt-3">
           {effectiveRole === 'dm' && onOpenCommandPalette ? (
