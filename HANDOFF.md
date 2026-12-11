@@ -9,56 +9,25 @@
 
 ---
 
-## 0. Design System v5 "Zine do Fim" — Fase 1 e Fase 2 concluídas (2026-12-11)
+## 0. Estado atual (2026-12-13)
 
-Em **2026-12-11**, a direção visual **Zine do Fim (v5)** (fanzine punk de terror em xerox: fundo `#0b0b0b` chapado, tinta `#f2f2f2`, cor única `--main` por atribuição na ficha — `Vigilante #35e06a`, `Executor #ff2fa0`, `Analista #3ba3ff` — e amarelo `#ffe600` + rosa `#ff2fa0` fora da ficha, fontes locais `UnifrakturCook` + `Anton` + `Special Elite`, mantendo `EB Garamond` nas cartas/Ateliê, raio `0` e sombras duras) foi **100% implementada em todo o app**:
+- **Visual:** Design System **v5 "Zine do Fim"** em todo o app (fundo `#0b0b0b`, tinta `#f2f2f2`, cor única `--main` por atribuição na ficha, amarelo `#ffe600` e rosa `#ff2fa0` fora dela, fontes locais UnifrakturCook + Anton + Special Elite, EB Garamond só nas cartas). Paleta A3. Especificação e anti-padrões (§9): [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md); histórico em [`docs/HANDOFF_ZINE.md`](./docs/HANDOFF_ZINE.md), [`docs/HANDOFF_ZINE_FASE2.md`](./docs/HANDOFF_ZINE_FASE2.md) e `docs/archive/` (v4 R3 arquivado).
+- **Validação:** lint limpo, **198 testes (18 suites)**, build com `check:dist` verde e e2e com **52 passando** (axe WCAG 2.2 AA e sem rolagem horizontal, desktop e Pixel 7).
+- **Banco Supabase (`valgris-hub` / `dmzsiihbyzofeepaoibe`):** `supabase/schema.sql` aplicado em produção. As funcionalidades abaixo **não mudaram o schema**: todo dado novo do Mestre mora em `dm` (JSON), que a visão do jogador zera por inteiro.
 
-- **Especificação completa e protótipos aprovados:** [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md) (**v5 · Zine do Fim**, v4 R3 arquivado em [`docs/archive/DESIGN_SYSTEM-v4-R3.md`](./docs/archive/DESIGN_SYSTEM-v4-R3.md)), [`docs/HANDOFF_ZINE.md`](./docs/HANDOFF_ZINE.md), [`docs/HANDOFF_ZINE_FASE2.md`](./docs/HANDOFF_ZINE_FASE2.md) e [`docs/prototypes/zine/fase2/`](./docs/prototypes/zine/fase2/).
-- **Fase 1 concluída:** tokens `--z-*`, fontes locais `@fontsource/unifrakturcook`, `anton` e `special-elite`, primitivos globais `.z-*`, **Ficha completa** (desktop 3 colunas + celular 1 coluna, retrato em retícula, dados poligonais, PV/PD/PA em quadrados, 20 perícias em fluxo vertical por coluna + dons recolhíveis com persistência local, alforge com `CardFace`, carimbo de rolagem e rodapé de etiquetas), **AppShell**, **SyncStatusBadge** e **WelcomeGate**.
-- **Fase 2 concluída (Passos 1–8):**
-  1. `DESIGN_SYSTEM.md` reescrito como v5 (v4 R3 arquivado) + grade de perícias em 2 colunas fluindo por coluna (`grid-flow-col`).
-  2. Verso da ficha (`SheetBack`) e todos os modais/drawers globais migrados para `.z-panel`, `.z-btn*`, `.z-tag*`, `.z-title`, `.z-input`.
-  3. **Cartas & Ateliê** migrados para Zine v5 (preservando `CardFace.tsx`, `PrintDeckSheets.tsx` e o isolamento A4 retrato de `src/styles/print.css`).
-  4. **Castelo de Valgris** migrado para blocos de papel colado no SVG radial (`castelo.dc.html`), marca d'água gótica por ramo, barra de Atenção 6 quadrados rosa e tooltip/drawer `.z-panel`.
-  5. **Mapa 3D HUD** migrado (`mapa-hud.dc.html`: título gótico amarelo inclinado, `.z-btn`, painel do hex com sombra amarela dura, notas DM tracejadas rosa; cena Three.js preservada).
-  6. **Escudo do Mestre** migrado (`escudo.dc.html`: encontro ao vivo com rodada em Anton amarelo, pips quadrados rosa/branco, losangos de atribuição do grupo, Membrana e Contagem quadrada, Bestiário, Desafios/POIs, Obsidian Sync e PINs).
-  7. **Folha A4 Zine** (`PrintableSheetA4.tsx`) refatorada para A4 paisagem escura em 3 colunas (`folha-a4.dc.html`, `.a4-sheet-zine` isolada em `src/styles/print.css`, campos preenchíveis apenas sublinhados e quadrados vazados).
-  8. **Limpeza final:** removidos 100% dos seletores/tokens R3 legados (`.r3-*`, `.dossier-*`, `.btn-*`, `--bg-mist`, `--valgris-blue-*`, `--brass-*`, `--line-ribbon`) de `src/styles/theme.css` e desinstalados os 4 pacotes `@fontsource` obsoletos (`cinzel`, `barlow`, `barlow-condensed`, `ibm-plex-sans`), mantendo `eb-garamond`.
-- **Validação final:** `npm run lint` (0 erros), `npm test` (**137 testes**, 12 suites), `VITE_SUPABASE_URL= VITE_SUPABASE_ANON_KEY= npm run build` (`check:dist` verde, 0 vazamentos) e `npx playwright test --trace off` (**27 passando**, 1 skipped, 0 falhas, axe WCAG 2.2 AA verde em desktop e celular).
+### Funcionalidades do Escudo e do mapa (dez/2026)
 
-### Histórico anterior — Design System v4 "R3" (em substituição pela v5)
+Tudo em pt-BR, Zine v5, só do Mestre (nada vai para o build público; `dm-prep-sanitize.test.ts` e `check:dist` cobrem os campos novos).
 
-O usuário revisou protótipos e **aprovou a direção "R3 · Referência mais leve"**, derivada do dossiê de referência `https://dossie.cildum.workers.dev/` (ficha da Rhiona). Ela **substituiu a v3 "Dossiê Gravado"**: `DESIGN_SYSTEM.md` foi reescrito como **v4 "R3"** e o sistema foi aplicado em **todas** as telas (Fichas, Cartas, Castelo, Mapa 3D, Escudo) com fontes `@fontsource` locais (`Cinzel 600/700/900`, `Barlow 500/600/700`, `Barlow Condensed 600/700`, `IBM Plex Sans 400/500/600`, `EB Garamond 400/400i/500/600`).
-
-- **Fonte da verdade visual:** [`docs/prototypes/ficha-r3.dc.html`](./docs/prototypes/ficha-r3.dc.html) (código do protótipo aprovado; HTML + uma classe JS com os dados de exemplo do Louis). As rodadas anteriores (v2/v3, A/B/C e R1/R2) foram substituídas e seus arquivos mortos removidos.
-- **O que o usuário NÃO quer:** as direções "moderno genérico" (blocos arredondados tipo SaaS) e "ferramenta tática". Ele quer algo **derivado do print do dossiê**, porém mais limpo.
-
-### Linguagem do R3 (extraída do protótipo)
-
-| Elemento | Regra |
-| --- | --- |
-| Fundo | Sem painéis/cards: tudo flutua sobre **névoa cinza** `radial-gradient(ellipse 60% 70% at 70% 35%, #2b2c2f 0%, #17181a 60%, #0f1011 100%)`. Moldura simples `1px rgba(233,228,218,.35)` a `24px` da borda, **sem** ornamentos nos cantos. |
-| Cor | Tinta `#E9E4DA`, texto corrido `#D6D0C5`, apagado `#9E988D`, linhas `rgba(233,228,218,.12–.35)`. Custo em PD em azul claro `#8FB0F5`. Acento carmesim só na ação principal. |
-| Fontes | **Cinzel** (nome 58px/900, atributos 28px/600, títulos de habilidade 15px/700 `.12em`, siglas PV/PD 22px/700); **Barlow Condensed** 700 caixa alta para nomes de perícia (14px, alinhados à direita); **Barlow** 600 13px para botões e rótulos; **IBM Plex Sans** 15px/1.55 para texto de habilidades (com **negrito** nos termos de regra); **EB Garamond** só dentro das cartas. |
-| Títulos de seção | **Fita** (`.rib`): Cinzel 13px `.2em`, fios em cima e embaixo, pontas em losango por `clip-path`, fundo `rgba(233,228,218,.06)`. |
-| Atributos | Fita "Atributos" + **chave `‹` desenhada em SVG** (`preserveAspectRatio=none`, vai do topo do 1º ao pé do 3º atributo) + grade `auto 22px` (nome · selo) com os **selos alinhados em coluna**. |
-| Selos de dado | Formas cheias `#E9E4DA` com número escuro: d4 triângulo, d6 quadrado, d8 losango, d10 pentágono (`clip-path`). |
-| PV / PD | Sigla em caixa com fio, selo redondo `56px` com borda dupla e o valor, e **marcas retangulares** `16×12` (8 por linha). |
-| Perícias | Linha `34px`: nome condensado à direita · selo da perícia · `+` · selo do atributo · atributo (Cinzel 12px apagado). Sem cartões, só linhas. |
-| Habilidades | **Acordeão**: cada título é um botão (`min-height 44px`) com custo e seta `▸` que gira; botão "Expandir todas / Recolher todas" ao lado da fita. Só a primeira começa aberta. |
-| Equipamento | Fita "Equipamento" e, **abaixo dela**, os itens como botões (36px, cantos 4px). **Passar o mouse mostra a carta do item** (face clara de carta, 240×336, por cima da ficha); **clicar fixa** a carta, clicar de novo fecha. Pratas e bálsamos em texto ao lado. |
-| Retrato | Grande à direita, recortado, sem moldura, dissolvendo embaixo. |
-| Ações flutuantes | `+ Pavor`, `Lesões (n)`, `Traumas (n)` em pílulas no canto inferior direito. |
-| Espaçamento (aprovado após pedido de "aumentar um pouco") | Página `40px 64px`; blocos `32px`; colunas `56px`; atributos/recursos `56px`; botões de item `36px`. |
-
-### Status da aplicação (concluída)
-- `DESIGN_SYSTEM.md` reescrito como **v4 · "R3"**.
-- Fontes servidas 100% localmente via `@fontsource` (`Cinzel`, `Barlow`, `Barlow Condensed`, `IBM Plex Sans`, `EB Garamond`); `@fontsource/cormorant-garamond`, `docs/design-system-v2.md` e `docs/prototypes/v3-antes-de-pois.png` removidos.
-- Ficha (`src/features/sheets/*`) reescrita no layout R3 (névoa cinza, moldura `1px` sem cantoneiras, atributos com chave `‹` e selos alinhados, PV/PD/PA em selos duplos + marcas `16×12`, perícias condensadas, acordeão de habilidades com custo `#8FB0F5`, equipamento com popover de `CardFace` real, retrato recortado à direita e pílulas no rodapé).
-- Linguagem R3 (névoa cinza, fitas `.r3-ribbon`, botões Barlow `4px` e superfícies translúcidas `1px`) aplicada também em `AppShell`, Cartas, Castelo, Mapa 3D e Escudo DM.
-- Validado com `npm run lint`, `npm test` (110 testes), `npm run build` (`check:dist` verde) e `npm run e2e` (axe WCAG 2.2 AA e sem rolagem horizontal em desktop e Pixel 7).
-
-**Banco Supabase (`valgris-hub` / `dmzsiihbyzofeepaoibe`):** `supabase/schema.sql` aplicado e verificado em produção (todas as 23 funções com `search_path` fixo, `apply_player_sheet_patch` com suporte a `avatarUrl` e `campaigns_public` restrita a `SELECT`).
+- **Improviso** (4ª seção do Escudo, tecla `4`, também na gaveta "Mais" e no `Cmd+K`): tabelas roláveis de fábrica, do vault e do Mestre (`src/lib/factory-tables.ts`, `roll-tables.ts`), **NPC na hora**, **Lugar**, **Segredos e Pistas** do caso, **Relógios** privados com presságio sugerido, **Viagem**, **Espólio**, **Recap** e **Atividade**. Diário da sessão em `dm.sessionLog` (`src/lib/session-log.ts`).
+- **Obsidian:** bloco ` ```tabela ` (`src/lib/obsidian/tables.ts`), leitura de "Segredos e Pistas Flutuantes" (`obsidian/secrets.ts`), export de tabela/NPC/segredos (`obsidian-exporter.ts`) e `sync:vault` trazendo tudo.
+- **Resumo da sessão:** gera pistas descobertas, NPCs, estado dos casos, tabelas fixadas, relógios, viagem, espólio, calendário e hipóteses dos jogadores (`session-summary.ts`).
+- **Viagem e calendário:** `src/lib/calendar.ts` (data do mundo, festas, estações) e `travel.ts` (eventos por terreno, clima, 4 vigílias por dia). Painel `features/dm/travel/TravelPanel.tsx` no Improviso e como botão "Viagem" no mapa (só Mestre). "Descanso (+1 dia)" avança a data; o terreno do hex vem do tile ou de `dm.hexRegions`. Sem HUD nem régua para jogadores.
+- **Espólio em 1 toque** (`lib/loot.ts`): rola `fab-achados` e entrega prata ao PJ ou ao cofre do Castelo (`castle.silver` e `resources.silver` juntos) ou uma carta de item.
+- **Encontro:** `EncounterTrackerTab` virou orquestrador de `features/dm/encounter/*`; agora tem os modos **Combate**, **Perseguição** (limites de PA, fôlego) e **Furtividade** (dados de esconderijo, fase das criaturas), regras de `06 - Sistema/Cenas de Perseguição.md` e `Cenas de Furtividade.md` (`lib/scenes.ts`).
+- **Recap público:** `meta.recap` ("Na última sessão…") aparece no verso da ficha; jogadores escrevem `Hipótese: …` nas notas e isso entra no Resumo. `updateCampaign` agora respeita mudanças de `meta` feitas pelo atualizador.
+- **Modo TV:** `?view=display` (botão "Tela da mesa" no mapa do Mestre): só leitura, mapa sanitizado, atmosfera e faixa de combate (rodada e fase, só na janela do Mestre), Cortina/Tela Calma em 1 clique ou tecla `C` (`lib/display-view.ts`).
+- **Atividade por PJ:** rolagens, acertos, críticos, marcas, itens e prata (`lib/pc-activity.ts`). Descansos não são registrados.
 
 ---
 
@@ -109,13 +78,13 @@ App web único unificado em **React 18 + Vite 6 + TypeScript + Tailwind 3 + Thre
 ## 3. Estado Atual e Validação (100% Verde, dez/2026)
 
 - `npm run lint` (ESLint + react-hooks): **0 erros, 0 avisos**. `npx tsc --noEmit`: **0 erros**.
-- `npm test`: **10 suites, 110 testes**. Inclui `schema-sql.test.ts`, que roda o `supabase/schema.sql` de verdade num Postgres em memória (PGlite) e testa PIN com bloqueio, conflito de versão, `append_roll_log` com PIN e `create_campaign` com `creation_key`.
+- `npm test`: **18 suites, 198 testes**. Inclui `schema-sql.test.ts`, que roda o `supabase/schema.sql` de verdade num Postgres em memória (PGlite) e testa PIN com bloqueio, conflito de versão, `append_roll_log` com PIN e `create_campaign` com `creation_key`.
 - `npm run build` = semente pública + tsc + `vite build --mode public` + `check:dist`. **O pacote publicado não leva nada do mestre**: usa `src/data/public-seed.json` (gerado por `npm run seed:public`) no lugar do snapshot completo, e o `check:dist` falha se algum dos 340 trechos só do mestre aparecer em `dist/`. `npm run build:full` gera o build com o snapshot inteiro, só para uso local.
 - `npm run e2e` (Playwright): abre as 5 abas como mestre e como jogador, desktop e celular, sem erro de console. Rodar depois de `npm run build`.
 - CI no GitHub Actions (`.github/workflows/main.yml`): lint, testes, build e e2e a cada push. Resultados: https://github.com/Gabriel-Cervo/valgris-hub/actions
 - **Carregamento:** cada aba é um chunk `React.lazy` (`src/lib/module-loaders.ts`), pré-carregado no hover/foco do botão; o mestre recebe o Mapa 3D no ocioso. A abertura baixa só `index` + `react-vendor` + `icons`.
 - **PWA:** `vite-plugin-pwa` (manifest, ícones em `public/icons/`, cache offline do app, fontes e versos; modelos 3D entram no cache na primeira abertura do mapa). Tela acesa (Wake Lock) na ficha e no escudo, com botão na barra.
-- **Assets:** fontes servidas localmente pelo app (`@fontsource`: Cinzel 600/700/900, Barlow 500/600/700, Barlow Condensed 600/700, IBM Plex Sans 400/500/600 e EB Garamond 400/400i/500/600); versos de carta em WebP com PNG de reserva (`npm run optimize:images`); modelos KayKit comprimidos com Meshopt, 11,9 MB → 4,4 MB, mesmos caminhos (`npm run optimize:models`, idempotente).
+- **Assets:** fontes servidas localmente pelo app (`@fontsource`: UnifrakturCook, Anton, Special Elite e EB Garamond); versos de carta em WebP com PNG de reserva (`npm run optimize:images`); modelos KayKit comprimidos com Meshopt, 11,9 MB → 4,4 MB, mesmos caminhos (`npm run optimize:models`, idempotente).
 
 ### Acesso por tela de boas-vindas (2026-12-11)
 
@@ -163,13 +132,13 @@ App web único unificado em **React 18 + Vite 6 + TypeScript + Tailwind 3 + Thre
 5. **Exportação Bidirecional Pós-Sessão (Hub → Vault Obsidian):** ampliar **Resumo da sessão** no Escudo (incluindo hexes revelados, alas do Castelo, cartas/cargas e estado de PV/PD/pratas pronto para `## 2. Ao Vivo` / `## 3. Pós-Sessão`) + comando CLI `npm run pull:supabase` para puxar o estado vivo do Supabase de volta ao vault.
 
 ### Roadmap futuro (deixar registrado, não priorizar agora)
-- **Modo TV / Segunda Tela (`?view=display`):** tela limpa só-leitura com botão de Cortina/Tela Calma, atmosfera, mapa 3D focado e faixa de combate.
+- Nada priorizado: o Modo TV já foi entregue (seção 0).
 
 ### Fora de escopo por decisão da mesa presencial (ver Anti-padrões em `DESIGN_SYSTEM.md` §9)
 - Handouts digitais, mesa de Tarot digital, mural de pistas digital, SoundPad/áudio embutido, HUD de viagem/régua 3D e relógios públicos/estado qualitativo de inimigos por hora.
 
 ### Notas técnicas importantes para o próximo agente
-- **Arquivos grandes já divididos (dez/2026):** `SheetFront` virou 6 seções (`SheetHeader`, `SheetMarksSection`, `SheetAttacksSection`, `SheetSkillsSection`, `SheetAbilitiesSection`, `SheetEquipmentSection`) e o `CardsPrintStudio` ganhou `StudioToolbar` e `StudioSidebar` (`studio-shared.ts` guarda tipos e abas). Os maiores que sobraram são `EncounterTrackerTab`, `CastleRadialTree` e `PrintableSheetA4`.
+- **Arquivos grandes já divididos (dez/2026):** `SheetFront` virou 6 seções (`SheetHeader`, `SheetMarksSection`, `SheetAttacksSection`, `SheetSkillsSection`, `SheetAbilitiesSection`, `SheetEquipmentSection`) e o `CardsPrintStudio` ganhou `StudioToolbar` e `StudioSidebar` (`studio-shared.ts` guarda tipos e abas). Os maiores que sobraram são `CastleRadialTree` e `PrintableSheetA4` (o `EncounterTrackerTab` já foi dividido).
 - **Tailwind v3 opacity modifiers:** usar APENAS múltiplos de 5 (`/85`, `/90`, `/95`) ou notação arbitrária `/[0.88]` — `/88` ou `/92` são ignorados silenciosamente pelo Tailwind v3.
 - **`manualChunks` em forma de função (`vite.config.ts`):** a forma de objeto colocava React e o helper de preload do Vite dentro do `three-vendor`, e toda página baixava o Three.js. Ao mexer nisso, confira que `dist/index.html` não referencia `three-vendor` nem `supabase-vendor`.
 - **CSS cascade (`theme.css`):** nunca colocar regras unlayered de `position` / `z-index` em `.dossier-backdrop > *` ou `.dossier-frame` (sobrescrevem Tailwind `fixed` / `absolute` / `sticky`). Overlays flutuantes sobre `.sheet-dossier` devem usar `createPortal(..., document.body)`.
@@ -185,7 +154,7 @@ cd /Users/gabrielcervo/Documents/Projetos/valgris-hub
 npm run sync:vault   # re-sincroniza PJs, criaturas, POIs, cards e Castelo do Obsidian
 npm run dev          # abre localmente (Vite)
 npm run lint         # ESLint (typescript-eslint + react-hooks)
-npm test             # 110 testes (10 suites Vitest, inclui o schema SQL no PGlite)
+npm test             # 198 testes (18 suites Vitest, inclui o schema SQL no PGlite)
 npm run build        # semente pública + tsc + build publicado + check:dist (nada do mestre no pacote)
 npm run e2e          # Playwright: 5 abas, mestre e jogador, desktop e celular (depois do build)
 npm run build:full   # build com o snapshot completo, só para uso local

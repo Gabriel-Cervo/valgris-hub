@@ -6,19 +6,19 @@ App web da mesa da campanha **França Medieval** (Ordem Paranormal 2, Playtest B
 - **Supabase:** projeto `valgris-hub` (`dmzsiihbyzofeepaoibe`, região `sa-east-1`)
 - **CI:** https://github.com/Gabriel-Cervo/valgris-hub/actions (lint, testes, build e e2e a cada push)
 
-> Antes de mexer no app, leia [`HANDOFF.md`](HANDOFF.md) (estado, decisões e notas técnicas), [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md) (sistema visual v4 "R3", obrigatório para qualquer UI) e [`docs/skills-taste-digest.md`](docs/skills-taste-digest.md) (regras de acabamento e movimento).
+> Antes de mexer no app, leia [`HANDOFF.md`](HANDOFF.md) (estado, decisões e notas técnicas), [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md) (sistema visual v5 "Zine do Fim", obrigatório para qualquer UI) e [`docs/skills-taste-digest.md`](docs/skills-taste-digest.md) (regras de acabamento e movimento).
 
 ## Módulos
 
 | Módulo | Pasta | O que faz |
 |---|---|---|
-| **Fichas** | `src/features/sheets` | Fichas OP2 dos PJs no visual R3: atributos, PV/PD/PA, 20 perícias, habilidades em acordeão, equipamento com prévia da carta, Lesões/Traumas, rolador 2D com Dado de Pavor, descanso/interlúdio, retrato do PJ e folha A4 para PDF. |
+| **Fichas** | `src/features/sheets` | Fichas OP2 dos PJs no visual Zine v5: atributos, PV/PD/PA, 20 perícias, habilidades em acordeão, equipamento com prévia da carta, Lesões/Traumas, rolador 2D com Dado de Pavor, descanso/interlúdio, retrato do PJ e folha A4 para PDF. |
 | **Cartas & Ateliê** | `src/features/cards` | Galeria de cartas com verso elemental e cargas ao vivo; para o Mestre, o Ateliê Valgris Press com impressão A4 (Só Frente, Gutter Fold, Duplex). |
 | **Castelo de Valgris** | `src/features/castle` | Árvore radial de melhorias, barra da base (pratas, Atenção `0/6`, Dado de Suprimento) e edição do Mestre. Nós bloqueados mostram só "Necessário desbloquear" ao jogador. |
 | **Mapa 3D** | `src/features/hexcrawl` | Hexcrawl dos Vosges em Three.js/R3F, miniaturas KayKit, atmosferas e Fog of War. |
-| **Escudo do Mestre** | `src/features/dm` | Bestiário, desafios e pontos de interesse, rastreador de encontro com as 3 fases de combate, Membrana, Resumo da sessão e import/export `.md`. |
+| **Escudo do Mestre** | `src/features/dm` | Bestiário, desafios e pontos de interesse, rastreador de encontro (combate, perseguição e furtividade), Membrana, **Improviso** (tabelas, NPC e lugar na hora, segredos, relógios, viagem e calendário, espólio, recap), Resumo da sessão e import/export `.md`. |
 
-Extras do Mestre: paleta de comandos (`Cmd+K` / `Ctrl+K`), sussurros e rolagens secretas para um jogador, barra do grupo com PV/PD dos PJs e tela acesa (Wake Lock).
+Extras do Mestre: **tela da mesa** (`?view=display`, só leitura, com Cortina), paleta de comandos (`Cmd+K` / `Ctrl+K`), sussurros e rolagens secretas para um jogador, barra do grupo com PV/PD dos PJs e tela acesa (Wake Lock).
 
 ## Início rápido
 
