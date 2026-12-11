@@ -159,15 +159,18 @@ export const SheetSkillsSection: React.FC<SheetSkillsSectionProps> = ({
                           <span className="tabular-nums hidden text-[13px] text-ink-muted [@media(hover:hover)]:group-hover:inline">
                             {sheet.attributes[def.attribute]}+{die}
                           </span>
-                          <span
-                            className={`tabular-nums inline-flex min-w-[40px] items-center justify-center rounded-[2px] px-1.5 py-0.5 text-[13px] ${
-                              isTrained
-                                ? 'border border-line-strong bg-surface font-medium text-ink'
-                                : 'text-ink-muted'
-                            }`}
-                          >
-                            {die}
-                          </span>
+                          {/* Quem edita vê o dado só no seletor ao lado; o selo fica para a leitura */}
+                          {canEditStructural ? null : (
+                            <span
+                              className={`tabular-nums inline-flex min-w-[40px] items-center justify-center rounded-[2px] px-1.5 py-0.5 text-[13px] ${
+                                isTrained
+                                  ? 'border border-line-strong bg-surface font-medium text-ink'
+                                  : 'text-ink-muted'
+                              }`}
+                            >
+                              {die}
+                            </span>
+                          )}
                         </span>
                       </button>
 
@@ -184,7 +187,9 @@ export const SheetSkillsSection: React.FC<SheetSkillsSectionProps> = ({
                             }))
                           }
                           aria-label={`Editar dado de ${def.label}`}
-                          className="dossier-input tabular-nums rounded-[2px] px-1.5 py-1 text-[13px]"
+                          className={`dossier-input tabular-nums rounded-[2px] px-1.5 py-1 text-[13px] ${
+                            isTrained ? '!border-line-strong font-medium text-ink' : 'text-ink-muted'
+                          }`}
                         >
                           {DIE_STEPS.map((s) => (
                             <option key={s} value={s}>

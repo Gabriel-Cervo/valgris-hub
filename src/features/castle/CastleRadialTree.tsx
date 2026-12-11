@@ -11,6 +11,10 @@ import {
   type DisplayCastleNode,
 } from './castleUtils';
 
+const MIN_ZOOM = 0.65;
+const MAX_ZOOM = 3.5;
+const MOBILE_START_ZOOM = 2.6;
+
 export interface CastleRadialTreeProps {
   nodes: DisplayCastleNode[];
   isDm: boolean;
@@ -140,7 +144,10 @@ export const CastleRadialTree: React.FC<CastleRadialTreeProps> = ({
 }) => {
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [focusedId, setFocusedId] = useState<string | null>(null);
-  const [zoom, setZoom] = useState<number>(1);
+  // No celular a árvore inteira vira um grão: abre aproximada no coração do castelo (arraste e pinça para navegar)
+  const [zoom, setZoom] = useState<number>(() =>
+    typeof window !== 'undefined' && window.matchMedia('(max-width: 639px)').matches ? MOBILE_START_ZOOM : 1
+  );
   const [pan, setPan] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState<boolean>(false);
   const [showListOverlay, setShowListOverlay] = useState<boolean>(false);
@@ -149,6 +156,10 @@ export const CastleRadialTree: React.FC<CastleRadialTreeProps> = ({
   const hadActiveNodeRef = useRef<boolean>(false);
   const svgRef = useRef<SVGSVGElement | null>(null);
   const panLayerRef = useRef<SVGGElement | null>(null);
+
+  // Pinça com dois dedos: ponteiros ativos e distância/zoom no início do gesto
+  const pointersRef = useRef(new Map<number, { x: number; y: number }>());
+  const pinchRef = useRef<{ dist: number; zoom: number } | null>(null);
 
   const dragOriginRef = useRef<{
     clientX: number;
@@ -197,7 +208,7 @@ export const CastleRadialTree: React.FC<CastleRadialTreeProps> = ({
   }, []);
 
   const handleZoomBy = useCallback((factor: number) => {
-    setZoom((prev) => Number(Math.max(0.65, Math.min(2.15, prev * factor)).toFixed(2)));
+    setZoom((prev) => Number(Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, prev * factor)).toFixed(2)));
   }, []);
 
   const handleWheel = useCallback((event: React.WheelEvent<SVGSVGElement>) => {
@@ -205,11 +216,21 @@ export const CastleRadialTree: React.FC<CastleRadialTreeProps> = ({
     if (event.ctrlKey || event.metaKey) {
       event.preventDefault();
       const factor = event.deltaY < 0 ? 1.12 : 0.89;
-      setZoom((prev) => Number(Math.max(0.65, Math.min(2.15, prev * factor)).toFixed(2)));
+      setZoom((prev) => Number(Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, prev * factor)).toFixed(2)));
     }
   }, []);
 
   const handlePointerDown = useCallback((event: React.PointerEvent<SVGSVGElement>) => {
+    pointersRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (pointersRef.current.size === 2) {
+      // Segundo dedo: cancela o arraste e começa a pinça
+      const [a, b] = [...pointersRef.current.values()];
+      pinchRef.current = { dist: Math.hypot(a.x - b.x, a.y - b.y) || 1, zoom };
+      dragOriginRef.current = null;
+      panLayerRef.current?.removeAttribute('transform');
+      setIsDragging(false);
+      return;
+    }
     if (event.button !== 0) return;
     const target = event.target as Element | null;
     if (target?.closest('[data-castle-node="true"]')) return;
@@ -222,11 +243,21 @@ export const CastleRadialTree: React.FC<CastleRadialTreeProps> = ({
       moved: false,
     };
     setIsDragging(true);
-  }, []);
+  }, [zoom]);
 
   // Pan sem re-renderizar React a cada pixel: atualiza direto o `transform` no `<g ref>`
   const handlePointerMove = useCallback(
     (event: React.PointerEvent<SVGSVGElement>) => {
+      if (pointersRef.current.has(event.pointerId)) {
+        pointersRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      }
+      const pinch = pinchRef.current;
+      if (pinch && pointersRef.current.size === 2) {
+        const [a, b] = [...pointersRef.current.values()];
+        const ratio = Math.hypot(a.x - b.x, a.y - b.y) / pinch.dist;
+        setZoom(Number(Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, pinch.zoom * ratio)).toFixed(2)));
+        return;
+      }
       const origin = dragOriginRef.current;
       if (!origin || !svgRef.current || !panLayerRef.current) return;
 
@@ -271,6 +302,19 @@ export const CastleRadialTree: React.FC<CastleRadialTreeProps> = ({
       onSelectNode(null);
     }
   }, [onSelectNode]);
+
+  const handlePointerEnd = useCallback(
+    (event: React.PointerEvent<SVGSVGElement>) => {
+      pointersRef.current.delete(event.pointerId);
+      if (pinchRef.current) {
+        // Fim da pinça: não seleciona nem arrasta com o dedo que sobrou
+        if (pointersRef.current.size === 0) pinchRef.current = null;
+        return;
+      }
+      handlePointerUp();
+    },
+    [handlePointerUp]
+  );
 
   const currentViewBox = useMemo(() => {
     const w = baseViewBox.width / zoom;
@@ -366,15 +410,16 @@ export const CastleRadialTree: React.FC<CastleRadialTreeProps> = ({
         ref={svgRef}
         viewBox={currentViewBox}
         preserveAspectRatio="xMidYMid meet"
-        role="img"
+        role="group"
         aria-label="Árvore radial de melhorias do Castelo de Valgris"
         onWheel={handleWheel}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUp}
-        onPointerLeave={handlePointerUp}
+        onPointerUp={handlePointerEnd}
+        onPointerCancel={handlePointerEnd}
+        onPointerLeave={handlePointerEnd}
         className={`relative z-10 h-full w-full flex-1 ${isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
-        style={{ minHeight: 'min(76dvh, 690px)' }}
+        style={{ minHeight: 'min(76dvh, 690px)', touchAction: 'none' }}
       >
         <defs>
           {/* Gradiente Azul-Real Gravura das filigranas ativas */}
@@ -555,9 +600,10 @@ export const CastleRadialTree: React.FC<CastleRadialTreeProps> = ({
                   ? `${node.costSilver} ${node.costSilver === 1 ? 'prata' : 'pratas'}`
                   : node.subtitle ?? '';
 
-              const ariaLabel = isHiddenLocked
-                ? LOCKED_TOOLTIP_TEXT
-                : `${node.title} — ${STATUS_LABELS[node.status]}`;
+              const hintText = shortHint && shortHint.length > 30 ? `${shortHint.slice(0, 29)}…` : shortHint;
+              // Nome = o texto que aparece no mapa (WCAG 2.5.3, rótulo no nome); o estado vai no <desc>.
+              // Nó bloqueado sem rótulo visível mantém o aria-label explicativo.
+              const ariaLabel = isHiddenLocked ? LOCKED_TOOLTIP_TEXT : undefined;
 
               return (
                 <g
@@ -586,6 +632,8 @@ export const CastleRadialTree: React.FC<CastleRadialTreeProps> = ({
                     }
                   }}
                 >
+                  {isHiddenLocked ? null : <desc>{STATUS_LABELS[node.status]}</desc>}
+
                   {/* Alvo de toque amplo */}
                   <circle r={backdropRadius + 20} fill="transparent" />
 
@@ -737,7 +785,7 @@ export const CastleRadialTree: React.FC<CastleRadialTreeProps> = ({
                             strokeWidth: '3.5px',
                           }}
                         >
-                          {shortHint.length > 30 ? `${shortHint.slice(0, 29)}…` : shortHint}
+                          {hintText}
                         </text>
                       ) : null}
                     </g>

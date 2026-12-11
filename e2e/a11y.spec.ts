@@ -13,10 +13,9 @@ for (const tab of TABS) {
     await expect(page.getByText('Carregando módulo…')).toHaveCount(0, { timeout: 20_000 });
     if (tab === 'mapa') await expect(page.locator('canvas').first()).toBeVisible({ timeout: 30_000 });
 
-    const builder = new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']);
-    // Pendente do Pacote 3 (árvore do Castelo no celular): nós SVG e cartão de status aninhado
-    if (tab === 'castelo') builder.disableRules(['label-content-name-mismatch', 'nested-interactive']);
-    const result = await builder.analyze();
+    const result = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+      .analyze();
     const summary = result.violations.map(
       (v) => `${v.id} (${v.nodes.length}): ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`
     );
