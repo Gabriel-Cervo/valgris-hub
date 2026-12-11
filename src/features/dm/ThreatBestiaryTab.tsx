@@ -154,13 +154,13 @@ export const ThreatBestiaryTab: React.FC<ThreatBestiaryTabProps> = ({
       {/* Coluna esquerda: Índice seco de Ameaças */}
       <aside className="flex flex-col lg:max-h-[calc(100dvh-12rem)]">
         <div className="flex items-center justify-between gap-2 pb-3">
-          <h2 className="r3-ribbon">
+          <h2 className="z-tag text-[14px]">
             Bestiário ({filteredThreats.length})
           </h2>
           <button
             type="button"
             onClick={() => setEditing({ threat: createEmptyThreat(), isNew: true })}
-            className="btn-secondary ctl-md gap-1.5"
+            className="z-btn ctl-md gap-1.5"
           >
             <Plus className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             Nova ameaça
@@ -170,7 +170,7 @@ export const ThreatBestiaryTab: React.FC<ThreatBestiaryTabProps> = ({
         {/* Busca */}
         <div className="relative mb-3">
           <Search
-            className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-faint"
+            className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-z-ink3"
             aria-hidden="true"
           />
           <input
@@ -179,12 +179,12 @@ export const ThreatBestiaryTab: React.FC<ThreatBestiaryTabProps> = ({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Buscar criatura, perícia ou caso…"
-            className="dossier-input w-full py-1.5 pl-8 pr-2.5 text-[13px]"
+            className="z-input w-full py-1.5 pl-8 pr-2.5 text-[13px]"
           />
         </div>
 
-        {/* Filtro de elementos como links tipográficos limpos (sem pílulas) */}
-        <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 border-y border-line-subtle py-2 text-[13px]">
+        {/* Filtro de elementos */}
+        <div className="mb-3 flex flex-wrap items-center gap-1.5 border-y-2 border-z-rule py-2 text-[13px]">
           {ELEMENT_FILTERS.map((ef) => {
             const active = elementFilter === ef.id;
             const dotColor = ef.id === 'all' ? null : ELEMENT_STYLE_MAP[ef.id].accent;
@@ -194,16 +194,12 @@ export const ThreatBestiaryTab: React.FC<ThreatBestiaryTabProps> = ({
                 type="button"
                 aria-pressed={active}
                 onClick={() => setElementFilter(ef.id)}
-                className={`inline-flex items-center gap-1.5 border-b pb-0.5 ${
-                  active
-                    ? 'border-crimson font-medium text-ink'
-                    : 'border-transparent text-ink-muted hover:text-ink'
-                }`}
+                className={`z-btn ctl-sm gap-1.5 ${active ? 'is-active' : ''}`}
               >
                 {dotColor ? (
                   <span
-                    className="h-1.5 w-1.5 shrink-0 rounded-full"
-                    style={{ backgroundColor: dotColor }}
+                    className="h-2 w-2 shrink-0"
+                    style={{ backgroundColor: active ? '#0b0b0b' : dotColor }}
                     aria-hidden="true"
                   />
                 ) : null}
@@ -219,7 +215,7 @@ export const ThreatBestiaryTab: React.FC<ThreatBestiaryTabProps> = ({
             aria-label="Filtrar por papel"
             value={roleFilter}
             onChange={(e) => setRoleFilter(e.target.value as ThreatRole | 'all')}
-            className="dossier-input px-2 py-1.5 text-[13px]"
+            className="z-input px-2 py-1.5 text-[13px]"
           >
             {ROLE_FILTERS.map((rf) => (
               <option key={rf.id} value={rf.id}>
@@ -231,7 +227,7 @@ export const ThreatBestiaryTab: React.FC<ThreatBestiaryTabProps> = ({
             aria-label="Filtrar por caso"
             value={caseFilter}
             onChange={(e) => setCaseFilter(e.target.value)}
-            className="dossier-input px-2 py-1.5 text-[13px]"
+            className="z-input px-2 py-1.5 text-[13px]"
           >
             <option value="all">Todos casos</option>
             {caseOptions.map((c) => (
@@ -242,10 +238,10 @@ export const ThreatBestiaryTab: React.FC<ThreatBestiaryTabProps> = ({
           </select>
         </div>
 
-        {/* Lista de Ameaças (linhas com divisórias 1px) */}
-        <div className="flex-1 divide-y divide-line-subtle overflow-y-auto border-y border-line bg-surface">
+        {/* Lista de Ameaças */}
+        <div className="flex-1 divide-y divide-z-rule overflow-y-auto border-y-2 border-z-paper bg-[#111111]">
           {filteredThreats.length === 0 ? (
-            <div className="p-5 text-center text-[13px] text-ink-muted">
+            <div className="p-5 text-center font-typewriter text-[13px] text-z-ink3">
               Nenhuma ameaça corresponde aos filtros.
             </div>
           ) : (
@@ -257,32 +253,32 @@ export const ThreatBestiaryTab: React.FC<ThreatBestiaryTabProps> = ({
                   key={threat.id}
                   type="button"
                   onClick={() => selectFromList(threat.id)}
-                  className={`flex w-full items-start gap-2.5 border-l-2 px-3 py-2.5 text-left ${
+                  className={`flex w-full items-start gap-2.5 border-l-4 px-3 py-2.5 text-left ${
                     active
-                      ? 'border-l-crimson bg-surface-hover text-ink'
-                      : 'border-l-transparent text-ink-secondary hover:bg-surface-hover/60 hover:text-ink'
+                      ? 'border-l-z-app bg-z-black text-z-paper'
+                      : 'border-l-transparent text-z-ink2 hover:bg-z-black/60 hover:text-z-paper'
                   }`}
                 >
                   <span
-                    className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full"
+                    className="mt-1.5 h-2 w-2 shrink-0"
                     style={{ backgroundColor: style.accent }}
                     aria-hidden="true"
                   />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-baseline justify-between gap-2">
-                      <span className="truncate text-[14px] font-medium text-ink">
+                      <span className="truncate font-anton text-[15px] uppercase tracking-[0.03em] text-z-paper">
                         {threat.name}
                       </span>
-                      <span className="shrink-0 font-mono text-[13px] tabular-nums text-crimson-text">
+                      <span className="shrink-0 font-mono text-[13px] tabular-nums text-z-app2">
                         PV {threat.pv}
                       </span>
                     </div>
-                    <div className="mt-0.5 truncate text-[13px] text-ink-muted">
+                    <div className="mt-0.5 truncate font-typewriter text-[12px] text-z-ink3">
                       {ELEMENTS[threat.element].label} · {THREAT_ROLE_LABELS[threat.role]} · Nv.{' '}
                       {threat.level}
                     </div>
                     {threat.caseName ? (
-                      <div className="mt-0.5 truncate text-[13px] text-ink-muted">
+                      <div className="mt-0.5 truncate text-[12px] text-z-ink3">
                         {threat.caseName}
                       </div>
                     ) : null}
@@ -294,40 +290,40 @@ export const ThreatBestiaryTab: React.FC<ThreatBestiaryTabProps> = ({
         </div>
       </aside>
 
-      {/* Coluna direita: Folha Editorial da Ameaça (máx. 2 níveis de superfície) */}
+      {/* Coluna direita: Folha da Ameaça */}
       <section ref={detailRef} className="min-w-0 scroll-mt-20">
         {!selectedThreat ? (
-          <div className="dossier-surface hidden min-h-[340px] flex-col items-center lg:flex justify-center p-8 text-center">
-            <p className="font-display text-[22px] font-semibold text-ink">
+          <div className="z-panel hidden min-h-[340px] flex-col items-center justify-center p-8 text-center lg:flex">
+            <p className="z-title text-[26px] text-z-paper">
               Nenhuma ameaça selecionada
             </p>
-            <p className="mt-1.5 max-w-sm text-[14px] text-ink-muted">
+            <p className="mt-1.5 max-w-sm font-typewriter text-[13px] text-z-ink3">
               Selecione uma criatura na lista, crie uma nova ficha ou importe notas do Obsidian.
             </p>
           </div>
         ) : (
-          <article className="dossier-surface overflow-hidden">
-            {/* Filete fino do Elemento no topo (2px) */}
-            <div className="h-[2px] w-full" style={{ backgroundColor: elemStyle.accent }} />
+          <article className="z-panel overflow-hidden">
+            {/* Filete do Elemento no topo */}
+            <div className="h-1.5 w-full" style={{ backgroundColor: elemStyle.accent }} />
 
             {/* Cabeçalho da Ficha */}
-            <div className="border-b border-line px-5 py-4">
+            <div className="border-b-2 border-z-paper px-5 py-4">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 {selectedThreat.imageUrl ? (
                   <img
                     src={selectedThreat.imageUrl}
                     alt={`Imagem de ${selectedThreat.name}`}
-                    className="img-outline h-28 w-24 shrink-0 rounded-[2px] object-cover object-top"
+                    className="h-28 w-24 shrink-0 border-2 border-z-paper object-cover object-top"
                   />
                 ) : null}
                 <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2 text-[13px] text-ink-muted">
+                  <div className="flex flex-wrap items-center gap-2 font-typewriter text-[13px] text-z-ink3">
                     <span
-                      className="h-2 w-2 shrink-0 rounded-full"
+                      className="h-2.5 w-2.5 shrink-0"
                       style={{ backgroundColor: elemStyle.accent }}
                       aria-hidden="true"
                     />
-                    <span className={`font-medium ${elemStyle.text}`}>
+                    <span className="text-z-paper">
                       {ELEMENTS[selectedThreat.element].label}
                     </span>
                     <span>·</span>
@@ -341,19 +337,19 @@ export const ThreatBestiaryTab: React.FC<ThreatBestiaryTabProps> = ({
                       </>
                     ) : null}
                   </div>
-                  <h2 className="mt-1 font-display text-[28px] font-semibold leading-tight text-ink">
+                  <h2 className="mt-1 font-anton text-[28px] uppercase leading-tight tracking-[0.03em] text-z-paper">
                     {selectedThreat.name}
                   </h2>
                 </div>
 
                 {/* Barra de ações (apenas 1 botão primário: + Encontro) */}
                 <div className="flex flex-wrap items-center gap-2">
-                  <div className="inline-flex items-stretch rounded-[2px] border border-crimson-line">
+                  <div className="inline-flex items-stretch">
                     <select
                       aria-label="Quantidade para adicionar ao encontro"
                       value={addCount}
                       onChange={(e) => setAddCount(Number(e.target.value))}
-                      className="bg-input px-2 py-1.5 text-[13px] font-medium tabular-nums text-ink"
+                      className="z-input border-r-0 px-2 py-1.5 text-[13px] tabular-nums"
                     >
                       {[1, 2, 3, 4, 6].map((n) => (
                         <option key={n} value={n}>
@@ -364,7 +360,7 @@ export const ThreatBestiaryTab: React.FC<ThreatBestiaryTabProps> = ({
                     <button
                       type="button"
                       onClick={() => handleAddClick(selectedThreat)}
-                      className="btn-primary ctl-md gap-1.5 rounded-none border-0"
+                      className="z-btn-primary ctl-md gap-1.5"
                     >
                       <Swords className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                       + Encontro
@@ -374,7 +370,7 @@ export const ThreatBestiaryTab: React.FC<ThreatBestiaryTabProps> = ({
                   <button
                     type="button"
                     onClick={() => setEditing({ threat: selectedThreat, isNew: false })}
-                    className="btn-secondary ctl-md gap-1.5"
+                    className="z-btn ctl-md gap-1.5"
                   >
                     <Edit3 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     Editar
@@ -383,11 +379,11 @@ export const ThreatBestiaryTab: React.FC<ThreatBestiaryTabProps> = ({
                   <button
                     type="button"
                     onClick={() => void handleCopyMarkdown(selectedThreat)}
-                    className="btn-secondary ctl-md gap-1.5"
+                    className="z-btn ctl-md gap-1.5"
                     title="Copiar Markdown no formato Template - Criatura.md"
                   >
                     {copiedId === selectedThreat.id ? (
-                      <Check className="h-3.5 w-3.5 shrink-0 text-[#4E9F6E]" aria-hidden="true" />
+                      <Check className="h-3.5 w-3.5 shrink-0 text-[#35e06a]" aria-hidden="true" />
                     ) : (
                       <Copy className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     )}
@@ -409,7 +405,7 @@ export const ThreatBestiaryTab: React.FC<ThreatBestiaryTabProps> = ({
                         exportThreatToMarkdown(selectedThreat)
                       )
                     }
-                    className="btn-secondary ctl-md gap-1.5"
+                    className="z-btn ctl-md gap-1.5"
                     title="Baixar arquivo .md para o vault Obsidian"
                   >
                     <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -419,7 +415,7 @@ export const ThreatBestiaryTab: React.FC<ThreatBestiaryTabProps> = ({
                   <button
                     type="button"
                     onClick={() => onDeleteThreat(selectedThreat.id)}
-                    className="btn-ghost p-1.5 text-ink-muted hover:text-crimson-text"
+                    className="z-btn-ghost flex h-8 w-8 items-center justify-center p-0 hover:text-z-app2"
                     title="Excluir criatura"
                     aria-label="Excluir criatura"
                   >
@@ -429,44 +425,46 @@ export const ThreatBestiaryTab: React.FC<ThreatBestiaryTabProps> = ({
               </div>
 
               {addedFlash ? (
-                <p role="status" aria-live="polite" className="mt-2.5 text-[13px] text-[#7FD39F]">
+                <p role="status" aria-live="polite" className="mt-2.5 font-typewriter text-[13px] text-[#35e06a]">
                   {addedFlash}
                 </p>
               ) : null}
             </div>
 
-            {/* Corpo da Ficha separado por fios 1px */}
-            <div className="divide-y divide-line-subtle">
+            {/* Corpo da Ficha */}
+            <div className="divide-y-2 divide-z-rule">
               {/* Descrição narrável em MAIÚSCULAS (convenção OP2) */}
               {selectedThreat.description ? (
                 <div className="px-5 py-4">
-                  <blockquote className="border-l-2 border-line-strong pl-4 text-[14px] leading-relaxed tracking-wide text-ink-secondary">
+                  <blockquote className="border-l-4 border-z-paper pl-4 font-typewriter text-[14px] leading-relaxed tracking-wide text-z-ink2">
                     <p className="uppercase">{selectedThreat.description}</p>
                   </blockquote>
                 </div>
               ) : null}
 
               {/* Faixa unificada de Estatísticas Vitais & Atributos */}
-              <div className="grid grid-cols-1 divide-y divide-line-subtle md:grid-cols-4 md:divide-x md:divide-y-0">
+              <div className="grid grid-cols-1 divide-y-2 divide-z-rule md:grid-cols-4 md:divide-x-2 md:divide-y-0">
                 <div className="px-5 py-3.5">
-                  <div className="text-[13px] text-ink-muted">PV</div>
-                  <div className="mt-0.5 font-display text-[30px] font-semibold leading-none tabular-nums text-crimson-text">
+                  <div className="font-typewriter text-[12px] uppercase text-z-ink3">PV</div>
+                  <div className="mt-0.5 font-anton text-[34px] leading-none tabular-nums text-z-app2">
                     {selectedThreat.pv}
                   </div>
                 </div>
                 <div className="px-5 py-3.5">
-                  <div className="text-[13px] text-ink-muted">RD</div>
-                  <div className="mt-1 text-[15px] font-medium text-ink">
+                  <div className="font-typewriter text-[12px] uppercase text-z-ink3">RD</div>
+                  <div className="mt-1 font-anton text-[20px] leading-none text-z-paper">
                     {selectedThreat.rd || '—'}
                   </div>
                 </div>
                 <div className="px-5 py-3.5 md:col-span-2">
-                  <div className="text-[13px] text-ink-muted">Atributos (FÍS · MEN · EMO)</div>
-                  <div className="mt-0.5 flex items-baseline gap-3 font-display text-[26px] font-semibold leading-none tabular-nums text-ink">
+                  <div className="font-typewriter text-[12px] uppercase text-z-ink3">
+                    Atributos (FÍS · MEN · EMO)
+                  </div>
+                  <div className="mt-0.5 flex items-baseline gap-3 font-anton text-[28px] leading-none tabular-nums text-z-app">
                     <span title={ATTRIBUTES.fisico.label}>{selectedThreat.attributes.fisico}</span>
-                    <span className="text-ink-faint">/</span>
+                    <span className="text-z-ink3">/</span>
                     <span title={ATTRIBUTES.mente.label}>{selectedThreat.attributes.mente}</span>
-                    <span className="text-ink-faint">/</span>
+                    <span className="text-z-ink3">/</span>
                     <span title={ATTRIBUTES.emocao.label}>{selectedThreat.attributes.emocao}</span>
                   </div>
                 </div>
@@ -475,34 +473,36 @@ export const ThreatBestiaryTab: React.FC<ThreatBestiaryTabProps> = ({
               {/* Presença, Perícias, Imunidades e Opressão */}
               <div className="space-y-2 px-5 py-4 text-[14px] leading-relaxed">
                 <div>
-                  <span className="font-medium text-ink-muted">Presença Perturbadora: </span>
-                  <span className="text-ink">{selectedThreat.presence || '—'}</span>
+                  <span className="font-typewriter text-z-ink3">Presença Perturbadora: </span>
+                  <span className="text-z-paper">{selectedThreat.presence || '—'}</span>
                 </div>
                 <div>
-                  <span className="font-medium text-ink-muted">Perícias: </span>
-                  <span className="text-ink">{selectedThreat.skillsText || '—'}</span>
+                  <span className="font-typewriter text-z-ink3">Perícias: </span>
+                  <span className="text-z-paper">{selectedThreat.skillsText || '—'}</span>
                 </div>
                 {selectedThreat.immunities && selectedThreat.immunities !== '—' ? (
                   <div>
-                    <span className="font-medium text-ink-muted">Imunidades: </span>
-                    <span className="text-ink">{selectedThreat.immunities}</span>
+                    <span className="font-typewriter text-z-ink3">Imunidades: </span>
+                    <span className="text-z-paper">{selectedThreat.immunities}</span>
                   </div>
                 ) : null}
                 {selectedThreat.oppression && selectedThreat.oppression !== '—' ? (
                   <div>
-                    <span className="font-medium text-brass">Opressão elemental: </span>
-                    <span className="text-ink">{selectedThreat.oppression}</span>
+                    <span className="font-typewriter text-z-app">Opressão elemental: </span>
+                    <span className="text-z-paper">{selectedThreat.oppression}</span>
                   </div>
                 ) : null}
               </div>
 
               {/* Ataques com rolagem 1-clique (Secreto / Público) */}
               <div className="px-5 py-4">
-                <h3 className="mb-3 text-[15px] font-medium text-ink">Ataques</h3>
+                <h3 className="mb-3 font-anton text-[16px] uppercase tracking-[0.05em] text-z-paper">
+                  Ataques
+                </h3>
                 {selectedThreat.attacks.length === 0 ? (
-                  <p className="text-[14px] text-ink-muted">Nenhum ataque listado.</p>
+                  <p className="text-[14px] text-z-ink3">Nenhum ataque listado.</p>
                 ) : (
-                  <div className="divide-y divide-line-subtle border-y border-line-subtle">
+                  <div className="divide-y divide-z-rule border-y-2 border-z-rule">
                     {selectedThreat.attacks.map((atk, idx) => {
                       const parsed = parseThreatAttackDice(atk, selectedThreat);
                       return (
@@ -512,17 +512,19 @@ export const ThreatBestiaryTab: React.FC<ThreatBestiaryTabProps> = ({
                         >
                           <div className="min-w-[200px] flex-1">
                             <div className="flex flex-wrap items-baseline gap-2.5">
-                              <span className="text-[15px] font-medium text-ink">{atk.name}</span>
-                              <span className="font-mono text-[13px] text-ink-secondary">
+                              <span className="font-anton text-[16px] uppercase tracking-[0.03em] text-z-paper">
+                                {atk.name}
+                              </span>
+                              <span className="font-mono text-[13px] text-z-app">
                                 {parsed.dice.join(' + ')}
                               </span>
                               {parsed.damageFormula ? (
-                                <span className="text-[13px] font-medium text-crimson-text">
+                                <span className="font-mono text-[13px] text-z-app2">
                                   · Dano {parsed.damageFormula}
                                 </span>
                               ) : null}
                             </div>
-                            <p className="mt-1 text-[14px] leading-relaxed text-ink-secondary">
+                            <p className="mt-1 text-[14px] leading-relaxed text-z-ink2">
                               {atk.desc}
                             </p>
                           </div>
@@ -531,20 +533,20 @@ export const ThreatBestiaryTab: React.FC<ThreatBestiaryTabProps> = ({
                             <button
                               type="button"
                               onClick={() => onRollAttack(selectedThreat, atk, true)}
-                              className="btn-secondary ctl-md gap-1.5"
+                              className="z-btn ctl-md gap-1.5"
                               title="Rolar ataque em segredo (visível apenas no Escudo do DM)"
                             >
-                              <EyeOff className="h-3.5 w-3.5 shrink-0 text-brass" aria-hidden="true" />
-                              <Dices className="h-3.5 w-3.5 shrink-0 text-ink-muted" aria-hidden="true" />
+                              <EyeOff className="h-3.5 w-3.5 shrink-0 text-z-app" aria-hidden="true" />
+                              <Dices className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                               Secreto
                             </button>
                             <button
                               type="button"
                               onClick={() => onRollAttack(selectedThreat, atk, false)}
-                              className="btn-ghost ctl-md gap-1.5 border border-line text-ink"
+                              className="z-btn ctl-md gap-1.5"
                               title="Rolar ataque abertamente no histórico público"
                             >
-                              <Eye className="h-3.5 w-3.5 shrink-0 text-crimson-text" aria-hidden="true" />
+                              <Eye className="h-3.5 w-3.5 shrink-0 text-z-app2" aria-hidden="true" />
                               Público
                             </button>
                           </div>
@@ -555,18 +557,20 @@ export const ThreatBestiaryTab: React.FC<ThreatBestiaryTabProps> = ({
                 )}
               </div>
 
-              {/* Habilidades e Estratégia lado a lado divididas por 1px */}
-              <div className="grid grid-cols-1 divide-y divide-line-subtle md:grid-cols-2 md:divide-x md:divide-y-0">
+              {/* Habilidades e Estratégia lado a lado */}
+              <div className="grid grid-cols-1 divide-y-2 divide-z-rule md:grid-cols-2 md:divide-x-2 md:divide-y-0">
                 <div className="px-5 py-4">
-                  <h3 className="mb-2.5 text-[15px] font-medium text-ink">Habilidades</h3>
+                  <h3 className="mb-2.5 font-anton text-[16px] uppercase tracking-[0.05em] text-z-paper">
+                    Habilidades
+                  </h3>
                   {selectedThreat.abilities.length === 0 ? (
-                    <p className="text-[14px] text-ink-muted">Sem habilidades especiais.</p>
+                    <p className="text-[14px] text-z-ink3">Sem habilidades especiais.</p>
                   ) : (
                     <ul className="space-y-2.5 text-[14px] leading-relaxed">
                       {selectedThreat.abilities.map((hab, idx) => (
                         <li key={idx}>
-                          <span className="font-medium text-ink">{hab.name}: </span>
-                          <span className="text-ink-secondary">{hab.desc}</span>
+                          <span className="font-medium text-z-paper">{hab.name}: </span>
+                          <span className="text-z-ink2">{hab.desc}</span>
                         </li>
                       ))}
                     </ul>
@@ -574,17 +578,17 @@ export const ThreatBestiaryTab: React.FC<ThreatBestiaryTabProps> = ({
                 </div>
 
                 <div className="px-5 py-4">
-                  <h3 className="mb-2.5 text-[15px] font-medium text-ink">
+                  <h3 className="mb-2.5 font-anton text-[16px] uppercase tracking-[0.05em] text-z-paper">
                     Estratégia e roteiro por rodada
                   </h3>
                   {selectedThreat.strategy.length === 0 ? (
-                    <p className="text-[14px] text-ink-muted">Sem roteiro definido.</p>
+                    <p className="text-[14px] text-z-ink3">Sem roteiro definido.</p>
                   ) : (
                     <ul className="space-y-2.5 text-[14px] leading-relaxed">
                       {selectedThreat.strategy.map((st, idx) => (
                         <li key={idx}>
-                          <span className="font-medium text-ink">{st.name}: </span>
-                          <span className="text-ink-secondary">{st.desc}</span>
+                          <span className="font-medium text-z-paper">{st.name}: </span>
+                          <span className="text-z-ink2">{st.desc}</span>
                         </li>
                       ))}
                     </ul>
@@ -594,19 +598,19 @@ export const ThreatBestiaryTab: React.FC<ThreatBestiaryTabProps> = ({
 
               {/* Lenda & Âncoras / Enigma de Medo */}
               {selectedThreat.legend || selectedThreat.anchors.length > 0 ? (
-                <div className="border-l-2 border-l-brass px-5 py-4">
-                  <h3 className="text-[15px] font-medium text-brass">
+                <div className="border-l-[6px] border-l-z-app px-5 py-4">
+                  <h3 className="font-anton text-[16px] uppercase tracking-[0.05em] text-z-app">
                     Lenda e Âncoras / Enigma de Medo
                   </h3>
 
                   {selectedThreat.legend ? (
-                    <p className="mt-2 font-display text-[17px] italic leading-relaxed text-ink-secondary">
+                    <p className="mt-2 font-typewriter text-[15px] italic leading-relaxed text-z-ink2">
                       “{selectedThreat.legend}”
                     </p>
                   ) : null}
 
                   {selectedThreat.anchors.length > 0 ? (
-                    <div className="mt-3 divide-y divide-line-subtle border-y border-line-subtle">
+                    <div className="mt-3 divide-y divide-z-rule border-y-2 border-z-rule">
                       {selectedThreat.anchors.map((anc, idx) => {
                         const checked = Boolean(resolvedAnchors[`${selectedThreat.id}::${idx}`]);
                         return (
@@ -614,16 +618,16 @@ export const ThreatBestiaryTab: React.FC<ThreatBestiaryTabProps> = ({
                             key={idx}
                             type="button"
                             onClick={() => toggleAnchor(selectedThreat.id, idx)}
-                            className="flex w-full items-start gap-3 py-2.5 text-left hover:bg-surface-hover/50"
+                            className="flex w-full items-start gap-3 py-2.5 text-left hover:bg-[#141414]"
                           >
                             {checked ? (
                               <CheckSquare
-                                className="mt-0.5 h-4 w-4 shrink-0 text-[#4E9F6E]"
+                                className="mt-0.5 h-4 w-4 shrink-0 text-[#35e06a]"
                                 aria-hidden="true"
                               />
                             ) : (
                               <Square
-                                className="mt-0.5 h-4 w-4 shrink-0 text-brass"
+                                className="mt-0.5 h-4 w-4 shrink-0 text-z-app"
                                 aria-hidden="true"
                               />
                             )}
@@ -631,21 +635,21 @@ export const ThreatBestiaryTab: React.FC<ThreatBestiaryTabProps> = ({
                               <div className="flex flex-wrap items-baseline justify-between gap-2">
                                 <span
                                   className={`font-medium ${
-                                    checked ? 'line-through text-ink-muted' : 'text-ink'
+                                    checked ? 'line-through text-z-ink3' : 'text-z-paper'
                                   }`}
                                 >
                                   {anc.name}
                                 </span>
                                 <span
-                                  className={`text-[13px] font-medium ${
-                                    checked ? 'text-[#7FD39F]' : 'text-brass'
+                                  className={`font-anton text-[12px] uppercase tracking-[0.05em] ${
+                                    checked ? 'text-[#35e06a]' : 'text-z-app'
                                   }`}
                                 >
                                   {checked ? 'Destruída' : 'Ativa'}
                                 </span>
                               </div>
                               {anc.desc ? (
-                                <p className="mt-0.5 text-ink-secondary">{anc.desc}</p>
+                                <p className="mt-0.5 text-z-ink2">{anc.desc}</p>
                               ) : null}
                             </div>
                           </button>
@@ -660,10 +664,10 @@ export const ThreatBestiaryTab: React.FC<ThreatBestiaryTabProps> = ({
               {selectedThreat.dmNotes ? (
                 <div className="px-5 py-3.5">
                   <details className="text-[14px]">
-                    <summary className="cursor-pointer font-medium text-ink-secondary hover:text-ink">
+                    <summary className="cursor-pointer font-anton text-[14px] uppercase tracking-[0.04em] text-z-ink2 hover:text-z-paper">
                       Notas do Mestre e escala
                     </summary>
-                    <p className="mt-2 whitespace-pre-wrap leading-relaxed text-ink-secondary">
+                    <p className="mt-2 whitespace-pre-wrap leading-relaxed text-z-ink2">
                       {selectedThreat.dmNotes}
                     </p>
                   </details>

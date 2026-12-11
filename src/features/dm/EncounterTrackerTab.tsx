@@ -32,9 +32,9 @@ import {
   addThreatToEncounter,
   adjustCombatantHp,
   advanceEncounterPhase,
-  ELEMENT_STYLE_MAP,
   toggleCombatantCondition,
 } from './dm-utils';
+import { profileAccent } from '../sheets/sheet-utils';
 
 interface EncounterTrackerTabProps {
   encounter: EncounterState;
@@ -51,14 +51,42 @@ interface EncounterTrackerTabProps {
   ) => void;
 }
 
-function getMembraneActiveClasses(id: MembraneState): string {
-  if (id === 'rompida' || id === 'arruinada') {
-    return 'border-crimson-line bg-crimson-wash text-crimson-text';
+function SquarePipBar({
+  current,
+  max,
+  fillColor,
+}: {
+  current: number;
+  max: number;
+  fillColor: string;
+}) {
+  const safeMax = Math.max(0, max);
+  // Se máximo for muito grande (> 24), renderiza barra proporcional chapada Zine para manter a linha limpa
+  if (safeMax > 24) {
+    const pct = safeMax > 0 ? Math.max(0, Math.min(100, Math.round((current / safeMax) * 100))) : 0;
+    return (
+      <div className="h-3 w-full border-2 border-[#444444] bg-z-black" aria-hidden="true">
+        <div className="h-full" style={{ width: `${pct}%`, backgroundColor: fillColor }} />
+      </div>
+    );
   }
-  if (id === 'danificada') {
-    return 'border-brass-line bg-brass-wash text-brass';
-  }
-  return 'border-line-strong bg-[rgba(233,228,218,0.1)] text-ink';
+  return (
+    <div className="flex flex-wrap gap-1" aria-hidden="true">
+      {Array.from({ length: safeMax }).map((_, i) => {
+        const filled = i < current;
+        return (
+          <span
+            key={i}
+            className="h-3 w-3 border-2"
+            style={{
+              backgroundColor: filled ? fillColor : '#0b0b0b',
+              borderColor: filled ? fillColor : '#444444',
+            }}
+          />
+        );
+      })}
+    </div>
+  );
 }
 
 export const EncounterTrackerTab: React.FC<EncounterTrackerTabProps> = ({
@@ -131,17 +159,20 @@ export const EncounterTrackerTab: React.FC<EncounterTrackerTabProps> = ({
 
   return (
     <div className="space-y-8">
-      {/* ── Nível 1: Faixa focal de combate (Título · Rodada · 3 Fases · Avançar) ── */}
-      <section aria-label="Controle da rodada e fases" className="space-y-3 border-b border-line-subtle pb-5">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex min-w-0 flex-1 items-center gap-3">
-            <span
-              className={`h-2 w-2 shrink-0 rounded-full ${
-                encounter.active ? 'bg-crimson' : 'bg-ink-faint'
-              }`}
-              title={encounter.active ? 'Encontro ativo' : 'Preparando cena'}
-              aria-hidden="true"
-            />
+      {/* ── Nível 1: Faixa focal de combate (Cena · Rodada · 3 Fases · Avançar) ── */}
+      <section aria-label="Controle da rodada e fases" className="space-y-3 border-b-[3px] border-z-paper pb-5">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="min-w-[200px] flex-1">
+            <div className="flex items-center gap-2">
+              <span
+                className={`inline-block h-2.5 w-2.5 shrink-0 ${
+                  encounter.active ? 'bg-z-app2' : 'bg-z-empty'
+                }`}
+                title={encounter.active ? 'Encontro ativo' : 'Preparando cena'}
+                aria-hidden="true"
+              />
+              <span className="font-gothic text-[18px] leading-none text-z-ink3">cena atual</span>
+            </div>
             <input
               type="text"
               aria-label="Nome do encontro"
@@ -149,15 +180,17 @@ export const EncounterTrackerTab: React.FC<EncounterTrackerTabProps> = ({
               onChange={(e) =>
                 onUpdateEncounter((prev) => ({ ...prev, name: e.target.value }))
               }
-              className="min-w-[180px] flex-1 border-b border-transparent bg-transparent font-display text-[22px] font-semibold tracking-[0.04em] text-ink hover:border-line focus:border-ink"
+              className="mt-1 w-full min-w-[180px] border-b-2 border-z-rule bg-transparent pb-0.5 font-anton text-[26px] uppercase leading-tight tracking-[0.03em] text-z-paper hover:border-z-paper focus:border-z-app focus:outline-none"
             />
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
             {/* Rodada */}
-            <div className="inline-flex items-center gap-1.5">
-              <span className="font-ui text-[13px] font-semibold text-ink-muted">Rodada</span>
-              <div className="inline-flex items-center divide-x divide-line rounded-[4px] border border-line bg-canvas/85">
+            <div className="inline-flex items-center gap-2">
+              <span className="font-typewriter text-[12px] uppercase tracking-[0.06em] text-z-ink3">
+                Rodada
+              </span>
+              <div className="inline-flex items-center gap-1">
                 <button
                   type="button"
                   onClick={() =>
@@ -166,12 +199,12 @@ export const EncounterTrackerTab: React.FC<EncounterTrackerTabProps> = ({
                       round: Math.max(1, prev.round - 1),
                     }))
                   }
-                  className="flex h-8 w-8 items-center justify-center text-ink-secondary hover:bg-[rgba(233,228,218,0.08)] hover:text-ink"
+                  className="z-btn flex h-9 w-9 items-center justify-center p-0"
                   aria-label="Diminuir rodada"
                 >
                   <Minus className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
-                <span className="min-w-[34px] px-2 text-center font-display text-[19px] font-semibold leading-none tabular-nums text-ink">
+                <span className="min-w-[44px] px-1 text-center font-anton text-[40px] leading-none tabular-nums text-z-app">
                   {encounter.round}
                 </span>
                 <button
@@ -179,7 +212,7 @@ export const EncounterTrackerTab: React.FC<EncounterTrackerTabProps> = ({
                   onClick={() =>
                     onUpdateEncounter((prev) => ({ ...prev, round: prev.round + 1 }))
                   }
-                  className="flex h-8 w-8 items-center justify-center text-ink-secondary hover:bg-[rgba(233,228,218,0.08)] hover:text-ink"
+                  className="z-btn flex h-9 w-9 items-center justify-center p-0"
                   aria-label="Aumentar rodada"
                 >
                   <Plus className="h-3.5 w-3.5" aria-hidden="true" />
@@ -187,11 +220,11 @@ export const EncounterTrackerTab: React.FC<EncounterTrackerTabProps> = ({
               </div>
             </div>
 
-            {/* 3 Fases compactas numa linha limpa */}
+            {/* 3 Fases em grupo Zine */}
             <div
               role="group"
               aria-label="Fases de combate OP2 Beta 1.2"
-              className="inline-flex divide-x divide-line rounded-[4px] border border-line bg-canvas/85 font-ui text-[13px]"
+              className="inline-flex flex-wrap items-center gap-1"
             >
               {COMBAT_PHASES.map((phase) => {
                 const active = encounter.currentPhase === phase.id;
@@ -207,19 +240,9 @@ export const EncounterTrackerTab: React.FC<EncounterTrackerTabProps> = ({
                         currentPhase: phase.id,
                       }))
                     }
-                    className={`relative h-8 px-3 font-semibold ${
-                      active
-                        ? 'bg-crimson-wash text-ink'
-                        : 'text-ink-muted hover:bg-[rgba(233,228,218,0.06)] hover:text-ink'
-                    }`}
+                    className={`z-btn ctl-md ${active ? 'is-active' : ''}`}
                   >
                     {phase.shortLabel}
-                    {active ? (
-                      <span
-                        aria-hidden="true"
-                        className="absolute inset-x-0 bottom-0 h-[2px] bg-crimson"
-                      />
-                    ) : null}
                   </button>
                 );
               })}
@@ -229,7 +252,7 @@ export const EncounterTrackerTab: React.FC<EncounterTrackerTabProps> = ({
             <button
               type="button"
               onClick={() => onUpdateEncounter((prev) => advanceEncounterPhase(prev))}
-              className="btn-primary ctl-md gap-1.5"
+              className="z-btn-primary ctl-md gap-1.5"
             >
               <span>Avançar fase</span>
               <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -238,7 +261,7 @@ export const EncounterTrackerTab: React.FC<EncounterTrackerTabProps> = ({
             <button
               type="button"
               onClick={handleResetEncounter}
-              className="btn-ghost ctl-sm gap-1 text-ink-muted"
+              className="z-btn-ghost ctl-sm gap-1"
               title="Reiniciar rodada e limpar oponentes"
             >
               <RotateCcw className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -248,60 +271,60 @@ export const EncounterTrackerTab: React.FC<EncounterTrackerTabProps> = ({
         </div>
 
         {/* Resumo discreto só da fase ativa */}
-        <p className="font-ui text-[13px] text-ink-muted">
-          <span className="font-semibold text-ink-secondary">{currentPhaseObj.label}:</span>{' '}
+        <p className="font-typewriter text-[13px] text-z-ink3">
+          <span className="text-z-paper">{currentPhaseObj.label}:</span>{' '}
           {currentPhaseObj.desc}
         </p>
       </section>
 
-      {/* ── Nível 2: Palco Principal — Grupo à esquerda · Oponentes à direita (sem caixas pesadas) ── */}
+      {/* ── Nível 2: Palco Principal — Grupo à esquerda · Oponentes à direita ── */}
       <div className="grid items-start gap-10 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
-        {/* Esquerda: Grupo (4 PJs sincronizados ao vivo) */}
+        {/* Esquerda: Grupo (PJs sincronizados ao vivo) */}
         <section aria-labelledby="enc-party-heading">
           <div className="mb-4 flex min-h-9 items-center justify-between gap-2">
-            <h2 id="enc-party-heading" className="r3-ribbon">
+            <h2 id="enc-party-heading" className="z-tag text-[14px]">
               Grupo ({sheets.length})
             </h2>
-            <span className="font-ui text-[13px] text-ink-muted">Ao vivo com Fichas</span>
+            <span className="font-typewriter text-[12px] text-z-ink3">Ao vivo com Fichas</span>
           </div>
 
-          <div className="divide-y divide-line-subtle">
+          <div className="divide-y-2 divide-z-rule border-y-2 border-z-rule">
             {sheets.map((sheet) => {
-              const pvPct =
-                sheet.pv.max > 0 ? Math.round((sheet.pv.current / sheet.pv.max) * 100) : 0;
-              const pdPct =
-                sheet.pd.max > 0 ? Math.round((sheet.pd.current / sheet.pd.max) * 100) : 0;
               const allMarks = [...sheet.conditions, ...sheet.lesions, ...sheet.traumas];
+              const accent = profileAccent(sheet.profile);
 
               return (
-                <div key={sheet.id} className="py-4 first:pt-1">
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <div className="min-w-0">
-                      <span className="font-display text-[19px] font-semibold tracking-[0.04em] text-ink">
+                <div key={sheet.id} className="py-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <span
+                        className="inline-block h-3.5 w-3.5 shrink-0 rotate-45 border-2 border-z-black"
+                        style={{ backgroundColor: accent }}
+                        aria-hidden="true"
+                      />
+                      <span className="font-anton text-[20px] uppercase leading-none tracking-[0.04em] text-z-paper">
                         {sheet.alias ? `${sheet.name} (${sheet.alias})` : sheet.name}
                       </span>
-                      <span className="font-ui ml-2 text-[13px] text-ink-muted">
+                      <span className="font-typewriter text-[12px] text-z-ink3">
                         {sheet.vocation}
                       </span>
                     </div>
 
-                    <div className="flex shrink-0 items-center gap-2 font-ui text-[13px]">
+                    <div className="flex shrink-0 items-center gap-2 text-[13px]">
                       {sheet.dreadDie ? (
-                        <span className="rounded-[4px] border border-brass-line bg-brass-wash px-2 py-0.5 font-semibold text-brass">
-                          Pavor {sheet.dreadDie}
-                        </span>
+                        <span className="z-tag--pink">Pavor {sheet.dreadDie}</span>
                       ) : null}
 
                       {sheet.pa.max > 0 ? (
-                        <div className="inline-flex items-center gap-1.5 tabular-nums text-ink-secondary">
+                        <div className="inline-flex items-center gap-1.5 font-mono tabular-nums text-z-ink2">
                           <span>
                             PA {sheet.pa.current}/{sheet.pa.max}
                           </span>
-                          <div className="inline-flex divide-x divide-line rounded-[4px] border border-line bg-canvas/85">
+                          <div className="inline-flex gap-1">
                             <button
                               type="button"
                               onClick={() => adjustSheetStat(sheet, 'pa', -1)}
-                              className="flex h-7 w-7 items-center justify-center text-[13px] text-ink-secondary hover:bg-[rgba(233,228,218,0.08)] hover:text-ink"
+                              className="z-btn flex h-7 w-7 items-center justify-center p-0"
                               aria-label={`Diminuir PA de ${sheet.name}`}
                             >
                               −
@@ -309,7 +332,7 @@ export const EncounterTrackerTab: React.FC<EncounterTrackerTabProps> = ({
                             <button
                               type="button"
                               onClick={() => adjustSheetStat(sheet, 'pa', 1)}
-                              className="flex h-7 w-7 items-center justify-center text-[13px] text-ink-secondary hover:bg-[rgba(233,228,218,0.08)] hover:text-ink"
+                              className="z-btn flex h-7 w-7 items-center justify-center p-0"
                               aria-label={`Aumentar PA de ${sheet.name}`}
                             >
                               +
@@ -320,31 +343,32 @@ export const EncounterTrackerTab: React.FC<EncounterTrackerTabProps> = ({
                     </div>
                   </div>
 
-                  {/* PV e PD lado a lado, leitura limpa e rápida */}
+                  {/* PV (rosa) e PD (branco) lado a lado */}
                   <div className="mt-3 grid gap-5 sm:grid-cols-2">
-                    <div className="space-y-1.5">
-                      <div className="flex items-center justify-between font-ui text-[13px]">
-                        <span className="font-semibold text-crimson-text">PV</span>
-                        <span className="font-mono font-semibold tabular-nums text-ink">
+                    <div className="space-y-2">
+                      <div className="flex items-baseline justify-between">
+                        <span className="font-anton text-[13px] uppercase tracking-[0.06em] text-z-app2">
+                          PV
+                        </span>
+                        <span className="font-mono text-[13px] tabular-nums text-z-paper">
                           {sheet.pv.current}/{sheet.pv.max}
                         </span>
                       </div>
-                      <div className="h-1.5 w-full overflow-hidden rounded-[1px] bg-[rgba(233,228,218,0.1)]">
-                        <div
-                          className="h-full bg-crimson transition-[width] duration-200"
-                          style={{ width: `${Math.max(0, Math.min(100, pvPct))}%` }}
-                        />
-                      </div>
-                      <div className="grid grid-cols-4 divide-x divide-line rounded-[4px] border border-line bg-canvas/75">
+                      <SquarePipBar
+                        current={sheet.pv.current}
+                        max={sheet.pv.max}
+                        fillColor="#ff2fa0"
+                      />
+                      <div className="grid grid-cols-4 divide-x-2 divide-z-rule border-2 border-z-rule bg-z-black">
                         {[-5, -1, +1, +5].map((d) => (
                           <button
                             key={d}
                             type="button"
                             onClick={() => adjustSheetStat(sheet, 'pv', d)}
-                            className={`py-1 font-ui text-[13px] font-semibold tabular-nums ${
+                            className={`py-1 font-anton text-[13px] tabular-nums ${
                               d < 0
-                                ? 'text-crimson-text hover:bg-crimson-wash'
-                                : 'text-ink-secondary hover:bg-[rgba(233,228,218,0.08)] hover:text-ink'
+                                ? 'text-z-app2 hover:bg-z-app2 hover:text-z-black'
+                                : 'text-z-paper hover:bg-z-paper hover:text-z-black'
                             }`}
                           >
                             {d > 0 ? `+${d}` : `−${Math.abs(d)}`}
@@ -353,29 +377,30 @@ export const EncounterTrackerTab: React.FC<EncounterTrackerTabProps> = ({
                       </div>
                     </div>
 
-                    <div className="space-y-1.5">
-                      <div className="flex items-center justify-between font-ui text-[13px]">
-                        <span className="font-semibold text-valgris-bright">PD</span>
-                        <span className="font-mono font-semibold tabular-nums text-ink">
+                    <div className="space-y-2">
+                      <div className="flex items-baseline justify-between">
+                        <span className="font-anton text-[13px] uppercase tracking-[0.06em] text-z-paper">
+                          PD
+                        </span>
+                        <span className="font-mono text-[13px] tabular-nums text-z-paper">
                           {sheet.pd.current}/{sheet.pd.max}
                         </span>
                       </div>
-                      <div className="h-1.5 w-full overflow-hidden rounded-[1px] bg-[rgba(233,228,218,0.1)]">
-                        <div
-                          className="h-full bg-valgris-bright transition-[width] duration-200"
-                          style={{ width: `${Math.max(0, Math.min(100, pdPct))}%` }}
-                        />
-                      </div>
-                      <div className="grid grid-cols-4 divide-x divide-line rounded-[4px] border border-line bg-canvas/75">
+                      <SquarePipBar
+                        current={sheet.pd.current}
+                        max={sheet.pd.max}
+                        fillColor="#f2f2f2"
+                      />
+                      <div className="grid grid-cols-4 divide-x-2 divide-z-rule border-2 border-z-rule bg-z-black">
                         {[-2, -1, +1, +2].map((d) => (
                           <button
                             key={d}
                             type="button"
                             onClick={() => adjustSheetStat(sheet, 'pd', d)}
-                            className={`py-1 font-ui text-[13px] font-semibold tabular-nums ${
+                            className={`py-1 font-anton text-[13px] tabular-nums ${
                               d < 0
-                                ? 'text-valgris-bright hover:bg-valgris-wash'
-                                : 'text-ink-secondary hover:bg-[rgba(233,228,218,0.08)] hover:text-ink'
+                                ? 'text-z-ink2 hover:bg-z-paper hover:text-z-black'
+                                : 'text-z-paper hover:bg-z-paper hover:text-z-black'
                             }`}
                           >
                             {d > 0 ? `+${d}` : `−${Math.abs(d)}`}
@@ -391,7 +416,7 @@ export const EncounterTrackerTab: React.FC<EncounterTrackerTabProps> = ({
                         <span
                           key={m.id}
                           title={m.effect}
-                          className="font-ui rounded-[4px] border border-brass-line bg-brass-wash px-2 py-0.5 text-[13px] text-brass"
+                          className="z-tag--outline"
                         >
                           {m.name}
                         </span>
@@ -407,7 +432,7 @@ export const EncounterTrackerTab: React.FC<EncounterTrackerTabProps> = ({
         {/* Direita: Oponentes no Encontro */}
         <section aria-labelledby="enc-foes-heading" className="flex flex-col">
           <div className="mb-4 flex min-h-9 flex-wrap items-center justify-between gap-2">
-            <h2 id="enc-foes-heading" className="r3-ribbon">
+            <h2 id="enc-foes-heading" className="z-tag--pink text-[14px]">
               Oponentes ({encounter.combatants.length})
             </h2>
 
@@ -415,7 +440,7 @@ export const EncounterTrackerTab: React.FC<EncounterTrackerTabProps> = ({
               type="button"
               onClick={() => setSecretRolls((v) => !v)}
               aria-pressed={secretRolls}
-              className={`r3-tg ${secretRolls ? '!border-brass-line !bg-brass-wash !text-brass' : ''}`}
+              className={`z-btn ctl-sm gap-1.5 ${secretRolls ? 'is-active' : ''}`}
               title="Define se rolagens rápidas dos oponentes ficam secretas ou visíveis aos jogadores"
             >
               {secretRolls ? (
@@ -433,7 +458,7 @@ export const EncounterTrackerTab: React.FC<EncounterTrackerTabProps> = ({
               aria-label="Escolher ameaça para adicionar"
               value={selectedThreatId}
               onChange={(e) => setSelectedThreatId(e.target.value)}
-              className="dossier-input min-w-[180px] flex-1 px-2.5 py-1.5 text-[13px]"
+              className="z-input min-w-[180px] flex-1 px-2.5 py-1.5 text-[13px]"
             >
               {threats.length === 0 ? (
                 <option value="">Nenhuma ameaça no bestiário</option>
@@ -449,7 +474,7 @@ export const EncounterTrackerTab: React.FC<EncounterTrackerTabProps> = ({
               aria-label="Quantidade de instâncias"
               value={addQty}
               onChange={(e) => setAddQty(Number(e.target.value))}
-              className="dossier-input w-20 px-2 py-1.5 text-[13px] tabular-nums"
+              className="z-input w-20 px-2 py-1.5 text-[13px] tabular-nums"
             >
               {[1, 2, 3, 4, 6].map((n) => (
                 <option key={n} value={n}>
@@ -461,7 +486,7 @@ export const EncounterTrackerTab: React.FC<EncounterTrackerTabProps> = ({
               type="button"
               onClick={handleQuickAddThreat}
               disabled={threats.length === 0}
-              className="btn-secondary ctl-md gap-1.5"
+              className="z-btn ctl-md gap-1.5"
             >
               <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>Adicionar</span>
@@ -469,32 +494,30 @@ export const EncounterTrackerTab: React.FC<EncounterTrackerTabProps> = ({
           </div>
 
           {encounter.combatants.length === 0 ? (
-            <div className="border-y border-line-subtle py-10 text-center">
-              <p className="text-[15px] text-ink-secondary">
-                Nenhum oponente em cena.
+            <div className="border-[3px] border-dashed border-z-rule px-6 py-12 text-center">
+              <p className="font-gothic text-[26px] leading-tight text-z-ink2">
+                ninguém em cena.
               </p>
-              <p className="mt-1 text-[13px] text-ink-muted">
+              <p className="mt-2 font-typewriter text-[13px] text-z-ink3">
                 Selecione uma ameaça acima ou adicione direto na aba Ameaças.
               </p>
             </div>
           ) : (
-            <div className="divide-y divide-line-subtle">
+            <div className="space-y-3">
               {encounter.combatants.map((cmb) => {
                 const threat = threatById.get(cmb.refId);
                 const defeated = cmb.pvCurrent <= 0;
-                const pvPct =
-                  cmb.pvMax > 0 ? Math.round((cmb.pvCurrent / cmb.pvMax) * 100) : 0;
-                const elemStyle = ELEMENT_STYLE_MAP[cmb.element ?? 'mundano'];
                 const customCond = customConditionByCmb[cmb.id] ?? '';
                 const detailsOpen = expandedCmbId === cmb.id;
 
                 return (
                   <div
                     key={cmb.id}
-                    className={`border-l-2 py-4 pl-3.5 ${defeated ? 'opacity-50' : ''}`}
-                    style={{ borderLeftColor: elemStyle.accent }}
+                    className={`border-y-2 border-r-2 border-l-[6px] border-z-rule border-l-z-app2 bg-[#111111] p-4 ${
+                      defeated ? 'opacity-50' : ''
+                    }`}
                   >
-                    {/* Linha principal do oponente: Agiu · Nome · PV · Ações */}
+                    {/* Linha principal do oponente: Agiu · Nome · RD · Ações */}
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex min-w-0 items-center gap-2">
                         <button
@@ -511,23 +534,23 @@ export const EncounterTrackerTab: React.FC<EncounterTrackerTabProps> = ({
                           }
                           title="Marcar se já agiu nesta rodada"
                           aria-label={`Marcar ação de ${cmb.name}`}
-                          className="shrink-0 text-ink-muted hover:text-ink"
+                          className="flex h-6 w-6 shrink-0 items-center justify-center text-z-ink3 hover:text-z-paper"
                         >
                           {cmb.actedThisRound ? (
-                            <CheckSquare className="h-4 w-4 text-[#4E9F6E]" aria-hidden="true" />
+                            <CheckSquare className="h-4 w-4 text-[#35e06a]" aria-hidden="true" />
                           ) : (
                             <Square className="h-4 w-4" aria-hidden="true" />
                           )}
                         </button>
                         <span
-                          className={`truncate font-display text-[18px] font-semibold tracking-[0.04em] ${
-                            defeated ? 'line-through text-ink-muted' : 'text-ink'
+                          className={`truncate font-anton text-[19px] uppercase tracking-[0.04em] ${
+                            defeated ? 'line-through text-z-ink3' : 'text-z-paper'
                           }`}
                         >
                           {cmb.name}
                         </span>
                         {cmb.rd && cmb.rd !== '—' ? (
-                          <span className="font-ui text-[13px] tabular-nums text-ink-muted">
+                          <span className="font-mono text-[12px] tabular-nums text-z-ink3">
                             · RD {cmb.rd}
                           </span>
                         ) : null}
@@ -538,7 +561,7 @@ export const EncounterTrackerTab: React.FC<EncounterTrackerTabProps> = ({
                           type="button"
                           onClick={() => setExpandedCmbId(detailsOpen ? null : cmb.id)}
                           aria-expanded={detailsOpen}
-                          className="r3-tg"
+                          className={`z-btn ctl-sm gap-1.5 ${detailsOpen ? 'is-active' : ''}`}
                           title="Condições, fase declarada e nota tática"
                         >
                           <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
@@ -552,7 +575,7 @@ export const EncounterTrackerTab: React.FC<EncounterTrackerTabProps> = ({
                               combatants: prev.combatants.filter((item) => item.id !== cmb.id),
                             }))
                           }
-                          className="btn-ghost flex h-7 w-7 items-center justify-center text-ink-muted hover:text-crimson-text"
+                          className="z-btn-ghost flex h-7 w-7 items-center justify-center p-0 hover:text-z-app2"
                           aria-label={`Remover ${cmb.name}`}
                         >
                           <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -561,25 +584,24 @@ export const EncounterTrackerTab: React.FC<EncounterTrackerTabProps> = ({
                     </div>
 
                     {/* PV + Controles -5 / -1 / +1 / +5 */}
-                    <div className="mt-2.5 flex flex-wrap items-center gap-3">
-                      <div className="min-w-[140px] flex-1 space-y-1">
-                        <div className="flex items-center justify-between font-ui text-[13px]">
-                          <span className="text-ink-muted">
+                    <div className="mt-3 flex flex-wrap items-center gap-3">
+                      <div className="min-w-[140px] flex-1 space-y-1.5">
+                        <div className="flex items-center justify-between text-[13px]">
+                          <span className="font-anton uppercase tracking-[0.06em] text-z-app2">
                             {defeated ? 'Derrotado' : 'PV'}
                           </span>
-                          <span className="font-mono font-semibold tabular-nums text-ink">
+                          <span className="font-mono tabular-nums text-z-paper">
                             {cmb.pvCurrent}/{cmb.pvMax}
                           </span>
                         </div>
-                        <div className="h-1.5 w-full overflow-hidden rounded-[1px] bg-[rgba(233,228,218,0.1)]">
-                          <div
-                            className="h-full bg-crimson transition-[width] duration-200"
-                            style={{ width: `${Math.max(0, Math.min(100, pvPct))}%` }}
-                          />
-                        </div>
+                        <SquarePipBar
+                          current={cmb.pvCurrent}
+                          max={cmb.pvMax}
+                          fillColor="#ff2fa0"
+                        />
                       </div>
 
-                      <div className="inline-flex divide-x divide-line rounded-[4px] border border-line bg-canvas/75">
+                      <div className="inline-flex divide-x-2 divide-z-rule border-2 border-z-rule bg-z-black">
                         {[-5, -1, +1, +5].map((d) => (
                           <button
                             key={d}
@@ -587,10 +609,10 @@ export const EncounterTrackerTab: React.FC<EncounterTrackerTabProps> = ({
                             onClick={() =>
                               onUpdateEncounter((prev) => adjustCombatantHp(prev, cmb.id, d))
                             }
-                            className={`px-2.5 py-1 font-ui text-[13px] font-semibold tabular-nums ${
+                            className={`px-2.5 py-1 font-anton text-[13px] tabular-nums ${
                               d < 0
-                                ? 'text-crimson-text hover:bg-crimson-wash'
-                                : 'text-ink-secondary hover:bg-[rgba(233,228,218,0.08)] hover:text-ink'
+                                ? 'text-z-app2 hover:bg-z-app2 hover:text-z-black'
+                                : 'text-z-paper hover:bg-z-paper hover:text-z-black'
                             }`}
                           >
                             {d > 0 ? `+${d}` : `−${Math.abs(d)}`}
@@ -599,18 +621,18 @@ export const EncounterTrackerTab: React.FC<EncounterTrackerTabProps> = ({
                       </div>
                     </div>
 
-                    {/* Ataques rápidos + condições ativas (só o essencial visível) */}
+                    {/* Ataques rápidos + condições ativas */}
                     {(threat && threat.attacks.length > 0) || cmb.conditions.length > 0 ? (
-                      <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+                      <div className="mt-3 flex flex-wrap items-center gap-1.5">
                         {threat?.attacks.map((atk, idx) => (
                           <button
                             key={idx}
                             type="button"
                             onClick={() => onRollAttack(threat, atk, secretRolls, cmb.name)}
-                            className="r3-tg"
+                            className="z-btn ctl-sm gap-1.5"
                             title={atk.desc}
                           >
-                            <Dices className="h-3.5 w-3.5 shrink-0 text-crimson-text" aria-hidden="true" />
+                            <Dices className="h-3.5 w-3.5 shrink-0 text-z-app2" aria-hidden="true" />
                             <span>{atk.name}</span>
                           </button>
                         ))}
@@ -623,7 +645,7 @@ export const EncounterTrackerTab: React.FC<EncounterTrackerTabProps> = ({
                                 toggleCombatantCondition(prev, cmb.id, cond)
                               )
                             }
-                            className="font-ui rounded-[4px] border border-brass-line bg-brass-wash px-2 py-0.5 text-[13px] text-brass hover:border-crimson-line hover:text-crimson-text"
+                            className="z-tag--pink cursor-pointer"
                             title="Clique para remover condição"
                           >
                             {cond} ×
@@ -634,7 +656,7 @@ export const EncounterTrackerTab: React.FC<EncounterTrackerTabProps> = ({
 
                     {/* Gaveta compacta de opções secundárias (Fase, Condições, Nota) */}
                     {detailsOpen ? (
-                      <div className="r3-accordion-body mt-3 space-y-2.5 border-t border-line-subtle pt-3">
+                      <div className="mt-3 space-y-2.5 border-t-2 border-z-rule pt-3">
                         <div className="flex flex-wrap items-center gap-2">
                           <select
                             aria-label={`Fase declarada de ${cmb.name}`}
@@ -648,7 +670,7 @@ export const EncounterTrackerTab: React.FC<EncounterTrackerTabProps> = ({
                                 ),
                               }));
                             }}
-                            className="dossier-input px-2 py-1 text-[13px]"
+                            className="z-input px-2 py-1 text-[13px]"
                           >
                             <option value="">Fase declarada…</option>
                             {COMBAT_PHASES.map((p) => (
@@ -671,7 +693,7 @@ export const EncounterTrackerTab: React.FC<EncounterTrackerTabProps> = ({
                               }))
                             }
                             placeholder="Nota tática (alvo, zona, postura…)"
-                            className="dossier-input min-w-[160px] flex-1 px-2.5 py-1 text-[13px]"
+                            className="z-input min-w-[160px] flex-1 px-2.5 py-1 text-[13px]"
                           />
                         </div>
 
@@ -688,11 +710,7 @@ export const EncounterTrackerTab: React.FC<EncounterTrackerTabProps> = ({
                                     toggleCombatantCondition(prev, cmb.id, ec.name)
                                   )
                                 }
-                                className={`font-ui rounded-[4px] border px-2 py-0.5 text-[13px] ${
-                                  has
-                                    ? 'border-brass-line bg-brass-wash text-brass'
-                                    : 'border-line bg-transparent text-ink-secondary hover:border-line-strong hover:text-ink'
-                                }`}
+                                className={`z-btn ctl-sm ${has ? 'is-active' : ''}`}
                               >
                                 {ec.name}
                               </button>
@@ -711,7 +729,7 @@ export const EncounterTrackerTab: React.FC<EncounterTrackerTabProps> = ({
                               }))
                             }
                             placeholder="Outra condição…"
-                            className="dossier-input flex-1 px-2.5 py-1 text-[13px]"
+                            className="z-input flex-1 px-2.5 py-1 text-[13px]"
                           />
                           <button
                             type="button"
@@ -722,7 +740,7 @@ export const EncounterTrackerTab: React.FC<EncounterTrackerTabProps> = ({
                               );
                               setCustomConditionByCmb((prev) => ({ ...prev, [cmb.id]: '' }));
                             }}
-                            className="r3-tg"
+                            className="z-btn ctl-sm"
                           >
                             Aplicar
                           </button>
@@ -737,14 +755,14 @@ export const EncounterTrackerTab: React.FC<EncounterTrackerTabProps> = ({
         </section>
       </div>
 
-      {/* ── Nível 3: Membrana & Contagem Regressiva (faixa limpa e respirada) ── */}
+      {/* ── Nível 3: Membrana & Contagem Regressiva ── */}
       <section
         aria-label="Membrana e contagem regressiva"
-        className="grid gap-8 border-t border-line-subtle pt-6 lg:grid-cols-2"
+        className="grid gap-8 border-t-[3px] border-z-paper pt-6 lg:grid-cols-2"
       >
         <div className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="r3-ribbon">Membrana</h2>
+            <h2 className="z-title text-[24px] leading-none text-z-paper">Membrana</h2>
             <div
               role="group"
               aria-label="Estado da Membrana"
@@ -763,11 +781,7 @@ export const EncounterTrackerTab: React.FC<EncounterTrackerTabProps> = ({
                         membraneState: ms.id as MembraneState,
                       }))
                     }
-                    className={`font-ui rounded-[4px] border px-2.5 py-1 text-[13px] font-semibold ${
-                      active
-                        ? getMembraneActiveClasses(ms.id)
-                        : 'border-line bg-transparent text-ink-muted hover:border-line-strong hover:text-ink'
-                    }`}
+                    className={`z-btn ctl-sm ${active ? 'is-active -rotate-1' : ''}`}
                   >
                     {ms.label}
                   </button>
@@ -775,7 +789,7 @@ export const EncounterTrackerTab: React.FC<EncounterTrackerTabProps> = ({
               })}
             </div>
           </div>
-          <p className="text-[13px] leading-relaxed text-ink-muted">
+          <p className="font-typewriter text-[13px] leading-relaxed text-z-ink2">
             {currentMembraneObj.ruleSummary}
           </p>
         </div>
@@ -783,7 +797,7 @@ export const EncounterTrackerTab: React.FC<EncounterTrackerTabProps> = ({
         <div className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex min-w-[160px] flex-1 items-center gap-3">
-              <h2 className="r3-ribbon shrink-0">Contagem</h2>
+              <h2 className="z-title shrink-0 text-[24px] leading-none text-z-paper">Contagem</h2>
               <input
                 type="text"
                 aria-label="Nome da contagem regressiva"
@@ -794,7 +808,7 @@ export const EncounterTrackerTab: React.FC<EncounterTrackerTabProps> = ({
                     countdownName: e.target.value,
                   }))
                 }
-                className="w-full min-w-0 border-b border-transparent bg-transparent text-[14px] font-medium text-ink hover:border-line focus:border-ink"
+                className="w-full min-w-0 border-b-2 border-z-rule bg-transparent font-typewriter text-[14px] text-z-paper hover:border-z-paper focus:border-z-app focus:outline-none"
               />
             </div>
 
@@ -807,12 +821,12 @@ export const EncounterTrackerTab: React.FC<EncounterTrackerTabProps> = ({
                     countdownCurrent: Math.max(0, (prev.countdownCurrent ?? 0) - 1),
                   }))
                 }
-                className="r3-tg !h-7 !w-7 !px-0"
+                className="z-btn flex h-7 w-7 items-center justify-center p-0"
                 aria-label="Diminuir contagem"
               >
                 <Minus className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
-              <span className="font-mono min-w-[42px] text-center text-[13px] font-semibold tabular-nums text-ink">
+              <span className="min-w-[44px] text-center font-anton text-[20px] leading-none tabular-nums text-z-app2">
                 {countdownCurrent}/{countdownMax}
               </span>
               <button
@@ -823,7 +837,7 @@ export const EncounterTrackerTab: React.FC<EncounterTrackerTabProps> = ({
                     countdownCurrent: Math.min(countdownMax, (prev.countdownCurrent ?? 0) + 1),
                   }))
                 }
-                className="r3-tg !h-7 !w-7 !px-0"
+                className="z-btn flex h-7 w-7 items-center justify-center p-0"
                 aria-label="Avançar contagem"
               >
                 <Plus className="h-3.5 w-3.5" aria-hidden="true" />
@@ -839,7 +853,7 @@ export const EncounterTrackerTab: React.FC<EncounterTrackerTabProps> = ({
                     countdownCurrent: Math.min(prev.countdownCurrent ?? 0, nextMax),
                   }));
                 }}
-                className="dossier-input h-7 px-2 text-[13px] tabular-nums"
+                className="z-input h-7 px-2 text-[13px] tabular-nums"
               >
                 {[3, 4, 5, 6, 8, 10].map((m) => (
                   <option key={m} value={m}>
@@ -850,7 +864,7 @@ export const EncounterTrackerTab: React.FC<EncounterTrackerTabProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-2">
             {Array.from({ length: countdownMax }).map((_, i) => {
               const filled = i < countdownCurrent;
               return (
@@ -863,10 +877,10 @@ export const EncounterTrackerTab: React.FC<EncounterTrackerTabProps> = ({
                       countdownCurrent: i + 1 === countdownCurrent ? i : i + 1,
                     }))
                   }
-                  className={`h-3 flex-1 rounded-[1px] border transition-[background-color,border-color] duration-150 ${
+                  className={`h-9 flex-1 border-[3px] ${
                     filled
-                      ? 'border-crimson-line bg-crimson'
-                      : 'border-line bg-transparent hover:border-line-strong'
+                      ? 'border-z-app2 bg-z-app2'
+                      : 'border-z-rule bg-z-black hover:border-z-paper'
                   }`}
                   aria-label={`Marco ${i + 1} de ${countdownMax}`}
                 />
@@ -876,20 +890,20 @@ export const EncounterTrackerTab: React.FC<EncounterTrackerTabProps> = ({
         </div>
       </section>
 
-      {/* ── Acordeão discreto para Notas & Últimas Rolagens (zero ruído quando fechado) ── */}
-      <section className="border-t border-line-subtle pt-2">
+      {/* ── Acordeão discreto para Notas & Últimas Rolagens ── */}
+      <section className="border-t-2 border-z-rule pt-3">
         <button
           type="button"
           onClick={() => setExtrasOpen((v) => !v)}
           aria-expanded={extrasOpen}
-          className="r3-ah"
+          className="z-btn-ghost flex w-full items-center justify-between px-1 py-2 text-left"
         >
-          <span className="r3-bn r3-bn--plain">
+          <span className="font-anton text-[15px] uppercase tracking-[0.06em] text-z-paper">
             Notas do encontro e últimas rolagens ({recentRolls.length})
           </span>
           <span
             aria-hidden="true"
-            className="inline-block text-ink-muted transition-transform duration-150"
+            className="inline-block text-z-ink3"
             style={{ transform: extrasOpen ? 'rotate(90deg)' : 'none' }}
           >
             ▸
@@ -897,9 +911,9 @@ export const EncounterTrackerTab: React.FC<EncounterTrackerTabProps> = ({
         </button>
 
         {extrasOpen ? (
-          <div className="r3-accordion-body mt-2 grid gap-6 pb-2 lg:grid-cols-2">
+          <div className="mt-3 grid gap-6 pb-2 lg:grid-cols-2">
             <div>
-              <label className="font-ui block text-[13px] font-semibold text-ink-muted">
+              <label className="block font-typewriter text-[13px] text-z-ink2">
                 Notas da cena ({currentPhaseObj.shortLabel})
                 <textarea
                   rows={3}
@@ -908,21 +922,21 @@ export const EncounterTrackerTab: React.FC<EncounterTrackerTabProps> = ({
                     onUpdateEncounter((prev) => ({ ...prev, dmNotes: e.target.value }))
                   }
                   placeholder="Zonas da cena, reforços na rodada 3, condições ambientais…"
-                  className="dossier-input mt-2 w-full px-3 py-2 font-sans text-[14px] font-normal leading-relaxed"
+                  className="z-input mt-2 w-full px-3 py-2 font-typewriter text-[14px] leading-relaxed"
                 />
               </label>
             </div>
 
             <div>
-              <div className="font-ui mb-2 text-[13px] font-semibold text-ink-muted">
+              <div className="mb-2 font-typewriter text-[13px] text-z-ink2">
                 Últimas rolagens ({recentRolls.length})
               </div>
               {recentRolls.length === 0 ? (
-                <p className="text-[13px] text-ink-muted">
+                <p className="text-[13px] text-z-ink3">
                   Nenhuma rolagem registrada ainda.
                 </p>
               ) : (
-                <div className="max-h-36 divide-y divide-line-subtle overflow-y-auto">
+                <div className="max-h-36 divide-y divide-z-rule overflow-y-auto border-y-2 border-z-rule">
                   {recentRolls.map((roll) => (
                     <div
                       key={roll.id}
@@ -930,27 +944,29 @@ export const EncounterTrackerTab: React.FC<EncounterTrackerTabProps> = ({
                     >
                       <div className="flex min-w-0 flex-1 items-center gap-2">
                         {roll.secret ? (
-                          <span className="shrink-0 font-medium text-brass">Secreta ·</span>
+                          <span className="z-tag shrink-0">Secreta</span>
                         ) : null}
-                        <span className="truncate font-medium text-ink">{roll.actorName}</span>
-                        <span className="truncate text-ink-muted">{roll.label}</span>
+                        <span className="truncate font-anton uppercase tracking-[0.03em] text-z-paper">
+                          {roll.actorName}
+                        </span>
+                        <span className="truncate text-z-ink3">{roll.label}</span>
                       </div>
                       <div className="flex shrink-0 items-center gap-2.5 font-mono tabular-nums">
-                        <span className="text-ink-muted">
+                        <span className="text-z-ink3">
                           [{roll.dice.map((d) => `${d.value}`).join(', ')}]
                         </span>
                         <span
-                          className={`font-semibold ${
+                          className={
                             roll.isCritSuccess
-                              ? 'text-[#7FD39F]'
+                              ? 'text-[#35e06a]'
                               : roll.isCritFailure
-                                ? 'text-crimson-text'
-                                : 'text-ink'
-                          }`}
+                                ? 'text-z-app2'
+                                : 'text-z-paper'
+                          }
                         >
                           {roll.total}
                         </span>
-                        <span className="text-ink-secondary">RA {roll.ra}</span>
+                        <span className="text-z-ink2">RA {roll.ra}</span>
                       </div>
                     </div>
                   ))}

@@ -53,14 +53,14 @@ export const DmRestrictedView: React.FC<DmRestrictedViewProps> = ({
 }) => {
   return (
     <div className="mx-auto flex min-h-[60dvh] max-w-md items-center justify-center px-4 py-12">
-      <div className="dossier-frame w-full p-6 text-center">
-        <div className="mx-auto mb-4 flex h-10 w-10 items-center justify-center rounded-[2px] border border-line bg-canvas">
-          <Lock className="h-4 w-4 text-brass" aria-hidden="true" />
+      <div className="z-panel w-full p-6 text-center">
+        <div className="mx-auto mb-4 flex h-11 w-11 items-center justify-center border-[3px] border-z-paper bg-z-black">
+          <Lock className="h-4 w-4 text-z-app" aria-hidden="true" />
         </div>
-        <h1 className="font-display text-[22px] font-semibold leading-tight text-ink">
+        <h1 className="z-title text-[26px] leading-tight text-z-paper">
           Acesso restrito ao Mestre
         </h1>
-        <p className="mt-2.5 text-[14px] leading-relaxed text-ink-secondary">
+        <p className="mt-2.5 text-[14px] leading-relaxed text-z-ink2">
           O Escudo Tático do DM reúne ameaças, pistas ocultas, controles de encontro e chaves
           privadas da mesa. Ele não é exibido para jogadores.
         </p>
@@ -68,7 +68,7 @@ export const DmRestrictedView: React.FC<DmRestrictedViewProps> = ({
           <button
             type="button"
             onClick={onExitPreview}
-            className="btn-primary ctl-lg mt-5 gap-2"
+            className="z-btn-primary ctl-lg mt-5 gap-2"
           >
             <EyeOff className="h-4 w-4 shrink-0" aria-hidden="true" />
             Sair da prévia de jogador
@@ -254,23 +254,23 @@ export const DmScreenPage: React.FC = () => {
 
   return (
     <div className="mx-auto max-w-[1600px] space-y-5 px-4 py-4 sm:px-6">
-      {/* Faixa R3 do Escudo */}
-      <header className="border-b border-line-subtle pb-3">
+      {/* Cabeçalho Zine do Escudo */}
+      <header className="border-b-[3px] border-z-paper pb-4">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="min-w-0">
-            <h1 className="r3-ribbon">
+            <h1 className="z-title text-[30px] leading-none text-z-paper">
               Escudo Tático do Mestre
             </h1>
-            <p className="font-ui mt-1.5 text-[13px] font-medium tabular-nums text-ink-muted">
+            <p className="mt-2 font-typewriter text-[13px] tabular-nums text-z-ink3">
               Rodada {dm.encounter.round} · {currentPhaseObj.shortLabel} ·{' '}
               {pluralizePt(dm.encounter.combatants.length, 'oponente ativo', 'oponentes ativos')}
             </p>
           </div>
 
-          {/* 3 Sub-abas limpas com Encontro ao Vivo em 1º lugar */}
+          {/* 3 Sub-abas Zine com Encontro ao Vivo em 1º lugar */}
           <nav
             aria-label="Seções do Escudo DM"
-            className="-mb-[13px] flex flex-wrap items-center gap-6 font-ui"
+            className="flex flex-wrap items-center gap-1.5"
           >
             {(
               [
@@ -302,38 +302,32 @@ export const DmScreenPage: React.FC = () => {
                   type="button"
                   onClick={() => setActiveSubTab(tab.id)}
                   aria-current={active ? 'page' : undefined}
-                  className={`nav-tab-btn relative inline-flex items-center gap-2 border-b-2 pb-3 pt-1 text-[14px] ${
-                    active
-                      ? 'border-crimson font-medium text-ink'
-                      : 'border-transparent font-normal text-ink-muted'
-                  }`}
+                  className={`z-btn ctl-md gap-2 ${active ? 'is-active' : ''}`}
                 >
-                  <Icon
-                    className={`h-4 w-4 shrink-0 ${active ? 'text-crimson-text' : 'text-ink-muted'}`}
-                    aria-hidden="true"
-                  />
-                  <span className="nav-tab-stable" data-text={tab.label}>
-                    {tab.label}
-                  </span>
-                  <span className="tabular-nums text-[13px] text-ink-muted">{tab.count}</span>
+                  <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>{tab.label}</span>
+                  <span className="tabular-nums opacity-80">({tab.count})</span>
                 </button>
               );
             })}
           </nav>
 
-          {/* Ações secundárias secas */}
+          {/* Ações secundárias */}
           <div className="flex flex-wrap items-center gap-2">
             {activeSubTab !== 'encounter' && (
               <button
                 type="button"
                 onClick={() => setSplitEncounterOpen((v) => !v)}
-                className="btn-ghost ctl-md hidden gap-1.5 xl:inline-flex"
+                aria-pressed={splitEncounterOpen}
+                className={`z-btn ctl-md hidden gap-1.5 xl:inline-flex ${
+                  splitEncounterOpen ? 'is-active' : ''
+                }`}
                 title="Exibir ou ocultar painel lateral de encontro"
               >
                 {splitEncounterOpen ? (
-                  <PanelRightClose className="h-4 w-4 shrink-0 text-ink-muted" aria-hidden="true" />
+                  <PanelRightClose className="h-4 w-4 shrink-0" aria-hidden="true" />
                 ) : (
-                  <PanelRightOpen className="h-4 w-4 shrink-0 text-ink-muted" aria-hidden="true" />
+                  <PanelRightOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
                 )}
                 Encontro lateral
               </button>
@@ -342,22 +336,22 @@ export const DmScreenPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setObsidianOpen(true)}
-              className="r3-tg"
+              className="z-btn ctl-md gap-1.5"
             >
-              <FileCode2 className="h-3.5 w-3.5 shrink-0 text-brass" aria-hidden="true" />
+              <FileCode2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               Obsidian
             </button>
 
             <button
               type="button"
               onClick={() => void handleExportSummary()}
-              className="r3-tg"
+              className="z-btn ctl-md gap-1.5"
               title="Copia estado dos PJs, recursos, Castelo, Mapa 3D, encontro e rolagens públicas em Markdown, para colar em ## 2. Ao Vivo / ## 3. Pós-Sessão, e baixa o .md"
             >
               {summaryCopied ? (
-                <Check className="h-3.5 w-3.5 shrink-0 text-[#4E9F6E]" aria-hidden="true" />
+                <Check className="h-3.5 w-3.5 shrink-0 text-[#35e06a]" aria-hidden="true" />
               ) : (
-                <ClipboardCopy className="h-3.5 w-3.5 shrink-0 text-brass" aria-hidden="true" />
+                <ClipboardCopy className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               )}
               <span className="btn-swap-label">
                 <span className={summaryCopied ? 'invisible' : ''}>Resumo da sessão</span>
@@ -368,10 +362,10 @@ export const DmScreenPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setPinsOpen(true)}
-              className="r3-tg"
+              className="z-btn ctl-md gap-1.5"
               title="Gerenciar PINs e links dos jogadores"
             >
-              <KeyRound className="h-3.5 w-3.5 shrink-0 text-brass" aria-hidden="true" />
+              <KeyRound className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               PINs
             </button>
           </div>
@@ -383,27 +377,23 @@ export const DmScreenPage: React.FC = () => {
         <div
           role="status"
           aria-live="polite"
-          className={`dossier-surface flex flex-wrap items-center justify-between gap-3 border-l-2 px-4 py-2.5 text-[13px] ${
-            lastRoll.secret ? 'border-l-brass' : 'border-l-crimson'
+          className={`z-panel flex flex-wrap items-center justify-between gap-3 border-l-[6px] px-4 py-2.5 text-[13px] ${
+            lastRoll.secret ? 'border-l-z-app' : 'border-l-z-app2'
           }`}
         >
           <div className="flex min-w-0 flex-wrap items-center gap-2">
-            <Dices className="h-4 w-4 shrink-0 text-ink-muted" aria-hidden="true" />
-            <span
-              className={`rounded-[2px] border px-1.5 py-0.5 text-[13px] font-medium ${
-                lastRoll.secret
-                  ? 'border-brass-line bg-brass-wash text-brass'
-                  : 'border-line bg-canvas text-ink-secondary'
-              }`}
-            >
+            <Dices className="h-4 w-4 shrink-0 text-z-ink3" aria-hidden="true" />
+            <span className={lastRoll.secret ? 'z-tag' : 'z-tag--pink'}>
               {lastRoll.secret ? 'Secreta' : 'Pública'}
             </span>
-            <span className="font-medium text-ink">{lastRoll.actorName}</span>
-            <span className="truncate text-ink-secondary">· {lastRoll.label}</span>
+            <span className="font-anton text-[15px] uppercase tracking-[0.04em] text-z-paper">
+              {lastRoll.actorName}
+            </span>
+            <span className="truncate text-z-ink2">· {lastRoll.label}</span>
           </div>
 
           <div className="flex flex-wrap items-center gap-3 font-mono text-[13px] tabular-nums">
-            <span className="text-ink-muted">
+            <span className="text-z-ink3">
               [
               {lastRoll.dice
                 .map((d) => `d${d.sides}:${d.value}${d.dropped ? '↓' : ''}`)
@@ -411,12 +401,12 @@ export const DmScreenPage: React.FC = () => {
               ]
             </span>
             <span
-              className={`rounded-[2px] border px-2 py-0.5 font-medium ${
+              className={`border-2 px-2 py-0.5 font-anton uppercase tracking-[0.04em] ${
                 lastRoll.isCritSuccess
-                  ? 'border-[#4E9F6E]/45 bg-[#4E9F6E]/15 text-[#7FD39F]'
+                  ? 'border-[#35e06a] bg-z-black text-[#35e06a]'
                   : lastRoll.isCritFailure
-                    ? 'border-crimson-line bg-crimson-wash text-crimson-text'
-                    : 'border-line-strong bg-canvas text-ink'
+                    ? 'border-z-app2 bg-z-app2 text-z-black'
+                    : 'border-z-paper bg-z-black text-z-paper'
               }`}
             >
               Total {lastRoll.total}
@@ -431,13 +421,13 @@ export const DmScreenPage: React.FC = () => {
                       ? ' · Falha'
                       : ''}
             </span>
-            <span className="text-ink-secondary">
-              RA <span className="font-medium text-ink">{lastRoll.ra}</span> · RB {lastRoll.rb}
+            <span className="text-z-ink2">
+              RA <span className="text-z-paper">{lastRoll.ra}</span> · RB {lastRoll.rb}
             </span>
             <button
               type="button"
               onClick={() => setLastRoll(null)}
-              className="btn-ghost p-1 text-ink-muted"
+              className="z-btn-ghost flex h-7 w-7 items-center justify-center p-0"
               aria-label="Dispensar resultado da rolagem"
             >
               <X className="h-4 w-4" aria-hidden="true" />

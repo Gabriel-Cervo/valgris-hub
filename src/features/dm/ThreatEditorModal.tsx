@@ -111,7 +111,7 @@ export const ThreatEditorModal: React.FC<ThreatEditorModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="threat-editor-title"
@@ -120,24 +120,24 @@ export const ThreatEditorModal: React.FC<ThreatEditorModalProps> = ({
       <form
         onSubmit={handleSubmit}
         onClick={(e) => e.stopPropagation()}
-        className="dossier-frame dossier-modal-surface animate-dossier-in flex max-h-[90dvh] w-full max-w-3xl flex-col"
+        className="z-panel z-panel--shadow flex max-h-[90dvh] w-full max-w-3xl flex-col"
       >
-        <div className="flex items-start justify-between gap-3 border-b border-line px-6 py-4">
+        <div className="flex items-start justify-between gap-3 border-b-2 border-z-paper px-6 py-4">
           <div className="min-w-0">
             <h2
               id="threat-editor-title"
-              className="font-display text-[22px] font-semibold leading-tight text-ink"
+              className="z-title text-[24px] leading-tight text-z-paper"
             >
               {isNew ? 'Nova ameaça (OP2 — Criatura)' : `Editar ${initialThreat.name}`}
             </h2>
-            <p className="mt-0.5 text-[13px] text-ink-muted">
+            <p className="mt-1 font-typewriter text-[12px] text-z-ink3">
               Compatível com Template - Criatura.md e Fantasy Statblocks do Obsidian.
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="btn-ghost p-1.5 text-ink-muted"
+            className="z-btn-ghost flex h-8 w-8 items-center justify-center p-0"
             aria-label="Fechar editor"
           >
             <X className="h-4 w-4" aria-hidden="true" />
@@ -151,11 +151,11 @@ export const ThreatEditorModal: React.FC<ThreatEditorModalProps> = ({
               <img
                 src={draft.imageUrl}
                 alt=""
-                className="img-outline h-16 w-16 shrink-0 rounded-[2px] object-cover"
+                className="h-16 w-16 shrink-0 border-2 border-z-paper object-cover"
               />
             ) : null}
             <div>
-              <p className="text-[13px] text-ink-secondary">Imagem da ameaça (opcional)</p>
+              <p className="text-[13px] text-z-ink2">Imagem da ameaça (opcional)</p>
               <ImagePicker
                 className="mt-1"
                 value={draft.imageUrl}
@@ -167,7 +167,7 @@ export const ThreatEditorModal: React.FC<ThreatEditorModalProps> = ({
 
           {/* Identidade */}
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <label className="block text-[13px] text-ink-secondary sm:col-span-2">
+            <label className="block text-[13px] text-z-ink2 sm:col-span-2">
               Nome da ameaça *
               <input
                 type="text"
@@ -175,15 +175,15 @@ export const ThreatEditorModal: React.FC<ThreatEditorModalProps> = ({
                 value={draft.name}
                 onChange={(e) => updateField('name', e.target.value)}
                 placeholder="Ex.: Lobo da Névoa…"
-                className="dossier-input mt-1 w-full px-3 py-2 text-[14px]"
+                className="z-input mt-1 w-full px-3 py-2 text-[14px]"
               />
             </label>
-            <label className="block text-[13px] text-ink-secondary">
+            <label className="block text-[13px] text-z-ink2">
               Elemento
               <select
                 value={draft.element}
                 onChange={(e) => updateField('element', e.target.value as ElementType)}
-                className="dossier-input mt-1 w-full px-3 py-2 text-[14px]"
+                className="z-input mt-1 w-full px-3 py-2 text-[14px]"
               >
                 {ELEMENT_LIST.map((el) => (
                   <option key={el} value={el}>
@@ -192,12 +192,12 @@ export const ThreatEditorModal: React.FC<ThreatEditorModalProps> = ({
                 ))}
               </select>
             </label>
-            <label className="block text-[13px] text-ink-secondary">
+            <label className="block text-[13px] text-z-ink2">
               Papel
               <select
                 value={draft.role}
                 onChange={(e) => updateField('role', e.target.value as ThreatRole)}
-                className="dossier-input mt-1 w-full px-3 py-2 text-[14px]"
+                className="z-input mt-1 w-full px-3 py-2 text-[14px]"
               >
                 {ROLE_LIST.map((r) => (
                   <option key={r} value={r}>
@@ -210,7 +210,7 @@ export const ThreatEditorModal: React.FC<ThreatEditorModalProps> = ({
 
           {/* Valores numéricos + Caso */}
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-            <label className="block text-[13px] text-ink-secondary">
+            <label className="block text-[13px] text-z-ink2">
               Nível
               <input
                 type="number"
@@ -219,10 +219,10 @@ export const ThreatEditorModal: React.FC<ThreatEditorModalProps> = ({
                 max={20}
                 value={draft.level}
                 onChange={(e) => updateField('level', Number(e.target.value))}
-                className="dossier-input mt-1 w-full px-3 py-2 text-[14px] tabular-nums"
+                className="z-input mt-1 w-full px-3 py-2 text-[14px] tabular-nums"
               />
             </label>
-            <label className="block text-[13px] text-ink-secondary">
+            <label className="block text-[13px] text-z-ink2">
               PV
               <input
                 type="number"
@@ -231,27 +231,27 @@ export const ThreatEditorModal: React.FC<ThreatEditorModalProps> = ({
                 max={999}
                 value={draft.pv}
                 onChange={(e) => updateField('pv', Number(e.target.value))}
-                className="dossier-input mt-1 w-full px-3 py-2 text-[14px] tabular-nums"
+                className="z-input mt-1 w-full px-3 py-2 text-[14px] tabular-nums"
               />
             </label>
-            <label className="block text-[13px] text-ink-secondary">
+            <label className="block text-[13px] text-z-ink2">
               RD / Armadura
               <input
                 type="text"
                 value={draft.rd}
                 onChange={(e) => updateField('rd', e.target.value)}
                 placeholder="Ex.: 2 ou —…"
-                className="dossier-input mt-1 w-full px-3 py-2 text-[14px]"
+                className="z-input mt-1 w-full px-3 py-2 text-[14px]"
               />
             </label>
-            <label className="block text-[13px] text-ink-secondary sm:col-span-2">
+            <label className="block text-[13px] text-z-ink2 sm:col-span-2">
               Caso / Sessão
               <input
                 type="text"
                 value={draft.caseName ?? ''}
                 onChange={(e) => updateField('caseName', e.target.value)}
                 placeholder="Ex.: A Noite de Yule…"
-                className="dossier-input mt-1 w-full px-3 py-2 text-[14px]"
+                className="z-input mt-1 w-full px-3 py-2 text-[14px]"
               />
             </label>
           </div>
@@ -259,12 +259,12 @@ export const ThreatEditorModal: React.FC<ThreatEditorModalProps> = ({
           {/* Atributos */}
           <div className="grid gap-3 sm:grid-cols-3">
             {(['fisico', 'mente', 'emocao'] as AttributeKey[]).map((attr) => (
-              <label key={attr} className="block text-[13px] text-ink-secondary">
+              <label key={attr} className="block text-[13px] text-z-ink2">
                 {ATTRIBUTES[attr].label}
                 <select
                   value={draft.attributes[attr]}
                   onChange={(e) => updateAttribute(attr, e.target.value as DieStep)}
-                  className="dossier-input mt-1 w-full px-3 py-2 text-[14px] font-medium"
+                  className="z-input mt-1 w-full px-3 py-2 text-[14px] font-medium"
                 >
                   {DIE_STEPS.map((die) => (
                     <option key={die} value={die}>
@@ -278,57 +278,57 @@ export const ThreatEditorModal: React.FC<ThreatEditorModalProps> = ({
 
           {/* Presença, Perícias, Imunidades, Opressão */}
           <div className="grid gap-3 sm:grid-cols-2">
-            <label className="block text-[13px] text-ink-secondary">
+            <label className="block text-[13px] text-z-ink2">
               Presença Perturbadora
               <input
                 type="text"
                 value={draft.presence}
                 onChange={(e) => updateField('presence', e.target.value)}
                 placeholder="2d4 PD (Disciplina DT 7 reduz à metade)…"
-                className="dossier-input mt-1 w-full px-3 py-2 text-[14px]"
+                className="z-input mt-1 w-full px-3 py-2 text-[14px]"
               />
             </label>
-            <label className="block text-[13px] text-ink-secondary">
+            <label className="block text-[13px] text-z-ink2">
               Perícias
               <input
                 type="text"
                 value={draft.skillsText}
                 onChange={(e) => updateField('skillsText', e.target.value)}
                 placeholder="Acrobacia d6, Luta d8, Percepção d6…"
-                className="dossier-input mt-1 w-full px-3 py-2 text-[14px]"
+                className="z-input mt-1 w-full px-3 py-2 text-[14px]"
               />
             </label>
-            <label className="block text-[13px] text-ink-secondary">
+            <label className="block text-[13px] text-z-ink2">
               Imunidades
               <input
                 type="text"
                 value={draft.immunities ?? ''}
                 onChange={(e) => updateField('immunities', e.target.value)}
                 placeholder="Dano de Morte, veneno (ou —)…"
-                className="dossier-input mt-1 w-full px-3 py-2 text-[14px]"
+                className="z-input mt-1 w-full px-3 py-2 text-[14px]"
               />
             </label>
-            <label className="block text-[13px] text-ink-secondary">
+            <label className="block text-[13px] text-z-ink2">
               Opressão elemental
               <input
                 type="text"
                 value={draft.oppression ?? ''}
                 onChange={(e) => updateField('oppression', e.target.value)}
                 placeholder="Oprimida por Energia (+1 passo e ignora RD)…"
-                className="dossier-input mt-1 w-full px-3 py-2 text-[14px]"
+                className="z-input mt-1 w-full px-3 py-2 text-[14px]"
               />
             </label>
           </div>
 
           {/* Descrição */}
-          <label className="block text-[13px] text-ink-secondary">
+          <label className="block text-[13px] text-z-ink2">
             Descrição narrável (exibida e exportada em MAIÚSCULAS)
             <textarea
               rows={3}
               value={draft.description ?? ''}
               onChange={(e) => updateField('description', e.target.value)}
               placeholder="Aparência concreta da criatura para narrar aos jogadores…"
-              className="dossier-input mt-1 w-full px-3 py-2 text-[14px]"
+              className="z-input mt-1 w-full px-3 py-2 text-[14px]"
             />
           </label>
 
@@ -361,20 +361,20 @@ export const ThreatEditorModal: React.FC<ThreatEditorModalProps> = ({
               },
             ] as const
           ).map((section) => (
-            <div key={section.key} className="border-t border-line pt-4">
+            <div key={section.key} className="border-t border-z-rule pt-4">
               <div className="mb-2.5 flex items-center justify-between gap-2">
                 <span className="text-[14px] font-medium text-ink">{section.title}</span>
                 <button
                   type="button"
                   onClick={() => addListEntry(section.key, { name: '', desc: '' })}
-                  className="btn-secondary ctl-sm gap-1"
+                  className="z-btn ctl-sm gap-1"
                 >
                   <Plus className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   Adicionar
                 </button>
               </div>
               {draft[section.key].length === 0 ? (
-                <p className="text-[13px] text-ink-muted">Nenhum item adicionado.</p>
+                <p className="text-[13px] text-z-ink3">Nenhum item adicionado.</p>
               ) : (
                 <div className="space-y-2">
                   {draft[section.key].map((item, idx) => (
@@ -386,7 +386,7 @@ export const ThreatEditorModal: React.FC<ThreatEditorModalProps> = ({
                           updateListEntry(section.key, idx, { name: e.target.value })
                         }
                         placeholder={section.namePlaceholder}
-                        className="dossier-input px-2.5 py-1.5 text-[13px] sm:w-2/5"
+                        className="z-input px-2.5 py-1.5 text-[13px] sm:w-2/5"
                       />
                       <input
                         type="text"
@@ -395,12 +395,12 @@ export const ThreatEditorModal: React.FC<ThreatEditorModalProps> = ({
                           updateListEntry(section.key, idx, { desc: e.target.value })
                         }
                         placeholder={section.descPlaceholder}
-                        className="dossier-input flex-1 px-2.5 py-1.5 text-[13px]"
+                        className="z-input flex-1 px-2.5 py-1.5 text-[13px]"
                       />
                       <button
                         type="button"
                         onClick={() => removeListEntry(section.key, idx)}
-                        className="btn-ghost self-end p-1.5 text-ink-muted hover:text-crimson-text sm:self-center"
+                        className="z-btn-ghost self-end p-1.5 text-z-ink3 hover:text-z-app2 sm:self-center"
                         aria-label="Remover item"
                       >
                         <Trash2 className="h-4 w-4" aria-hidden="true" />
@@ -413,42 +413,42 @@ export const ThreatEditorModal: React.FC<ThreatEditorModalProps> = ({
           ))}
 
           {/* Lenda & Notas */}
-          <div className="grid gap-3 border-t border-line pt-4 sm:grid-cols-2">
-            <label className="block text-[13px] text-ink-secondary">
+          <div className="grid gap-3 border-t border-z-rule pt-4 sm:grid-cols-2">
+            <label className="block text-[13px] text-z-ink2">
               Lenda (medo que moldou a criatura)
               <textarea
                 rows={2}
                 value={draft.legend ?? ''}
                 onChange={(e) => updateField('legend', e.target.value)}
                 placeholder="História contada com medo que afinou a Membrana…"
-                className="dossier-input mt-1 w-full px-3 py-2 text-[14px]"
+                className="z-input mt-1 w-full px-3 py-2 text-[14px]"
               />
             </label>
-            <label className="block text-[13px] text-ink-secondary">
+            <label className="block text-[13px] text-z-ink2">
               Notas do Mestre (escala, uso em mesa)
               <textarea
                 rows={2}
                 value={draft.dmNotes ?? ''}
                 onChange={(e) => updateField('dmNotes', e.target.value)}
                 placeholder="Ajustes de escala, segredos ou consequências…"
-                className="dossier-input mt-1 w-full px-3 py-2 text-[14px]"
+                className="z-input mt-1 w-full px-3 py-2 text-[14px]"
               />
             </label>
           </div>
         </div>
 
-        <div className="flex items-center justify-end gap-2 border-t border-line px-6 py-3.5">
+        <div className="flex items-center justify-end gap-2 border-t-2 border-z-paper px-6 py-3.5">
           <button
             type="button"
             onClick={onClose}
-            className="btn-secondary ctl-lg"
+            className="z-btn ctl-lg"
           >
             Cancelar
           </button>
           <button
             type="submit"
             disabled={!draft.name.trim()}
-            className="btn-primary ctl-lg"
+            className="z-btn-primary ctl-lg"
           >
             {isNew ? 'Criar ameaça' : 'Salvar alterações'}
           </button>

@@ -168,7 +168,7 @@ export const ObsidianSyncModal: React.FC<ObsidianSyncModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="obsidian-sync-title"
@@ -176,20 +176,20 @@ export const ObsidianSyncModal: React.FC<ObsidianSyncModalProps> = ({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="dossier-frame dossier-modal-surface animate-dossier-in flex max-h-[90dvh] w-full max-w-4xl flex-col"
+        className="z-panel z-panel--shadow flex max-h-[90dvh] w-full max-w-4xl flex-col"
       >
         {/* Cabeçalho */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-6 py-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-z-paper px-6 py-4">
           <div className="flex min-w-0 items-center gap-2.5">
-            <FileCode2 className="h-5 w-5 shrink-0 text-brass" aria-hidden="true" />
+            <FileCode2 className="h-5 w-5 shrink-0 text-z-app" aria-hidden="true" />
             <div className="min-w-0">
               <h2
                 id="obsidian-sync-title"
-                className="font-display text-[22px] font-semibold leading-tight text-ink"
+                className="z-title text-[24px] leading-tight text-z-paper"
               >
                 Sincronização Obsidian (.md e statblock)
               </h2>
-              <p className="mt-0.5 text-[13px] text-ink-muted">
+              <p className="mt-0.5 font-typewriter text-[12px] text-z-ink3">
                 Importe notas ou blocos statblock/card do vault França Medieval ou exporte em Markdown.
               </p>
             </div>
@@ -199,17 +199,13 @@ export const ObsidianSyncModal: React.FC<ObsidianSyncModalProps> = ({
             <div
               role="group"
               aria-label="Modo de sincronização"
-              className="inline-flex divide-x divide-line rounded-[2px] border border-line bg-canvas"
+              className="inline-flex gap-1"
             >
               <button
                 type="button"
                 aria-pressed={mode === 'import'}
                 onClick={() => setMode('import')}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-[13px] font-medium ${
-                  mode === 'import'
-                    ? 'bg-crimson-wash text-ink'
-                    : 'text-ink-muted hover:text-ink'
-                }`}
+                className={`z-btn ctl-sm gap-1.5 ${mode === 'import' ? 'is-active' : ''}`}
               >
                 <Upload className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 Importar
@@ -218,11 +214,7 @@ export const ObsidianSyncModal: React.FC<ObsidianSyncModalProps> = ({
                 type="button"
                 aria-pressed={mode === 'export'}
                 onClick={() => setMode('export')}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-[13px] font-medium ${
-                  mode === 'export'
-                    ? 'bg-crimson-wash text-ink'
-                    : 'text-ink-muted hover:text-ink'
-                }`}
+                className={`z-btn ctl-sm gap-1.5 ${mode === 'export' ? 'is-active' : ''}`}
               >
                 <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 Exportar
@@ -231,7 +223,7 @@ export const ObsidianSyncModal: React.FC<ObsidianSyncModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="btn-ghost p-1.5 text-ink-muted"
+              className="z-btn-ghost flex h-8 w-8 items-center justify-center p-0"
               aria-label="Fechar sincronização Obsidian"
             >
               <X className="h-4 w-4" aria-hidden="true" />
@@ -247,7 +239,7 @@ export const ObsidianSyncModal: React.FC<ObsidianSyncModalProps> = ({
                 <div
                   role="status"
                   aria-live="polite"
-                  className="border-l-2 border-l-[#4E9F6E] bg-canvas px-4 py-2.5 text-[13px] font-medium text-[#7FD39F]"
+                  className="border-l-2 border-l-[#4E9F6E] bg-[#111111] px-4 py-2.5 text-[13px] font-medium text-[#35e06a]"
                 >
                   {importMessage}
                 </div>
@@ -261,17 +253,17 @@ export const ObsidianSyncModal: React.FC<ObsidianSyncModalProps> = ({
                 }}
                 onDragLeave={() => setDragActive(false)}
                 onDrop={handleDrop}
-                className={`rounded-[2px] border border-dashed p-5 text-center ${
+                className={`border-2 border-dashed p-5 text-center ${
                   dragActive
-                    ? 'border-crimson bg-crimson-wash'
-                    : 'border-line-strong bg-canvas hover:border-ink-muted'
+                    ? 'border-z-app bg-z-black'
+                    : 'border-z-rule bg-[#111111] hover:border-z-paper'
                 }`}
               >
-                <Upload className="mx-auto mb-2 h-5 w-5 text-brass" aria-hidden="true" />
+                <Upload className="mx-auto mb-2 h-5 w-5 text-z-app" aria-hidden="true" />
                 <p className="text-[14px] font-medium text-ink">
-                  Arraste arquivos <code className="font-mono text-brass">.md</code> do Obsidian aqui
+                  Arraste arquivos <code className="font-mono text-z-app">.md</code> do Obsidian aqui
                 </p>
-                <p className="mt-1 text-[13px] text-ink-muted">
+                <p className="mt-1 text-[13px] text-z-ink3">
                   Detecta automaticamente Criaturas, Pontos de Interesse, Fichas de PJ e Cartas.
                 </p>
                 <input
@@ -288,7 +280,7 @@ export const ObsidianSyncModal: React.FC<ObsidianSyncModalProps> = ({
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="btn-secondary ctl-md mt-3 gap-1.5"
+                  className="z-btn ctl-md mt-3 gap-1.5"
                 >
                   <FileText className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   Selecionar arquivos (.md)
@@ -297,9 +289,9 @@ export const ObsidianSyncModal: React.FC<ObsidianSyncModalProps> = ({
 
               {/* Colar Markdown */}
               <div>
-                <label className="block text-[13px] font-medium text-ink-secondary">
-                  Ou cole Markdown / bloco <code className="font-mono text-brass">statblock</code> /{' '}
-                  <code className="font-mono text-brass">card</code> diretamente
+                <label className="block text-[13px] font-medium text-z-ink2">
+                  Ou cole Markdown / bloco <code className="font-mono text-z-app">statblock</code> /{' '}
+                  <code className="font-mono text-z-app">card</code> diretamente
                   <textarea
                     rows={6}
                     value={pastedText}
@@ -308,14 +300,14 @@ export const ObsidianSyncModal: React.FC<ObsidianSyncModalProps> = ({
                       setImportMessage(null);
                     }}
                     placeholder={`---\ntipo: criatura\n…\n---\n\n\`\`\`statblock\nlayout: OP2 - Criatura Sangue\nname: Exemplo\n…\n\`\`\``}
-                    className="dossier-input mt-1.5 w-full px-3 py-2 font-mono text-[13px]"
+                    className="z-input mt-1.5 w-full px-3 py-2 font-mono text-[13px]"
                   />
                 </label>
               </div>
 
               {/* Pré-visualização */}
               {allPending.length > 0 ? (
-                <div className="border-t border-line pt-4">
+                <div className="border-t border-z-rule pt-4">
                   <div className="mb-2.5 flex items-center justify-between gap-2">
                     <h3 className="text-[14px] font-medium text-ink">
                       Pré-visualização ({validPending.length} de {allPending.length} reconhecidos)
@@ -326,20 +318,20 @@ export const ObsidianSyncModal: React.FC<ObsidianSyncModalProps> = ({
                         setUploadedFiles([]);
                         setPastedText('');
                       }}
-                      className="btn-ghost ctl-sm text-ink-muted"
+                      className="z-btn-ghost ctl-sm text-z-ink3"
                     >
                       Limpar fila
                     </button>
                   </div>
 
-                  <div className="divide-y divide-line-subtle border-y border-line bg-canvas">
+                  <div className="divide-y divide-z-rule border-y border-z-rule bg-[#111111]">
                     {allPending.map((item) => {
                       const p = item.parsed;
                       if (p.kind === 'unknown') {
                         return (
                           <div
                             key={item.id}
-                            className="px-3.5 py-2.5 text-[13px] text-crimson-text"
+                            className="px-3.5 py-2.5 text-[13px] text-z-app2"
                           >
                             <span className="font-medium">{item.sourceLabel}</span> — formato não
                             reconhecido (precisa de frontmatter <code>tipo</code>, bloco{' '}
@@ -356,16 +348,16 @@ export const ObsidianSyncModal: React.FC<ObsidianSyncModalProps> = ({
                             className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 text-[13px]"
                           >
                             <div className="flex min-w-0 items-center gap-2">
-                              <Skull className="h-4 w-4 shrink-0 text-crimson-text" aria-hidden="true" />
+                              <Skull className="h-4 w-4 shrink-0 text-z-app2" aria-hidden="true" />
                               <span className="font-medium text-ink">{p.threat.name}</span>
-                              <span className="text-ink-muted">
+                              <span className="text-z-ink3">
                                 Ameaça · {ELEMENTS[p.threat.element].label} ·{' '}
                                 {THREAT_ROLE_LABELS[p.threat.role]} · PV {p.threat.pv}
                               </span>
                             </div>
                             <span
                               className={`shrink-0 font-medium ${
-                                isUpdate ? 'text-brass' : 'text-[#7FD39F]'
+                                isUpdate ? 'text-z-app' : 'text-[#35e06a]'
                               }`}
                             >
                               {isUpdate ? 'Atualizará existente' : 'Nova ameaça'}
@@ -382,9 +374,9 @@ export const ObsidianSyncModal: React.FC<ObsidianSyncModalProps> = ({
                             className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 text-[13px]"
                           >
                             <div className="flex min-w-0 items-center gap-2">
-                              <Compass className="h-4 w-4 shrink-0 text-brass" aria-hidden="true" />
+                              <Compass className="h-4 w-4 shrink-0 text-z-app" aria-hidden="true" />
                               <span className="font-medium text-ink">{p.poi.name}</span>
-                              <span className="text-ink-muted">
+                              <span className="text-z-ink3">
                                 Ponto de Interesse ·{' '}
                                 {pluralizePt(p.poi.information.length, 'pista', 'pistas')} ·{' '}
                                 {pluralizePt(p.poi.challenges.length, 'bloqueio', 'bloqueios')}
@@ -392,7 +384,7 @@ export const ObsidianSyncModal: React.FC<ObsidianSyncModalProps> = ({
                             </div>
                             <span
                               className={`shrink-0 font-medium ${
-                                isUpdate ? 'text-brass' : 'text-[#7FD39F]'
+                                isUpdate ? 'text-z-app' : 'text-[#35e06a]'
                               }`}
                             >
                               {isUpdate ? 'Atualizará existente' : 'Novo desafio'}
@@ -410,11 +402,11 @@ export const ObsidianSyncModal: React.FC<ObsidianSyncModalProps> = ({
                           >
                             <div className="flex min-w-0 items-center gap-2">
                               <ScrollText
-                                className="h-4 w-4 shrink-0 text-ink-secondary"
+                                className="h-4 w-4 shrink-0 text-z-ink2"
                                 aria-hidden="true"
                               />
                               <span className="font-medium text-ink">{p.sheet.name}</span>
-                              <span className="text-ink-muted">
+                              <span className="text-z-ink3">
                                 Ficha PJ · {p.sheet.profile} ({p.sheet.vocation}) Nv.{p.sheet.level}
                                 {p.cards.length > 0
                                   ? ` · +${pluralizePt(p.cards.length, 'carta', 'cartas')}`
@@ -423,7 +415,7 @@ export const ObsidianSyncModal: React.FC<ObsidianSyncModalProps> = ({
                             </div>
                             <span
                               className={`shrink-0 font-medium ${
-                                isUpdate ? 'text-brass' : 'text-[#7FD39F]'
+                                isUpdate ? 'text-z-app' : 'text-[#35e06a]'
                               }`}
                             >
                               {isUpdate ? 'Atualizará ficha' : 'Nova ficha'}
@@ -438,16 +430,16 @@ export const ObsidianSyncModal: React.FC<ObsidianSyncModalProps> = ({
                           className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 text-[13px]"
                         >
                           <div className="flex min-w-0 items-center gap-2">
-                            <Layers className="h-4 w-4 shrink-0 text-brass" aria-hidden="true" />
+                            <Layers className="h-4 w-4 shrink-0 text-z-app" aria-hidden="true" />
                             <span className="font-medium text-ink">
                               {pluralizePt(p.cards.length, 'carta', 'cartas')}
                             </span>
-                            <span className="truncate text-ink-muted">
+                            <span className="truncate text-z-ink3">
                               ({p.cards.map((c) => c.titulo).slice(0, 3).join(', ')}
                               {p.cards.length > 3 ? '…' : ''})
                             </span>
                           </div>
-                          <span className="shrink-0 font-medium text-[#7FD39F]">Baralho</span>
+                          <span className="shrink-0 font-medium text-[#35e06a]">Baralho</span>
                         </div>
                       );
                     })}
@@ -458,7 +450,7 @@ export const ObsidianSyncModal: React.FC<ObsidianSyncModalProps> = ({
                       type="button"
                       disabled={validPending.length === 0}
                       onClick={handleConfirmImport}
-                      className="btn-primary ctl-lg gap-1.5"
+                      className="z-btn-primary ctl-lg gap-1.5"
                     >
                       <Upload className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                       Importar {pluralizePt(validPending.length, 'item', 'itens')}
@@ -470,7 +462,7 @@ export const ObsidianSyncModal: React.FC<ObsidianSyncModalProps> = ({
           ) : (
             <div className="space-y-4">
               {/* Abas de exportação + Baixar Pacote */}
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-z-rule pb-3">
                 <div className="flex flex-wrap items-center gap-4">
                   {(
                     [
@@ -487,11 +479,7 @@ export const ObsidianSyncModal: React.FC<ObsidianSyncModalProps> = ({
                         key={tab.id}
                         type="button"
                         onClick={() => setExportSection(tab.id)}
-                        className={`inline-flex items-center gap-1.5 border-b-2 pb-1 text-[13px] ${
-                          active
-                            ? 'border-crimson font-medium text-ink'
-                            : 'border-transparent text-ink-muted hover:text-ink'
-                        }`}
+                        className={`z-btn ctl-sm gap-1.5 ${active ? 'is-active' : ''}`}
                       >
                         <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                         {tab.label}
@@ -508,7 +496,7 @@ export const ObsidianSyncModal: React.FC<ObsidianSyncModalProps> = ({
                       buildCampaignMarkdownBundle(state)
                     )
                   }
-                  className="btn-primary ctl-md gap-1.5"
+                  className="z-btn-primary ctl-md gap-1.5"
                 >
                   <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   Baixar pacote (.md)
@@ -517,7 +505,7 @@ export const ObsidianSyncModal: React.FC<ObsidianSyncModalProps> = ({
 
               <div className="grid gap-4 lg:grid-cols-2">
                 {/* Lista de exportação */}
-                <div className="max-h-[400px] divide-y divide-line-subtle overflow-y-auto border-y border-line bg-canvas">
+                <div className="max-h-[400px] divide-y divide-z-rule overflow-y-auto border-y border-z-rule bg-[#111111]">
                   {exportSection === 'threats' &&
                     threats.map((t) => {
                       const md = exportThreatToMarkdown(t);
@@ -535,7 +523,7 @@ export const ObsidianSyncModal: React.FC<ObsidianSyncModalProps> = ({
                             className="min-w-0 flex-1 text-left"
                           >
                             <div className="truncate font-medium text-ink">{t.name}</div>
-                            <div className="text-ink-muted">
+                            <div className="text-z-ink3">
                               {ELEMENTS[t.element].label} · PV {t.pv}
                             </div>
                           </button>
@@ -543,11 +531,11 @@ export const ObsidianSyncModal: React.FC<ObsidianSyncModalProps> = ({
                             <button
                               type="button"
                               onClick={() => void copyMarkdown(t.id, md)}
-                              className="btn-secondary p-1.5"
+                              className="z-btn p-1.5"
                               aria-label={`Copiar ${t.name}`}
                             >
                               {copiedKey === t.id ? (
-                                <Check className="h-3.5 w-3.5 text-[#4E9F6E]" aria-hidden="true" />
+                                <Check className="h-3.5 w-3.5 text-[#35e06a]" aria-hidden="true" />
                               ) : (
                                 <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                               )}
@@ -555,7 +543,7 @@ export const ObsidianSyncModal: React.FC<ObsidianSyncModalProps> = ({
                             <button
                               type="button"
                               onClick={() => downloadMarkdownFile(`${t.name}.md`, md)}
-                              className="btn-secondary p-1.5"
+                              className="z-btn p-1.5"
                               aria-label={`Baixar ${t.name}`}
                             >
                               <Download className="h-3.5 w-3.5" aria-hidden="true" />
@@ -582,7 +570,7 @@ export const ObsidianSyncModal: React.FC<ObsidianSyncModalProps> = ({
                             className="min-w-0 flex-1 text-left"
                           >
                             <div className="truncate font-medium text-ink">{poi.name}</div>
-                            <div className="truncate text-ink-muted">
+                            <div className="truncate text-z-ink3">
                               {poi.caseName || 'Avulso'} {poi.scene ? `· ${poi.scene}` : ''}
                             </div>
                           </button>
@@ -590,11 +578,11 @@ export const ObsidianSyncModal: React.FC<ObsidianSyncModalProps> = ({
                             <button
                               type="button"
                               onClick={() => void copyMarkdown(poi.id, md)}
-                              className="btn-secondary p-1.5"
+                              className="z-btn p-1.5"
                               aria-label={`Copiar ${poi.name}`}
                             >
                               {copiedKey === poi.id ? (
-                                <Check className="h-3.5 w-3.5 text-[#4E9F6E]" aria-hidden="true" />
+                                <Check className="h-3.5 w-3.5 text-[#35e06a]" aria-hidden="true" />
                               ) : (
                                 <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                               )}
@@ -602,7 +590,7 @@ export const ObsidianSyncModal: React.FC<ObsidianSyncModalProps> = ({
                             <button
                               type="button"
                               onClick={() => downloadMarkdownFile(`${poi.name}.md`, md)}
-                              className="btn-secondary p-1.5"
+                              className="z-btn p-1.5"
                               aria-label={`Baixar ${poi.name}`}
                             >
                               <Download className="h-3.5 w-3.5" aria-hidden="true" />
@@ -635,7 +623,7 @@ export const ObsidianSyncModal: React.FC<ObsidianSyncModalProps> = ({
                             <div className="truncate font-medium text-ink">
                               {sheet.alias ? `${sheet.name} (${sheet.alias})` : sheet.name}
                             </div>
-                            <div className="text-ink-muted">
+                            <div className="text-z-ink3">
                               {sheet.profile} · {sheet.vocation} · PV {sheet.pv.current}/
                               {sheet.pv.max}
                             </div>
@@ -644,11 +632,11 @@ export const ObsidianSyncModal: React.FC<ObsidianSyncModalProps> = ({
                             <button
                               type="button"
                               onClick={() => void copyMarkdown(sheet.id, md)}
-                              className="btn-secondary p-1.5"
+                              className="z-btn p-1.5"
                               aria-label={`Copiar ${sheet.name}`}
                             >
                               {copiedKey === sheet.id ? (
-                                <Check className="h-3.5 w-3.5 text-[#4E9F6E]" aria-hidden="true" />
+                                <Check className="h-3.5 w-3.5 text-[#35e06a]" aria-hidden="true" />
                               ) : (
                                 <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                               )}
@@ -656,7 +644,7 @@ export const ObsidianSyncModal: React.FC<ObsidianSyncModalProps> = ({
                             <button
                               type="button"
                               onClick={() => downloadMarkdownFile(`${sheet.name}.md`, md)}
-                              className="btn-secondary p-1.5"
+                              className="z-btn p-1.5"
                               aria-label={`Baixar ${sheet.name}`}
                             >
                               <Download className="h-3.5 w-3.5" aria-hidden="true" />
@@ -680,7 +668,7 @@ export const ObsidianSyncModal: React.FC<ObsidianSyncModalProps> = ({
                             className="min-w-0 flex-1 text-left"
                           >
                             <div className="font-medium text-ink">{state.castle.name}</div>
-                            <div className="text-ink-muted">
+                            <div className="text-z-ink3">
                               {state.castle.silver} pratas · Atenção {state.castle.attention} ·{' '}
                               {state.castle.nodes.filter((n) => n.status === 'active').length} alas
                               ativas
@@ -690,11 +678,11 @@ export const ObsidianSyncModal: React.FC<ObsidianSyncModalProps> = ({
                             <button
                               type="button"
                               onClick={() => void copyMarkdown('castle', md)}
-                              className="btn-secondary p-1.5"
+                              className="z-btn p-1.5"
                               aria-label="Copiar Castelo de Valgris"
                             >
                               {copiedKey === 'castle' ? (
-                                <Check className="h-3.5 w-3.5 text-[#4E9F6E]" aria-hidden="true" />
+                                <Check className="h-3.5 w-3.5 text-[#35e06a]" aria-hidden="true" />
                               ) : (
                                 <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                               )}
@@ -704,7 +692,7 @@ export const ObsidianSyncModal: React.FC<ObsidianSyncModalProps> = ({
                               onClick={() =>
                                 downloadMarkdownFile(`${state.castle.name}.md`, md)
                               }
-                              className="btn-secondary p-1.5"
+                              className="z-btn p-1.5"
                               aria-label="Baixar Castelo de Valgris"
                             >
                               <Download className="h-3.5 w-3.5" aria-hidden="true" />
@@ -716,7 +704,7 @@ export const ObsidianSyncModal: React.FC<ObsidianSyncModalProps> = ({
                 </div>
 
                 {/* Prévia do Markdown */}
-                <div className="flex flex-col border border-line bg-canvas p-3">
+                <div className="flex flex-col border border-z-rule bg-[#111111] p-3">
                   <div className="mb-2 flex items-center justify-between gap-2 text-[13px]">
                     <span className="truncate font-medium text-ink">
                       {previewTitle || 'Prévia do Markdown Obsidian'}
@@ -725,10 +713,10 @@ export const ObsidianSyncModal: React.FC<ObsidianSyncModalProps> = ({
                       <button
                         type="button"
                         onClick={() => void copyMarkdown('preview', previewMarkdown)}
-                        className="btn-ghost ctl-sm shrink-0 gap-1"
+                        className="z-btn-ghost ctl-sm shrink-0 gap-1"
                       >
                         {copiedKey === 'preview' ? (
-                          <Check className="h-3.5 w-3.5 text-[#4E9F6E]" aria-hidden="true" />
+                          <Check className="h-3.5 w-3.5 text-[#35e06a]" aria-hidden="true" />
                         ) : (
                           <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                         )}
@@ -741,7 +729,7 @@ export const ObsidianSyncModal: React.FC<ObsidianSyncModalProps> = ({
                       </button>
                     ) : null}
                   </div>
-                  <pre className="max-h-[350px] flex-1 overflow-auto whitespace-pre-wrap bg-void p-3 font-mono text-[13px] leading-relaxed text-ink-secondary">
+                  <pre className="max-h-[350px] flex-1 overflow-auto whitespace-pre-wrap bg-z-black p-3 font-mono text-[13px] leading-relaxed text-z-ink2">
                     {previewMarkdown ||
                       'Clique em qualquer item à esquerda para inspecionar o Markdown pronto para o vault.'}
                   </pre>

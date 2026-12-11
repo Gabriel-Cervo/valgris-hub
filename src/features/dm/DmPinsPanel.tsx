@@ -57,7 +57,7 @@ export const DmPinsPanel: React.FC<DmPinsPanelProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="dm-pins-title"
@@ -65,47 +65,51 @@ export const DmPinsPanel: React.FC<DmPinsPanelProps> = ({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="dossier-frame dossier-modal-surface animate-dossier-in w-full max-w-xl p-6"
+        className="z-panel z-panel--shadow w-full max-w-xl p-6"
       >
-        <div className="flex items-start justify-between gap-3 border-b border-line pb-3.5">
+        <div className="flex items-start justify-between gap-3 border-b-2 border-z-paper pb-3.5">
           <div className="flex items-center gap-2">
-            <KeyRound className="h-4 w-4 shrink-0 text-brass" aria-hidden="true" />
-            <h2 id="dm-pins-title" className="font-display text-[22px] font-semibold text-ink">
+            <KeyRound className="h-4 w-4 shrink-0 text-z-app" aria-hidden="true" />
+            <h2 id="dm-pins-title" className="z-title text-[24px] leading-none text-z-paper">
               PINs e links dos jogadores
             </h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="btn-ghost p-1.5 text-ink-muted"
+            className="z-btn-ghost flex h-8 w-8 items-center justify-center p-0"
             aria-label="Fechar painel de PINs"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
-        <p className="mt-3 text-[13px] leading-relaxed text-ink-muted">
+        <p className="mt-3 font-typewriter text-[13px] leading-relaxed text-z-ink2">
           Defina um PIN opcional para proteger a edição da ficha de cada jogador. Os links já
           vinculam o personagem em visão sanitizada, sem spoilers.
         </p>
 
-        <div className="mt-4 divide-y divide-line-subtle border-y border-line">
+        <div className="mt-4 divide-y divide-z-rule border-y-2 border-z-rule">
           {links.playerLinks.map((pl) => (
             <div
               key={pl.sheetId}
               className="flex flex-wrap items-center justify-between gap-3 py-3"
             >
               <div className="min-w-[140px]">
-                <div className="text-[14px] font-medium text-ink">{pl.name}</div>
+                <div className="font-anton text-[15px] uppercase tracking-[0.03em] text-z-paper">
+                  {pl.name}
+                </div>
                 {pl.playerName ? (
-                  <div className="text-[13px] text-ink-muted">Jogador: {pl.playerName}</div>
+                  <div className="font-typewriter text-[12px] text-z-ink3">
+                    Jogador: {pl.playerName}
+                  </div>
                 ) : null}
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
                 <div className="relative">
                   <Lock
-                    className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-faint"
+                    className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-z-ink3"
                     aria-hidden="true"
                   />
                   <input
@@ -118,16 +122,16 @@ export const DmPinsPanel: React.FC<DmPinsPanelProps> = ({
                     aria-label={`PIN de ${pl.name}`}
                     aria-invalid={isWeakPin(playerPins[pl.sheetId] ?? '') ? true : undefined}
                     aria-describedby={`pin-hint-${pl.sheetId}`}
-                    className="dossier-input w-28 py-1.5 pl-8 pr-2.5 text-[13px] tabular-nums"
+                    className="z-input w-28 py-1.5 pl-8 pr-2.5 text-[13px] tabular-nums"
                   />
                 </div>
                 <button
                   type="button"
                   onClick={() => void copy(pl.sheetId, pl.url)}
-                  className="btn-secondary ctl-md gap-1.5"
+                  className="z-btn ctl-md gap-1.5"
                 >
                   {copiedKey === pl.sheetId ? (
-                    <Check className="h-3.5 w-3.5 shrink-0 text-[#4E9F6E]" aria-hidden="true" />
+                    <Check className="h-3.5 w-3.5 shrink-0 text-[#35e06a]" aria-hidden="true" />
                   ) : (
                     <Copy className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   )}
@@ -140,7 +144,7 @@ export const DmPinsPanel: React.FC<DmPinsPanelProps> = ({
                     <p
                       id={`pin-hint-${pl.sheetId}`}
                       role="status"
-                      className="basis-full text-[13px] text-crimson-text"
+                      className="basis-full text-[13px] text-z-app2"
                     >
                       Use {MIN_PIN_LENGTH} dígitos ou mais
                     </p>
@@ -154,10 +158,10 @@ export const DmPinsPanel: React.FC<DmPinsPanelProps> = ({
           <button
             type="button"
             onClick={() => void copy('public', links.generalPlayerUrl)}
-            className="btn-ghost ctl-md gap-1.5 text-ink-secondary"
+            className="z-btn-ghost ctl-md gap-1.5"
           >
             {copiedKey === 'public' ? (
-              <Check className="h-3.5 w-3.5 shrink-0 text-[#4E9F6E]" aria-hidden="true" />
+              <Check className="h-3.5 w-3.5 shrink-0 text-[#35e06a]" aria-hidden="true" />
             ) : (
               <Copy className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             )}
@@ -171,7 +175,7 @@ export const DmPinsPanel: React.FC<DmPinsPanelProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="btn-secondary ctl-md"
+            className="z-btn ctl-md"
           >
             Fechar
           </button>

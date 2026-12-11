@@ -25,17 +25,17 @@ export const EncounterSidePanel: React.FC<EncounterSidePanelProps> = ({
   const countdownCurrent = Math.max(0, Math.min(countdownMax, encounter.countdownCurrent ?? 0));
 
   return (
-    <aside className="dossier-frame flex flex-col divide-y divide-line xl:sticky xl:top-20 xl:max-h-[calc(100dvh-6.5rem)] xl:overflow-y-auto">
-      {/* Cabeçalho R3 */}
+    <aside className="z-panel flex flex-col divide-y-2 divide-z-rule xl:sticky xl:top-20 xl:max-h-[calc(100dvh-6.5rem)] xl:overflow-y-auto">
+      {/* Cabeçalho Zine */}
       <div className="flex items-center justify-between gap-2 px-4 py-3">
-        <div className="flex items-center gap-2 min-w-0">
-          <Swords className="h-4 w-4 shrink-0 text-crimson-text" aria-hidden="true" />
-          <h2 className="r3-ribbon !py-1 !px-3.5">Encontro</h2>
+        <div className="flex min-w-0 items-center gap-2">
+          <Swords className="h-4 w-4 shrink-0 text-z-app2" aria-hidden="true" />
+          <h2 className="z-title text-[22px] leading-none text-z-paper">Encontro</h2>
         </div>
         <button
           type="button"
           onClick={onOpenFullEncounter}
-          className="r3-tg"
+          className="z-btn ctl-sm"
         >
           Expandir
         </button>
@@ -45,27 +45,31 @@ export const EncounterSidePanel: React.FC<EncounterSidePanelProps> = ({
       <div className="space-y-2.5 px-4 py-3">
         <div className="flex items-center justify-between gap-2">
           <div className="min-w-0">
-            <div className="text-[13px] tabular-nums text-ink-muted">
+            <div className="font-anton text-[13px] uppercase tracking-[0.06em] tabular-nums text-z-app">
               Rodada {encounter.round}
             </div>
-            <div className="truncate text-[14px] font-medium text-ink">{phaseObj.label}</div>
+            <div className="truncate font-anton text-[16px] uppercase tracking-[0.03em] text-z-paper">
+              {phaseObj.label}
+            </div>
           </div>
           <button
             type="button"
             onClick={() => onUpdateEncounter((prev) => advanceEncounterPhase(prev))}
-            className="btn-secondary ctl-md shrink-0 gap-1"
+            className="z-btn-primary ctl-md shrink-0 gap-1"
           >
             Avançar
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
         </div>
-        <div className="text-[13px] text-ink-muted">Membrana: {membraneObj.label}</div>
+        <div className="font-typewriter text-[13px] text-z-ink3">
+          Membrana: <span className="text-z-paper">{membraneObj.label}</span>
+        </div>
       </div>
 
       {/* Contagem regressiva */}
       <div className="flex items-center justify-between gap-2 px-4 py-3 text-[13px]">
-        <span className="inline-flex min-w-0 items-center gap-1.5 font-medium text-ink-secondary">
-          <Timer className="h-3.5 w-3.5 shrink-0 text-brass" aria-hidden="true" />
+        <span className="inline-flex min-w-0 items-center gap-1.5 font-typewriter text-z-ink2">
+          <Timer className="h-3.5 w-3.5 shrink-0 text-z-app2" aria-hidden="true" />
           <span className="truncate">{encounter.countdownName || 'Contagem'}</span>
         </span>
         <div className="flex shrink-0 items-center gap-1">
@@ -77,12 +81,12 @@ export const EncounterSidePanel: React.FC<EncounterSidePanelProps> = ({
                 countdownCurrent: Math.max(0, (prev.countdownCurrent ?? 0) - 1),
               }))
             }
-            className="flex h-7 w-7 items-center justify-center rounded-[2px] border border-line bg-canvas text-ink-secondary hover:border-line-strong hover:text-ink"
+            className="z-btn flex h-7 w-7 items-center justify-center p-0"
             aria-label="Reduzir contagem"
           >
             <Minus className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
-          <span className="min-w-[40px] text-center font-mono text-[13px] font-medium tabular-nums text-ink">
+          <span className="min-w-[40px] text-center font-anton text-[15px] tabular-nums text-z-app2">
             {countdownCurrent}/{countdownMax}
           </span>
           <button
@@ -93,7 +97,7 @@ export const EncounterSidePanel: React.FC<EncounterSidePanelProps> = ({
                 countdownCurrent: Math.min(countdownMax, (prev.countdownCurrent ?? 0) + 1),
               }))
             }
-            className="flex h-7 w-7 items-center justify-center rounded-[2px] border border-line bg-canvas text-ink-secondary hover:border-line-strong hover:text-ink"
+            className="z-btn flex h-7 w-7 items-center justify-center p-0"
             aria-label="Avançar contagem"
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
@@ -103,24 +107,26 @@ export const EncounterSidePanel: React.FC<EncounterSidePanelProps> = ({
 
       {/* Oponentes ativos */}
       <div className="px-4 py-3">
-        <div className="mb-2 text-[13px] font-medium text-ink-muted">
-          Oponentes ({encounter.combatants.length})
+        <div className="mb-2">
+          <span className="z-tag--pink">Oponentes ({encounter.combatants.length})</span>
         </div>
         {encounter.combatants.length === 0 ? (
-          <p className="text-[13px] text-ink-muted">
+          <p className="text-[13px] text-z-ink3">
             Use “+ Encontro” nas ameaças para adicionar à cena.
           </p>
         ) : (
-          <div className="divide-y divide-line-subtle">
+          <div className="divide-y divide-z-rule">
             {encounter.combatants.map((cmb) => (
               <div
                 key={cmb.id}
                 className={`py-2.5 first:pt-0 last:pb-0 ${cmb.pvCurrent <= 0 ? 'opacity-50' : ''}`}
               >
                 <div className="flex items-center justify-between gap-2 text-[13px]">
-                  <span className="min-w-0 truncate font-medium text-ink">{cmb.name}</span>
+                  <span className="min-w-0 truncate font-anton text-[15px] uppercase tracking-[0.03em] text-z-paper">
+                    {cmb.name}
+                  </span>
                   <div className="flex shrink-0 items-center gap-2">
-                    <span className="font-mono font-medium tabular-nums text-crimson-text">
+                    <span className="font-mono tabular-nums text-z-app2">
                       {cmb.pvCurrent}/{cmb.pvMax}
                     </span>
                     <button
@@ -131,14 +137,14 @@ export const EncounterSidePanel: React.FC<EncounterSidePanelProps> = ({
                           combatants: prev.combatants.filter((item) => item.id !== cmb.id),
                         }))
                       }
-                      className="text-ink-muted hover:text-crimson-text"
+                      className="flex h-6 w-6 items-center justify-center text-z-ink3 hover:text-z-app2"
                       aria-label={`Remover ${cmb.name}`}
                     >
                       <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
                   </div>
                 </div>
-                <div className="mt-1.5 grid grid-cols-4 divide-x divide-line border border-line rounded-[2px] bg-canvas">
+                <div className="mt-1.5 grid grid-cols-4 divide-x-2 divide-z-rule border-2 border-z-rule bg-z-black">
                   {[-5, -1, +1, +5].map((d) => (
                     <button
                       key={d}
@@ -146,10 +152,10 @@ export const EncounterSidePanel: React.FC<EncounterSidePanelProps> = ({
                       onClick={() =>
                         onUpdateEncounter((prev) => adjustCombatantHp(prev, cmb.id, d))
                       }
-                      className={`py-1 font-mono text-[13px] font-medium tabular-nums ${
+                      className={`py-1 font-anton text-[13px] tabular-nums ${
                         d < 0
-                          ? 'text-crimson-text hover:bg-crimson-wash'
-                          : 'text-ink-secondary hover:bg-surface-hover hover:text-ink'
+                          ? 'text-z-app2 hover:bg-z-app2 hover:text-z-black'
+                          : 'text-z-paper hover:bg-z-paper hover:text-z-black'
                       }`}
                     >
                       {d > 0 ? `+${d}` : d}
@@ -164,21 +170,23 @@ export const EncounterSidePanel: React.FC<EncounterSidePanelProps> = ({
 
       {/* Grupo compacto */}
       <div className="px-4 py-3">
-        <div className="mb-2 text-[13px] font-medium text-ink-muted">Grupo (PV · PD)</div>
-        <div className="divide-y divide-line-subtle">
+        <div className="mb-2">
+          <span className="z-tag">Grupo (PV · PD)</span>
+        </div>
+        <div className="divide-y divide-z-rule">
           {sheets.map((s) => (
             <div
               key={s.id}
               className="flex items-center justify-between gap-2 py-1.5 text-[13px] first:pt-0 last:pb-0"
             >
-              <span className="min-w-0 truncate font-medium text-ink">
+              <span className="min-w-0 truncate font-anton text-[14px] uppercase tracking-[0.03em] text-z-paper">
                 {s.alias || s.name}
               </span>
               <span className="inline-flex shrink-0 items-center gap-2.5 font-mono tabular-nums">
-                <span className="text-crimson-text">
+                <span className="text-z-app2">
                   PV {s.pv.current}/{s.pv.max}
                 </span>
-                <span className="text-valgris-bright">
+                <span className="text-z-paper">
                   PD {s.pd.current}/{s.pd.max}
                 </span>
               </span>
