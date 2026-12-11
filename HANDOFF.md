@@ -9,9 +9,9 @@
 
 ---
 
-## 0. Estado atual (2026-12-13)
+## 0. Estado atual (2026-12-11)
 
-- **Visual:** Design System **v5 "Zine do Fim"** em todo o app (fundo `#0b0b0b`, tinta `#f2f2f2`, cor única `--main` por atribuição na ficha, amarelo `#ffe600` e rosa `#ff2fa0` fora dela, fontes locais UnifrakturCook + Anton + Special Elite, EB Garamond só nas cartas). Paleta A3. Especificação e anti-padrões (§9): [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md); histórico em [`docs/HANDOFF_ZINE.md`](./docs/HANDOFF_ZINE.md), [`docs/HANDOFF_ZINE_FASE2.md`](./docs/HANDOFF_ZINE_FASE2.md) e `docs/archive/` (v4 R3 arquivado).
+- **Visual:** Design System **v5.1 "Zine do Fim", paleta fosca A3** em todo o app: fundo `#14110f`, tinta de papel `#eee4d2`, cor única `--main` por atribuição na ficha (Vigilante `#6bbd7a`, Executor `#d65a6e`, Analista `#5a9ec4`), âmbar `#e8b83c` e rosa-queimado `#d65a6e` fora dela, fontes locais UnifrakturCook + Anton + Special Elite, EB Garamond só nas cartas. **Exceção consciente:** `CardFace`/`CardBack`/`print.css` ainda estão na paleta vívida antiga (arte de impressão física). Guia de cores, quando usar cada componente, prints e como contribuir: [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md) (galeria em [`docs/design/`](./docs/design/)); histórico em [`docs/HANDOFF_ZINE.md`](./docs/HANDOFF_ZINE.md), [`docs/HANDOFF_ZINE_FASE2.md`](./docs/HANDOFF_ZINE_FASE2.md) e `docs/archive/` (v4 R3). Regras operacionais para agentes: [`AGENTS.md`](./AGENTS.md).
 - **Validação:** lint limpo, **198 testes (18 suites)**, build com `check:dist` verde e e2e com **52 passando** (axe WCAG 2.2 AA e sem rolagem horizontal, desktop e Pixel 7).
 - **Banco Supabase (`valgris-hub` / `dmzsiihbyzofeepaoibe`):** `supabase/schema.sql` aplicado em produção. As funcionalidades abaixo **não mudaram o schema**: todo dado novo do Mestre mora em `dm` (JSON), que a visão do jogador zera por inteiro.
 
@@ -38,11 +38,11 @@ App web único unificado em **React 18 + Vite 6 + TypeScript + Tailwind 3 + Thre
 1. **Arquitetura unificada:** absorve e adapta `hexcrawl-3d` e `valgris-press` como páginas nativas dentro de `valgris-hub`, compartilhando estado, autenticação/papéis e tema.
 2. **Persistência, Sync e Anti-Spoiler:** **Supabase Realtime** com acesso zero-cadastro por **Link/PIN por Jogador** + **Chave Secreta do DM**, mais **Modo Local** (`localStorage` + `BroadcastChannel`) de fallback automático. Proteção anti-spoiler real no banco via **RLS + RPCs `security definer`** (`supabase/schema.sql`) espelhada no cliente em `src/lib/sanitize.ts`.
 3. **Fichas de Personagens (OP2 Beta 1.2 + Homebrews):** inspirada funcionalmente em `dossie.cildum.workers.dev`, focada 100% em OP2 Beta 1.2 (`Físico / Mente / Emoção` em `d4–d20`, `PV / PD / PA`, 20 Perícias + Aptidões, Habilidades, Rituais, Equipamento + Cartas vinculadas com cargas interativas, Relações, Rolador 2D com `RA / RB` + Histórico ao vivo, Dado de Pavor, Lesões/Traumas, edição inline e **exportação PDF A4** limpa em 2 páginas).
-4. **Identidade Visual — *Sistema R3 (`v4`)*:**
-   - Especificação completa em [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md) (**leitura obrigatória** antes de alterar qualquer UI), derivada do protótipo [`docs/prototypes/ficha-r3.dc.html`](./docs/prototypes/ficha-r3.dc.html) e das referências de UX em [`docs/skills-taste-digest.md`](./docs/skills-taste-digest.md).
-   - **Regras invioláveis da UI:** névoa cinza (`radial-gradient` `#2b2c2f → #17181a → #0f1011`), tinta osso (`#E9E4DA`), texto `#D6D0C5`, apagado `#9E988D`, fios `1px` sem cantoneiras nem caixas SaaS, **Lacre Carmesim (`#B5262E`)** só na ação principal e aba ativa, **Azul claro (`#8FB0F5`)** nos custos de PD e destaques do Castelo / *Energia*, **Latão (`#C49B48`)** para *Conhecimento* / Prata / `Só DM`, tipografia local **`Cinzel` + `Barlow` + `Barlow Condensed` + `IBM Plex Sans` + `EB Garamond`** (esta última exclusiva das cartas), `tabular-nums` e `0ms` nas ações de alta frequência (`PV/PD`, abas, fases).
+4. **Identidade Visual — *Zine do Fim (`v5.1`, paleta A3)*:**
+   - Especificação completa em [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md) (**leitura obrigatória** antes de alterar qualquer UI) e referências de UX em [`docs/skills-taste-digest.md`](./docs/skills-taste-digest.md). O protótipo `docs/prototypes/ficha-r3.dc.html` é só histórico da v4.
+   - **Regras invioláveis:** fundo `#14110f` chapado, raio `0`, sombras duras sem blur, cor única `--main` dentro da ficha, âmbar `#e8b83c` + rosa `#d65a6e` fora dela, texto sobre cor chapada sempre `#14110f`, Anton em caixa alta nos controles, sem `font-bold` nem `transition-all`, tokens `z-*` em vez de hex solto.
 5. **Obsidian Sync Híbrido:** CLI `npm run sync:vault` (`scripts/sync-vault.ts` → `src/data/vault-snapshot.json`) + importação/exportação de arquivos `.md` e blocos `statblock`/`card` direto na tela do DM (`src/lib/obsidian-parser.ts`, `src/lib/obsidian-exporter.ts`).
-6. **Castelo de Valgris (Árvore Radial):** diagrama radial SVG de filigrana azul-real em 2 camadas barrocas sobre `#060608` com **3 estados (`locked / available / active`)** + barra plana da Base (Pratas, Atenção `0/6`, Dado de Suprimento) + drawer de edição do DM. Na visão de Jogador, nós `locked` mostram **exclusivamente `"Necessário desbloquear"`** (sanitizado também no servidor).
+6. **Castelo de Valgris (Árvore Radial):** diagrama radial SVG em blocos de papel colado (Zine A3: ativo âmbar, disponível com borda papel, trancado tracejado) sobre `#14110f` com **3 estados (`locked / available / active`)** + barra plana da Base (Pratas, Atenção `0/6`, Dado de Suprimento) + drawer de edição do DM. Na visão de Jogador, nós `locked` mostram **exclusivamente `"Necessário desbloquear"`** (sanitizado também no servidor).
 7. **Cartas & Ateliê (`Valgris Press`):** Jogadores veem galeria filtrável (*Minhas Cartas*, *Grupo*, *Itens*, *Condições*, *Rituais*, *Boatos e Alas*) com flip de versos reais (`/assets/card-backs/*.png`) e cargas `○ ○ ○` sincronizadas com a ficha; DM alterna para o **Ateliê & Impressão A4** completo (5 módulos, 30 ícones, atribuição a PJ/Grupo, visibilidade `public`/`dm_only`, colar/copiar ```` ```card ```` e impressão A4 `Só Frente / Gutter Fold / Duplex`).
 8. **Mapa 3D (`Hexcrawl 3D`):** cena Three.js/R3F carregada via `React.lazy` com 456 arquivos KayKit em `public/models/kaykit/`, `vosges-map.json` (61 hexes), Fog of War em 4 estados, peão do grupo, atmosferas (*Sol / Yule / Crepúsculo*) e controles restritos ao DM.
 9. **Escudo Tático do DM (exclusivo DM):** Bestiário (`OP2 - Criatura*`), Desafios/POIs (`OP2 - Ponto de Interesse` com checklist de pistas por DT e Contexto do Mestre recolhido), **Rastreador de Encontro** (4 PJs sincronizados ao vivo + oponentes + 3 Fases de Combate do OP2 Beta 1.2 + Membrana + Contagem Regressiva) e painel de Import/Export `.md` + PINs dos jogadores.
@@ -53,8 +53,10 @@ App web único unificado em **React 18 + Vite 6 + TypeScript + Tailwind 3 + Thre
 
 | Caminho | Responsabilidade |
 |---|---|
-| `DESIGN_SYSTEM.md` | Sistema de design v5 *"Zine do Fim"* (fonte única de regras visuais; v4 R3 em `docs/archive/`) |
-| `docs/prototypes/ficha-r3.dc.html` | Protótipo aprovado da ficha (fonte da verdade visual da v4) |
+| `DESIGN_SYSTEM.md` | Sistema de design v5.1 *"Zine do Fim"* / paleta A3: tokens, guia de cores, componentes, prints, como contribuir (v4 R3 em `docs/archive/`) |
+| `AGENTS.md` | Regras operacionais para agentes de IA e contribuidores (design, testes, segredos do Mestre, git) |
+| `docs/design/` | Prints de referência da paleta A3 (ficha, castelo, escudo, improviso, mapa, modo TV, carta) |
+| `docs/prototypes/` | Protótipos históricos (`ficha-r3` da v4; `zine/` na paleta vívida antiga: valem para layout, não para cor; `zine/matte/` compara as paletas, A3 aprovada) |
 | `docs/skills-taste-digest.md` | Digest de `taste-skill`, `emilkowalski/skills` e `vercel-labs/agent-skills` |
 | `README.md` | Guia de setup local, `sync:vault`, `.env` e deploy Supabase + Vercel |
 | `supabase/schema.sql` | Schema idempotente com RLS + RPCs anti-spoiler + Realtime |
@@ -69,7 +71,7 @@ App web único unificado em **React 18 + Vite 6 + TypeScript + Tailwind 3 + Thre
 | `src/features/cards/` | `CardsPage`, `CardsGalleryView`, `InteractiveCardTile`, `CardInspectModal`, `CardsPrintStudio`, `PrintDeckSheets`, `CardEditorModal`, `MarkdownImportModal`, `RitualBackCustomizer` |
 | `src/features/hexcrawl/` | `HexcrawlPage`, `Scene3D/*`, `UI/*`, `data/catalog.ts`, `lib/hexMath.ts` |
 | `src/features/dm/` | `DmScreenPage`, `ThreatBestiaryTab`, `ChallengesPoiTab`, `EncounterTrackerTab`, `EncounterSidePanel`, `ObsidianSyncModal`, `DmPinsPanel` |
-| `src/__tests__/` | 10 suites Vitest (`sanitize`, `obsidian-sync`, `hexcrawl`, `castle`, `sheets`, `dm`, `cards`, `public-build`, `gm-sync`, `schema-sql`) |
+| `src/__tests__/` | 18 suites Vitest (sanitize, obsidian-sync, hexcrawl, castle, sheets, dm, cards, improv, roll-tables, scenes, travel-calendar, display-view, session-summary, public-build, gm-sync, schema-sql, entre outras) |
 | `e2e/` | Teste de fumaça Playwright |
 | `scripts/` | `sync-vault`, `build-public-seed`, `check-public-dist`, `optimize-card-backs`, `compress-models`, `build-icons` |
 
@@ -95,7 +97,7 @@ App web único unificado em **React 18 + Vite 6 + TypeScript + Tailwind 3 + Thre
 
 ### Navegação lateral (2026-12-11)
 
-- **Desktop (≥768px):** a barra do topo saiu. `AppShell` tem um `aside.app-sidebar` fixo à esquerda (248px aberto, 72px recolhido; estado em `localStorage` `valgris-hub:sidebar-collapsed`). Contém marca, módulos (`nav.app-nav` "Módulos da campanha", classe `.side-nav-btn` com fio carmesim), lista "Grupo" (só Mestre; clica e abre a ficha via `requestSheetSelection` em `lib/hotkeys.ts`, que dispara o evento `valgris:select-sheet` ouvido pela `SheetsPage`) e, embaixo, Comandos, Sussurros, Tela acesa, Ver Jogador, Links e PINs, status de sync, quem está jogando (trocar) e Recolher.
+- **Desktop (≥768px):** a barra do topo saiu. `AppShell` tem um `aside.app-sidebar` fixo à esquerda (248px aberto, 72px recolhido; estado em `localStorage` `valgris-hub:sidebar-collapsed`). Contém marca, módulos (`nav.app-nav` "Módulos da campanha", classe `.side-nav-btn` com fio na cor do módulo), lista "Grupo" (só Mestre; clica e abre a ficha via `requestSheetSelection` em `lib/hotkeys.ts`, que dispara o evento `valgris:select-sheet` ouvido pela `SheetsPage`) e, embaixo, Comandos, Sussurros, Tela acesa, Ver Jogador, Links e PINs, status de sync, quem está jogando (trocar) e Recolher.
 - **Celular (<768px):** topo enxuto só com marca e status. Abas embaixo: Fichas, Cartas, Castelo, Mapa 3D e **Mais**, que abre a gaveta "Mais opções" (Escudo DM, Comandos, tela acesa, prévia, links, trocar).
 - Alturas de tela cheia usam `--app-top-h` (0 no desktop, 3.5rem + borda no celular) em vez de `3.5rem` fixo.
 - Recolhido, os botões ganham `aria-label`; aberto, o nome visível é o nome acessível (axe `label-content-name-mismatch`).
@@ -124,17 +126,17 @@ App web único unificado em **React 18 + Vite 6 + TypeScript + Tailwind 3 + Thre
 - **URL online (Vercel):** `https://valgris-hub.vercel.app` (deploy automático a cada `push` na `main`; Previews protegidos por SSO; Produção pública).
 - **Supabase:** `valgris-hub` (`dmzsiihbyzofeepaoibe` · `sa-east-1` São Paulo) com `supabase/schema.sql` aplicado e campanha publicada.
 
-### Próximas funcionalidades aprovadas (alinhadas com mesa presencial)
+### Funcionalidades aprovadas já entregues (alinhadas com mesa presencial)
 1. **Barra de Grupo ao Vivo + Retrato Reativo:** tira compacta com os 4 PJs (avatar, PV/PD e condições) + estado visual sutil no retrato (*Machucado ≤50% PV*, *Perturbado* PD baixo, *Morrendo 0 PV*).
 2. **Paleta de Comandos Global (`Cmd+K` / `Ctrl+K`) para o Mestre:** busca fuzzy instantânea de criaturas, POIs, cartas, hexes do mapa, alas do Castelo e regras rápidas de OP2 Beta 1.2 (DTs, condições, fases, descanso, Membrana).
 3. **Assistente de Descanso & Interlúdio (1 clique) + Condições/Rituais integrados:** modal de descanso (*Acampamento / Abrigo em Valgris / Capela ativa*) recuperando PV/PD/PA, zerando testes de Lesão/Trauma da cena e rolando Dado de Suprimento opcional + avisos/modificadores de condições no rolador + gatilho **"Conjurar"** em Rituais (desconta PD ou *Pagar com a Vida* + rola).
 4. **Sussurros Privados & Rolagens Secretas (DM ↔ 1 Jogador):** envio de recado curto privado para 1 PJ específico e pedido de rolagem cega (jogador rola, mas só o DM vê o resultado).
 5. **Exportação Bidirecional Pós-Sessão (Hub → Vault Obsidian):** ampliar **Resumo da sessão** no Escudo (incluindo hexes revelados, alas do Castelo, cartas/cargas e estado de PV/PD/pratas pronto para `## 2. Ao Vivo` / `## 3. Pós-Sessão`) + comando CLI `npm run pull:supabase` para puxar o estado vivo do Supabase de volta ao vault.
 
-### Roadmap futuro (deixar registrado, não priorizar agora)
+### Roadmap futuro
 - Nada priorizado: o Modo TV já foi entregue (seção 0).
 
-### Fora de escopo por decisão da mesa presencial (ver Anti-padrões em `DESIGN_SYSTEM.md` §9)
+### Fora de escopo por decisão da mesa presencial (ver Anti-padrões em `DESIGN_SYSTEM.md` §12)
 - Handouts digitais, mesa de Tarot digital, mural de pistas digital, SoundPad/áudio embutido, HUD de viagem/régua 3D e relógios públicos/estado qualitativo de inimigos por hora.
 
 ### Notas técnicas importantes para o próximo agente
