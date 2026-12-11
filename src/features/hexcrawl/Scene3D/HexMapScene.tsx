@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { Canvas, events as r3fEvents, useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import { AlertTriangle, RotateCw } from 'lucide-react';
 import * as THREE from 'three';
@@ -185,6 +185,15 @@ export function HexMapScene({
             fov: 36,
             near: 0.5,
             far: 140,
+          }}
+          events={(store) => {
+            const manager = r3fEvents(store);
+            return {
+              ...manager,
+              connect: (target) => {
+                if (target) manager.connect?.(target);
+              },
+            };
           }}
           onPointerMissed={() => onSelectHex(null)}
         >

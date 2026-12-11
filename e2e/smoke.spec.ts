@@ -100,3 +100,16 @@ test('jogador troca o próprio retrato na ficha', async ({ page }) => {
   await page.getByRole('button', { name: 'Remover retrato de Louis' }).click();
   await expect(page.getByRole('img', { name: 'Retrato de Louis' })).toHaveCount(0);
 });
+
+test('modal de Acesso abre fixo sobre o conteúdo na viewport', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Abrir acesso à mesa e chaves' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Acesso à mesa e chaves' });
+  await expect(dialog).toBeVisible();
+  const pos = await dialog.evaluate((el) => getComputedStyle(el).position);
+  expect(pos).toBe('fixed');
+  const box = await dialog.boundingBox();
+  expect(box && Math.round(box.y)).toBe(0);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+});

@@ -130,11 +130,6 @@
   }
 }
 
-.dossier-backdrop > .app-bottom-nav {
-  position: fixed;
-  z-index: 40;
-}
-
 .app-shell:has(main .fixed.inset-0, main .fixed.inset-y-0) > .app-bottom-nav {
   display: none;
 }
@@ -258,11 +253,6 @@ textarea:focus-visible,
   background-color: var(--bg-canvas);
   background-image: var(--bg-mist);
   background-attachment: fixed;
-}
-
-.dossier-backdrop > * {
-  position: relative;
-  z-index: 1;
 }
 
 @layer components {
