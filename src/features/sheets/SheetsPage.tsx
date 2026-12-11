@@ -372,6 +372,7 @@ export const SheetsPage: React.FC = () => {
             onUpdateOperational={handleUpdateOperational}
             onUpdateFullSheet={handleUpdateFullSheet}
             onOpenRoller={handleOpenRoller}
+            recap={state.meta.recap?.text}
           />
         )}
       </div>

@@ -33,6 +33,8 @@ interface SheetBackProps {
   onUpdateOperational: (patch: PlayerSheetPatch) => void;
   onUpdateFullSheet: (updater: (prev: CharacterSheet) => CharacterSheet) => void;
   onOpenRoller: (draft: DiceRollDraft) => void;
+  /** "Na última sessão…" escrito pelo Mestre */
+  recap?: string;
 }
 
 export const SheetBack: React.FC<SheetBackProps> = ({
@@ -42,6 +44,7 @@ export const SheetBack: React.FC<SheetBackProps> = ({
   onUpdateOperational,
   onUpdateFullSheet,
   onOpenRoller,
+  recap,
 }) => {
   const [notesDraft, setNotesDraft] = useState(sheet.publicNotes);
   const [notesDirty, setNotesDirty] = useState(false);
@@ -166,6 +169,17 @@ export const SheetBack: React.FC<SheetBackProps> = ({
     <div className="grid gap-8 bg-z-black px-4 py-6 sm:px-6 lg:grid-cols-12 lg:px-10 lg:py-9">
       {/* Esquerda (7 col): História, Resumo & Notas Pessoais + Notas do Mestre */}
       <div className="min-w-0 space-y-8 lg:col-span-7">
+        {recap?.trim() ? (
+          <section aria-labelledby="section-recap" className="z-panel border-l-[6px] border-l-z-app p-4">
+            <h2 id="section-recap" className="z-title text-[28px]">
+              na última sessão…
+            </h2>
+            <div className="mt-2 max-w-[64ch] whitespace-pre-wrap text-[15px] leading-[1.65] text-z-ink2">
+              <InlineMarkdown text={recap} />
+            </div>
+          </section>
+        ) : null}
+
         <section aria-labelledby="section-lore">
           <div className="flex min-h-9 flex-wrap items-center justify-between gap-2">
             <h2 id="section-lore" className="z-title text-[36px] lg:text-[42px]">
@@ -195,7 +209,7 @@ export const SheetBack: React.FC<SheetBackProps> = ({
                   if (notesDirty) handleSavePublicNotes();
                 }}
                 aria-label="História, resumo e notas pessoais"
-                placeholder="Passado do personagem, motivações, pistas e anotações de mesa…"
+                placeholder="Passado, motivações, pistas e anotações de mesa. Escreva «Hipótese: …» numa linha para o Mestre ver no resumo."
                 className="z-input w-full p-3.5 text-[15px] leading-[1.6]"
               />
             ) : (

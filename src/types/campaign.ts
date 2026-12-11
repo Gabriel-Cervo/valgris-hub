@@ -68,6 +68,8 @@ export interface CampaignMeta {
   /** Contador de versão gravado pelo Supabase a cada escrita (checagem de conflito do mestre) */
   revision?: number;
   vaultSyncedAt?: string;
+  /** "Na última sessão…": recap público escrito pelo Mestre, mostrado no verso das fichas */
+  recap?: { text: string; updatedAt: string };
 }
 
 export interface CampaignState {

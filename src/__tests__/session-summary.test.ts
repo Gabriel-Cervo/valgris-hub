@@ -596,3 +596,17 @@ describe('pull-supabase CLI — parser de .env, argumentos e ajuda', () => {
     expect(help).toContain('VALGRIS_GM_SECRET');
   });
 });
+
+describe('recap público e hipóteses (B4)', () => {
+  it('hipóteses dos jogadores viram seção do resumo e o recap chega ao jogador', async () => {
+    const { buildSessionSummaryMarkdown, playerHypotheses } = await import('../lib/session-summary');
+    const { createInitialCampaignState } = await import('../lib/seed-campaign');
+    const { sanitizeCampaignForPlayer } = await import('../lib/sanitize');
+    const state = createInitialCampaignState();
+    state.sheets[0] = { ...state.sheets[0], publicNotes: 'Passado.\nHipótese: o moleiro é o culpado\n- hipotese: a sineta é falsa' };
+    state.meta = { ...state.meta, recap: { text: 'Chegaram ao moinho.', updatedAt: '2026-12-13T00:00:00Z' } };
+    expect(playerHypotheses(state.sheets).map((h) => h.text)).toEqual(['o moleiro é o culpado', 'a sineta é falsa']);
+    expect(buildSessionSummaryMarkdown(state)).toContain('#### Hipóteses dos jogadores');
+    expect(sanitizeCampaignForPlayer(state).meta.recap?.text).toBe('Chegaram ao moinho.');
+  });
+});

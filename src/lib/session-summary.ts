@@ -508,6 +508,26 @@ function logLines(
     .map((e) => `- \`${localTimeKey(new Date(e.at))}\` ${e.text.replace(/\r?\n+/g, ' ')}`);
 }
 
+const HYPOTHESIS_RE = /^\s*(?:[-*]\s*)?hip[óo]tese\s*:\s*(.+)$/gim;
+
+/** Hipóteses dos jogadores: linhas "Hipótese: …" nas notas públicas de cada ficha. */
+export function playerHypotheses(sheets: CampaignState['sheets']): Array<{ who: string; text: string }> {
+  const out: Array<{ who: string; text: string }> = [];
+  for (const sheet of sheets) {
+    for (const m of (sheet.publicNotes ?? '').matchAll(HYPOTHESIS_RE)) {
+      const text = m[1].trim();
+      if (text) out.push({ who: sheet.name, text });
+    }
+  }
+  return out;
+}
+
+export function buildHypothesesSection(state: CampaignState): string | null {
+  const list = playerHypotheses(state.sheets);
+  if (list.length === 0) return null;
+  return ['#### Hipóteses dos jogadores', '', ...list.map((h) => `- **${h.who}:** ${h.text.replace(/\r?\n+/g, ' ')}`)].join('\n');
+}
+
 /**
  * Seções de improviso do Escudo (só Mestre): pistas, NPCs, estado dos casos, tabelas fixadas,
  * relógios, viagem e espólio. Devolve só as seções que têm conteúdo.
@@ -613,7 +633,8 @@ export function buildSessionSummaryMarkdown(
     buildHexcrawlSection(state.hexcrawl),
     buildEncounterAndRollsSection(state, effectiveNow, options),
     ...buildImprovSections(state, effectiveNow, options),
-  ];
+    buildHypothesesSection(state) ?? '',
+  ].filter(Boolean);
 
   const dmNotes = state.dm?.sessionNotes?.trim();
   if (includeDmNotes && dmNotes) {

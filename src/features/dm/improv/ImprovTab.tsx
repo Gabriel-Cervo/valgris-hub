@@ -1,19 +1,20 @@
 import React, { useEffect, useState } from 'react';
-import { Coins, Compass, Dices, Hourglass, MapPin, UserRound, EyeOff } from 'lucide-react';
+import { BookOpenText, Coins, Compass, Dices, Hourglass, MapPin, UserRound, EyeOff } from 'lucide-react';
 import { consumeImprovRequest, IMPROV_NAV_EVENT, type ImprovNavRequest } from '../../../lib/improv-nav';
 import type { CampaignState, DmState } from '../../../types';
 import { NpcPanel } from './NpcPanel';
 import { ClocksPanel } from './ClocksPanel';
 import { PlacePanel } from './PlacePanel';
 import { SecretsPanel } from './SecretsPanel';
+import { RecapPanel } from './RecapPanel';
 import { LootPanel } from './LootPanel';
 import { TravelPanel } from '../travel/TravelPanel';
 import { TablesPanel } from './TablesPanel';
 import type { UpdateDm } from './improv-types';
 
-export type ImprovSection = 'tabelas' | 'npc' | 'lugar' | 'segredos' | 'relogios' | 'viagem' | 'espolio';
+export type ImprovSection = 'tabelas' | 'npc' | 'lugar' | 'segredos' | 'relogios' | 'viagem' | 'espolio' | 'recap';
 
-const SECTIONS: readonly ImprovSection[] = ['tabelas', 'npc', 'lugar', 'segredos', 'relogios', 'viagem', 'espolio'];
+const SECTIONS: readonly ImprovSection[] = ['tabelas', 'npc', 'lugar', 'segredos', 'relogios', 'viagem', 'espolio', 'recap'];
 
 const SECTION_KEY = 'valgris-hub:improv-section:v1';
 
@@ -67,6 +68,7 @@ export const ImprovTab: React.FC<ImprovTabProps> = ({ state, dm, onUpdateDm, onU
     { id: 'relogios', label: 'Relógios', icon: Hourglass, count: (dm.clocks ?? []).length },
     { id: 'viagem', label: 'Viagem', icon: Compass, count: null },
     { id: 'espolio', label: 'Espólio', icon: Coins, count: null },
+    { id: 'recap', label: 'Recap', icon: BookOpenText, count: null },
   ] as const;
 
   return (
@@ -103,6 +105,7 @@ export const ImprovTab: React.FC<ImprovTabProps> = ({ state, dm, onUpdateDm, onU
       {section === 'relogios' ? <ClocksPanel dm={dm} onUpdateDm={onUpdateDm} /> : null}
       {section === 'viagem' ? <TravelPanel state={state} onUpdateState={onUpdateState} /> : null}
       {section === 'espolio' ? <LootPanel state={state} onUpdateState={onUpdateState} /> : null}
+      {section === 'recap' ? <RecapPanel state={state} onUpdateState={onUpdateState} /> : null}
       {section === 'segredos' ? <SecretsPanel dm={dm} sheets={state.sheets} onUpdateDm={onUpdateDm} /> : null}
     </div>
   );

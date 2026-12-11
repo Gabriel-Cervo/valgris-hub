@@ -147,3 +147,13 @@ test('Encontro: perseguição e furtividade funcionam e passam no axe', async ({
   expect(await axe(page)).toEqual([]);
   expect(await semRolagemHorizontal(page)).toBe(true);
 });
+
+test('Improviso: recap público é publicado e passa no axe', async ({ page }) => {
+  await abrirImproviso(page);
+  await page.getByRole('navigation', { name: 'Ferramentas de improviso' }).getByRole('button', { name: /Recap/ }).click();
+  await page.getByLabel(/Na última sessão/).fill('Chegaram ao moinho abandonado.');
+  await page.getByRole('button', { name: 'Publicar recap' }).click();
+  await expect(page.getByRole('button', { name: 'Recap publicado' })).toBeVisible();
+  expect(await axe(page)).toEqual([]);
+  expect(await semRolagemHorizontal(page)).toBe(true);
+});

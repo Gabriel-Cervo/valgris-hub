@@ -481,17 +481,18 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
     const queue = gmQueueRef.current;
     if (cur.mode === 'supabase' && queue) {
-      queue.enqueue((prev) => ({
-        ...updater(prev),
-        meta: { ...prev.meta, updatedAt: new Date().toISOString() },
-      }));
+      queue.enqueue((prev) => {
+        const out = updater(prev);
+        return { ...out, meta: { ...out.meta, revision: prev.meta.revision, updatedAt: new Date().toISOString() } };
+      });
       return;
     }
 
+    const updated = updater(rawStateRef.current);
     const next: CampaignState = {
-      ...updater(rawStateRef.current),
+      ...updated,
       meta: {
-        ...rawStateRef.current.meta,
+        ...updated.meta,
         updatedAt: new Date().toISOString(),
       },
     };
