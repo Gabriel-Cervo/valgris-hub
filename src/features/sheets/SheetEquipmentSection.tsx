@@ -260,8 +260,8 @@ export const SheetEquipmentSection: React.FC<SheetEquipmentSectionProps> = ({
         })}
 
         <div className="tabular-nums text-[14px] text-z-ink3">
-          {pluralize(resources.silver, 'prata', 'pratas')} ·{' '}
-          {pluralize(resources.balms, 'bálsamo', 'bálsamos')}
+          {/* Só as moedas: bálsamos são cartas de item (curam PV) e aparecem na lista acima */}
+          {pluralize(resources.silver, 'prata', 'pratas')} no cofre do castelo
         </div>
 
         {!editingEquipment && sheet.equipmentNotes ? (

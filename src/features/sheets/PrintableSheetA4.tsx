@@ -477,7 +477,7 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
               </div>
             </div>
 
-            {/* Alforge (pratas, bálsamos, itens com caixinhas de carga vazadas) */}
+            {/* Alforge (pratas e itens com caixinhas de carga vazadas; bálsamos entram como cartas de item) */}
             <div style={{ borderTop: '3px solid #2b2b2b', paddingTop: '7px' }}>
               <span
                 style={{
@@ -505,15 +505,6 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
                 }}
               >
                 <span>pratas</span>
-                <span
-                  style={{
-                    width: '48px',
-                    height: '14px',
-                    borderBottom: '2px solid #9a9a9a',
-                    display: 'inline-block',
-                  }}
-                />
-                <span>bálsamos</span>
                 <span
                   style={{
                     width: '48px',
