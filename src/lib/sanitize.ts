@@ -471,6 +471,15 @@ export function sanitizePlayerSheetPatch(rawPatch: unknown): PlayerSheetPatch {
     clean.equipmentNotes = source.equipmentNotes;
   }
 
+  if (
+    typeof source.silver === 'number' &&
+    Number.isFinite(source.silver) &&
+    source.silver >= 0 &&
+    source.silver <= MAX_PARTY_SILVER
+  ) {
+    clean.silver = Math.floor(source.silver);
+  }
+
   if (typeof source.publicNotes === 'string') {
     clean.publicNotes = source.publicNotes;
   }
@@ -561,6 +570,7 @@ export function applyPlayerSheetPatch(
       patch.avatarUrl === undefined ? sheet.avatarUrl : patch.avatarUrl === null ? undefined : patch.avatarUrl,
     equipmentNotes:
       patch.equipmentNotes !== undefined ? patch.equipmentNotes : sheet.equipmentNotes,
+    silver: patch.silver !== undefined ? patch.silver : sheet.silver,
     publicNotes: patch.publicNotes !== undefined ? patch.publicNotes : sheet.publicNotes,
     status: patch.status !== undefined ? patch.status : sheet.status,
   };

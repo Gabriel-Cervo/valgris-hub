@@ -130,6 +130,8 @@ export interface CharacterSheet {
   cardChargesUsed: Record<string, number>;
   /** Vantagem de Preparação ativa da jornada atual */
   prepAdvantage?: string;
+  /** Moedas de prata pessoais do PJ (a prata do grupo fica só no Castelo). Ausente = 0. */
+  silver?: number;
   equipmentNotes: string;
   /** Anotações pessoais públicas do jogador */
   publicNotes: string;
@@ -172,6 +174,8 @@ export interface PlayerSheetPatch {
   /** Retrato do PJ: data URL de imagem ou link https; `null` remove. */
   avatarUrl?: string | null;
   equipmentNotes?: string;
+  /** Moedas de prata pessoais da ficha (0 a 99999). */
+  silver?: number;
   publicNotes?: string;
   status?: CharacterSheet['status'];
   /** Prata guardada no castelo (cofre do grupo). Não vai para a ficha: muda `castle.silver` e `resources.silver`. */

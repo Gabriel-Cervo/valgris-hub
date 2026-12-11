@@ -967,3 +967,15 @@ describe('patch do jogador — relações e cofre do castelo', () => {
     expect(applyPlayerSheetPatch(sheet, { partySilver: 5 })).not.toHaveProperty('partySilver');
   });
 });
+
+describe('patch do jogador — prata pessoal da ficha', () => {
+  it('aceita prata pessoal entre 0 e o limite e grava só na ficha, sem mexer no cofre do castelo', () => {
+    expect(sanitizePlayerSheetPatch({ silver: 7.9 }).silver).toBe(7);
+    expect(sanitizePlayerSheetPatch({ silver: -1 }).silver).toBeUndefined();
+    expect(sanitizePlayerSheetPatch({ silver: '3' }).silver).toBeUndefined();
+    expect(sanitizePlayerSheetPatch({ silver: MAX_PARTY_SILVER + 1 }).silver).toBeUndefined();
+    const sheet = makeSheet();
+    expect(applyPlayerSheetPatch(sheet, { silver: 4 }).silver).toBe(4);
+    expect(applyPlayerSheetPatch(sheet, {}).silver).toBe(sheet.silver);
+  });
+});

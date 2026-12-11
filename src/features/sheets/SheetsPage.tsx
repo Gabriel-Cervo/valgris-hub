@@ -335,7 +335,6 @@ export const SheetsPage: React.FC = () => {
             personalCards={personalCards}
             ritualCards={ritualCards}
             partyCards={partyCards}
-            resources={state.resources}
             canEditOperational={canEditOperational}
             canEditStructural={canEditStructural}
             latestRoll={latestSheetRoll}

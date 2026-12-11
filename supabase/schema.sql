@@ -707,6 +707,12 @@ begin
     v_next := jsonb_set(v_next, '{publicNotes}', p_patch->'publicNotes');
   end if;
 
+  -- Moedas de prata pessoais do PJ (0 a 99999); a prata do grupo é `partySilver`, tratada na RPC
+  if (p_patch ? 'silver') and jsonb_typeof(p_patch->'silver') = 'number'
+     and (p_patch->>'silver')::numeric between 0 and 99999 then
+    v_next := jsonb_set(v_next, '{silver}', to_jsonb(floor((p_patch->>'silver')::numeric)::int));
+  end if;
+
   -- Status da ficha
   if (p_patch ? 'status') and (p_patch->>'status') in ('ativo', 'ferido', 'moribundo', 'inativo') then
     v_next := jsonb_set(v_next, '{status}', p_patch->'status');

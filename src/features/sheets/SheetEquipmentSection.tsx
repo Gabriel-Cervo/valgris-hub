@@ -1,19 +1,17 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { FileText, Plus, X } from 'lucide-react';
-import type { CardData, CharacterSheet, PartyResources, PlayerSheetPatch } from '../../types';
+import { FileText, Minus, Plus, X } from 'lucide-react';
+import type { CardData, CharacterSheet, PlayerSheetPatch } from '../../types';
 import { CardFace } from '../cards/CardFace';
 import { InlineMarkdown } from './InlineMarkdown';
 import { ChargePips } from './ChargePips';
 import { getCardChargesUsed, getCardMaxCharges } from './sheet-utils';
-import { pluralize } from './sheet-front-shared';
 
 interface SheetEquipmentSectionProps {
   sheet: CharacterSheet;
   allCards: CardData[];
   personalCards: CardData[];
   partyCards: CardData[];
-  resources: PartyResources;
   canEditOperational: boolean;
   canEditStructural: boolean;
   onUpdateOperational: (patch: PlayerSheetPatch) => void;
@@ -54,7 +52,6 @@ export const SheetEquipmentSection: React.FC<SheetEquipmentSectionProps> = ({
   allCards,
   personalCards,
   partyCards,
-  resources,
   canEditOperational,
   canEditStructural,
   onUpdateOperational,
@@ -67,6 +64,7 @@ export const SheetEquipmentSection: React.FC<SheetEquipmentSectionProps> = ({
     bottom: number;
   } | null>(null);
   const [pinnedCardId, setPinnedCardId] = useState<string | null>(null);
+  const personalSilver = sheet.silver ?? 0;
   const [editingEquipment, setEditingEquipment] = useState(false);
   const [equipmentDraft, setEquipmentDraft] = useState(sheet.equipmentNotes);
   const [linkingCard, setLinkingCard] = useState(false);
@@ -259,9 +257,33 @@ export const SheetEquipmentSection: React.FC<SheetEquipmentSectionProps> = ({
           );
         })}
 
-        <div className="tabular-nums text-[14px] text-z-ink3">
-          {/* Só as moedas: bálsamos são cartas de item (curam PV) e aparecem na lista acima */}
-          {pluralize(resources.silver, 'prata', 'pratas')} no cofre do castelo
+        {/* Prata pessoal do PJ. O cofre do grupo fica só na aba Castelo; bálsamos são cartas (lista acima) */}
+        <div data-testid="sheet-silver" className="inline-flex items-center gap-2 text-[14px] text-z-ink3">
+          <span>prata</span>
+          {canEditOperational ? (
+            <button
+              type="button"
+              onClick={() => onUpdateOperational({ silver: Math.max(0, personalSilver - 1) })}
+              disabled={personalSilver <= 0}
+              aria-label="Diminuir minhas moedas de prata"
+              className="z-btn h-8 w-8 p-0"
+            >
+              <Minus className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          ) : null}
+          <span className="tabular-nums min-w-[2rem] text-center font-anton text-[22px] leading-none text-z-paper">
+            {personalSilver}
+          </span>
+          {canEditOperational ? (
+            <button
+              type="button"
+              onClick={() => onUpdateOperational({ silver: personalSilver + 1 })}
+              aria-label="Aumentar minhas moedas de prata"
+              className="z-btn h-8 w-8 p-0"
+            >
+              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          ) : null}
         </div>
 
         {!editingEquipment && sheet.equipmentNotes ? (

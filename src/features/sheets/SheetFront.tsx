@@ -4,7 +4,6 @@ import type {
   CardData,
   CharacterSheet,
   DieStep,
-  PartyResources,
   PlayerSheetPatch,
   RollResult,
 } from '../../types';
@@ -85,7 +84,6 @@ interface SheetFrontProps {
   personalCards: CardData[];
   ritualCards: CardData[];
   partyCards: CardData[];
-  resources: PartyResources;
   canEditOperational: boolean;
   canEditStructural: boolean;
   latestRoll?: RollResult | null;
@@ -104,7 +102,6 @@ export const SheetFront: React.FC<SheetFrontProps> = ({
   personalCards,
   ritualCards,
   partyCards,
-  resources,
   canEditOperational,
   canEditStructural,
   latestRoll,
@@ -288,7 +285,6 @@ export const SheetFront: React.FC<SheetFrontProps> = ({
             allCards={allCards}
             personalCards={personalCards}
             partyCards={partyCards}
-            resources={resources}
             canEditOperational={canEditOperational}
             canEditStructural={canEditStructural}
             onUpdateOperational={onUpdateOperational}
