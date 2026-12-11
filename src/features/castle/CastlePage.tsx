@@ -147,6 +147,7 @@ export const CastleWorkspaceView: React.FC<CastleWorkspaceViewProps> = ({
         <CastleRadialTree
           nodes={displayNodes}
           isDm={isDm}
+          partySilver={castle.silver}
           selectedNodeId={selectedNodeId}
           onSelectNode={handleSelectNode}
           onQuickStatusChange={isDm ? handleQuickStatusChange : undefined}

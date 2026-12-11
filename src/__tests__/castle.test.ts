@@ -393,3 +393,49 @@ describe('Castelo de Valgris — Estrutura da Árvore, Filigrana e Utilitários'
     expect(activeEdge.scrollPaths.length).toBeGreaterThanOrEqual(3);
   });
 });
+
+describe('painel do nó — cofre e layout estável', () => {
+  const available: CastleNode = {
+    ...makeRichLockedNode(),
+    id: 'capela-teste',
+    status: 'available',
+    isHiddenFromViewer: undefined,
+  } as CastleNode;
+
+  it('mostra o saldo do cofre em nós disponíveis para jogadores, mas não para o Mestre', () => {
+    const player = renderToStaticMarkup(
+      React.createElement(CastleNodeTooltip, {
+        node: projectNodeForViewer(available, false),
+        isDm: false,
+        pinned: true,
+        partySilver: 10,
+        onClose: () => undefined,
+      })
+    );
+    expect(player).toContain('data-testid="castle-vault-hint"');
+    expect(player).toContain('A restauração é feita pelo Mestre');
+
+    const dm = renderToStaticMarkup(
+      React.createElement(CastleNodeTooltip, {
+        node: projectNodeForViewer(available, true),
+        isDm: true,
+        pinned: true,
+        partySilver: 10,
+      })
+    );
+    expect(dm).not.toContain('castle-vault-hint');
+  });
+
+  it('reserva o lugar do botão de fechar também na prévia (sem pular ao fixar)', () => {
+    const hover = renderToStaticMarkup(
+      React.createElement(CastleNodeTooltip, {
+        node: projectNodeForViewer(available, false),
+        isDm: false,
+        pinned: false,
+        onClose: () => undefined,
+      })
+    );
+    expect(hover).not.toContain('aria-label="Fechar detalhes"');
+    expect(hover).toContain('-mr-1 -mt-0.5 inline-flex h-8 w-8 shrink-0');
+  });
+});

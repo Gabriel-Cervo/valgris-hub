@@ -17,6 +17,8 @@ const MOBILE_START_ZOOM = 2.6;
 export interface CastleRadialTreeProps {
   nodes: DisplayCastleNode[];
   isDm: boolean;
+  /** Prata do cofre, mostrada no painel dos nós disponíveis (visão de jogador) */
+  partySilver?: number;
   selectedNodeId: string | null;
   onSelectNode: (node: DisplayCastleNode | null) => void;
   onQuickStatusChange?: (node: DisplayCastleNode, status: CastleNodeStatus) => void;
@@ -50,6 +52,7 @@ function splitLabelLines(title: string, maxChars = 18): string[] {
 export const CastleRadialTree: React.FC<CastleRadialTreeProps> = ({
   nodes,
   isDm,
+  partySilver,
   selectedNodeId,
   onSelectNode,
   onQuickStatusChange,
@@ -240,10 +243,9 @@ export const CastleRadialTree: React.FC<CastleRadialTreeProps> = ({
   const handleNodeActivate = useCallback(
     (node: DisplayCastleNode) => {
       if (selectedNodeId === node.id) {
+        // Segundo toque no mesmo nó não mexe no painel: o jogador fecha pelo X, pelo Esc ou tocando fora
         if (isDm && onOpenDmEditor) {
           onOpenDmEditor(node);
-        } else {
-          onSelectNode(null);
         }
         return;
       }
@@ -573,6 +575,7 @@ export const CastleRadialTree: React.FC<CastleRadialTreeProps> = ({
             node={activeNode}
             isDm={isDm}
             pinned={isPinned}
+            partySilver={partySilver}
             animateEntrance={animateTooltipEntrance}
             onClose={() => onSelectNode(null)}
             onQuickStatusChange={onQuickStatusChange}

@@ -12,6 +12,8 @@ export interface CastleNodeTooltipProps {
   node: DisplayCastleNode | null;
   isDm: boolean;
   pinned?: boolean;
+  /** Prata guardada no cofre do castelo (mostrada na visão de jogador, em nós disponíveis) */
+  partySilver?: number;
   /** Anima entrada apenas quando a lâmina abre do nada (skip-delay ao trocar de nó) */
   animateEntrance?: boolean;
   onClose?: () => void;
@@ -100,6 +102,7 @@ export const CastleNodeTooltip: React.FC<CastleNodeTooltipProps> = ({
   node,
   isDm,
   pinned = false,
+  partySilver,
   animateEntrance = true,
   onClose,
   onEditNode,
@@ -200,6 +203,9 @@ export const CastleNodeTooltip: React.FC<CastleNodeTooltipProps> = ({
           >
             <X className="h-4 w-4" />
           </button>
+        ) : onClose ? (
+          // Reserva o lugar do X: ao passar de "prévia" para "fixado" o cabeçalho não muda de posição
+          <span aria-hidden="true" className="-mr-1 -mt-0.5 inline-flex h-8 w-8 shrink-0" />
         ) : null}
       </div>
 
@@ -224,6 +230,15 @@ export const CastleNodeTooltip: React.FC<CastleNodeTooltipProps> = ({
             </div>
             {node.costText ? (
               <p className="mt-1 text-z-ink2">{renderInlineMarkdown(node.costText)}</p>
+            ) : null}
+            {isAvailable && !isDm && typeof partySilver === 'number' ? (
+              <p
+                data-testid="castle-vault-hint"
+                className="mt-2 border-[2px] border-dashed border-z-rule px-2 py-1.5 text-[13px] text-z-ink2"
+              >
+                Cofre do castelo: <strong className="font-anton text-z-paper">{partySilver}</strong>{' '}
+                {partySilver === 1 ? 'prata' : 'pratas'}. A restauração é feita pelo Mestre.
+              </p>
             ) : null}
           </div>
         ) : null}
