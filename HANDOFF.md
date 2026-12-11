@@ -1,11 +1,47 @@
 # Handoff — `valgris-hub` (Campanha *França Medieval* · Ordem Paranormal 2)
 
-> **Data:** 2026-12-10  
+> **Data:** 2026-12-11  
 > **Projeto:** `/Users/gabrielcervo/Documents/Projetos/valgris-hub`  
 > **Vault Obsidian (fonte da campanha):** `/Users/gabrielcervo/Documents/Obsidian/RPG/Ordem-2`  
 > **Projetos legados preservados como backup (não alterar):**  
 > - `/Users/gabrielcervo/Documents/Projetos/hexcrawl-3d`  
 > - `/Users/gabrielcervo/Documents/Projetos/valgris-press`
+
+---
+
+## 0. PRÓXIMA TAREFA: aplicar o design system "R3" no app inteiro (aprovado em 2026-12-11)
+
+O usuário revisou protótipos e **aprovou a direção "R3 · Referência mais leve"**, derivada do dossiê de referência `https://dossie.cildum.workers.dev/` (ficha da Rhiona). Ela **substitui a v3 "Dossiê Gravado"** que está no ar hoje (commit `7338319`). A tarefa é reescrever `DESIGN_SYSTEM.md` como **v4 "R3"** e aplicar em **todas** as telas (Fichas, Cartas, Castelo, Mapa 3D, Escudo).
+
+- **Fonte da verdade visual:** [`docs/prototypes/ficha-r3.dc.html`](./docs/prototypes/ficha-r3.dc.html) (código do protótipo aprovado; HTML + uma classe JS com os dados de exemplo do Louis). Canvas com todas as rodadas (privado do usuário): https://claude.ai/artifact/4wL7MiVpMM29pDe8pCUk47 — linha de baixo, artboard R3. As rodadas A/B/C e R1/R2 foram **descartadas**.
+- **O que o usuário NÃO quer:** as direções "moderno genérico" (blocos arredondados tipo SaaS) e "ferramenta tática". Ele quer algo **derivado do print do dossiê**, porém mais limpo.
+
+### Linguagem do R3 (extraída do protótipo)
+
+| Elemento | Regra |
+| --- | --- |
+| Fundo | Sem painéis/cards: tudo flutua sobre **névoa cinza** `radial-gradient(ellipse 60% 70% at 70% 35%, #2b2c2f 0%, #17181a 60%, #0f1011 100%)`. Moldura simples `1px rgba(233,228,218,.35)` a `24px` da borda, **sem** ornamentos nos cantos. |
+| Cor | Tinta `#E9E4DA`, texto corrido `#D6D0C5`, apagado `#9E988D`, linhas `rgba(233,228,218,.12–.35)`. Custo em PD em azul claro `#8FB0F5`. Acento carmesim só na ação principal. |
+| Fontes | **Cinzel** (nome 58px/900, atributos 28px/600, títulos de habilidade 15px/700 `.12em`, siglas PV/PD 22px/700); **Barlow Condensed** 700 caixa alta para nomes de perícia (14px, alinhados à direita); **Barlow** 600 13px para botões e rótulos; **IBM Plex Sans** 15px/1.55 para texto de habilidades (com **negrito** nos termos de regra); **EB Garamond** só dentro das cartas. |
+| Títulos de seção | **Fita** (`.rib`): Cinzel 13px `.2em`, fios em cima e embaixo, pontas em losango por `clip-path`, fundo `rgba(233,228,218,.06)`. |
+| Atributos | Fita "Atributos" + **chave `‹` desenhada em SVG** (`preserveAspectRatio=none`, vai do topo do 1º ao pé do 3º atributo) + grade `auto 22px` (nome · selo) com os **selos alinhados em coluna**. |
+| Selos de dado | Formas cheias `#E9E4DA` com número escuro: d4 triângulo, d6 quadrado, d8 losango, d10 pentágono (`clip-path`). |
+| PV / PD | Sigla em caixa com fio, selo redondo `56px` com borda dupla e o valor, e **marcas retangulares** `16×12` (8 por linha). |
+| Perícias | Linha `34px`: nome condensado à direita · selo da perícia · `+` · selo do atributo · atributo (Cinzel 12px apagado). Sem cartões, só linhas. |
+| Habilidades | **Acordeão**: cada título é um botão (`min-height 44px`) com custo e seta `▸` que gira; botão "Expandir todas / Recolher todas" ao lado da fita. Só a primeira começa aberta. |
+| Equipamento | Fita "Equipamento" e, **abaixo dela**, os itens como botões (36px, cantos 4px). **Passar o mouse mostra a carta do item** (face clara de carta, 240×336, por cima da ficha); **clicar fixa** a carta, clicar de novo fecha. Pratas e bálsamos em texto ao lado. |
+| Retrato | Grande à direita, recortado, sem moldura, dissolvendo embaixo. |
+| Ações flutuantes | `+ Pavor`, `Lesões (n)`, `Traumas (n)` em pílulas no canto inferior direito. |
+| Espaçamento (aprovado após pedido de "aumentar um pouco") | Página `40px 64px`; blocos `32px`; colunas `56px`; atributos/recursos `56px`; botões de item `36px`. |
+
+### Como aplicar (sugestão)
+1. Reescrever `DESIGN_SYSTEM.md` como v4 com a tabela acima, mantendo as regras ainda válidas da v3 (3 alturas de controle `ctl-*`, margem de página única, `tabular-nums`, piso de 13px na UI — o rótulo de atributo nas perícias a 12px é exceção a decidir com o usuário).
+2. Adicionar as fontes Barlow / Barlow Condensed / EB Garamond via `@fontsource` (o app não baixa fontes do Google).
+3. Reescrever a Ficha (`src/features/sheets/*`) primeiro; depois levar fitas, névoa e botões para Cartas, Castelo, Escudo e HUD do Mapa.
+4. As cartas de item já existem no app (cartas vinculadas ao equipamento): o popover deve usar o componente de face de carta real (`InteractiveCardTile`/face de `CardsPage`), não um desenho novo.
+5. Rodar `npm run lint`, `npm test`, `npm run build`, `npx playwright test` (axe WCAG 2.2 AA e sem rolagem horizontal em 1280px e no Pixel 7) antes de subir. Comparação visual de como a v3 ficou: `docs/prototypes/v3-antes-depois.png`.
+
+**Pendência fora do app:** o usuário precisa rodar o `supabase/schema.sql` de novo no Supabase (o retrato do PJ entrou na RPC `apply_player_sheet_patch`).
 
 ---
 
@@ -34,7 +70,8 @@ App web único unificado em **React 18 + Vite 6 + TypeScript + Tailwind 3 + Thre
 
 | Caminho | Responsabilidade |
 |---|---|
-| `DESIGN_SYSTEM.md` | Sistema de design v3 *Dossiê Gravado* (tokens de espaço, tipo, controles `ctl-*`, superfícies) — ler antes de editar UI |
+| `DESIGN_SYSTEM.md` | Sistema de design v3 *Dossiê Gravado* (no ar; **será substituído pela v4 "R3"**, ver seção 0) |
+| `docs/prototypes/ficha-r3.dc.html` | Protótipo aprovado da ficha (fonte da verdade visual da v4) |
 | `docs/skills-taste-digest.md` | Digest de `taste-skill`, `emilkowalski/skills` e `vercel-labs/agent-skills` |
 | `README.md` | Guia de setup local, `sync:vault`, `.env` e deploy Supabase + Vercel |
 | `supabase/schema.sql` | Schema idempotente com RLS + RPCs anti-spoiler + Realtime |

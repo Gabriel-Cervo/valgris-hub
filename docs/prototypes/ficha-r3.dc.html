@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>R3 · Referência mais leve (interativa)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Barlow+Condensed:wght@600;700&family=Barlow:wght@500;600&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#121314}
+.cz{font-family:'Cinzel',serif}
+.cd{font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.bn{display:inline-flex;align-items:center;font-family:'Cinzel',serif;font-weight:700;font-size:15px;letter-spacing:.12em;color:#E9E4DA;padding:0 0 4px;border-bottom:1px solid rgba(233,228,218,.35);position:relative}
+.bn::before,.bn::after{content:none;position:absolute;top:50%;width:5px;height:5px;background:#E9E4DA;transform:translateY(-50%) rotate(45deg)}
+.bn::before{left:-3px}.bn::after{right:-3px}
+.rib{display:inline-block;font-family:'Cinzel',serif;font-weight:700;font-size:13px;letter-spacing:.2em;color:#E9E4DA;padding:6px 22px;border-top:1px solid rgba(233,228,218,.6);border-bottom:1px solid rgba(233,228,218,.6);clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,10px 100%,0 50%);background:rgba(233,228,218,.06)}
+.s{display:inline-grid;place-items:center;width:22px;height:22px;background:#E9E4DA;color:#121314;font:700 12px 'Barlow',sans-serif}
+.d4{clip-path:polygon(50% 0,100% 100%,0 100%);padding-top:6px;box-sizing:border-box}
+.d8{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.d10{clip-path:polygon(50% 0,100% 38%,82% 100%,18% 100%,0 38%)}
+.sk{display:grid;grid-template-columns:minmax(0,1fr) 22px 12px 22px 72px;gap:10px;align-items:center;height:34px}
+.pip{width:16px;height:12px;background:#E9E4DA;border-radius:1px}
+.tg{height:28px;padding:0 10px;background:transparent;border:1px solid rgba(233,228,218,.25);border-radius:4px;color:#C9C3B8;font:600 13px 'Barlow',sans-serif;cursor:pointer}
+.ah{all:unset;box-sizing:border-box;width:100%;min-height:44px;display:flex;align-items:center;justify-content:space-between;cursor:pointer}
+.ah:focus-visible,.pl:focus-visible,.tg:focus-visible{outline:2px solid #E9E4DA;outline-offset:2px}
+.cost{font:600 13px 'Barlow';color:#8FB0F5}
+.sk .cz{font-size:12px !important}
+.pl{cursor:pointer;height:36px;padding:0 16px;border-radius:16px;border:1px solid rgba(233,228,218,.25);background:rgba(18,19,20,.85);color:#E9E4DA;font:600 13px 'Barlow',sans-serif;letter-spacing:.04em}
+</style>
+</helmet>
+<div style="width:1440px;height:900px;box-sizing:border-box;padding:24px;background:radial-gradient(ellipse 60% 70% at 70% 35%,#2b2c2f 0%,#17181a 60%,#0f1011 100%);color:#E9E4DA;font-family:'IBM Plex Sans',sans-serif;position:relative;overflow:hidden">
+  <div style="position:absolute;inset:24px;border:1px solid rgba(233,228,218,.35);pointer-events:none"></div>
+  <div data-picture-slot style="position:absolute;right:64px;top:160px;width:440px;height:690px;background:linear-gradient(180deg,rgba(233,228,218,.06),transparent);display:grid;place-items:center;font:500 14px 'Barlow',sans-serif;color:#9E988D">Retrato recortado (sem moldura)</div>
+  <div style="position:relative;padding:40px 64px;display:flex;flex-direction:column;gap:32px">
+    <header style="display:flex;align-items:baseline;justify-content:space-between">
+      <h1 class="cz" style="margin:0;font-size:58px;font-weight:900;letter-spacing:.02em;line-height:1">Louis</h1>
+      <div style="display:flex;align-items:center;gap:16px" class="cz"><span class="bn">Vigilante</span><span style="font-size:15px;letter-spacing:.14em">◆ Feiticeiro</span><span style="font-size:15px;letter-spacing:.14em;color:#9E988D">Nível</span><span style="width:34px;height:34px;border-radius:50%;border:1px solid rgba(233,228,218,.5);display:grid;place-items:center;font-size:20px;font-weight:700">3</span></div>
+    </header>
+    <div style="display:flex;align-items:center;gap:56px">
+      <div style="display:flex;align-items:center;gap:24px;flex-shrink:0">
+        <span class="rib">Atributos</span>
+        <div style="display:flex;align-items:stretch;gap:14px">
+          <svg aria-hidden="true" width="16" viewBox="0 0 16 100" preserveAspectRatio="none" style="height:auto;align-self:stretch;flex-shrink:0"><polyline points="15,2 1,50 15,98" fill="none" stroke="rgba(233,228,218,.55)" stroke-width="1.5" vector-effect="non-scaling-stroke"></polyline></svg>
+          <div class="cz" style="display:grid;grid-template-columns:auto 22px;column-gap:14px;row-gap:4px;align-items:center;font-size:28px;font-weight:600;line-height:36px">
+            <span>Físico</span><span class="s d8">8</span>
+            <span>Mente</span><span class="s d8">8</span>
+            <span>Emoção</span><span class="s">6</span>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div style="display:flex;align-items:center;gap:14px"><span class="cz" style="font-size:22px;font-weight:700;border:1px solid rgba(233,228,218,.55);padding:0 8px">PV</span><span class="cz" style="width:56px;height:56px;border-radius:50%;border:2px double rgba(233,228,218,.6);display:grid;place-items:center;font-size:28px;font-weight:700">16</span><span style="display:grid;grid-template-columns:repeat(8,16px);gap:4px"><i class="pip"></i><i class="pip"></i><i class="pip"></i><i class="pip"></i><i class="pip"></i><i class="pip"></i><i class="pip"></i><i class="pip"></i><i class="pip"></i><i class="pip"></i><i class="pip"></i><i class="pip"></i><i class="pip"></i><i class="pip"></i><i class="pip"></i><i class="pip"></i></span></div>
+        <div style="display:flex;align-items:center;gap:14px"><span class="cz" style="font-size:22px;font-weight:700;border:1px solid rgba(233,228,218,.55);padding:0 8px">PD</span><span class="cz" style="width:56px;height:56px;border-radius:50%;border:2px double rgba(233,228,218,.6);display:grid;place-items:center;font-size:28px;font-weight:700">16</span><span style="display:grid;grid-template-columns:repeat(8,16px);gap:4px"><i class="pip"></i><i class="pip"></i><i class="pip"></i><i class="pip"></i><i class="pip"></i><i class="pip"></i><i class="pip"></i><i class="pip"></i><i class="pip"></i><i class="pip"></i><i class="pip"></i><i class="pip"></i><i class="pip"></i><i class="pip"></i><i class="pip"></i><i class="pip"></i></span></div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:300px 440px;gap:56px">
+      <section style="display:flex;flex-direction:column;gap:8px">
+        <div style="margin-bottom:8px"><span class="rib">Perícias</span></div>
+        <div class="sk"><span class="cd" style="text-align:right;font-size:14px">Acrobacia</span><span class="s d4">4</span><span style="font:600 13px 'Barlow';color:#9E988D">+</span><span class="s d8">8</span><span class="cz" style="font-size:11px;color:#9E988D;letter-spacing:.1em">FÍSICO</span></div>
+        <div class="sk"><span class="cd" style="text-align:right;font-size:14px">Animais</span><span class="s d4">4</span><span style="font:600 13px 'Barlow';color:#9E988D">+</span><span class="s">6</span><span class="cz" style="font-size:11px;color:#9E988D;letter-spacing:.1em">EMOÇÃO</span></div>
+        <div class="sk"><span class="cd" style="text-align:right;font-size:14px">Aptidão (Folclore)</span><span class="s d8">8</span><span style="font:600 13px 'Barlow';color:#9E988D">+</span><span class="s d8">8</span><span class="cz" style="font-size:11px;color:#9E988D;letter-spacing:.1em">MENTE</span></div>
+        <div class="sk" style="background:rgba(233,228,218,.06)"><span class="cd" style="text-align:right;font-size:14px">Atletismo</span><span class="s">6</span><span style="font:600 13px 'Barlow';color:#9E988D">+</span><span class="s d8">8</span><span class="cz" style="font-size:11px;color:#9E988D;letter-spacing:.1em">FÍSICO</span></div>
+        <div class="sk"><span class="cd" style="text-align:right;font-size:14px">Intuição</span><span class="s">6</span><span style="font:600 13px 'Barlow';color:#9E988D">+</span><span class="s">6</span><span class="cz" style="font-size:11px;color:#9E988D;letter-spacing:.1em">EMOÇÃO</span></div>
+        <div class="sk"><span class="cd" style="text-align:right;font-size:14px">Medicina</span><span class="s d10">10</span><span style="font:600 13px 'Barlow';color:#9E988D">+</span><span class="s d8">8</span><span class="cz" style="font-size:11px;color:#9E988D;letter-spacing:.1em">MENTE</span></div>
+        <div class="sk"><span class="cd" style="text-align:right;font-size:14px">Ofício (Alquimia)</span><span class="s">6</span><span style="font:600 13px 'Barlow';color:#9E988D">+</span><span class="s d8">8</span><span class="cz" style="font-size:11px;color:#9E988D;letter-spacing:.1em">MENTE</span></div>
+        <div class="sk"><span class="cd" style="text-align:right;font-size:14px">Sobrevivência</span><span class="s">6</span><span style="font:600 13px 'Barlow';color:#9E988D">+</span><span class="s d8">8</span><span class="cz" style="font-size:11px;color:#9E988D;letter-spacing:.1em">MENTE</span></div>
+      </section>
+      <section style="display:flex;flex-direction:column;gap:8px;font-size:15px;line-height:1.55;color:#D6D0C5">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><span class="rib">Habilidades</span><button class="tg" onClick="{{toggleAll}}">{{allLabel}}</button></div>
+        <sc-for list="{{abilities}}" as="ab" hint-placeholder-count="3">
+          <div style="border-bottom:1px solid rgba(233,228,218,.12)">
+            <button class="ah" onClick="{{ab.toggle}}" aria-expanded="{{ab.openStr}}"><span class="bn" style="border:0;padding:0">{{ab.title}}</span><span style="display:flex;align-items:center;gap:12px"><span class="cost">{{ab.cost}}</span><span aria-hidden="true" style="display:inline-block;transform:{{ab.rot}};color:#9E988D">▸</span></span></button>
+            <sc-if value="{{ab.open}}" hint-placeholder-val="{{true}}">
+              <p style="margin:4px 0 16px"><sc-for list="{{ab.parts}}" as="pt"><sc-if value="{{pt.b}}" hint-placeholder-val="{{false}}"><b style="color:#E9E4DA">{{pt.t}}</b></sc-if><sc-if value="{{pt.n}}" hint-placeholder-val="{{true}}">{{pt.t}}</sc-if></sc-for></p>
+            </sc-if>
+          </div>
+        </sc-for>
+      </section>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:flex-start;gap:16px"><span class="rib">Equipamento</span>
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <sc-for list="{{items}}" as="it" hint-placeholder-count="4">
+        <div style="position:relative" onMouseEnter="{{it.enter}}" onMouseLeave="{{it.leave}}">
+          <button class="pl" style="border-radius:4px;border-color:{{it.border}}" onClick="{{it.pin}}" aria-expanded="{{it.showStr}}">{{it.name}}</button>
+          <sc-if value="{{it.show}}" hint-placeholder-val="{{false}}">
+            <div role="dialog" aria-label="{{it.name}}" style="position:absolute;left:0;bottom:44px;width:240px;height:336px;box-sizing:border-box;padding:14px;background:#E6DFD0;color:#1B1A1C;border-radius:8px;box-shadow:0 18px 40px rgba(0,0,0,.55),0 0 0 1px rgba(0,0,0,.4);display:flex;flex-direction:column;gap:8px;z-index:5">
+              <div style="border:1px solid rgba(27,26,28,.5);border-radius:4px;height:100%;padding:12px;display:flex;flex-direction:column;gap:8px;box-sizing:border-box">
+                <div class="cz" style="font-size:18px;font-weight:700;letter-spacing:.06em;text-align:center;line-height:1.2">{{it.name}}</div>
+                <div style="font:italic 500 14px 'EB Garamond';text-align:center;color:#4A4640;border-bottom:1px solid rgba(27,26,28,.3);padding-bottom:8px">{{it.kind}}</div>
+                <div aria-hidden="true" style="height:84px;display:grid;place-items:center;font:700 34px 'Cinzel';color:rgba(27,26,28,.35)">{{it.glyph}}</div>
+                <div style="font:600 13px 'Barlow';letter-spacing:.04em;text-transform:uppercase">{{it.use}}</div>
+                <p style="margin:0;font:400 15px/1.35 'EB Garamond'">{{it.text}}</p>
+              </div>
+            </div>
+          </sc-if>
+        </div>
+      </sc-for>
+      <span style="font:600 13px 'Barlow';color:#9E988D;margin-left:8px">10 pratas · 1 bálsamo</span>
+      </div>
+    </div>
+  </div>
+  <div style="position:absolute;right:64px;bottom:48px;display:flex;gap:8px"><button class="pl">+ Pavor</button><button class="pl">Lesões (0)</button><button class="pl">Traumas (0)</button></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { open: { pr: true }, hover: null, pin: null }; }
+  renderVals() {
+    const AB = [
+      { id: 'pr', title: 'Prontidão', cost: '−2 PD', parts: [['1x/rodada, gaste '], ['2 PD', 1], [' para '], ['rerrolar um dado', 1], [' (resultado diferente de 1) de um teste seu ou de outro ser em alcance curto. Em combate, pode agir na fase da ação ou em fases posteriores.']] },
+      { id: 'ar', title: 'Arsenal de herborista', cost: '1 ação', parts: [['Gaste uma ação para usar 1 preparado (uso único cada): '], ['tônico de urtiga-feroz', 1], [' (+1 passo em Físico na cena), '], ['bálsamo de confrei', 1], [' (recupera 2d4 PV) ou '], ['pote de vespa', 1], ['.']] },
+      { id: 'in', title: 'Instinto de sobrevivência', cost: '', parts: [['Com metade ou menos dos PV máximos (8 PV ou menos), recebe '], ['+1 passo', 1], [' em todos os testes.']] }
+    ];
+    const IT = [
+      { id: 'fa', name: 'Faca', kind: 'Arma · corpo a corpo', glyph: '†', use: 'Físico + Luta · dano RA + 1', text: 'Concede +1 passo em Sobrevivência para cortar ervas, raízes e ramos.' },
+      { id: 'pv', name: 'Pote de vespa', kind: 'Preparado · uso único', glyph: '◉', use: '1 ação · à distância', text: 'Ataque com Mente + Sobrevivência, dano RA + 1. Se o alvo sobreviver, perde a próxima ação espantando as vespas.' },
+      { id: 'bc', name: 'Bálsamo de confrei', kind: 'Preparado · uso único', glyph: '✚', use: '1 ação', text: 'Recupera 2d4 PV em si mesmo ou num aliado; outro alvo precisa ficar parado na rodada.' },
+      { id: 'ru', name: 'Runas pagãs', kind: 'Foco · uso narrativo', glyph: 'ᚱ', use: 'Ritual', text: 'Pedras e marcas antigas dos Vosges. Servem de foco para gravar símbolos de proteção.' }
+    ];
+    const open = this.state.open;
+    const allOpen = AB.every((x) => open[x.id]);
+    const shown = this.state.pin || this.state.hover;
+    return {
+      allLabel: allOpen ? 'Recolher todas' : 'Expandir todas',
+      toggleAll: () => { const o = {}; if (!allOpen) AB.forEach((x) => { o[x.id] = true; }); this.setState({ open: o }); },
+      abilities: AB.map((x) => ({
+        title: x.title, cost: x.cost, open: !!open[x.id], openStr: open[x.id] ? 'true' : 'false', rot: open[x.id] ? 'rotate(90deg)' : 'none',
+        parts: x.parts.map((p) => ({ t: p[0], b: !!p[1], n: !p[1] })),
+        toggle: () => this.setState({ open: { ...open, [x.id]: !open[x.id] } })
+      })),
+      items: IT.map((x) => ({
+        ...x, show: shown === x.id, showStr: shown === x.id ? 'true' : 'false',
+        border: this.state.pin === x.id ? 'rgba(233,228,218,.8)' : 'rgba(233,228,218,.25)',
+        enter: () => this.setState({ hover: x.id }),
+        leave: () => this.setState({ hover: null }),
+        pin: () => this.setState({ pin: this.state.pin === x.id ? null : x.id })
+      }))
+    };
+  }
+}
+</script>
+</body>
+</html>

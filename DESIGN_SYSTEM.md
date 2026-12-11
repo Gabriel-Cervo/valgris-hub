@@ -1,5 +1,8 @@
 # Valgris Hub — Sistema de Design `v3` · "Dossiê Gravado"
 
+> [!IMPORTANT]
+> Em 2026-12-11 o usuário aprovou a direção **"R3"** (`docs/prototypes/ficha-r3.dc.html`), que vai substituir esta v3. Leia a seção 0 do `HANDOFF.md` antes de mexer na UI.
+
 Fonte única de regras visuais do app. Vale para **todas** as telas (Fichas, Cartas, Castelo, Mapa 3D, Escudo do Mestre) em desktop `1440px`, celular `390px` e impressão A4. A versão anterior está em `docs/design-system-v2.md` (só histórico). As leis de gosto que embasam este documento estão em `docs/skills-taste-digest.md` (taste-skill, emilkowalski, vercel-labs e make-interfaces-feel-better).
 
 > **Regra de ouro:** antes de inventar um valor, use um token daqui. Se nenhum serve, o token muda aqui primeiro e depois no app inteiro.
