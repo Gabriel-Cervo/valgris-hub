@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Plus, Trash2, X } from 'lucide-react';
+import { ImagePicker } from '../../components/ImagePicker';
 import { slugify } from '../../lib/obsidian-parser';
 import { ATTRIBUTES, DIE_STEPS, ELEMENTS } from '../../lib/op2-rules';
 import type {
@@ -144,6 +145,26 @@ export const ThreatEditorModal: React.FC<ThreatEditorModalProps> = ({
         </div>
 
         <div className="flex-1 space-y-5 overflow-y-auto px-6 py-5">
+          {/* Imagem (só o Mestre vê o escudo, então só ele envia) */}
+          <div className="flex flex-wrap items-center gap-3">
+            {draft.imageUrl ? (
+              <img
+                src={draft.imageUrl}
+                alt=""
+                className="h-16 w-16 rounded-[2px] border border-line object-cover"
+              />
+            ) : null}
+            <div>
+              <p className="text-[13px] text-ink-secondary">Imagem da ameaça (opcional)</p>
+              <ImagePicker
+                className="mt-1"
+                value={draft.imageUrl}
+                subject={`imagem de ${draft.name || 'ameaça'}`}
+                onChange={(imageUrl) => updateField('imageUrl', imageUrl ?? undefined)}
+              />
+            </div>
+          </div>
+
           {/* Identidade */}
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <label className="block text-[13px] text-ink-secondary sm:col-span-2">

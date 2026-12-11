@@ -279,6 +279,18 @@ export function sanitizeCampaignForPlayer(raw: CampaignState): CampaignState {
  * Filtra um patch vindo de um jogador mantendo estritamente a allow-list de `PlayerSheetPatch`.
  * Espelha a allow-list da RPC `update_player_sheet_state` no PostgreSQL.
  */
+/** Tamanho máximo de uma imagem embutida (~300 kB em base64), igual ao limite da RPC. */
+export const MAX_IMAGE_URL_LENGTH = 400_000;
+
+/** Aceita só imagem embutida (`data:image/…`) ou link `https://`, dentro do limite de tamanho. */
+export function isAllowedImageUrl(value: unknown): value is string {
+  return (
+    typeof value === 'string' &&
+    value.length <= MAX_IMAGE_URL_LENGTH &&
+    (/^data:image\/(png|jpeg|webp|gif);base64,/.test(value) || /^https:\/\//.test(value))
+  );
+}
+
 export function sanitizePlayerSheetPatch(rawPatch: unknown): PlayerSheetPatch {
   if (!rawPatch || typeof rawPatch !== 'object' || Array.isArray(rawPatch)) {
     return {};
@@ -366,6 +378,12 @@ export function sanitizePlayerSheetPatch(rawPatch: unknown): PlayerSheetPatch {
 
   if (typeof source.prepAdvantage === 'string') {
     clean.prepAdvantage = source.prepAdvantage;
+  }
+
+  if (source.avatarUrl === null || source.avatarUrl === '') {
+    clean.avatarUrl = null;
+  } else if (isAllowedImageUrl(source.avatarUrl)) {
+    clean.avatarUrl = source.avatarUrl;
   }
 
   if (typeof source.equipmentNotes === 'string') {
@@ -457,6 +475,8 @@ export function applyPlayerSheetPatch(
     clocks: patch.clocks ? patch.clocks.map((c) => ({ ...c })) : sheet.clocks,
     cardChargesUsed: nextCardChargesUsed,
     prepAdvantage: patch.prepAdvantage !== undefined ? patch.prepAdvantage : sheet.prepAdvantage,
+    avatarUrl:
+      patch.avatarUrl === undefined ? sheet.avatarUrl : patch.avatarUrl === null ? undefined : patch.avatarUrl,
     equipmentNotes:
       patch.equipmentNotes !== undefined ? patch.equipmentNotes : sheet.equipmentNotes,
     publicNotes: patch.publicNotes !== undefined ? patch.publicNotes : sheet.publicNotes,

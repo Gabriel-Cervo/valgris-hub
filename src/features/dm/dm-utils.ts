@@ -537,7 +537,12 @@ export function mergeImportedNotesIntoCampaign(
 
   for (const item of parsedItems) {
     if (item.kind === 'threat') {
-      const res = upsertById(threats, item.threat);
+      // A imagem é enviada no app, não vem do vault: preserva a que já existia
+      const previousImage = threats.find((t) => t.id === item.threat.id)?.imageUrl;
+      const res = upsertById(
+        threats,
+        previousImage && !item.threat.imageUrl ? { ...item.threat, imageUrl: previousImage } : item.threat
+      );
       threats = res.nextList;
       if (res.updated) summary.threatsUpdated++;
       else summary.threatsAdded++;
@@ -557,6 +562,7 @@ export function mergeImportedNotesIntoCampaign(
               new Set([...existing.assignedCardIds, ...item.sheet.assignedCardIds])
             ),
             cardChargesUsed: { ...existing.cardChargesUsed, ...item.sheet.cardChargesUsed },
+            avatarUrl: item.sheet.avatarUrl ?? existing.avatarUrl,
           }
         : item.sheet;
       const res = upsertById(sheets, mergedSheet);

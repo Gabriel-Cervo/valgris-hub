@@ -25,6 +25,8 @@ export interface ThreatEntry {
   skillsText: string;
   immunities?: string;
   oppression?: string;
+  /** Imagem da ameaça (data URL reduzida ou link https). Só o Mestre envia. */
+  imageUrl?: string;
   /** Aparência em MAIÚSCULAS (texto narrável) */
   description?: string;
   attacks: NamedDescription[];

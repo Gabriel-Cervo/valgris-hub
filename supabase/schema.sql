@@ -630,6 +630,18 @@ begin
   end if;
 
   -- Vantagem de Preparação, equipamento e anotações públicas do jogador
+  -- Retrato (o jogador pode trocar o próprio): imagem embutida ou link https, até 400 mil caracteres
+  if (p_patch ? 'avatarUrl') then
+    if (p_patch->'avatarUrl') = 'null'::jsonb or (p_patch->>'avatarUrl') = '' then
+      v_next := v_next - 'avatarUrl';
+    elsif jsonb_typeof(p_patch->'avatarUrl') = 'string'
+      and length(p_patch->>'avatarUrl') <= 400000
+      and ((p_patch->>'avatarUrl') ~ '^data:image/(png|jpeg|webp|gif);base64,'
+        or (p_patch->>'avatarUrl') ~ '^https://') then
+      v_next := jsonb_set(v_next, '{avatarUrl}', p_patch->'avatarUrl');
+    end if;
+  end if;
+
   if (p_patch ? 'prepAdvantage') and jsonb_typeof(p_patch->'prepAdvantage') = 'string' then
     v_next := jsonb_set(v_next, '{prepAdvantage}', p_patch->'prepAdvantage');
   end if;

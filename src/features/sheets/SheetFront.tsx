@@ -1,6 +1,7 @@
 import React from 'react';
 import { DIE_LEVEL_LABELS } from '../../lib/op2-rules';
 import type { CardData, CharacterSheet, DieStep, PartyResources, PlayerSheetPatch } from '../../types';
+import { ImagePicker } from '../../components/ImagePicker';
 import { SheetAttributesBracket } from './SheetAttributesBracket';
 import { SheetEquipmentSection } from './SheetEquipmentSection';
 import { SheetAbilitiesSection } from './SheetAbilitiesSection';
@@ -75,7 +76,7 @@ export const SheetFront: React.FC<SheetFrontProps> = ({
 
 
 
-  const showPortraitSlot = Boolean(sheet.avatarUrl) || canEditStructural;
+  const showPortraitSlot = Boolean(sheet.avatarUrl) || canEditOperational;
 
   return (
     <div className="sheet-dossier space-y-6">
@@ -149,21 +150,32 @@ export const SheetFront: React.FC<SheetFrontProps> = ({
           ) : null}
         </section>
 
-        {/* Retrato grande à direita (desktop). Sem retrato, o Mestre vê um espaço que indica onde enviar. */}
-        {sheet.avatarUrl ? (
-          <figure className="sheet-portrait hidden h-[400px] lg:block">
-            <img
-              src={sheet.avatarUrl}
-              alt={`Retrato de ${sheet.name}`}
-              className="h-full w-full object-contain object-top"
-            />
-          </figure>
-        ) : showPortraitSlot ? (
-          <div className="hidden h-[400px] flex-col items-center justify-center gap-1.5 rounded-[2px] border border-dashed border-line px-4 text-center lg:flex">
-            <span className="font-display text-[40px] font-semibold leading-none text-ink-muted">
-              {getCharacterMonogram(sheet.name)}
-            </span>
-            <span className="text-[13px] text-ink-muted">Sem retrato. Envie em “Editar identidade”.</span>
+        {/* Retrato grande à direita. Dono da ficha e Mestre podem enviar ou trocar. */}
+        {showPortraitSlot ? (
+          <div className="flex min-w-0 flex-col items-center gap-2">
+            {sheet.avatarUrl ? (
+              <figure className="sheet-portrait h-[300px] w-full lg:h-[400px]">
+                <img
+                  src={sheet.avatarUrl}
+                  alt={`Retrato de ${sheet.name}`}
+                  className="h-full w-full object-contain object-top"
+                />
+              </figure>
+            ) : (
+              <div className="flex h-[200px] w-full flex-col items-center justify-center gap-1.5 rounded-[2px] border border-dashed border-line px-4 text-center lg:h-[400px]">
+                <span className="font-display text-[40px] font-semibold leading-none text-ink-muted">
+                  {getCharacterMonogram(sheet.name)}
+                </span>
+                <span className="text-[13px] text-ink-muted">Sem retrato</span>
+              </div>
+            )}
+            {canEditOperational ? (
+              <ImagePicker
+                value={sheet.avatarUrl}
+                subject={`retrato de ${sheet.name}`}
+                onChange={(avatarUrl) => onUpdateOperational({ avatarUrl })}
+              />
+            ) : null}
           </div>
         ) : null}
       </div>

@@ -167,6 +167,8 @@ export interface PlayerSheetPatch {
   clocks?: ClockEntry[];
   cardChargesUsed?: Record<string, number>;
   prepAdvantage?: string;
+  /** Retrato do PJ: data URL de imagem ou link https; `null` remove. */
+  avatarUrl?: string | null;
   equipmentNotes?: string;
   publicNotes?: string;
   status?: CharacterSheet['status'];

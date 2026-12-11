@@ -84,19 +84,19 @@ test('no celular as abas ficam numa barra embaixo', async ({ page }) => {
   await expect(nav.getByRole('button')).toHaveCount(5);
 });
 
-test('mestre envia um retrato e ele aparece grande na ficha', async ({ page }) => {
-  test.skip((page.viewportSize()?.width ?? 1280) < 1024, 'retrato grande só no desktop');
-  await page.goto('/?aba=fichas&ficha=pj-louis');
-  await page.getByRole('button', { name: 'Editar identidade' }).click();
+test('jogador troca o próprio retrato na ficha', async ({ page }) => {
+  await page.goto('/?view=player&sheet=pj-louis&aba=fichas');
   // PNG 1×1 gerado na hora
   const png = Buffer.from(
     'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
     'base64'
   );
-  await page.locator('input[type=file][aria-labelledby="portrait-label"]').setInputFiles({
+  await page.locator('input[data-image-picker]').setInputFiles({
     name: 'retrato.png',
     mimeType: 'image/png',
     buffer: png,
   });
   await expect(page.getByRole('img', { name: 'Retrato de Louis' })).toBeVisible();
+  await page.getByRole('button', { name: 'Remover retrato de Louis' }).click();
+  await expect(page.getByRole('img', { name: 'Retrato de Louis' })).toHaveCount(0);
 });

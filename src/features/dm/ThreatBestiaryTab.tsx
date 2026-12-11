@@ -313,7 +313,14 @@ export const ThreatBestiaryTab: React.FC<ThreatBestiaryTabProps> = ({
             {/* Cabeçalho da Ficha */}
             <div className="border-b border-line px-5 py-4">
               <div className="flex flex-wrap items-start justify-between gap-4">
-                <div className="min-w-0">
+                {selectedThreat.imageUrl ? (
+                  <img
+                    src={selectedThreat.imageUrl}
+                    alt={`Imagem de ${selectedThreat.name}`}
+                    className="h-28 w-24 shrink-0 rounded-[2px] border border-line object-cover object-top"
+                  />
+                ) : null}
+                <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2 text-[13px] text-ink-muted">
                     <span
                       className="h-2 w-2 shrink-0 rounded-full"

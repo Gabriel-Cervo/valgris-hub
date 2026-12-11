@@ -806,3 +806,20 @@ describe('supabase/schema.sql — auditoria estática de segurança e paridade',
     expect(sql).toContain("r->>'secret'");
   });
 });
+
+describe('retrato do PJ no patch do jogador', () => {
+  it('aceita imagem embutida ou https e recusa o resto', () => {
+    expect(sanitizePlayerSheetPatch({ avatarUrl: 'data:image/webp;base64,AAAA' }).avatarUrl).toBe(
+      'data:image/webp;base64,AAAA'
+    );
+    expect(sanitizePlayerSheetPatch({ avatarUrl: 'https://exemplo.com/a.png' }).avatarUrl).toBe(
+      'https://exemplo.com/a.png'
+    );
+    expect(sanitizePlayerSheetPatch({ avatarUrl: 'javascript:alert(1)' })).not.toHaveProperty('avatarUrl');
+    expect(sanitizePlayerSheetPatch({ avatarUrl: 'data:text/html;base64,AAAA' })).not.toHaveProperty('avatarUrl');
+    expect(
+      sanitizePlayerSheetPatch({ avatarUrl: `data:image/png;base64,${'A'.repeat(400_001)}` })
+    ).not.toHaveProperty('avatarUrl');
+    expect(sanitizePlayerSheetPatch({ avatarUrl: null }).avatarUrl).toBeNull();
+  });
+});
