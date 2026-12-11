@@ -8,6 +8,7 @@ import {
   Layers,
   type LucideIcon,
   ScrollText,
+  Search,
   ShieldAlert,
   Sun,
   X,
@@ -18,11 +19,14 @@ import { SyncStatusBadge } from './SyncStatusBadge';
 import { useCampaign } from '../lib/store';
 import type { AppTab } from '../types';
 import { AccessGate } from './AccessGate';
+import { DmWhisperButton } from './DmWhisperDrawer';
 import { UndoToastProvider } from './UndoToast';
+import { WhisperOverlay } from './WhisperOverlay';
 
 interface AppShellProps {
   activeTab: AppTab;
   onSelectTab: (tab: AppTab) => void;
+  onOpenCommandPalette?: () => void;
   children: React.ReactNode;
 }
 
@@ -41,7 +45,12 @@ const NAV_ITEMS: readonly NavItem[] = [
   { id: 'dm', label: 'Escudo DM', icon: ShieldAlert, dmOnly: true },
 ] as const;
 
-export const AppShell: React.FC<AppShellProps> = ({ activeTab, onSelectTab, children }) => {
+export const AppShell: React.FC<AppShellProps> = ({
+  activeTab,
+  onSelectTab,
+  onOpenCommandPalette,
+  children,
+}) => {
   const {
     state,
     session,
@@ -101,9 +110,9 @@ export const AppShell: React.FC<AppShellProps> = ({ activeTab, onSelectTab, chil
         className="app-topbar no-print sticky top-0 z-40 border-b border-line-subtle bg-void/95 backdrop-blur-[6px]"
         style={{ paddingTop: 'env(safe-area-inset-top)' }}
       >
-        <div className="mx-auto flex h-14 max-w-[1600px] items-center justify-between gap-4 px-4">
+        <div className="mx-auto flex h-14 max-w-[1600px] items-center justify-between gap-2 px-3 sm:px-4 xl:gap-3">
           {/* Marca gravada */}
-          <div className="flex shrink-0 items-center gap-3">
+          <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
             <svg
               width="22"
               height="22"
@@ -129,8 +138,8 @@ export const AppShell: React.FC<AppShellProps> = ({ activeTab, onSelectTab, chil
               <span className="app-brand font-display text-[19px] font-semibold tracking-[-0.015em] text-ink">
                 Valgris
               </span>
-              <span className="hidden h-3.5 w-px self-center bg-line xl:inline-block" aria-hidden="true" />
-              <span className="hidden text-[13px] text-ink-muted xl:inline">
+              <span className="hidden h-3.5 w-px self-center bg-line 2xl:inline-block" aria-hidden="true" />
+              <span className="hidden text-[13px] text-ink-muted 2xl:inline">
                 {state.meta.title}
               </span>
             </div>
@@ -139,7 +148,7 @@ export const AppShell: React.FC<AppShellProps> = ({ activeTab, onSelectTab, chil
           {/* Navegação principal em linha única (0ms instantânea, fio inferior 2px carmesim) */}
           <nav
             aria-label="Módulos da campanha"
-            className="app-nav hidden h-full items-stretch gap-1 md:flex"
+            className="app-nav hidden h-full items-stretch gap-0.5 md:flex xl:gap-1"
           >
             {visibleNavItems.map((item) => {
               const Icon = item.icon;
@@ -152,7 +161,7 @@ export const AppShell: React.FC<AppShellProps> = ({ activeTab, onSelectTab, chil
                   onPointerEnter={() => preloadTab(item.id)}
                   onFocus={() => preloadTab(item.id)}
                   aria-current={active ? 'page' : undefined}
-                  className={`nav-tab-btn relative inline-flex items-center gap-2 px-3.5 text-[14px] ${
+                  className={`nav-tab-btn relative inline-flex items-center gap-1.5 px-2.5 text-[14px] xl:gap-2 xl:px-3 ${
                     active ? 'font-medium text-ink' : 'font-normal text-ink-muted'
                   }`}
                 >
@@ -177,7 +186,24 @@ export const AppShell: React.FC<AppShellProps> = ({ activeTab, onSelectTab, chil
           </nav>
 
           {/* Controles de papel e acesso */}
-          <div className="flex shrink-0 items-center gap-2.5">
+          <div className="flex shrink-0 items-center gap-1 sm:gap-1.5 xl:gap-2">
+            {effectiveRole === 'dm' && onOpenCommandPalette ? (
+              <button
+                type="button"
+                onClick={onOpenCommandPalette}
+                aria-label="Paleta de comandos ⌘K"
+                title="Paleta de comandos do Mestre (Cmd+K / Ctrl+K)"
+                className="btn-secondary ctl-md w-8 gap-1.5 px-0 text-ink-secondary sm:w-auto sm:px-2.5"
+              >
+                <Search className="h-3.5 w-3.5 shrink-0 text-brass" aria-hidden={true} />
+                <kbd className="hidden font-ui text-[13px] font-semibold tracking-[0.04em] text-ink sm:inline">
+                  ⌘K
+                </kbd>
+              </button>
+            ) : null}
+
+            {effectiveRole === 'dm' ? <DmWhisperButton className="px-2" /> : null}
+
             <SyncStatusBadge sync={sync} saving={saving} />
 
             {wakeLock.supported ? (
@@ -203,7 +229,7 @@ export const AppShell: React.FC<AppShellProps> = ({ activeTab, onSelectTab, chil
 
             {/* Indicador seco de papel */}
             <div
-              className="flex min-w-0 items-center gap-2 text-[13px] text-ink-secondary"
+              className="hidden min-w-0 items-center gap-1.5 text-[13px] text-ink-secondary xl:flex"
               title={
                 session.mode === 'supabase'
                   ? 'Sincronizado via Supabase Realtime'
@@ -220,10 +246,10 @@ export const AppShell: React.FC<AppShellProps> = ({ activeTab, onSelectTab, chil
                       : 'bg-ink-muted'
                 }`}
               />
-              <span className="max-w-[132px] truncate font-medium">{roleLabel}</span>
+              <span className="max-w-[110px] truncate font-medium">{roleLabel}</span>
             </div>
 
-            <span className="h-4 w-px bg-line" aria-hidden="true" />
+            <span className="hidden h-4 w-px bg-line xl:inline-block" aria-hidden="true" />
 
             {/* Prévia anti-spoiler para o Mestre */}
             {isDm ? (
@@ -231,12 +257,13 @@ export const AppShell: React.FC<AppShellProps> = ({ activeTab, onSelectTab, chil
                 type="button"
                 onClick={togglePreviewAsPlayer}
                 aria-pressed={session.previewAsPlayer}
+                aria-label={session.previewAsPlayer ? 'Voltar DM' : 'Ver Jogador'}
                 title={
                   session.previewAsPlayer
                     ? 'Sair da prévia e voltar à visão de Mestre'
                     : 'Pré-visualizar a mesa como Jogador (sem spoilers)'
                 }
-                className={`inline-flex h-8 items-center gap-1.5 rounded-[2px] px-2.5 text-[13px] font-medium ${
+                className={`inline-flex h-8 items-center gap-1.5 rounded-[2px] px-2 text-[13px] font-medium ${
                   session.previewAsPlayer
                     ? 'border border-brass-line bg-brass-wash text-brass'
                     : 'btn-ghost text-ink-secondary'
@@ -245,12 +272,12 @@ export const AppShell: React.FC<AppShellProps> = ({ activeTab, onSelectTab, chil
                 {session.previewAsPlayer ? (
                   <>
                     <EyeOff className="h-3.5 w-3.5 shrink-0" aria-hidden={true} />
-                    <span className="hidden lg:inline">Voltar DM</span>
+                    <span className="hidden 2xl:inline">Voltar DM</span>
                   </>
                 ) : (
                   <>
                     <Eye className="h-3.5 w-3.5 shrink-0" aria-hidden={true} />
-                    <span className="hidden lg:inline">Ver Jogador</span>
+                    <span className="hidden 2xl:inline">Ver Jogador</span>
                   </>
                 )}
               </button>
@@ -261,7 +288,7 @@ export const AppShell: React.FC<AppShellProps> = ({ activeTab, onSelectTab, chil
               type="button"
               onClick={() => setAccessOpen(true)}
               aria-label="Abrir acesso à mesa e chaves"
-              className="btn-secondary inline-flex h-8 items-center gap-1.5 px-3 text-[13px] font-medium"
+              className="btn-secondary inline-flex h-8 items-center gap-1.5 px-2.5 text-[13px] font-medium sm:px-3"
             >
               <KeyRound className="h-3.5 w-3.5 shrink-0 text-ink-muted" aria-hidden={true} />
               <span className="hidden sm:inline">Acesso</span>
@@ -338,6 +365,7 @@ export const AppShell: React.FC<AppShellProps> = ({ activeTab, onSelectTab, chil
       </nav>
 
       <AccessGate open={accessOpen} onClose={() => setAccessOpen(false)} />
+      <WhisperOverlay />
     </div>
   );
 };

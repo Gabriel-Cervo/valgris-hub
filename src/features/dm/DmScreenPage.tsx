@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useHotkeys } from '../../lib/hotkeys';
-import { buildSessionSummaryMarkdown, localDateKey } from './session-summary';
+import { buildSessionSummaryMarkdown, localDateKey } from '../../lib/session-summary';
 import {
   Check,
   ClipboardCopy,
@@ -352,7 +352,7 @@ export const DmScreenPage: React.FC = () => {
               type="button"
               onClick={() => void handleExportSummary()}
               className="r3-tg"
-              title="Copia PV/PD dos PJs, recursos, encontro e rolagens de hoje em Markdown, para colar em ## 2. Ao Vivo, e baixa o .md"
+              title="Copia estado dos PJs, recursos, Castelo, Mapa 3D, encontro e rolagens públicas em Markdown, para colar em ## 2. Ao Vivo / ## 3. Pós-Sessão, e baixa o .md"
             >
               {summaryCopied ? (
                 <Check className="h-3.5 w-3.5 shrink-0 text-[#4E9F6E]" aria-hidden="true" />

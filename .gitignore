@@ -7,3 +7,4 @@ dist
 test-results
 playwright-report
 dev-dist
+src/data/live-backup.json

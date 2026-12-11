@@ -1,8 +1,10 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type {
   AuthSession,
+  BlindRollResult,
   CampaignState,
   PlayerSheetPatch,
+  PlayerWhisper,
   RollResult,
   UserRole,
 } from '../types';
@@ -14,6 +16,7 @@ import {
 } from './auth';
 import {
   applyPlayerSheetPatch,
+  filterWhispersForPlayer,
   sanitizeCampaignForPlayer,
   sanitizePublicRollEntry,
 } from './sanitize';
@@ -23,15 +26,20 @@ import {
   PIN_ERROR_MESSAGES,
   appendRollLogRemote,
   createCampaignRemote,
+  getDmWhispersRemote,
   getGmCampaignRemote,
+  getPlayerWhispersRemote,
   getPublicCampaignRemote,
   getRevision,
   isSupabaseConfigured,
+  resolvePlayerWhisperRemote,
+  sendPlayerWhisperRemote,
   subscribePublicCampaignRemote,
   updatePlayerSheetRemote,
   upsertGmCampaignRemote,
   verifyPlayerPinRemote,
   type RealtimeStatus,
+  type SendWhisperInput,
 } from './supabase';
 import { GmSyncQueue, mergePlayerPatches, type SaveStatus } from './gm-sync';
 
@@ -47,7 +55,43 @@ export function sanitizeCampaign(raw: CampaignState): CampaignState {
 }
 
 const LOCAL_STATE_PREFIX = 'valgris-hub:campaign:v1:';
+const LOCAL_WHISPERS_PREFIX = 'valgris-hub:whispers:v1:';
 const LOCAL_CHANNEL_NAME = 'valgris-hub-local-sync-v1';
+const MAX_LOCAL_WHISPERS = 60;
+
+function generateWhisperId(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  return `whisper-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+}
+
+function readLocalWhispers(slug: string): PlayerWhisper[] {
+  try {
+    const raw = localStorage.getItem(`${LOCAL_WHISPERS_PREFIX}${slug}`);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as PlayerWhisper[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeLocalWhispers(slug: string, list: PlayerWhisper[]): void {
+  try {
+    localStorage.setItem(
+      `${LOCAL_WHISPERS_PREFIX}${slug}`,
+      JSON.stringify(list.slice(0, MAX_LOCAL_WHISPERS))
+    );
+  } catch {
+    // Quota cheia ou modo privado
+  }
+  if (typeof BroadcastChannel !== 'undefined') {
+    const ch = new BroadcastChannel(LOCAL_CHANNEL_NAME);
+    ch.postMessage({ type: 'whispers-updated', slug });
+    ch.close();
+  }
+}
 
 function readLocalCampaign(slug: string): CampaignState | null {
   try {
@@ -86,6 +130,11 @@ export interface CampaignContextValue {
   sync: SyncIndicator;
   notice: string | null;
   error: string | null;
+  /** Sussurros visíveis ao papel atual (todos + resultados pro DM; apenas pendentes sem resultado pro PJ alvo) */
+  whispers: PlayerWhisper[];
+  sendWhisper: (input: SendWhisperInput) => Promise<PlayerWhisper | null>;
+  dismissWhisper: (whisperId: string) => Promise<void>;
+  submitBlindRoll: (whisperId: string, blindRoll: BlindRollResult) => Promise<void>;
   updateCampaign: (updater: (prev: CampaignState) => CampaignState) => Promise<void>;
   updatePlayerSheet: (sheetId: string, patch: PlayerSheetPatch) => Promise<void>;
   appendRoll: (entry: RollResult) => Promise<void>;
@@ -117,12 +166,62 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const playerTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [whispers, setWhispers] = useState<PlayerWhisper[]>([]);
 
   const rawStateRef = useRef<CampaignState>(rawState);
   rawStateRef.current = rawState;
 
   const sessionRef = useRef<AuthSession>(session);
   sessionRef.current = session;
+
+  const refreshWhispers = useCallback(async () => {
+    const cur = sessionRef.current;
+
+    if (cur.role === 'dm' && !cur.previewAsPlayer) {
+      if (cur.mode === 'supabase' && isSupabaseConfigured && cur.gmSecret) {
+        try {
+          const list = await getDmWhispersRemote(cur.slug, cur.gmSecret);
+          if (sessionRef.current.slug === cur.slug && sessionRef.current.role === 'dm') {
+            setWhispers(list);
+          }
+        } catch {
+          // Mantém último estado conhecido em caso de falha transitória
+        }
+        return;
+      }
+      setWhispers(readLocalWhispers(cur.slug));
+      return;
+    }
+
+    if (cur.role === 'player' && cur.playerSheetId) {
+      if (cur.mode === 'supabase' && isSupabaseConfigured) {
+        try {
+          const list = await getPlayerWhispersRemote(cur.slug, cur.playerSheetId, cur.playerPin);
+          if (
+            sessionRef.current.slug === cur.slug &&
+            sessionRef.current.role === 'player' &&
+            sessionRef.current.playerSheetId === cur.playerSheetId
+          ) {
+            setWhispers(filterWhispersForPlayer(list, cur.playerSheetId));
+          }
+        } catch {
+          // Mantém último estado conhecido
+        }
+        return;
+      }
+
+      const fullLocal = readLocalCampaign(cur.slug) ?? rawStateRef.current;
+      const pins = fullLocal.dm?.playerPins ?? {};
+      if (!validateLocalPlayerPin(cur.playerSheetId, cur.playerPin, pins)) {
+        setWhispers([]);
+        return;
+      }
+      setWhispers(filterWhispersForPlayer(readLocalWhispers(cur.slug), cur.playerSheetId));
+      return;
+    }
+
+    setWhispers([]);
+  }, []);
 
   // Carregamento inicial (Supabase com fallback automático para Modo Local)
   useEffect(() => {
@@ -221,6 +320,22 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     };
   }, [session.slug]);
 
+  // Carrega sussurros assim que a sessão e o modo estiverem prontos
+  useEffect(() => {
+    if (loading) return;
+    void refreshWhispers();
+  }, [
+    loading,
+    session.slug,
+    session.mode,
+    session.role,
+    session.gmSecret,
+    session.playerSheetId,
+    session.playerPin,
+    session.previewAsPlayer,
+    refreshWhispers,
+  ]);
+
   // Assinatura em tempo real (Supabase Realtime ou BroadcastChannel local)
   useEffect(() => {
     const cur = session;
@@ -237,23 +352,39 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           ) {
             setRawState(nextPublic);
           }
+          // Acorda busca de sussurros privados / resultados de rolagem cega (nunca vêm no payload público)
+          void refreshWhispers();
         },
         setConnection
       );
     }
 
-    if (typeof BroadcastChannel === 'undefined') return;
+    const onStorage = (ev: StorageEvent) => {
+      if (ev.key === `${LOCAL_WHISPERS_PREFIX}${cur.slug}`) {
+        void refreshWhispers();
+      }
+    };
+    window.addEventListener('storage', onStorage);
+
+    if (typeof BroadcastChannel === 'undefined') {
+      return () => window.removeEventListener('storage', onStorage);
+    }
     const ch = new BroadcastChannel(LOCAL_CHANNEL_NAME);
     ch.onmessage = (event) => {
       const msg = event.data as { type?: string; slug?: string; data?: CampaignState };
       if (msg?.type === 'campaign-updated' && msg.slug === cur.slug && msg.data) {
         setRawState(cur.role === 'dm' ? msg.data : sanitizeCampaign(msg.data));
+      } else if (msg?.type === 'whispers-updated' && msg.slug === cur.slug) {
+        void refreshWhispers();
       }
     };
-    return () => ch.close();
+    return () => {
+      window.removeEventListener('storage', onStorage);
+      ch.close();
+    };
     // Lê a sessão atual por `cur`; só reabre o canal quando campanha, papel ou modo mudam
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [session.slug, session.role, session.mode]);
+  }, [session.slug, session.role, session.mode, refreshWhispers]);
 
   // Fila de gravação do mestre no Supabase (agrupa cliques e resolve conflito com os jogadores)
   useEffect(() => {
@@ -321,7 +452,11 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       void flushPlayerPatches();
     };
     const onVisibility = () => {
-      if (document.visibilityState === 'hidden') flushAll();
+      if (document.visibilityState === 'hidden') {
+        flushAll();
+      } else if (document.visibilityState === 'visible') {
+        void refreshWhispers();
+      }
     };
     window.addEventListener('online', goOnline);
     window.addEventListener('offline', goOffline);
@@ -333,7 +468,7 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       window.removeEventListener('pagehide', flushAll);
       document.removeEventListener('visibilitychange', onVisibility);
     };
-  }, [flushPlayerPatches]);
+  }, [flushPlayerPatches, refreshWhispers]);
 
   const updateCampaign = useCallback(async (updater: (prev: CampaignState) => CampaignState) => {
     const cur = sessionRef.current;
@@ -652,6 +787,122 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     setError(null);
   }, []);
 
+  const sendWhisper = useCallback(async (input: SendWhisperInput): Promise<PlayerWhisper | null> => {
+    const cur = sessionRef.current;
+    if (cur.role !== 'dm') {
+      setError('Apenas o Mestre pode enviar sussurros.');
+      return null;
+    }
+
+    const cleanText = input.text.trim();
+    const cleanTarget = input.targetSheetId.trim();
+    if (!cleanTarget || !cleanText) {
+      setError('Escolha um personagem e informe o texto do sussurro.');
+      return null;
+    }
+
+    const cleanInput: SendWhisperInput = {
+      targetSheetId: cleanTarget,
+      kind: input.kind,
+      text: cleanText,
+      ...(input.skillHint?.trim() ? { skillHint: input.skillHint.trim() } : {}),
+      ...(input.attrHint?.trim() ? { attrHint: input.attrHint.trim() } : {}),
+    };
+
+    try {
+      if (cur.mode === 'supabase' && isSupabaseConfigured && cur.gmSecret) {
+        const created = await sendPlayerWhisperRemote(cur.slug, cur.gmSecret, cleanInput);
+        if (created && !cur.previewAsPlayer) {
+          setWhispers((prev) => [created, ...prev.filter((w) => w.id !== created.id)].slice(0, MAX_LOCAL_WHISPERS));
+        }
+        return created;
+      }
+
+      const created: PlayerWhisper = {
+        id: generateWhisperId(),
+        targetSheetId: cleanInput.targetSheetId,
+        kind: cleanInput.kind,
+        text: cleanInput.text,
+        ...(cleanInput.skillHint ? { skillHint: cleanInput.skillHint } : {}),
+        ...(cleanInput.attrHint ? { attrHint: cleanInput.attrHint } : {}),
+        createdAt: new Date().toISOString(),
+        dismissed: false,
+      };
+      const existing = readLocalWhispers(cur.slug);
+      const next = [created, ...existing.filter((w) => w.id !== created.id)].slice(0, MAX_LOCAL_WHISPERS);
+      writeLocalWhispers(cur.slug, next);
+      if (!cur.previewAsPlayer) {
+        setWhispers(next);
+      }
+      return created;
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Erro ao enviar sussurro.');
+      return null;
+    }
+  }, []);
+
+  const dismissWhisper = useCallback(async (whisperId: string): Promise<void> => {
+    const cur = sessionRef.current;
+    if (cur.role !== 'player' || !cur.playerSheetId) return;
+
+    const sheetId = cur.playerSheetId;
+    setWhispers((prev) => prev.filter((w) => w.id !== whisperId));
+
+    try {
+      if (cur.mode === 'supabase' && isSupabaseConfigured) {
+        await resolvePlayerWhisperRemote(cur.slug, sheetId, cur.playerPin, whisperId, null);
+        return;
+      }
+
+      const fullLocal = readLocalCampaign(cur.slug) ?? rawStateRef.current;
+      const pins = fullLocal.dm?.playerPins ?? {};
+      if (!validateLocalPlayerPin(sheetId, cur.playerPin, pins)) {
+        throw new Error('PIN inválido para confirmar este sussurro.');
+      }
+      const existing = readLocalWhispers(cur.slug);
+      const next = existing.map((w) =>
+        w.id === whisperId && w.targetSheetId === sheetId ? { ...w, dismissed: true } : w
+      );
+      writeLocalWhispers(cur.slug, next);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Erro ao dispensar sussurro.');
+    }
+  }, []);
+
+  const submitBlindRoll = useCallback(
+    async (whisperId: string, blindRoll: BlindRollResult): Promise<void> => {
+      const cur = sessionRef.current;
+      if (cur.role !== 'player' || !cur.playerSheetId) return;
+
+      const sheetId = cur.playerSheetId;
+      // Anti-spoiler: remove o pedido da fila do jogador sem jamais guardar o resultado no estado dele
+      setWhispers((prev) => prev.filter((w) => w.id !== whisperId));
+
+      try {
+        if (cur.mode === 'supabase' && isSupabaseConfigured) {
+          await resolvePlayerWhisperRemote(cur.slug, sheetId, cur.playerPin, whisperId, blindRoll);
+          return;
+        }
+
+        const fullLocal = readLocalCampaign(cur.slug) ?? rawStateRef.current;
+        const pins = fullLocal.dm?.playerPins ?? {};
+        if (!validateLocalPlayerPin(sheetId, cur.playerPin, pins)) {
+          throw new Error('PIN inválido para enviar rolagem secreta.');
+        }
+        const existing = readLocalWhispers(cur.slug);
+        const next = existing.map((w) =>
+          w.id === whisperId && w.targetSheetId === sheetId && w.kind === 'blind_roll'
+            ? { ...w, dismissed: true, blindRollResult: blindRoll }
+            : w
+        );
+        writeLocalWhispers(cur.slug, next);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Erro ao enviar rolagem secreta.');
+      }
+    },
+    []
+  );
+
   const isDm = session.role === 'dm';
   const effectiveRole: UserRole = isDm && !session.previewAsPlayer ? 'dm' : 'player';
 
@@ -669,6 +920,14 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     return sanitizeCampaign(rawState);
   }, [rawState, effectiveRole]);
 
+  const visibleWhispers = useMemo(() => {
+    if (effectiveRole === 'dm') return whispers;
+    if (!isDm && session.playerSheetId) {
+      return filterWhispersForPlayer(whispers, session.playerSheetId);
+    }
+    return [];
+  }, [whispers, effectiveRole, isDm, session.playerSheetId]);
+
   const value = useMemo<CampaignContextValue>(
     () => ({
       state: visibleState,
@@ -681,6 +940,10 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       sync,
       notice,
       error,
+      whispers: visibleWhispers,
+      sendWhisper,
+      dismissWhisper,
+      submitBlindRoll,
       updateCampaign,
       updatePlayerSheet,
       appendRoll,
@@ -703,6 +966,10 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       sync,
       notice,
       error,
+      visibleWhispers,
+      sendWhisper,
+      dismissWhisper,
+      submitBlindRoll,
       updateCampaign,
       updatePlayerSheet,
       appendRoll,

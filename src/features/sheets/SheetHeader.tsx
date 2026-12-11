@@ -3,6 +3,13 @@ import { Edit3, ExternalLink, Lock } from 'lucide-react';
 import { TIER_BONUS } from '../../lib/op2-rules';
 import type { CharacterSheet, PlayerSheetPatch, ProfileType, TierType } from '../../types';
 import { PROFILES, TIERS } from './sheet-front-shared';
+import { VITAL_STATE_LABELS, getSheetVitalState, type PortraitVitalState } from './sheet-utils';
+
+const VITAL_STATE_BADGE_CLASS: Record<Exclude<PortraitVitalState, 'estavel'>, string> = {
+  morrendo: 'border-crimson-line bg-crimson-wash text-crimson-text',
+  machucado: 'border-crimson-line bg-crimson-wash text-crimson-text',
+  perturbado: 'border-valgris-line bg-valgris-wash text-valgris-bright',
+};
 
 /** Cabeçalho R3 da ficha: nome monumental em Cinzel 900 à esquerda, perfil/vocação/nível à direita. */
 interface SheetHeaderProps {
@@ -23,6 +30,7 @@ export const SheetHeader: React.FC<SheetHeaderProps> = ({
   const [editingHeader, setEditingHeader] = useState(false);
   const [prepDraft, setPrepDraft] = useState(sheet.prepAdvantage ?? '');
   const [editingPrep, setEditingPrep] = useState(false);
+  const vitalState = getSheetVitalState(sheet);
 
   useEffect(() => {
     setEditingHeader(false);
@@ -38,6 +46,14 @@ export const SheetHeader: React.FC<SheetHeaderProps> = ({
           <h1 className="sheet-name text-ink">{sheet.name}</h1>
           {sheet.alias ? (
             <span className="sheet-alias text-[20px] sm:text-[24px]">{sheet.alias}</span>
+          ) : null}
+          {vitalState !== 'estavel' ? (
+            <span
+              data-vital-state={vitalState}
+              className={`font-ui inline-flex items-center rounded-[4px] border px-2 py-0.5 text-[13px] font-semibold tracking-[0.04em] ${VITAL_STATE_BADGE_CLASS[vitalState]}`}
+            >
+              {VITAL_STATE_LABELS[vitalState]}
+            </span>
           ) : null}
           {!canEditOperational ? (
             <span

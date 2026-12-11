@@ -6,6 +6,7 @@ import {
   LOCKED_CASTLE_ICON,
   LOCKED_CASTLE_TITLE,
   applyPlayerSheetPatch,
+  filterWhispersForPlayer,
   sanitizeCampaignForPlayer,
   sanitizeCardsForPlayer,
   sanitizeCastleForPlayer,
@@ -17,8 +18,17 @@ import {
   sanitizePublicRollEntry,
   sanitizeRollHistoryForPlayer,
   sanitizeSheetForPlayer,
+  sanitizeWhisperForPlayer,
 } from '../lib/sanitize';
-import type { CampaignState, CardData, CastleNode, CharacterSheet, HexTile, RollResult } from '../types';
+import type {
+  CampaignState,
+  CardData,
+  CastleNode,
+  CharacterSheet,
+  HexTile,
+  PlayerWhisper,
+  RollResult,
+} from '../types';
 
 function makeSheet(overrides: Partial<CharacterSheet> = {}): CharacterSheet {
   return {
@@ -503,12 +513,103 @@ describe('sanitizeCampaignForPlayer — blindagem anti-spoiler completa', () => 
       ...makeFullCampaign(),
       gmSecret: 'SPOILER_SENTINEL_STRAY_GM_SECRET',
       playerPins: { celine: 'SPOILER_SENTINEL_STRAY_PIN' },
+      whispers: [
+        {
+          id: 'w-stray',
+          targetSheetId: 'celine',
+          kind: 'note',
+          text: 'SPOILER_SENTINEL_STRAY_WHISPER',
+          createdAt: '2026-12-11T00:00:00Z',
+        },
+      ],
+      playerWhispers: [{ id: 'w-stray-2', text: 'SPOILER_SENTINEL_STRAY_WHISPER_2' }],
     } as CampaignState;
 
     const sanitized = sanitizeCampaignForPlayer(rawWithStraySecret);
     expect(sanitized).not.toHaveProperty('gmSecret');
     expect(sanitized).not.toHaveProperty('playerPins');
+    expect(sanitized).not.toHaveProperty('whispers');
+    expect(sanitized).not.toHaveProperty('playerWhispers');
     expect(JSON.stringify(sanitized)).not.toContain('SPOILER_SENTINEL_');
+  });
+});
+
+describe('sanitizeWhisperForPlayer & filterWhispersForPlayer — isolamento de sussurros', () => {
+  const sampleWhispers: PlayerWhisper[] = [
+    {
+      id: 'w-celine-note',
+      targetSheetId: 'celine',
+      kind: 'note',
+      text: 'Você nota tinta fresca no selo.',
+      createdAt: '2026-12-11T01:00:00Z',
+      dismissed: false,
+    },
+    {
+      id: 'w-celine-blind',
+      targetSheetId: 'celine',
+      kind: 'blind_roll',
+      text: 'Role Percepção sem ver o resultado.',
+      skillHint: 'percepcao',
+      attrHint: 'mente',
+      createdAt: '2026-12-11T01:01:00Z',
+      dismissed: false,
+      blindRollResult: {
+        dice: [
+          { sides: 10, value: 9 },
+          { sides: 8, value: 7 },
+        ],
+        total: 16,
+        label: 'Mente + Percepção',
+        rolledAt: '2026-12-11T01:01:30Z',
+      },
+    },
+    {
+      id: 'w-celine-dismissed',
+      targetSheetId: 'celine',
+      kind: 'note',
+      text: 'Já lido.',
+      createdAt: '2026-12-11T00:30:00Z',
+      dismissed: true,
+    },
+    {
+      id: 'w-louis-note',
+      targetSheetId: 'louis',
+      kind: 'note',
+      text: 'SPOILER_SENTINEL_LOUIS_PRIVATE',
+      createdAt: '2026-12-11T01:02:00Z',
+      dismissed: false,
+    },
+  ];
+
+  it('remove blindRollResult sem mutar o sussurro original do Mestre', () => {
+    const clean = sanitizeWhisperForPlayer(sampleWhispers[1]);
+    expect(clean).not.toHaveProperty('blindRollResult');
+    expect(clean.id).toBe('w-celine-blind');
+    expect(sampleWhispers[1].blindRollResult?.total).toBe(16);
+  });
+
+  it('isola apenas sussurros pendentes do PJ alvo e bloqueia observadores e outros PJs', () => {
+    const forCeline = filterWhispersForPlayer(sampleWhispers, 'celine');
+    expect(forCeline.map((w) => w.id)).toEqual(['w-celine-note', 'w-celine-blind']);
+    expect(forCeline.every((w) => !('blindRollResult' in w))).toBe(true);
+    expect(JSON.stringify(forCeline)).not.toContain('SPOILER_SENTINEL_LOUIS_PRIVATE');
+    expect(JSON.stringify(forCeline)).not.toContain('16');
+
+    const forLouis = filterWhispersForPlayer(sampleWhispers, 'louis');
+    expect(forLouis.map((w) => w.id)).toEqual(['w-louis-note']);
+
+    expect(filterWhispersForPlayer(sampleWhispers, null)).toEqual([]);
+    expect(filterWhispersForPlayer(sampleWhispers, undefined)).toEqual([]);
+  });
+
+  it('remove campo whispers avulso eventualmente anexado à ficha', () => {
+    const sheetWithWhispers = {
+      ...makeSheet(),
+      whispers: [{ id: 'w1', text: 'SPOILER_SENTINEL_SHEET_WHISPER' }],
+    } as CharacterSheet;
+    const clean = sanitizeSheetForPlayer(sheetWithWhispers);
+    expect(clean).not.toHaveProperty('whispers');
+    expect(JSON.stringify(clean)).not.toContain('SPOILER_SENTINEL_');
   });
 });
 
@@ -762,11 +863,15 @@ describe('supabase/schema.sql — auditoria estática de segurança e paridade',
   const schemaUrl = new URL('../../supabase/schema.sql', import.meta.url);
   const sql = readFileSync(schemaUrl, 'utf-8');
 
-  it('ativa RLS nas duas tabelas e NÃO cria policy SELECT direta na tabela privada campaigns', () => {
+  it('ativa RLS nas tabelas privadas e NÃO cria policy SELECT direta em campaigns nem player_whispers', () => {
     expect(sql).toContain('alter table public.campaigns enable row level security;');
     expect(sql).toContain('alter table public.campaigns_public enable row level security;');
+    expect(sql).toContain('alter table public.player_whispers enable row level security;');
     expect(sql).toContain('revoke all on table public.campaigns from anon, authenticated;');
+    expect(sql).toContain('revoke all on table public.player_whispers from anon, authenticated;');
     expect(sql).not.toMatch(/create\s+policy\s+[\s\S]*?\son\s+public\.campaigns\b(?!_public)/i);
+    expect(sql).not.toMatch(/create\s+policy\s+[\s\S]*?\son\s+public\.player_whispers\b/i);
+    expect(sql).not.toMatch(/alter\s+publication\s+supabase_realtime\s+add\s+table\s+public\.player_whispers/i);
     expect(sql).toMatch(/create\s+policy\s+"Public read sanitized campaigns"\s+on\s+public\.campaigns_public/i);
     expect(sql).toContain('alter publication supabase_realtime add table public.campaigns_public;');
   });
@@ -779,6 +884,10 @@ describe('supabase/schema.sql — auditoria estática de segurança e paridade',
       'verify_player_pin',
       'update_player_sheet_state',
       'append_roll_log',
+      'send_player_whisper',
+      'get_dm_whispers',
+      'get_player_whispers',
+      'resolve_player_whisper',
     ];
 
     for (const rpc of requiredRpcs) {

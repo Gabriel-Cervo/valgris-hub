@@ -1,5 +1,13 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { CampaignState, PlayerSheetPatch, RollResult, SyncMode } from '../types';
+import type {
+  BlindRollResult,
+  CampaignState,
+  PlayerSheetPatch,
+  PlayerWhisper,
+  PlayerWhisperKind,
+  RollResult,
+  SyncMode,
+} from '../types';
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
@@ -176,6 +184,84 @@ export async function appendRollLogRemote(
   });
   if (error) throw error;
   if (data === false) throw new Error('Rolagem recusada: PIN inválido ou personagem não vinculado.');
+}
+
+export interface SendWhisperInput {
+  targetSheetId: string;
+  kind: PlayerWhisperKind;
+  text: string;
+  skillHint?: string;
+  attrHint?: string;
+}
+
+export async function sendPlayerWhisperRemote(
+  slug: string,
+  gmSecret: string,
+  input: SendWhisperInput
+): Promise<PlayerWhisper | null> {
+  const supabase = await getSupabase();
+  if (!supabase) return null;
+  const { data, error } = await supabase.rpc('send_player_whisper', {
+    p_slug: slug,
+    p_gm_secret: gmSecret,
+    p_target_sheet_id: input.targetSheetId,
+    p_kind: input.kind,
+    p_text: input.text,
+    p_skill_hint: input.skillHint ?? null,
+    p_attr_hint: input.attrHint ?? null,
+  });
+  if (error) throw error;
+  return (data as PlayerWhisper | null) ?? null;
+}
+
+export async function getDmWhispersRemote(
+  slug: string,
+  gmSecret: string
+): Promise<PlayerWhisper[]> {
+  const supabase = await getSupabase();
+  if (!supabase) return [];
+  const { data, error } = await supabase.rpc('get_dm_whispers', {
+    p_slug: slug,
+    p_gm_secret: gmSecret,
+  });
+  if (error || !Array.isArray(data)) return [];
+  return data as PlayerWhisper[];
+}
+
+export async function getPlayerWhispersRemote(
+  slug: string,
+  sheetId: string,
+  pin: string | null
+): Promise<PlayerWhisper[]> {
+  const supabase = await getSupabase();
+  if (!supabase) return [];
+  const { data, error } = await supabase.rpc('get_player_whispers', {
+    p_slug: slug,
+    p_sheet_id: sheetId,
+    p_pin: pin ?? null,
+  });
+  if (error || !Array.isArray(data)) return [];
+  return data as PlayerWhisper[];
+}
+
+export async function resolvePlayerWhisperRemote(
+  slug: string,
+  sheetId: string,
+  pin: string | null,
+  whisperId: string,
+  blindRoll: BlindRollResult | null = null
+): Promise<boolean> {
+  const supabase = await getSupabase();
+  if (!supabase) return false;
+  const { data, error } = await supabase.rpc('resolve_player_whisper', {
+    p_slug: slug,
+    p_sheet_id: sheetId,
+    p_pin: pin ?? '',
+    p_whisper_id: whisperId,
+    p_blind_roll: blindRoll,
+  });
+  if (error) throw error;
+  return data === true;
 }
 
 /** Estado da conexão Realtime, para o indicador da barra superior. */

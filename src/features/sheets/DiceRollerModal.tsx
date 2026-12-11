@@ -18,6 +18,7 @@ import { DieGlyph } from './DieGlyph';
 import {
   applyStepModifierToPool,
   formatRollForClipboard,
+  getSheetConditionReminders,
   sidesToStep,
   type DiceRollDraft,
 } from './sheet-utils';
@@ -95,6 +96,11 @@ export const DiceRollerModal: React.FC<DiceRollerModalProps> = ({
   const effectivePool = useMemo(
     () => applyStepModifierToPool(baseDice, stepDelta, allowParanormal),
     [baseDice, stepDelta, allowParanormal]
+  );
+
+  const conditionReminders = useMemo(
+    () => getSheetConditionReminders(sheet),
+    [sheet]
   );
 
   if (!open) return null;
@@ -201,6 +207,81 @@ export const DiceRollerModal: React.FC<DiceRollerModalProps> = ({
 
         {/* Corpo */}
         <div className="space-y-5 overflow-y-auto px-5 py-4">
+          {/* Lembrete compacto de condições, lesões e traumas ativos */}
+          {conditionReminders.totalCount > 0 ? (
+            <div
+              role="region"
+              aria-label="Lembrete de condições e sequelas ativas"
+              className="border-l-2 border-l-brass bg-canvas px-3.5 py-2.5"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="font-ui flex items-center gap-1.5 text-[13px] font-semibold text-brass">
+                  <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span className="tabular-nums">
+                    {conditionReminders.totalCount === 1
+                      ? '1 condição/sequela ativa'
+                      : `${conditionReminders.totalCount} condições/sequelas ativas`}
+                  </span>
+                </div>
+
+                <div
+                  className="inline-flex divide-x divide-line rounded-[4px] border border-line font-ui text-[13px]"
+                  role="group"
+                  aria-label="Ajuste rápido de passo por condições"
+                >
+                  {(
+                    [
+                      { value: -1, label: '-1 passo' },
+                      { value: 0, label: 'Normal' },
+                      { value: 1, label: '+1 passo' },
+                    ] as const
+                  ).map((pill) => {
+                    const active = stepDelta === pill.value;
+                    return (
+                      <button
+                        key={pill.label}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => setStepDelta(pill.value)}
+                        className={`h-7 px-2.5 font-semibold transition-colors duration-[120ms] ${
+                          active
+                            ? pill.value === -1
+                              ? 'bg-crimson-wash text-crimson-text'
+                              : pill.value === 1
+                                ? 'bg-valgris-wash text-valgris-bright'
+                                : 'bg-[rgba(233,228,218,0.1)] text-ink'
+                            : 'text-ink-muted [@media(hover:hover)]:hover:text-ink'
+                        }`}
+                      >
+                        {pill.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <ul className="mt-2 space-y-1">
+                {conditionReminders.items.map((item) => {
+                  const nameClass =
+                    item.kind === 'lesion'
+                      ? 'text-crimson-text'
+                      : item.kind === 'trauma'
+                        ? 'text-valgris-bright'
+                        : 'text-brass';
+                  return (
+                    <li
+                      key={`${item.kind}-${item.id}`}
+                      className="text-[13px] leading-snug text-ink-secondary"
+                    >
+                      <span className={`font-medium ${nameClass}`}>{item.name}:</span>{' '}
+                      <span>{item.effect}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ) : null}
+
           {/* Teste e DT */}
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="sm:col-span-2">

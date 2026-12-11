@@ -16,6 +16,7 @@ const GROUPS: { title: string; items: Shortcut[] }[] = [
   {
     title: 'Em qualquer aba',
     items: [
+      { keys: ['⌘/Ctrl', 'K'], label: 'Paleta de comandos e busca global', dmOnly: true },
       { keys: ['Alt', '1…4'], label: 'Fichas, Cartas, Castelo, Mapa 3D' },
       { keys: ['Alt', '5'], label: 'Escudo do mestre', dmOnly: true },
       { keys: ['?'], label: 'Esta lista' },

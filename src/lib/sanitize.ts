@@ -8,6 +8,7 @@ import type {
   HexMapData,
   HexTile,
   PlayerSheetPatch,
+  PlayerWhisper,
   RollResult,
 } from '../types';
 
@@ -49,7 +50,12 @@ export function sanitizeSheetForPlayer(
   sheet: CharacterSheet,
   hiddenCardIds?: ReadonlySet<string>
 ): CharacterSheet {
-  const { dmNotes: _dmNotes, secretNotes: _secretNotes, ...publicFields } = sheet;
+  const {
+    dmNotes: _dmNotes,
+    secretNotes: _secretNotes,
+    whispers: _whispers,
+    ...publicFields
+  } = sheet as CharacterSheet & { whispers?: unknown };
 
   const assignedCardIds = hiddenCardIds?.size
     ? sheet.assignedCardIds.filter((cardId) => !hiddenCardIds.has(cardId))
@@ -248,6 +254,29 @@ export function sanitizePublicRollEntry(entry: RollResult): RollResult {
     dice: entry.dice.map((d) => ({ ...d })),
     secret: false,
   };
+}
+
+/**
+ * Remove `blindRollResult` de um sussurro antes de expor ao jogador destinatário.
+ * Garante que nenhum jogador jamais veja o resultado numérico de uma rolagem cega.
+ */
+export function sanitizeWhisperForPlayer(whisper: PlayerWhisper): PlayerWhisper {
+  const { blindRollResult: _blindRollResult, ...publicWhisper } = whisper;
+  return { ...publicWhisper };
+}
+
+/**
+ * Isola estritamente os sussurros pendentes destinados a um único jogador (`sheetId`),
+ * removendo sussurros de outros personagens, sussurros já dispensados e qualquer `blindRollResult`.
+ */
+export function filterWhispersForPlayer(
+  whispers: readonly PlayerWhisper[],
+  sheetId: string | null | undefined
+): PlayerWhisper[] {
+  if (!sheetId) return [];
+  return whispers
+    .filter((w) => w.targetSheetId === sheetId && w.dismissed !== true)
+    .map(sanitizeWhisperForPlayer);
 }
 
 /**

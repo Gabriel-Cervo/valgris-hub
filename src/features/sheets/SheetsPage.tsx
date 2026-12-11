@@ -1,11 +1,14 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { setUrlParam, sheetFromUrl } from '../../lib/hotkeys';
-import { Dices, Download, History, Printer } from 'lucide-react';
+import { Dices, Download, History, Moon, Printer } from 'lucide-react';
+import { applyPlayerSheetPatch } from '../../lib/sanitize';
 import { useCampaign } from '../../lib/store';
 import type { CharacterSheet, DieStep, PlayerSheetPatch, RollResult } from '../../types';
 import { DiceRollerModal } from './DiceRollerModal';
 import { LesionTraumaModal, type Op2ModalMode } from './LesionTraumaModal';
+import { PartyVitalsBar } from './PartyVitalsBar';
 import { PrintPreviewModal, PrintableSheetA4 } from './PrintableSheetA4';
+import { RestInterludeModal } from './RestInterludeModal';
 import { RollHistoryDrawer } from './RollHistoryDrawer';
 import { SheetBack } from './SheetBack';
 import { SheetFront } from './SheetFront';
@@ -21,13 +24,6 @@ import {
 type SheetSide = 'front' | 'back';
 
 const DREAD_CYCLE: (DieStep | null)[] = [null, 'd6', 'd8', 'd10', 'd12'];
-
-const STATUS_DOT: Record<CharacterSheet['status'], string> = {
-  ativo: 'bg-[#4E9F6E]',
-  ferido: 'bg-brass',
-  moribundo: 'bg-crimson',
-  inativo: 'bg-ink-faint',
-};
 
 const STATUS_LABELS: Record<CharacterSheet['status'], string> = {
   ativo: 'Ativo',
@@ -61,6 +57,7 @@ export const SheetsPage: React.FC = () => {
   const [rollDraft, setRollDraft] = useState<DiceRollDraft | null>(null);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [op2ModalMode, setOp2ModalMode] = useState<Op2ModalMode | null>(null);
+  const [restModalOpen, setRestModalOpen] = useState(false);
   const [printPreviewOpen, setPrintPreviewOpen] = useState(false);
 
   useEffect(() => {
@@ -143,64 +140,50 @@ export const SheetsPage: React.FC = () => {
     void updateCampaign((prev) => ({ ...prev, rollHistory: [] }));
   };
 
+  const handleApplySheetRest = (sheetId: string, patch: PlayerSheetPatch) => {
+    if (!isDmView && !canEditOperational) return;
+    void updatePlayerSheet(sheetId, patch);
+  };
+
+  const handleApplyPartyRest = (patches: Array<{ sheetId: string; patch: PlayerSheetPatch }>) => {
+    if (!isDmView) return;
+    const byId = new Map(patches.map((entry) => [entry.sheetId, entry.patch]));
+    void updateCampaign((prev) => ({
+      ...prev,
+      sheets: prev.sheets.map((s) => {
+        const patch = byId.get(s.id);
+        return patch ? applyPlayerSheetPatch(s, patch) : s;
+      }),
+    }));
+  };
+
+  const handleUpdateSupplyDie = (nextDie: DieStep) => {
+    if (!isDmView) return;
+    void updateCampaign((prev) => ({
+      ...prev,
+      castle: {
+        ...prev.castle,
+        supplyDie: nextDie,
+      },
+    }));
+  };
+
   return (
     <>
       <div className="no-print mx-auto max-w-[1600px] px-4 pb-10 pt-3 sm:px-6">
-        {/* Barra única e enxuta acima da ficha: seletor de PJ + Frente/Verso + Estado + Rolar */}
-        <div className="mb-4 flex flex-wrap items-stretch justify-between gap-3 border-b border-line-subtle">
-          <div
-            className="flex flex-wrap items-stretch divide-x divide-line-subtle overflow-x-auto"
-            role="tablist"
-            aria-label="Selecionar personagem"
-          >
-            {state.sheets.map((sheet) => {
-              const selected = sheet.id === activeSheet.id;
-              const isOwnSheet = session.playerSheetId === sheet.id;
-              const shortLabel = sheet.alias
-                ? `${sheet.name.split(' ')[0]} (${sheet.alias})`
-                : sheet.name;
-              return (
-                <button
-                  key={sheet.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={selected}
-                  onClick={() => setSelectedSheetId(sheet.id)}
-                  className={`relative flex min-h-[48px] flex-col justify-center px-3.5 py-2 text-left ${
-                    selected
-                      ? 'bg-[rgba(233,228,218,0.06)] text-ink'
-                      : 'text-ink-muted [@media(hover:hover)]:hover:bg-[rgba(233,228,218,0.04)] [@media(hover:hover)]:hover:text-ink'
-                  }`}
-                >
-                  <span className="flex items-center gap-2">
-                    <span
-                      className={`h-1.5 w-1.5 shrink-0 rounded-full ${STATUS_DOT[sheet.status]}`}
-                      title={STATUS_LABELS[sheet.status]}
-                    />
-                    <span className="font-display whitespace-nowrap text-[15px] font-bold tracking-[0.04em] leading-none">
-                      {shortLabel}
-                    </span>
-                    {isOwnSheet && !isDmView ? (
-                      <span className="font-ui text-[13px] font-semibold text-crimson-text">
-                        · Seu PJ
-                      </span>
-                    ) : null}
-                  </span>
-                  <span className="font-ui tabular-nums mt-1 whitespace-nowrap pl-3.5 text-[13px] leading-none text-ink-muted">
-                    PV {sheet.pv.current}/{sheet.pv.max} · PD {sheet.pd.current}/{sheet.pd.max}
-                  </span>
-                  {selected ? (
-                    <span
-                      aria-hidden="true"
-                      className="absolute inset-x-0 bottom-0 h-[2px] bg-crimson"
-                    />
-                  ) : null}
-                </button>
-              );
-            })}
-          </div>
+        {/* Barra de Grupo ao Vivo (4 PJs: avatar, PV/PD, condições, troca de ficha) */}
+        <PartyVitalsBar
+          sheets={state.sheets}
+          activeSheetId={activeSheet.id}
+          ownSheetId={session.playerSheetId}
+          isDmView={isDmView}
+          canSwitch
+          onSelectSheet={(id) => setSelectedSheetId(id)}
+        />
 
-          <div className="flex flex-wrap items-center gap-2 py-2">
+        {/* Barra de ações enxuta abaixo do grupo: Frente/Verso + Estado + Descanso + Rolar */}
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-line-subtle py-2">
+          <div className="flex flex-wrap items-center gap-2">
             <div
               className="inline-flex divide-x divide-line rounded-[4px] border border-line font-ui text-[13px]"
               role="tablist"
@@ -267,6 +250,20 @@ export const SheetsPage: React.FC = () => {
               ))}
             </select>
 
+            {canEditOperational || isDmView ? (
+              <button
+                type="button"
+                onClick={() => setRestModalOpen(true)}
+                className="r3-tg gap-1.5"
+                title="Abrir assistente de descanso e interlúdio OP2"
+              >
+                <Moon className="h-3.5 w-3.5 shrink-0 text-valgris-bright" aria-hidden="true" />
+                <span>Descanso</span>
+              </button>
+            ) : null}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => handleOpenRoller()}
@@ -374,6 +371,19 @@ export const SheetsPage: React.FC = () => {
         editable={canEditOperational}
         onClose={() => setOp2ModalMode(null)}
         onApplyPatch={handleUpdateOperational}
+      />
+
+      <RestInterludeModal
+        open={restModalOpen}
+        sheet={activeSheet}
+        allSheets={state.sheets}
+        castle={state.castle}
+        isDm={isDmView}
+        canEditOperational={canEditOperational}
+        onClose={() => setRestModalOpen(false)}
+        onApplySheetRest={handleApplySheetRest}
+        onApplyPartyRest={isDmView ? handleApplyPartyRest : undefined}
+        onUpdateSupplyDie={isDmView ? handleUpdateSupplyDie : undefined}
       />
 
       <PrintPreviewModal

@@ -1,4 +1,6 @@
 export { SheetsPage } from './SheetsPage';
+export { PartyVitalsBar } from './PartyVitalsBar';
+export { RestInterludeModal } from './RestInterludeModal';
 export { PrintableSheetA4, PrintPreviewModal } from './PrintableSheetA4';
 export { DiceRollerModal } from './DiceRollerModal';
 export { RollHistoryDrawer } from './RollHistoryDrawer';

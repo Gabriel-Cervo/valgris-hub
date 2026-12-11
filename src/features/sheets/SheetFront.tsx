@@ -20,6 +20,7 @@ import {
   getCardChargesUsed,
   getCardMaxCharges,
   getCharacterMonogram,
+  getSheetVitalState,
   toggleCardChargePip,
   type DiceRollDraft,
 } from './sheet-utils';
@@ -75,6 +76,13 @@ export const SheetFront: React.FC<SheetFrontProps> = ({
     onUpdateOperational({ pd: { ...sheet.pd, current: nextCurrent } });
   };
 
+  const handleSpendPv = (cost: number) => {
+    if (!canEditOperational || cost <= 0) return;
+    const nextCurrent = Math.max(0, sheet.pv.current - cost);
+    onUpdateOperational({ pv: { ...sheet.pv, current: nextCurrent } });
+  };
+
+  const vitalState = getSheetVitalState(sheet);
   const showPortraitSlot = Boolean(sheet.avatarUrl) || canEditOperational;
 
   return (
@@ -181,6 +189,7 @@ export const SheetFront: React.FC<SheetFrontProps> = ({
                 onUpdateFullSheet={onUpdateFullSheet}
                 onOpenRoller={onOpenRoller}
                 handleSpendPd={handleSpendPd}
+                handleSpendPv={handleSpendPv}
               />
 
               <SheetAttacksSection
@@ -211,7 +220,10 @@ export const SheetFront: React.FC<SheetFrontProps> = ({
         {showPortraitSlot ? (
           <aside className="flex min-w-0 flex-col items-center gap-3 lg:sticky lg:top-20">
             {sheet.avatarUrl ? (
-              <figure className="sheet-portrait m-0 h-[320px] w-full lg:h-[540px] xl:h-[640px]">
+              <figure
+                data-vital-state={vitalState}
+                className="sheet-portrait m-0 h-[320px] w-full lg:h-[540px] xl:h-[640px]"
+              >
                 <img
                   src={sheet.avatarUrl}
                   alt={`Retrato de ${sheet.name}`}
@@ -219,7 +231,10 @@ export const SheetFront: React.FC<SheetFrontProps> = ({
                 />
               </figure>
             ) : (
-              <div className="flex h-[220px] w-full flex-col items-center justify-center gap-2 bg-gradient-to-b from-[rgba(233,228,218,0.06)] to-transparent px-4 text-center lg:h-[440px]">
+              <div
+                data-vital-state={vitalState}
+                className="sheet-portrait sheet-portrait--empty flex h-[220px] w-full flex-col items-center justify-center gap-2 bg-gradient-to-b from-[rgba(233,228,218,0.06)] to-transparent px-4 text-center lg:h-[440px]"
+              >
                 <span className="font-display text-[48px] font-bold leading-none text-ink-muted/60">
                   {getCharacterMonogram(sheet.name)}
                 </span>

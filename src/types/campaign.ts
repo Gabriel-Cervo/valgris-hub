@@ -1,8 +1,18 @@
 import type { CardData } from './cards';
 import type { CastleState } from './castle';
-import type { DmState, PointOfInterestEntry, ThreatEntry } from './dm';
+import type {
+  BlindRollDie,
+  BlindRollResult,
+  DmState,
+  PlayerWhisper,
+  PlayerWhisperKind,
+  PointOfInterestEntry,
+  ThreatEntry,
+} from './dm';
 import type { HexMapData, SyncMode } from './hexcrawl';
 import type { CharacterSheet } from './sheet';
+
+export type { BlindRollDie, BlindRollResult, PlayerWhisper, PlayerWhisperKind };
 
 export type UserRole = 'dm' | 'player';
 

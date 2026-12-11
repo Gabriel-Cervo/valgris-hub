@@ -119,3 +119,42 @@ export interface DmState {
   playerPins: Record<string, string>;
   sessionNotes: string;
 }
+
+export type PlayerWhisperKind = 'note' | 'blind_roll';
+
+export interface BlindRollDie {
+  sides: number;
+  value: number;
+  kind?: 'normal' | 'bonus' | 'dread';
+  cancelled?: boolean;
+  dropped?: boolean;
+}
+
+export interface BlindRollResult {
+  dice: Array<BlindRollDie>;
+  total: number;
+  label: string;
+  rolledAt: string;
+  dreadDieValue?: number | null;
+  dreadCleared?: boolean;
+  ra?: number;
+  rb?: number;
+  isCritSuccess?: boolean;
+  isCritFailure?: boolean;
+}
+
+/**
+ * Sussurro privado ou pedido de rolagem cega (Mestre <-> 1 Jogador).
+ * Nunca entra em `campaigns_public`; `blindRollResult` é exclusivo do Mestre.
+ */
+export interface PlayerWhisper {
+  id: string;
+  targetSheetId: string;
+  kind: PlayerWhisperKind;
+  text: string;
+  skillHint?: string;
+  attrHint?: string;
+  createdAt: string;
+  dismissed?: boolean;
+  blindRollResult?: BlindRollResult;
+}

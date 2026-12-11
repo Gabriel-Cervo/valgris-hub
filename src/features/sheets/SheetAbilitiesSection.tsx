@@ -1,10 +1,16 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { BookOpen, Dices, Plus, Trash2 } from 'lucide-react';
+import { BookOpen, Dices, Droplet, Plus, Sparkles, Trash2 } from 'lucide-react';
 import { restoreAt, useUndoToast } from '../../components/UndoToast';
 import { ELEMENTS } from '../../lib/op2-rules';
 import type { AbilityEntry, CardData, CharacterSheet } from '../../types';
 import { InlineMarkdown } from './InlineMarkdown';
-import { parseAbilityRollHint, type DiceRollDraft } from './sheet-utils';
+import {
+  extractRitualCostPd,
+  extractRitualDt,
+  isRitualAbility,
+  parseAbilityRollHint,
+  type DiceRollDraft,
+} from './sheet-utils';
 
 /** Habilidades e rituais R3 em acordeão (só a 1ª começa aberta, "Expandir/Recolher todas", custo em #8FB0F5). */
 interface SheetAbilitiesSectionProps {
@@ -15,6 +21,7 @@ interface SheetAbilitiesSectionProps {
   onUpdateFullSheet: (updater: (prev: CharacterSheet) => CharacterSheet) => void;
   onOpenRoller: (draft: DiceRollDraft) => void;
   handleSpendPd: (cost: number) => void;
+  handleSpendPv?: (cost: number) => void;
 }
 
 export const SheetAbilitiesSection: React.FC<SheetAbilitiesSectionProps> = ({
@@ -25,12 +32,15 @@ export const SheetAbilitiesSection: React.FC<SheetAbilitiesSectionProps> = ({
   onUpdateFullSheet,
   onOpenRoller,
   handleSpendPd,
+  handleSpendPv,
 }) => {
   const offerUndo = useUndoToast();
   const [addingAbility, setAddingAbility] = useState(false);
   const [newAbilityName, setNewAbilityName] = useState('');
+  const [newAbilitySource, setNewAbilitySource] = useState<'outro' | 'ritual'>('outro');
   const [newAbilityCost, setNewAbilityCost] = useState('');
   const [newAbilityDesc, setNewAbilityDesc] = useState('');
+  const [payWithLifeMap, setPayWithLifeMap] = useState<Record<string, boolean>>({});
 
   const allItemIds = useMemo(
     () => [
@@ -47,6 +57,7 @@ export const SheetAbilitiesSection: React.FC<SheetAbilitiesSectionProps> = ({
 
   useEffect(() => {
     setAddingAbility(false);
+    setPayWithLifeMap({});
     const firstId = sheet.abilities[0]
       ? `ab:${sheet.abilities[0].id}`
       : ritualCards[0]
@@ -71,6 +82,30 @@ export const SheetAbilitiesSection: React.FC<SheetAbilitiesSectionProps> = ({
     setOpenMap((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
+  const handleTogglePayWithLife = (key: string) => {
+    setPayWithLifeMap((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
+
+  const handleCastRitual = (title: string, cost: number, dt: number, payWithLife: boolean) => {
+    let sourceNote: string | undefined;
+    if (canEditOperational && cost > 0) {
+      if (payWithLife && handleSpendPv) {
+        handleSpendPv(cost);
+        sourceNote = `Pagar com a Vida (−${cost} PV · role 1d10 em O Preço do Outro Lado)`;
+      } else {
+        handleSpendPd(cost);
+        sourceNote = `Custo pago: −${cost} PD`;
+      }
+    }
+    onOpenRoller({
+      label: `Ritual: ${title} (Mente + Bruxaria)`,
+      dice: [sheet.attributes.mente, sheet.skills.bruxaria],
+      dt,
+      useDreadDie: Boolean(sheet.dreadDie),
+      sourceNote,
+    });
+  };
+
   const handleAddAbility = (e: React.FormEvent) => {
     e.preventDefault();
     if (!canEditStructural || !newAbilityName.trim()) return;
@@ -78,12 +113,13 @@ export const SheetAbilitiesSection: React.FC<SheetAbilitiesSectionProps> = ({
     const entry: AbilityEntry = {
       id: `hab-${Date.now().toString(36)}`,
       name: newAbilityName.trim(),
-      source: 'outro',
+      source: newAbilitySource,
       costPd: cost && Number.isFinite(cost) && cost > 0 ? cost : undefined,
       desc: newAbilityDesc.trim(),
     };
     onUpdateFullSheet((prev) => ({ ...prev, abilities: [...prev.abilities, entry] }));
     setNewAbilityName('');
+    setNewAbilitySource('outro');
     setNewAbilityCost('');
     setNewAbilityDesc('');
     setAddingAbility(false);
@@ -120,6 +156,14 @@ export const SheetAbilitiesSection: React.FC<SheetAbilitiesSectionProps> = ({
           const itemKey = `ab:${ab.id}`;
           const isOpen = Boolean(openMap[itemKey]);
           const rollHint = parseAbilityRollHint(sheet, ab);
+          const ritual = isRitualAbility(ab);
+          const ritualCost = ritual ? extractRitualCostPd(ab) : 0;
+          const ritualDt = ritual ? extractRitualDt(ab.desc, 7) : 7;
+          const payWithLife = Boolean(payWithLifeMap[itemKey]);
+          const insufficientResource =
+            canEditOperational &&
+            ritualCost > 0 &&
+            (payWithLife ? sheet.pv.current <= 0 : sheet.pd.current < ritualCost);
 
           return (
             <article key={ab.id} className="border-b border-line-subtle">
@@ -167,9 +211,64 @@ export const SheetAbilitiesSection: React.FC<SheetAbilitiesSectionProps> = ({
                   <p className="m-0 max-w-[64ch] text-[15px] leading-[1.55] text-ink-secondary">
                     <InlineMarkdown text={ab.desc} />
                   </p>
-                  {rollHint || canEditStructural ? (
+                  {ritual || rollHint || canEditStructural ? (
                     <div className="mt-3 flex flex-wrap items-center gap-2">
-                      {rollHint ? (
+                      {ritual ? (
+                        <>
+                          <button
+                            type="button"
+                            disabled={insufficientResource}
+                            onClick={() =>
+                              handleCastRitual(ab.name, ritualCost, ritualDt, payWithLife)
+                            }
+                            title={
+                              canEditOperational && ritualCost > 0
+                                ? payWithLife
+                                  ? `Gasta ${ritualCost} PV (Pagar com a Vida) e rola Mente + Bruxaria (DT ${ritualDt})`
+                                  : `Gasta ${ritualCost} PD e rola Mente + Bruxaria (DT ${ritualDt})`
+                                : `Rolar Mente + Bruxaria (DT ${ritualDt})`
+                            }
+                            className={`r3-tg tabular-nums ${
+                              payWithLife && ritualCost > 0
+                                ? '!border-crimson-line !bg-crimson-wash !text-crimson-text'
+                                : ''
+                            }`}
+                          >
+                            <Sparkles
+                              className={`h-3.5 w-3.5 ${
+                                payWithLife ? 'text-crimson-text' : 'text-valgris-bright'
+                              }`}
+                              aria-hidden="true"
+                            />
+                            <span>
+                              Conjurar
+                              {canEditOperational && ritualCost > 0
+                                ? ` (−${ritualCost} ${payWithLife ? 'PV' : 'PD'})`
+                                : ''}
+                            </span>
+                          </button>
+
+                          {canEditOperational && ritualCost > 0 && handleSpendPv ? (
+                            <button
+                              type="button"
+                              role="switch"
+                              aria-checked={payWithLife}
+                              onClick={() => handleTogglePayWithLife(itemKey)}
+                              title="Usar PV em vez de PD para conjurar este ritual"
+                              className={`r3-tg ${
+                                payWithLife
+                                  ? '!border-crimson-line !bg-crimson-wash !text-crimson-text'
+                                  : ''
+                              }`}
+                            >
+                              <Droplet className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                              <span>Pagar com a Vida</span>
+                            </button>
+                          ) : null}
+                        </>
+                      ) : null}
+
+                      {rollHint && (!ritual || !rollHint.label.toLowerCase().includes('bruxaria')) ? (
                         <button
                           type="button"
                           onClick={() => onOpenRoller(rollHint)}
@@ -221,8 +320,14 @@ export const SheetAbilitiesSection: React.FC<SheetAbilitiesSectionProps> = ({
           const isOpen = Boolean(openMap[itemKey]);
           const elem = ELEMENTS[card.elemento];
           const dtMatch = card.dt?.match(/\d+/);
+          const ritualDt = dtMatch ? Number(dtMatch[0]) : 7;
           const costMatch = card.custo?.match(/(\d+)\s*PD/i);
           const pdCost = costMatch ? Number(costMatch[1]) : 0;
+          const payWithLife = Boolean(payWithLifeMap[itemKey]);
+          const insufficientResource =
+            canEditOperational &&
+            pdCost > 0 &&
+            (payWithLife ? sheet.pv.current <= 0 : sheet.pd.current < pdCost);
 
           return (
             <article key={card.id} className="border-b border-line-subtle">
@@ -284,22 +389,57 @@ export const SheetAbilitiesSection: React.FC<SheetAbilitiesSectionProps> = ({
                   <p className="m-0 max-w-[64ch] text-[15px] leading-[1.55] text-ink-secondary">
                     <InlineMarkdown text={card.efeito} />
                   </p>
-                  <div className="mt-3">
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
                     <button
                       type="button"
+                      disabled={insufficientResource}
                       onClick={() =>
-                        onOpenRoller({
-                          label: `Ritual: ${card.titulo} (Mente + Bruxaria)`,
-                          dice: [sheet.attributes.mente, sheet.skills.bruxaria],
-                          dt: dtMatch ? Number(dtMatch[0]) : 7,
-                          useDreadDie: Boolean(sheet.dreadDie),
-                        })
+                        handleCastRitual(card.titulo, pdCost, ritualDt, payWithLife)
                       }
-                      className="r3-tg"
+                      title={
+                        canEditOperational && pdCost > 0
+                          ? payWithLife
+                            ? `Gasta ${pdCost} PV (Pagar com a Vida) e rola Mente + Bruxaria (DT ${ritualDt})`
+                            : `Gasta ${pdCost} PD e rola Mente + Bruxaria (DT ${ritualDt})`
+                          : `Rolar Mente + Bruxaria (DT ${ritualDt})`
+                      }
+                      className={`r3-tg tabular-nums ${
+                        payWithLife && pdCost > 0
+                          ? '!border-crimson-line !bg-crimson-wash !text-crimson-text'
+                          : ''
+                      }`}
                     >
-                      <Dices className="h-3.5 w-3.5 text-crimson-text" aria-hidden="true" />
-                      <span>Conjurar</span>
+                      <Sparkles
+                        className={`h-3.5 w-3.5 ${
+                          payWithLife ? 'text-crimson-text' : 'text-valgris-bright'
+                        }`}
+                        aria-hidden="true"
+                      />
+                      <span>
+                        Conjurar
+                        {canEditOperational && pdCost > 0
+                          ? ` (−${pdCost} ${payWithLife ? 'PV' : 'PD'})`
+                          : ''}
+                      </span>
                     </button>
+
+                    {canEditOperational && pdCost > 0 && handleSpendPv ? (
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={payWithLife}
+                        onClick={() => handleTogglePayWithLife(itemKey)}
+                        title="Usar PV em vez de PD para conjurar este ritual"
+                        className={`r3-tg ${
+                          payWithLife
+                            ? '!border-crimson-line !bg-crimson-wash !text-crimson-text'
+                            : ''
+                        }`}
+                      >
+                        <Droplet className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        <span>Pagar com a Vida</span>
+                      </button>
+                    ) : null}
                   </div>
                 </div>
               ) : null}
@@ -314,16 +454,25 @@ export const SheetAbilitiesSection: React.FC<SheetAbilitiesSectionProps> = ({
 
       {canEditStructural && addingAbility ? (
         <form onSubmit={handleAddAbility} className="dossier-surface mt-2 space-y-2.5 p-3.5">
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-4">
             <input
               type="text"
               value={newAbilityName}
               onChange={(e) => setNewAbilityName(e.target.value)}
-              placeholder="Nome da habilidade…"
+              placeholder="Nome da habilidade ou ritual…"
               aria-label="Nome da habilidade"
-              className="dossier-input col-span-2 px-2.5 py-1.5 text-[14px]"
+              className="dossier-input px-2.5 py-1.5 text-[14px] sm:col-span-2"
               required
             />
+            <select
+              aria-label="Tipo de entrada"
+              value={newAbilitySource}
+              onChange={(e) => setNewAbilitySource(e.target.value as 'outro' | 'ritual')}
+              className="dossier-input font-ui px-2.5 py-1.5 text-[13px]"
+            >
+              <option value="outro">Habilidade</option>
+              <option value="ritual">Ritual</option>
+            </select>
             <input
               type="number"
               inputMode="numeric"

@@ -932,7 +932,9 @@ textarea:focus-visible,
   .r3-item-btn,
   [data-pressable],
   .dossier-modal-surface,
-  .dossier-drawer-surface {
+  .dossier-drawer-surface,
+  .sheet-portrait img,
+  .sheet-portrait::after {
     transition-duration: 0ms;
   }
 
@@ -1113,10 +1115,73 @@ textarea:focus-visible,
   animation: r3PipDrainPd 360ms var(--ease-out) both;
 }
 
-/* Retrato recortado, sem moldura, dissolvendo embaixo */
-.sheet-portrait {
-  -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent);
-  mask-image: linear-gradient(to bottom, #000 72%, transparent);
+/* Retrato recortado, sem moldura, dissolvendo embaixo + estados vitais reativos */
+@layer components {
+  .sheet-portrait {
+    position: relative;
+    -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent);
+    mask-image: linear-gradient(to bottom, #000 72%, transparent);
+  }
+
+  .sheet-portrait img {
+    transition: filter 240ms var(--ease-out);
+  }
+
+  .sheet-portrait::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 240ms var(--ease-out);
+  }
+
+  .sheet-portrait[data-vital-state='estavel'] img {
+    filter: none;
+  }
+
+  /* Machucado (PV <= 50%): vinheta carmesim sutil */
+  .sheet-portrait[data-vital-state='machucado'] img {
+    filter: contrast(1.04) saturate(0.92);
+  }
+
+  .sheet-portrait[data-vital-state='machucado']::after {
+    opacity: 1;
+    background: radial-gradient(
+      ellipse 65% 60% at 50% 42%,
+      transparent 48%,
+      rgba(181, 38, 46, 0.28) 100%
+    );
+  }
+
+  /* Perturbado (PD <= 35%): dessaturação fria sutil */
+  .sheet-portrait[data-vital-state='perturbado'] img {
+    filter: saturate(0.55) contrast(1.06) hue-rotate(-8deg);
+  }
+
+  .sheet-portrait[data-vital-state='perturbado']::after {
+    opacity: 1;
+    background: radial-gradient(
+      ellipse 68% 64% at 50% 40%,
+      transparent 50%,
+      rgba(40, 100, 230, 0.2) 100%
+    );
+  }
+
+  /* Morrendo (PV <= 0): escala de cinza + borda carmesim sutil */
+  .sheet-portrait[data-vital-state='morrendo'] img {
+    filter: grayscale(0.92) contrast(1.08) brightness(0.88);
+  }
+
+  .sheet-portrait[data-vital-state='morrendo']::after {
+    opacity: 1;
+    background: radial-gradient(
+      ellipse 60% 56% at 50% 40%,
+      transparent 40%,
+      rgba(181, 38, 46, 0.42) 100%
+    );
+    box-shadow: inset 0 0 0 1px rgba(214, 68, 76, 0.45);
+  }
 }
 
 @media print {

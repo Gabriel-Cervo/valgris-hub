@@ -46,12 +46,34 @@ create table if not exists public.app_config (
   value text not null
 );
 
+-- Sussurros privados e pedidos de rolagem cega (Mestre <-> 1 Jogador; zero acesso direto)
+create table if not exists public.player_whispers (
+  id uuid default gen_random_uuid() primary key,
+  slug text not null references public.campaigns(slug) on delete cascade,
+  target_sheet_id text not null,
+  kind text not null check (kind in ('note', 'blind_roll')),
+  text text not null,
+  skill_hint text,
+  attr_hint text,
+  dismissed boolean not null default false,
+  blind_roll_result jsonb,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists player_whispers_slug_created_idx
+  on public.player_whispers (slug, created_at desc);
+
+create index if not exists player_whispers_slug_target_idx
+  on public.player_whispers (slug, target_sheet_id, dismissed);
+
 alter table public.campaigns enable row level security;
 alter table public.campaigns_public enable row level security;
 alter table public.pin_attempts enable row level security;
 alter table public.app_config enable row level security;
+alter table public.player_whispers enable row level security;
 revoke all on table public.pin_attempts from anon, authenticated;
 revoke all on table public.app_config from anon, authenticated;
+revoke all on table public.player_whispers from anon, authenticated;
 
 -- Bloqueio total de acesso direto à tabela privada `campaigns` (defesa em profundidade)
 revoke all on table public.campaigns from anon, authenticated;
@@ -258,7 +280,7 @@ immutable
 as $$
   select jsonb_set(
     jsonb_set(
-      (s - 'dmNotes' - 'secretNotes'),
+      (s - 'dmNotes' - 'secretNotes' - 'whispers'),
       '{assignedCardIds}',
       coalesce(
         (
@@ -1067,6 +1089,302 @@ begin
 end;
 $$;
 
+-- 4.7 Enviar sussurro privado ou pedido de rolagem cega para 1 PJ (exclusivo do Mestre)
+create or replace function public.send_player_whisper(
+  p_slug text,
+  p_gm_secret text,
+  p_target_sheet_id text,
+  p_kind text,
+  p_text text,
+  p_skill_hint text default null,
+  p_attr_hint text default null
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+declare
+  v_row public.player_whispers%rowtype;
+  v_clean_text text;
+  v_clean_target text;
+begin
+  if not exists (
+    select 1
+    from public.campaigns c
+    where c.slug = p_slug
+      and c.gm_secret = p_gm_secret
+  ) then
+    raise exception 'Chave de Mestre inválida ou campanha não encontrada';
+  end if;
+
+  if p_kind not in ('note', 'blind_roll') then
+    raise exception 'Tipo de sussurro inválido';
+  end if;
+
+  v_clean_target := trim(coalesce(p_target_sheet_id, ''));
+  if v_clean_target = '' then
+    raise exception 'Personagem destinatário obrigatório';
+  end if;
+
+  v_clean_text := trim(coalesce(p_text, ''));
+  if v_clean_text = '' then
+    raise exception 'Texto do sussurro não pode estar vazio';
+  end if;
+
+  insert into public.player_whispers (
+    slug,
+    target_sheet_id,
+    kind,
+    text,
+    skill_hint,
+    attr_hint
+  )
+  values (
+    p_slug,
+    v_clean_target,
+    p_kind,
+    v_clean_text,
+    nullif(trim(coalesce(p_skill_hint, '')), ''),
+    nullif(trim(coalesce(p_attr_hint, '')), '')
+  )
+  returning * into v_row;
+
+  -- Acorda assinantes Realtime em `campaigns_public` sem vazar o sussurro no payload público
+  update public.campaigns_public
+  set updated_at = now()
+  where slug = p_slug;
+
+  return jsonb_strip_nulls(
+    jsonb_build_object(
+      'id', v_row.id::text,
+      'targetSheetId', v_row.target_sheet_id,
+      'kind', v_row.kind,
+      'text', v_row.text,
+      'skillHint', v_row.skill_hint,
+      'attrHint', v_row.attr_hint,
+      'dismissed', v_row.dismissed,
+      'blindRollResult', v_row.blind_roll_result,
+      'createdAt', to_char(v_row.created_at at time zone 'utc', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')
+    )
+  );
+end;
+$$;
+
+-- 4.8 Ler todos os sussurros recentes da campanha, incluindo `blindRollResult` (exclusivo do Mestre)
+create or replace function public.get_dm_whispers(
+  p_slug text,
+  p_gm_secret text
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+declare
+  v_result jsonb;
+begin
+  if not exists (
+    select 1
+    from public.campaigns c
+    where c.slug = p_slug
+      and c.gm_secret = p_gm_secret
+  ) then
+    raise exception 'Chave de Mestre inválida ou campanha não encontrada';
+  end if;
+
+  select coalesce(
+    jsonb_agg(
+      jsonb_strip_nulls(
+        jsonb_build_object(
+          'id', sub.id::text,
+          'targetSheetId', sub.target_sheet_id,
+          'kind', sub.kind,
+          'text', sub.text,
+          'skillHint', sub.skill_hint,
+          'attrHint', sub.attr_hint,
+          'dismissed', sub.dismissed,
+          'blindRollResult', sub.blind_roll_result,
+          'createdAt', to_char(sub.created_at at time zone 'utc', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')
+        )
+      )
+      order by sub.created_at desc, sub.id desc
+    ),
+    '[]'::jsonb
+  )
+  into v_result
+  from (
+    select *
+    from public.player_whispers w
+    where w.slug = p_slug
+    order by w.created_at desc, w.id desc
+    limit 60
+  ) sub;
+
+  return v_result;
+end;
+$$;
+
+-- 4.9 Ler APENAS sussurros pendentes do próprio PJ, com verificação de PIN e SEM `blindRollResult`
+create or replace function public.get_player_whispers(
+  p_slug text,
+  p_sheet_id text,
+  p_pin text default null
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+declare
+  v_data jsonb;
+  v_pins jsonb;
+  v_pin_status text;
+  v_result jsonb;
+begin
+  if p_sheet_id is null or trim(p_sheet_id) = '' then
+    return '[]'::jsonb;
+  end if;
+
+  select c.data, c.player_pins
+  into v_data, v_pins
+  from public.campaigns c
+  where c.slug = p_slug;
+
+  if not found then
+    return '[]'::jsonb;
+  end if;
+
+  if not exists (
+    select 1
+    from jsonb_array_elements(coalesce(v_data->'sheets', '[]'::jsonb)) as s
+    where s->>'id' = p_sheet_id
+  ) then
+    return '[]'::jsonb;
+  end if;
+
+  v_pin_status := public.check_pin_with_limit(p_slug, p_sheet_id, v_pins, v_data->'dm'->'playerPins', p_pin);
+  if v_pin_status <> 'ok' then
+    return '[]'::jsonb;
+  end if;
+
+  -- Anti-spoiler estrito: NUNCA seleciona nem devolve `blind_roll_result`
+  select coalesce(
+    jsonb_agg(
+      jsonb_strip_nulls(
+        jsonb_build_object(
+          'id', sub.id::text,
+          'targetSheetId', sub.target_sheet_id,
+          'kind', sub.kind,
+          'text', sub.text,
+          'skillHint', sub.skill_hint,
+          'attrHint', sub.attr_hint,
+          'dismissed', sub.dismissed,
+          'createdAt', to_char(sub.created_at at time zone 'utc', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')
+        )
+      )
+      order by sub.created_at asc, sub.id asc
+    ),
+    '[]'::jsonb
+  )
+  into v_result
+  from (
+    select id, target_sheet_id, kind, text, skill_hint, attr_hint, dismissed, created_at
+    from public.player_whispers w
+    where w.slug = p_slug
+      and w.target_sheet_id = p_sheet_id
+      and w.dismissed = false
+    order by w.created_at asc, w.id asc
+    limit 20
+  ) sub;
+
+  return v_result;
+end;
+$$;
+
+-- 4.10 Dispensar sussurro ou enviar resultado de rolagem cega (com PIN do PJ destinatário)
+create or replace function public.resolve_player_whisper(
+  p_slug text,
+  p_sheet_id text,
+  p_pin text,
+  p_whisper_id uuid,
+  p_blind_roll jsonb default null
+)
+returns boolean
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+declare
+  v_data jsonb;
+  v_pins jsonb;
+  v_pin_status text;
+  v_kind text;
+  v_updated_id uuid;
+begin
+  if p_sheet_id is null or trim(p_sheet_id) = '' or p_whisper_id is null then
+    return false;
+  end if;
+
+  select c.data, c.player_pins
+  into v_data, v_pins
+  from public.campaigns c
+  where c.slug = p_slug;
+
+  if not found then
+    return false;
+  end if;
+
+  if not exists (
+    select 1
+    from jsonb_array_elements(coalesce(v_data->'sheets', '[]'::jsonb)) as s
+    where s->>'id' = p_sheet_id
+  ) then
+    return false;
+  end if;
+
+  v_pin_status := public.check_pin_with_limit(p_slug, p_sheet_id, v_pins, v_data->'dm'->'playerPins', p_pin);
+  if v_pin_status <> 'ok' then
+    return false;
+  end if;
+
+  select w.kind
+  into v_kind
+  from public.player_whispers w
+  where w.id = p_whisper_id
+    and w.slug = p_slug
+    and w.target_sheet_id = p_sheet_id
+  for update;
+
+  if not found then
+    return false;
+  end if;
+
+  update public.player_whispers w
+  set dismissed = true,
+      blind_roll_result = case
+        when v_kind = 'blind_roll' and p_blind_roll is not null and jsonb_typeof(p_blind_roll) = 'object'
+          then p_blind_roll
+        else w.blind_roll_result
+      end
+  where w.id = p_whisper_id
+    and w.slug = p_slug
+    and w.target_sheet_id = p_sheet_id
+  returning w.id into v_updated_id;
+
+  if v_updated_id is null then
+    return false;
+  end if;
+
+  -- Acorda o Mestre via Realtime em `campaigns_public` para buscar o resultado secreto imediatamente
+  update public.campaigns_public
+  set updated_at = now()
+  where slug = p_slug;
+
+  return true;
+end;
+$$;
+
 -- ============================================================================
 -- 5. PERMISSÕES DE EXECUÇÃO
 -- ============================================================================
@@ -1082,3 +1400,7 @@ grant execute on function public.upsert_gm_campaign(text, text, jsonb, bigint) t
 grant execute on function public.verify_player_pin(text, text, text) to anon, authenticated;
 grant execute on function public.update_player_sheet_state(text, text, text, jsonb) to anon, authenticated;
 grant execute on function public.append_roll_log(text, jsonb, text, text) to anon, authenticated;
+grant execute on function public.send_player_whisper(text, text, text, text, text, text, text) to anon, authenticated;
+grant execute on function public.get_dm_whispers(text, text) to anon, authenticated;
+grant execute on function public.get_player_whispers(text, text, text) to anon, authenticated;
+grant execute on function public.resolve_player_whisper(text, text, text, uuid, jsonb) to anon, authenticated;

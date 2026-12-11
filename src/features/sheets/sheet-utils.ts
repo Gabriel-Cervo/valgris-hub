@@ -19,6 +19,7 @@ import type {
   AttributeKey,
   AuthSession,
   CardData,
+  CastleNode,
   CharacterSheet,
   ClockEntry,
   ConditionEntry,
@@ -498,4 +499,338 @@ export function getCharacterMonogram(name: string): string {
   if (words.length === 0) return '?';
   if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
   return `${words[0][0]}${words[words.length - 1][0]}`.toUpperCase();
+}
+
+/* ==========================================================================
+   RETRATO REATIVO, DESCANSO OP2, LEMBRETE DE CONDIÇÕES E CONJURAÇÃO
+   ========================================================================== */
+
+export type PortraitVitalState = 'morrendo' | 'machucado' | 'perturbado' | 'estavel';
+
+export const VITAL_STATE_LABELS: Record<PortraitVitalState, string> = {
+  morrendo: 'Morrendo',
+  machucado: 'Machucado',
+  perturbado: 'Perturbado',
+  estavel: 'Estável',
+};
+
+/**
+ * Classifica o estado visual reativo do retrato a partir de PV e PD atuais.
+ * Prioridade: Morrendo (PV <= 0) > Machucado (PV <= 50%) > Perturbado (PD <= 35%) > Estável.
+ */
+export function getSheetVitalState(sheet: Pick<CharacterSheet, 'pv' | 'pd'>): PortraitVitalState {
+  if (sheet.pv.current <= 0) return 'morrendo';
+  if (sheet.pv.max > 0 && sheet.pv.current <= sheet.pv.max * 0.5) return 'machucado';
+  if (sheet.pd.max > 0 && sheet.pd.current <= sheet.pd.max * 0.35) return 'perturbado';
+  return 'estavel';
+}
+
+/**
+ * Total de marcas ativas (condições + lesões + traumas) para a Barra de Grupo.
+ */
+export function getSheetActiveMarksCount(
+  sheet: Pick<CharacterSheet, 'conditions' | 'lesions' | 'traumas'>
+): number {
+  return sheet.conditions.length + sheet.lesions.length + sheet.traumas.length;
+}
+
+export type RestOptionId = 'camp' | 'valgris' | 'valgris_capela';
+
+export interface CastleRestBonuses {
+  hasActiveCapela: boolean;
+  hasActiveForja: boolean;
+  hasActiveCozinha: boolean;
+}
+
+/**
+ * Detecta instalações ativas do Castelo de Valgris relevantes ao descanso.
+ */
+export function detectCastleRestBonuses(nodes: readonly CastleNode[]): CastleRestBonuses {
+  const hasActive = (keyword: string) =>
+    nodes.some((node) => {
+      if (node.status !== 'active') return false;
+      const haystack = `${node.id} ${node.title}`.toLowerCase();
+      return haystack.includes(keyword);
+    });
+
+  return {
+    hasActiveCapela: hasActive('capela'),
+    hasActiveForja: hasActive('forja'),
+    hasActiveCozinha: hasActive('cozinha'),
+  };
+}
+
+export interface RestRecoveryPreview {
+  pvBefore: number;
+  pvAfter: number;
+  pvDelta: number;
+  pdBefore: number;
+  pdAfter: number;
+  pdDelta: number;
+  paBefore: number;
+  paAfter: number;
+  paDelta: number;
+  resetsSceneTests: boolean;
+  restoresPa: boolean;
+}
+
+/**
+ * Calcula a recuperação de PV, PD e PA para cada modalidade de descanso OP2 (Homebrew).
+ * - Acampamento: +50% PV / +50% PD (sem reparo de PA).
+ * - Abrigo em Valgris: PV total / +50% PD (+ PA total se Forja ativa).
+ * - Valgris com Capela ativa: PV total / PD total (+ PA total se Forja ativa).
+ */
+export function computeRestRecovery(
+  sheet: Pick<CharacterSheet, 'pv' | 'pd' | 'pa' | 'lesionTestsInScene' | 'traumaTestsInScene'>,
+  option: RestOptionId,
+  bonuses: Pick<CastleRestBonuses, 'hasActiveForja'>
+): RestRecoveryPreview {
+  const halfPv = Math.ceil(Math.max(0, sheet.pv.max) * 0.5);
+  const halfPd = Math.ceil(Math.max(0, sheet.pd.max) * 0.5);
+
+  const pvAfter =
+    option === 'camp'
+      ? Math.min(sheet.pv.max, Math.max(0, sheet.pv.current) + halfPv)
+      : sheet.pv.max;
+
+  const pdAfter =
+    option === 'valgris_capela'
+      ? sheet.pd.max
+      : Math.min(sheet.pd.max, Math.max(0, sheet.pd.current) + halfPd);
+
+  const restoresPa = option !== 'camp' && bonuses.hasActiveForja && sheet.pa.max > 0;
+  const paAfter = restoresPa ? sheet.pa.max : sheet.pa.current;
+
+  return {
+    pvBefore: sheet.pv.current,
+    pvAfter,
+    pvDelta: Math.max(0, pvAfter - sheet.pv.current),
+    pdBefore: sheet.pd.current,
+    pdAfter,
+    pdDelta: Math.max(0, pdAfter - sheet.pd.current),
+    paBefore: sheet.pa.current,
+    paAfter,
+    paDelta: Math.max(0, paAfter - sheet.pa.current),
+    resetsSceneTests: sheet.lesionTestsInScene > 0 || sheet.traumaTestsInScene > 0,
+    restoresPa,
+  };
+}
+
+/**
+ * Monta o `PlayerSheetPatch` completo de descanso (PV/PD/PA + zera contadores de cena).
+ */
+export function buildRestSheetPatch(
+  sheet: CharacterSheet,
+  option: RestOptionId,
+  bonuses: Pick<CastleRestBonuses, 'hasActiveForja'>
+): PlayerSheetPatch {
+  const recovery = computeRestRecovery(sheet, option, bonuses);
+  const patch: PlayerSheetPatch = {
+    pv: {
+      ...sheet.pv,
+      current: recovery.pvAfter,
+      nonLethal: 0,
+    },
+    pd: {
+      ...sheet.pd,
+      current: recovery.pdAfter,
+    },
+    lesionTestsInScene: 0,
+    traumaTestsInScene: 0,
+  };
+
+  if (recovery.restoresPa) {
+    patch.pa = {
+      ...sheet.pa,
+      current: recovery.paAfter,
+    };
+  }
+
+  if (sheet.status === 'ferido' || sheet.status === 'moribundo') {
+    if (recovery.pvAfter > sheet.pv.max * 0.5) {
+      patch.status = 'ativo';
+    } else if (sheet.status === 'moribundo' && recovery.pvAfter > 0) {
+      patch.status = 'ferido';
+    }
+  }
+
+  return patch;
+}
+
+export const SUPPLY_DIE_LADDER: readonly DieStep[] = ['d4', 'd6', 'd8', 'd10', 'd12'] as const;
+
+export interface SupplyDieRollOutcome {
+  die: DieStep;
+  rolled: number;
+  steppedDown: boolean;
+  exhausted: boolean;
+  nextDie: DieStep | null;
+}
+
+/**
+ * Rola o Dado de Suprimento (d12 -> d10 -> d8 -> d6 -> d4 -> esgotado).
+ * Em resultado 1 ou 2, sinaliza queda de passo.
+ */
+export function rollSupplyDieCheck(
+  currentDie: DieStep,
+  forcedRoll?: number
+): SupplyDieRollOutcome {
+  const normalized: DieStep = SUPPLY_DIE_LADDER.includes(currentDie) ? currentDie : 'd6';
+  const sides = DIE_SIDES[normalized];
+  const rolled =
+    forcedRoll !== undefined
+      ? Math.max(1, Math.min(sides, Math.round(forcedRoll)))
+      : rollSingleDie(sides);
+  const steppedDown = rolled <= 2;
+
+  if (!steppedDown) {
+    return {
+      die: normalized,
+      rolled,
+      steppedDown: false,
+      exhausted: false,
+      nextDie: normalized,
+    };
+  }
+
+  const idx = SUPPLY_DIE_LADDER.indexOf(normalized);
+  if (idx <= 0) {
+    return {
+      die: normalized,
+      rolled,
+      steppedDown: true,
+      exhausted: true,
+      nextDie: null,
+    };
+  }
+
+  return {
+    die: normalized,
+    rolled,
+    steppedDown: true,
+    exhausted: false,
+    nextDie: SUPPLY_DIE_LADDER[idx - 1],
+  };
+}
+
+export interface ConditionReminderItem {
+  id: string;
+  name: string;
+  effect: string;
+  kind: 'condition' | 'lesion' | 'trauma';
+  stepPenalty: number;
+}
+
+export interface SheetConditionReminders {
+  items: ConditionReminderItem[];
+  totalCount: number;
+  hasStepPenaltyHint: boolean;
+  suggestedStepDelta: number;
+}
+
+function detectStepPenaltyFromEffect(effect: string): number {
+  const lower = effect.toLowerCase();
+  if (/duas\s+reduç(?:ões|oes)\s+de\s+passo|[-–]\s*2\s*passos?/.test(lower)) {
+    return -2;
+  }
+  if (/[-–]\s*1\s*passo|reduç(?:ão|ao)\s+de\s+passo/.test(lower)) {
+    return -1;
+  }
+  return 0;
+}
+
+/**
+ * Consolida condições, lesões e traumas ativos na ficha para o banner de lembrete do rolador.
+ */
+export function getSheetConditionReminders(
+  sheet: Pick<CharacterSheet, 'conditions' | 'lesions' | 'traumas'>
+): SheetConditionReminders {
+  const items: ConditionReminderItem[] = [
+    ...sheet.conditions.map((c) => ({
+      id: c.id,
+      name: c.name,
+      effect: c.effect,
+      kind: 'condition' as const,
+      stepPenalty: detectStepPenaltyFromEffect(c.effect),
+    })),
+    ...sheet.lesions.map((l) => ({
+      id: l.id,
+      name: l.name,
+      effect: l.effect,
+      kind: 'lesion' as const,
+      stepPenalty: detectStepPenaltyFromEffect(l.effect),
+    })),
+    ...sheet.traumas.map((t) => ({
+      id: t.id,
+      name: t.name,
+      effect: t.effect,
+      kind: 'trauma' as const,
+      stepPenalty: detectStepPenaltyFromEffect(t.effect),
+    })),
+  ];
+
+  const minPenalty = items.reduce((acc, item) => Math.min(acc, item.stepPenalty), 0);
+
+  return {
+    items,
+    totalCount: items.length,
+    hasStepPenaltyHint: minPenalty < 0,
+    suggestedStepDelta: minPenalty < 0 ? -1 : 0,
+  };
+}
+
+/**
+ * Identifica se uma habilidade da ficha representa um ritual conjurável.
+ */
+export function isRitualAbility(ability: Pick<AbilityEntry, 'source' | 'name'>): boolean {
+  if (ability.source === 'ritual') return true;
+  return /\britual\b/i.test(ability.name);
+}
+
+/**
+ * Extrai custo em PD de um ritual (priorizando `costPd`, com fallback para texto "N PD").
+ */
+export function extractRitualCostPd(ability: Pick<AbilityEntry, 'costPd' | 'desc'>): number {
+  if (typeof ability.costPd === 'number' && Number.isFinite(ability.costPd) && ability.costPd > 0) {
+    return Math.floor(ability.costPd);
+  }
+  const match = ability.desc.match(/(\d+)\s*PD\b/i);
+  return match ? Number(match[1]) : 0;
+}
+
+/**
+ * Extrai a DT explícita de um ritual (padrão 7 para 1º círculo).
+ */
+export function extractRitualDt(text: string | undefined, fallback = 7): number {
+  if (!text) return fallback;
+  const match = text.match(/\bDT\s*(\d{1,2})\b/i);
+  return match ? Number(match[1]) : fallback;
+}
+
+/**
+ * Calcula o patch operacional ao conjurar um ritual (gastando PD ou PV via Pagar com a Vida).
+ */
+export function computeRitualSpendPatch(
+  sheet: Pick<CharacterSheet, 'pv' | 'pd'>,
+  cost: number,
+  payWithLife: boolean
+): PlayerSheetPatch | null {
+  const safeCost = Math.max(0, Math.floor(cost));
+  if (safeCost === 0) return null;
+
+  if (payWithLife) {
+    return {
+      pv: {
+        ...sheet.pv,
+        current: Math.max(0, sheet.pv.current - safeCost),
+      },
+    };
+  }
+
+  return {
+    pd: {
+      ...sheet.pd,
+      current: Math.max(0, sheet.pd.current - safeCost),
+    },
+  };
 }

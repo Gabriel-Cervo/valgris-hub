@@ -5,26 +5,38 @@ import vaultSnapshot from '../data/vault-snapshot.json';
 import {
   InlineMarkdown,
   MAX_BOND_POINTS,
+  PartyVitalsBar,
   PrintableSheetA4,
   applyStepModifierToPool,
   buildAttackRollDraft,
   buildLesionOrTraumaPatch,
+  buildRestSheetPatch,
   buildSkillRollDraft,
   canEditOperationalSheet,
   canEditStructuralSheet,
+  computeRestRecovery,
+  computeRitualSpendPatch,
+  detectCastleRestBonuses,
   downloadSheetAsMarkdown,
+  extractRitualCostPd,
+  extractRitualDt,
   formatRollForClipboard,
   getCardChargesUsed,
   getCardMaxCharges,
   getCharacterMonogram,
   getRelationPointsRemaining,
+  getSheetActiveMarksCount,
+  getSheetConditionReminders,
   getSheetLinkedCards,
+  getSheetVitalState,
   getVisiblePersonalClocks,
+  isRitualAbility,
   parseAbilityRollHint,
   parseInlineMarkdown,
   resetAllRelationPoints,
   resolveInitialSheetId,
   rollLesionOrTraumaTable,
+  rollSupplyDieCheck,
   setRelationPointsRemaining,
   toggleCardChargePip,
 } from '../features/sheets';
@@ -287,5 +299,221 @@ describe('Formatação de rolagem, exportação Markdown e folha A4 imprimível'
     expect(rendered).toContain('<em');
     expect(rendered).toContain('<code');
     expect(rendered).toContain('Odile');
+  });
+});
+
+describe('Retrato reativo e Barra de Grupo ao Vivo', () => {
+  it('classifica estados vitais na ordem de prioridade morrendo > machucado > perturbado > estavel', () => {
+    expect(getSheetVitalState({ pv: { current: 18, max: 18 }, pd: { current: 14, max: 14 } })).toBe(
+      'estavel'
+    );
+    expect(getSheetVitalState({ pv: { current: 9, max: 18 }, pd: { current: 14, max: 14 } })).toBe(
+      'machucado'
+    );
+    expect(getSheetVitalState({ pv: { current: 16, max: 18 }, pd: { current: 4, max: 14 } })).toBe(
+      'perturbado'
+    );
+    expect(getSheetVitalState({ pv: { current: 0, max: 18 }, pd: { current: 1, max: 14 } })).toBe(
+      'morrendo'
+    );
+    expect(getSheetVitalState({ pv: { current: 10, max: 10 }, pd: { current: 0, max: 0 } })).toBe(
+      'estavel'
+    );
+  });
+
+  it('renderiza os 4 PJs na Barra de Grupo com PV/PD e contador de condições sem colidir alt de retrato', () => {
+    const markedSheets: CharacterSheet[] = snapshot.sheets.map((s) =>
+      s.id === 'pj-louis'
+        ? {
+            ...s,
+            avatarUrl: 'data:image/png;base64,abc',
+            conditions: [
+              { id: 'c1', name: 'Caído', category: 'combate', effect: '–1 passo em testes físicos.' },
+            ],
+            lesions: [
+              { id: 'l1', name: 'Contusão', category: 'lesao', effect: 'Físico –1 passo.' },
+            ],
+          }
+        : s
+    );
+
+    expect(getSheetActiveMarksCount(markedSheets.find((s) => s.id === 'pj-louis')!)).toBe(2);
+
+    const html = renderToStaticMarkup(
+      React.createElement(PartyVitalsBar, {
+        sheets: markedSheets,
+        activeSheetId: 'pj-celine',
+        ownSheetId: 'pj-louis',
+        isDmView: false,
+        onSelectSheet: () => {},
+      })
+    );
+
+    expect(html).toContain('Céline');
+    expect(html).toContain('Jacques');
+    expect(html).toContain('Louis');
+    expect(html).toContain('Vivienne (Pierre)');
+    expect(html).toContain('2 condições ativas');
+    expect(html).not.toContain('alt="Retrato de Louis"');
+  });
+});
+
+describe('Assistente de Descanso & Interlúdio (Homebrew OP2)', () => {
+  const woundedJacques: CharacterSheet = {
+    ...jacques,
+    status: 'ferido',
+    pv: { current: 5, max: 20, nonLethal: 2 },
+    pd: { current: 3, max: 12 },
+    pa: { current: 0, max: 2 },
+    lesionTestsInScene: 2,
+    traumaTestsInScene: 1,
+  };
+
+  it('detecta automaticamente Capela e Forja ativas em castle.nodes', () => {
+    const defaultBonuses = detectCastleRestBonuses(snapshot.castle.nodes);
+    expect(defaultBonuses.hasActiveCapela).toBe(false);
+    expect(defaultBonuses.hasActiveForja).toBe(false);
+
+    const upgradedNodes = snapshot.castle.nodes.map((node) =>
+      node.id.includes('capela') || node.id.includes('forja')
+        ? { ...node, status: 'active' as const }
+        : node
+    );
+    const activeBonuses = detectCastleRestBonuses(upgradedNodes);
+    expect(activeBonuses.hasActiveCapela).toBe(true);
+    expect(activeBonuses.hasActiveForja).toBe(true);
+  });
+
+  it('calcula recuperação exata em Acampamento, Abrigo em Valgris e Valgris com Capela + Forja', () => {
+    // Acampamento: +50% PV (+10 -> 15) / +50% PD (+6 -> 9), sem PA mesmo com Forja ativa
+    const camp = computeRestRecovery(woundedJacques, 'camp', { hasActiveForja: true });
+    expect(camp.pvAfter).toBe(15);
+    expect(camp.pdAfter).toBe(9);
+    expect(camp.paAfter).toBe(0);
+    expect(camp.restoresPa).toBe(false);
+    expect(camp.resetsSceneTests).toBe(true);
+
+    // Abrigo em Valgris sem Forja: PV total (20) / +50% PD (9), PA mantido
+    const valgrisNoForja = computeRestRecovery(woundedJacques, 'valgris', {
+      hasActiveForja: false,
+    });
+    expect(valgrisNoForja.pvAfter).toBe(20);
+    expect(valgrisNoForja.pdAfter).toBe(9);
+    expect(valgrisNoForja.paAfter).toBe(0);
+    expect(valgrisNoForja.restoresPa).toBe(false);
+
+    // Valgris com Capela ativa + Forja ativa: PV total, PD total e PA total
+    const capelaPatch = buildRestSheetPatch(woundedJacques, 'valgris_capela', {
+      hasActiveForja: true,
+    });
+    const rested = applyPlayerSheetPatch(woundedJacques, capelaPatch);
+    expect(rested.pv.current).toBe(20);
+    expect(rested.pv.nonLethal).toBe(0);
+    expect(rested.pd.current).toBe(12);
+    expect(rested.pa.current).toBe(2);
+    expect(rested.lesionTestsInScene).toBe(0);
+    expect(rested.traumaTestsInScene).toBe(0);
+    expect(rested.status).toBe('ativo');
+  });
+
+  it('rola Dado de Suprimento reduzindo passo em 1–2 (d12->d10->d8->d6->d4->esgotado) e mantendo em 3+', () => {
+    expect(rollSupplyDieCheck('d12', 1)).toEqual({
+      die: 'd12',
+      rolled: 1,
+      steppedDown: true,
+      exhausted: false,
+      nextDie: 'd10',
+    });
+    expect(rollSupplyDieCheck('d10', 2).nextDie).toBe('d8');
+    expect(rollSupplyDieCheck('d8', 2).nextDie).toBe('d6');
+    expect(rollSupplyDieCheck('d6', 1).nextDie).toBe('d4');
+    expect(rollSupplyDieCheck('d4', 2)).toEqual({
+      die: 'd4',
+      rolled: 2,
+      steppedDown: true,
+      exhausted: true,
+      nextDie: null,
+    });
+    expect(rollSupplyDieCheck('d8', 3)).toEqual({
+      die: 'd8',
+      rolled: 3,
+      steppedDown: false,
+      exhausted: false,
+      nextDie: 'd8',
+    });
+  });
+});
+
+describe('Lembrete de condições no rolador e conjuração de rituais', () => {
+  it('consolida condições, lesões e traumas e detecta penalidade de passo', () => {
+    const clean = getSheetConditionReminders({ conditions: [], lesions: [], traumas: [] });
+    expect(clean.totalCount).toBe(0);
+    expect(clean.hasStepPenaltyHint).toBe(false);
+    expect(clean.suggestedStepDelta).toBe(0);
+
+    const affected = getSheetConditionReminders({
+      conditions: [
+        {
+          id: 'c-caido',
+          name: 'Caído',
+          category: 'combate',
+          effect: '–1 passo em testes físicos. Corpo a corpo contra ele +1 passo.',
+        },
+      ],
+      lesions: [
+        {
+          id: 'l-pe',
+          name: 'Sem pé',
+          category: 'lesao',
+          effect: 'Duas reduções de passo em testes de movimentar-se.',
+        },
+      ],
+      traumas: [
+        {
+          id: 't-macula',
+          name: 'Mácula psíquica',
+          category: 'trauma',
+          effect: '–1 em Emoção.',
+        },
+      ],
+    });
+
+    expect(affected.totalCount).toBe(3);
+    expect(affected.hasStepPenaltyHint).toBe(true);
+    expect(affected.suggestedStepDelta).toBe(-1);
+    expect(affected.items.map((i) => i.kind)).toEqual(['condition', 'lesion', 'trauma']);
+    expect(affected.items[0].stepPenalty).toBe(-1);
+    expect(affected.items[1].stepPenalty).toBe(-2);
+    expect(affected.items[2].stepPenalty).toBe(0);
+  });
+
+  it('identifica rituais e calcula gasto normal em PD ou Pagar com a Vida em PV', () => {
+    const ritualAbility = {
+      id: 'rit-decadencia',
+      name: 'Decadência',
+      source: 'ritual' as const,
+      costPd: 3,
+      desc: '1º círculo (DT 7). Causa dano de Morte.',
+    };
+    const normalAbility = {
+      id: 'hab-prontidao',
+      name: 'Prontidão',
+      source: 'perfil' as const,
+      costPd: 2,
+      desc: 'Rerrola 1 dado.',
+    };
+
+    expect(isRitualAbility(ritualAbility)).toBe(true);
+    expect(isRitualAbility(normalAbility)).toBe(false);
+    expect(extractRitualCostPd(ritualAbility)).toBe(3);
+    expect(extractRitualDt(ritualAbility.desc)).toBe(7);
+
+    const normalPatch = computeRitualSpendPatch(louis, 3, false);
+    expect(normalPatch?.pd?.current).toBe(louis.pd.current - 3);
+    expect(normalPatch?.pv).toBeUndefined();
+
+    const bloodPatch = computeRitualSpendPatch(louis, 3, true);
+    expect(bloodPatch?.pv?.current).toBe(louis.pv.current - 3);
+    expect(bloodPatch?.pd).toBeUndefined();
   });
 });

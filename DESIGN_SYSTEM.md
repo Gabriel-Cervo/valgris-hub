@@ -84,10 +84,11 @@ Cinco famílias servidas localmente (sem Google Fonts), cada uma com papel fecha
 
 ## 6. Movimento
 
-- Ações de alta frequência (`PV`/`PD`, abas, filtros, cargas): **zero animação**.
+- Troca de abas, filtros e cargas: **0ms** (resposta instantânea).
+- Alteração de `PV`/`PD`/`PA`: micro-feedback contido (pulso rápido no medalhão, tick numérico, delta flutuante `−N/+N` e cascata leve nos pips, sempre zerado em `prefers-reduced-motion`).
 - Hover: só cor/fundo/borda (`≤ 150ms`). Proibido `transition: all`.
-- Modais e gavetas: `180–240ms var(--ease-out)` / `var(--ease-drawer)`.
-- `prefers-reduced-motion` zera transições e o `scale` de pressão.
+- Modais e gavetas: `180–240ms var(--ease-out)` / `var(--ease-drawer)`. Overlays flutuantes sobre a ficha (prévia/modal de carta) devem usar `createPortal(..., document.body)` para evitar artefatos de sombra/composição sobre `.sheet-dossier`.
+- `prefers-reduced-motion` zera transições, animações e o `scale` de pressão.
 
 ---
 
@@ -113,3 +114,16 @@ Cinco famílias servidas localmente (sem Google Fonts), cada uma com papel fecha
 - [ ] Números dinâmicos com `tabular-nums`.
 - [ ] Hover/clique em equipamento mostra o `CardFace` real (não desenho duplicado).
 - [ ] `npm run lint`, `npm test`, `npm run build` e `npm run e2e` (axe WCAG 2.2 AA e sem rolagem horizontal em 1280px e Pixel 7) verdes.
+
+---
+
+## 9. Anti-padrões de mesa (o que NÃO fazer)
+
+Regras permanentes para preservar a mesa presencial/híbrida limpa, rápida e "olhos na mesa":
+
+1. **Não virar um VTT de grid tático:** nada de tokens com visão dinâmica, medição de quadrados em combate ou automação pesada que transforme a mesa presencial em videogame lento e mate o teatro da mente de Ordem Paranormal.
+2. **Não usar notificações barulhentas nem animações de distração contínua:** feedback sutil (micro-pulso em PV/PD, retrato reativo discreto) soma; popups frequentes e efeitos chamativos causam fadiga e roubam atenção da mesa.
+3. **Não esconder ações recorrentes em submenus no celular:** o jogador precisa resolver 90% da sessão na tela principal da ficha (rolar perícia, marcar PV/PD/carga, ver carta, receber sussurro) em 1–2 toques.
+4. **Não duplicar a autoria do Obsidian:** o Obsidian continua sendo a fonte única de narrativa, casos, handouts longos e preparação; o Valgris Hub consome snapshots/sync e foca na **execução ao vivo na mesa**.
+5. **Não deixar tela brilhante poluindo cenas de RP:** qualquer futuro Modo TV / Segunda Tela precisa de um botão **"Tela Calma / Cortina"** em 1 clique para não competir com o contato visual durante cenas dramáticas.
+6. **Não digitalizar o que a mesa prefere físico:** handouts impressos, cartas de Tarot na mesa e áudio externo continuam fora do Hub para manter o app enxuto e fiel ao ritmo presencial.

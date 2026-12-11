@@ -10,6 +10,7 @@
     "preview": "vite preview --mode public",
     "test": "vitest run",
     "sync:vault": "tsx scripts/sync-vault.ts && npm run seed:public",
+    "pull:supabase": "tsx scripts/pull-supabase.ts",
     "seed:public": "vite-node scripts/build-public-seed.ts",
     "check:dist": "vite-node scripts/check-public-dist.ts",
     "optimize:images": "tsx scripts/optimize-card-backs.ts",

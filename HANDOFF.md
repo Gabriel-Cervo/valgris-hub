@@ -118,19 +118,32 @@ App web único unificado em **React 18 + Vite 6 + TypeScript + Tailwind 3 + Thre
 
 ---
 
-## 4. Próximos Passos Prováveis (a pedido do usuário)
+## 4. Roadmap Aprovado & Pendências
 
-1. **Revisão interativa pelo usuário:** rodar `npm run dev` e ajustar eventuais detalhes visuais ou de UX que o usuário notar ao usar o app ao vivo.
-2. **Deploy online (Supabase + Vercel):** *(repositório GitHub privado já criado: `https://github.com/Gabriel-Cervo/valgris-hub`; nota `00 - Painel/Valgris Hub.md` já criada no vault com os links locais e a tabela a preencher)*
-   - Criar projeto no Supabase, executar `supabase/schema.sql`, configurar `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` (`.env` / Vercel).
-   - Conectar o repositório à Vercel (build: `npm run build`, saída `dist/`).
-   - Depois de publicar, preencher a tabela recolhida da nota `00 - Painel/Valgris Hub.md` com os links (formato `#gm=` / `#pin=`).
-4. **Arquivos grandes já divididos (dez/2026):** `SheetFront` virou 6 seções (`SheetHeader`, `SheetMarksSection`, `SheetAttacksSection`, `SheetSkillsSection`, `SheetAbilitiesSection`, `SheetEquipmentSection`) e o `CardsPrintStudio` ganhou `StudioToolbar` e `StudioSidebar` (`studio-shared.ts` guarda tipos e abas). Os maiores que sobraram são `EncounterTrackerTab` (~970), `CastleRadialTree` (~890) e `PrintableSheetA4` (~860).
-3. **Cuidados técnicos importantes para o próximo agente:**
-   - **Tailwind v3 opacity modifiers:** usar APENAS múltiplos de 5 (`/85`, `/90`, `/95`) ou notação arbitrária `/[0.88]` — `/88` ou `/92` são ignorados silenciosamente pelo Tailwind v3.
-   - **`manualChunks` em forma de função (`vite.config.ts`):** a forma de objeto colocava React e o helper de preload do Vite dentro do `three-vendor`, e toda página baixava o Three.js. Ao mexer nisso, confira que `dist/index.html` não referencia `three-vendor` nem `supabase-vendor`.
-   - **Print CSS (`src/styles/print.css`):** manter `.app-workspace > div:not(.no-print)` e o isolamento entre `PrintableSheetA4` e `.print-only-container` do Ateliê.
-   - **Convenções do Vault:** ao editar notas no Obsidian `/Users/gabrielcervo/Documents/Obsidian/RPG/Ordem-2`, sempre seguir `/Users/gabrielcervo/Documents/Obsidian/RPG/Ordem-2/AGENTS.md` (não inventar fatos canônicos de sessão, manter segredos em `> [!danger]-`).
+### Produção (no ar)
+- **URL online (Vercel):** `https://valgris-hub.vercel.app` (deploy automático a cada `push` na `main`; Previews protegidos por SSO; Produção pública).
+- **Supabase:** `valgris-hub` (`dmzsiihbyzofeepaoibe` · `sa-east-1` São Paulo) com `supabase/schema.sql` aplicado e campanha publicada.
+
+### Próximas funcionalidades aprovadas (alinhadas com mesa presencial)
+1. **Barra de Grupo ao Vivo + Retrato Reativo:** tira compacta com os 4 PJs (avatar, PV/PD e condições) + estado visual sutil no retrato (*Machucado ≤50% PV*, *Perturbado* PD baixo, *Morrendo 0 PV*).
+2. **Paleta de Comandos Global (`Cmd+K` / `Ctrl+K`) para o Mestre:** busca fuzzy instantânea de criaturas, POIs, cartas, hexes do mapa, alas do Castelo e regras rápidas de OP2 Beta 1.2 (DTs, condições, fases, descanso, Membrana).
+3. **Assistente de Descanso & Interlúdio (1 clique) + Condições/Rituais integrados:** modal de descanso (*Acampamento / Abrigo em Valgris / Capela ativa*) recuperando PV/PD/PA, zerando testes de Lesão/Trauma da cena e rolando Dado de Suprimento opcional + avisos/modificadores de condições no rolador + gatilho **"Conjurar"** em Rituais (desconta PD ou *Pagar com a Vida* + rola).
+4. **Sussurros Privados & Rolagens Secretas (DM ↔ 1 Jogador):** envio de recado curto privado para 1 PJ específico e pedido de rolagem cega (jogador rola, mas só o DM vê o resultado).
+5. **Exportação Bidirecional Pós-Sessão (Hub → Vault Obsidian):** ampliar **Resumo da sessão** no Escudo (incluindo hexes revelados, alas do Castelo, cartas/cargas e estado de PV/PD/pratas pronto para `## 2. Ao Vivo` / `## 3. Pós-Sessão`) + comando CLI `npm run pull:supabase` para puxar o estado vivo do Supabase de volta ao vault.
+
+### Roadmap futuro (deixar registrado, não priorizar agora)
+- **Modo TV / Segunda Tela (`?view=display`):** tela limpa só-leitura com botão de Cortina/Tela Calma, atmosfera, mapa 3D focado e faixa de combate.
+
+### Fora de escopo por decisão da mesa presencial (ver Anti-padrões em `DESIGN_SYSTEM.md` §9)
+- Handouts digitais, mesa de Tarot digital, mural de pistas digital, SoundPad/áudio embutido, HUD de viagem/régua 3D e relógios públicos/estado qualitativo de inimigos por hora.
+
+### Notas técnicas importantes para o próximo agente
+- **Arquivos grandes já divididos (dez/2026):** `SheetFront` virou 6 seções (`SheetHeader`, `SheetMarksSection`, `SheetAttacksSection`, `SheetSkillsSection`, `SheetAbilitiesSection`, `SheetEquipmentSection`) e o `CardsPrintStudio` ganhou `StudioToolbar` e `StudioSidebar` (`studio-shared.ts` guarda tipos e abas). Os maiores que sobraram são `EncounterTrackerTab`, `CastleRadialTree` e `PrintableSheetA4`.
+- **Tailwind v3 opacity modifiers:** usar APENAS múltiplos de 5 (`/85`, `/90`, `/95`) ou notação arbitrária `/[0.88]` — `/88` ou `/92` são ignorados silenciosamente pelo Tailwind v3.
+- **`manualChunks` em forma de função (`vite.config.ts`):** a forma de objeto colocava React e o helper de preload do Vite dentro do `three-vendor`, e toda página baixava o Three.js. Ao mexer nisso, confira que `dist/index.html` não referencia `three-vendor` nem `supabase-vendor`.
+- **CSS cascade (`theme.css`):** nunca colocar regras unlayered de `position` / `z-index` em `.dossier-backdrop > *` ou `.dossier-frame` (sobrescrevem Tailwind `fixed` / `absolute` / `sticky`). Overlays flutuantes sobre `.sheet-dossier` devem usar `createPortal(..., document.body)`.
+- **Print CSS (`src/styles/print.css`):** manter `.app-workspace > div:not(.no-print)` e o isolamento entre `PrintableSheetA4` e `.print-only-container` do Ateliê.
+- **Convenções do Vault:** ao editar notas no Obsidian `/Users/gabrielcervo/Documents/Obsidian/RPG/Ordem-2`, sempre seguir `/Users/gabrielcervo/Documents/Obsidian/RPG/Ordem-2/AGENTS.md` (não inventar fatos canônicos de sessão, manter segredos em `> [!danger]-`).
 
 ---
 

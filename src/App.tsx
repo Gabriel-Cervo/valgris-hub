@@ -1,4 +1,5 @@
 import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
+import { CommandPaletteModal } from './components/CommandPaletteModal';
 import { ShortcutsDialog } from './components/ShortcutsDialog';
 import { TAB_ORDER, setTabInUrl, tabFromUrl, useHotkeys } from './lib/hotkeys';
 import { AppShell } from './components/AppShell';
@@ -57,11 +58,18 @@ const ValgrisWorkspace: React.FC = () => {
   const { effectiveRole, loading } = useCampaign();
   const [activeTab, setActiveTabState] = useState<AppTab>(() => tabFromUrl() ?? 'sheets');
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
 
   const setActiveTab = useCallback((tab: AppTab) => {
     setActiveTabState(tab);
     setTabInUrl(tab);
   }, []);
+
+  const openPalette = useCallback(() => {
+    if (effectiveRole !== 'dm') return;
+    setShortcutsOpen(false);
+    setPaletteOpen(true);
+  }, [effectiveRole]);
 
   // Alt+1…5 troca de aba; ? mostra a lista de atalhos
   useHotkeys({
@@ -75,6 +83,23 @@ const ValgrisWorkspace: React.FC = () => {
     ),
     '?': () => setShortcutsOpen(true),
   });
+
+  // Cmd+K / Ctrl+K abre a Paleta de Comandos (exclusivo do Mestre)
+  useEffect(() => {
+    if (effectiveRole !== 'dm') {
+      setPaletteOpen(false);
+      return;
+    }
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && !event.altKey && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setShortcutsOpen(false);
+        setPaletteOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [effectiveRole]);
 
   useEffect(() => {
     if (loading) return;
@@ -109,7 +134,11 @@ const ValgrisWorkspace: React.FC = () => {
   };
 
   return (
-    <AppShell activeTab={activeTab} onSelectTab={setActiveTab}>
+    <AppShell
+      activeTab={activeTab}
+      onSelectTab={setActiveTab}
+      onOpenCommandPalette={effectiveRole === 'dm' ? openPalette : undefined}
+    >
       {loading ? (
         <div className="flex min-h-[60dvh] items-center justify-center">
           <div
@@ -125,6 +154,13 @@ const ValgrisWorkspace: React.FC = () => {
       )}
       {shortcutsOpen ? (
         <ShortcutsDialog isDm={effectiveRole === 'dm'} onClose={() => setShortcutsOpen(false)} />
+      ) : null}
+      {effectiveRole === 'dm' && paletteOpen ? (
+        <CommandPaletteModal
+          open={paletteOpen}
+          onClose={() => setPaletteOpen(false)}
+          onSelectTab={setActiveTab}
+        />
       ) : null}
     </AppShell>
   );
