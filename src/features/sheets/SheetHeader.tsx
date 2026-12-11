@@ -88,10 +88,10 @@ export const SheetHeader: React.FC<SheetHeaderProps> = ({
     .reduce((max, word) => Math.max(max, word.length), 0);
   const nameSizeClass =
     trimmedName.length > 14 || maxWordLen > 10
-      ? 'text-[52px] leading-[0.92] sm:text-[62px] lg:text-[64px] xl:text-[74px]'
+      ? 'text-[52px] leading-[0.92] sm:text-[62px] lg:text-[54px] 2xl:text-[62px]'
       : trimmedName.length > 9 || maxWordLen > 8
-        ? 'text-[68px] leading-[0.88] sm:text-[80px] lg:text-[82px] xl:text-[96px]'
-        : 'text-[84px] leading-[0.85] sm:text-[100px] lg:text-[108px] xl:text-[128px]';
+        ? 'text-[68px] leading-[0.88] sm:text-[80px] lg:text-[68px] 2xl:text-[80px]'
+        : 'text-[84px] leading-[0.85] sm:text-[100px] lg:text-[88px] 2xl:text-[104px]';
 
   return (
     <header className="relative min-w-0">
@@ -109,7 +109,7 @@ export const SheetHeader: React.FC<SheetHeaderProps> = ({
             <div className="relative shrink-0 -rotate-[5deg] lg:ml-5 lg:rotate-0">
               <div
                 data-vital-state={vitalState}
-                className="zine-portrait-frame h-[200px] w-[160px] lg:h-[370px] lg:w-[300px] xl:h-[395px] xl:w-[325px]"
+                className="zine-portrait-frame h-[200px] w-[160px] lg:h-[290px] lg:w-[235px] 2xl:h-[330px] 2xl:w-[270px]"
               >
                 {sheet.avatarUrl ? (
                   <img

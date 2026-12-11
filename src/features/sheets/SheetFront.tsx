@@ -203,8 +203,8 @@ export const SheetFront: React.FC<SheetFrontProps> = ({
       style={{ '--main': accent } as React.CSSProperties}
       className="zine-sheet pb-24 lg:pb-8"
     >
-      {/* Grade Zine: 3 colunas no desktop (410px | 440px | 1fr), 1 coluna no celular */}
-      <div className="grid grid-cols-1 gap-7 px-4 pt-2 lg:grid-cols-[360px_400px_minmax(0,1fr)] lg:gap-9 lg:px-8 lg:pt-8 xl:grid-cols-[410px_440px_minmax(0,1fr)] xl:px-10">
+      {/* Grade Zine: 3 colunas no desktop (330px | 380px | 1fr), 1 coluna no celular */}
+      <div className="grid grid-cols-1 gap-7 px-4 pt-6 lg:grid-cols-[280px_330px_minmax(0,1fr)] lg:gap-7 lg:px-6 lg:pt-8 2xl:grid-cols-[330px_380px_minmax(0,1fr)] 2xl:gap-9 xl:px-10">
         {/* Coluna 1 — Identidade (bloco --main torto + retrato em retícula + nome gótico) */}
         <div className={`min-w-0 ${slamClass}`}>
           <SheetHeader

@@ -128,14 +128,14 @@ export const SheetSkillsSection: React.FC<SheetSkillsSectionProps> = ({
 
   return (
     <section aria-labelledby="section-skills" className="min-w-0 flex flex-col gap-3">
-      <div className="flex items-baseline justify-between gap-2">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
         <button
           type="button"
           onClick={onToggleOpen}
           aria-expanded={open}
           className="zine-th"
         >
-          <h2 id="section-skills" className="z-title text-[46px] lg:text-[52px]">
+          <h2 id="section-skills" className="z-title text-[46px] lg:text-[46px]">
             perícias
           </h2>
           <span
@@ -148,7 +148,7 @@ export const SheetSkillsSection: React.FC<SheetSkillsSectionProps> = ({
         </button>
 
         <div className="flex items-center gap-2">
-          <span className="font-typewriter text-[13px] text-z-ink3 lg:text-[14px]">
+          <span className="whitespace-nowrap font-typewriter text-[13px] text-z-ink3 lg:text-[14px]">
             <span className="hidden sm:inline">clique para rolar</span>
             <span className="sm:hidden">toque para rolar</span>
           </span>
@@ -180,8 +180,8 @@ export const SheetSkillsSection: React.FC<SheetSkillsSectionProps> = ({
               const nameColor = isTrained ? '#f2f2f2' : '#8a8a8a';
               const dieColor = isTrained ? 'var(--main)' : '#8a8a8a';
               const sizeClass = isHigh
-                ? 'text-[22px] lg:text-[26px]'
-                : 'text-[18px] lg:text-[20px]';
+                ? 'text-[22px] lg:text-[18px] xl:text-[21px]'
+                : 'text-[18px] lg:text-[15px] xl:text-[17px]';
 
               return (
                 <div key={row.key} className="flex min-w-0 items-center gap-1">

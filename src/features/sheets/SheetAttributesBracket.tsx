@@ -75,13 +75,13 @@ export const SheetAttributesBracket: React.FC<SheetAttributesBracketProps> = ({
                 className="zine-attr-btn flex w-full flex-col items-center justify-center gap-1 py-1.5 lg:flex-row lg:justify-start lg:gap-3 lg:px-2 lg:py-1.5"
               >
                 <span className="hidden lg:inline-flex">
-                  <DieSeal step={die} size={88} fillColor={color} className={spinClass} />
+                  <DieSeal step={die} size={64} fillColor={color} className={spinClass} />
                 </span>
                 <span className="inline-flex lg:hidden">
                   <DieSeal step={die} size={74} fillColor={color} className={spinClass} />
                 </span>
                 <span
-                  className="font-anton text-[22px] leading-none lg:text-[42px] xl:text-[46px]"
+                  className="font-anton text-[22px] leading-none lg:text-[32px] 2xl:text-[36px]"
                   style={{ color }}
                 >
                   {meta.label}
