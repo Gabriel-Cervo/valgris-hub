@@ -34,9 +34,8 @@ export function buildSessionSummaryMarkdown(state: CampaignState, now: Date = ne
 
   const r = state.resources;
   lines.push(
-    `**Recursos do grupo:** ${r.silver} moedas de prata · ${r.balms} bálsamo${r.balms === 1 ? '' : 's'}${
-      r.medals ? ` · ${r.medals}` : ''
-    }`,
+    // Bálsamos não têm contador: contam pelas cartas de item (Bálsamo de Ervas Secas etc.)
+    `**Recursos do grupo:** ${r.silver} moedas de prata${r.medals ? ` · ${r.medals}` : ''}`,
     ''
   );
 

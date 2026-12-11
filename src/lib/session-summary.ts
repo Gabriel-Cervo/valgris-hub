@@ -217,14 +217,14 @@ function formatChargeUsage(item: CardChargeLine): string {
 }
 
 /**
- * Seção: Recursos do Grupo (pratas, bálsamos, medalhas e cargas usadas das cartas atribuídas).
+ * Seção: Recursos do Grupo (pratas, medalhas e cargas usadas das cartas atribuídas; bálsamos são cartas).
  */
 export function buildResourcesSection(state: CampaignState): string {
   const r = state.resources;
   const lines: string[] = [
     '#### Recursos do Grupo',
     '',
-    `- **Moedas de prata:** ${r.silver} · **Bálsamos:** ${r.balms}${r.medals?.trim() ? ` · **Medalhas:** ${r.medals.trim()}` : ''}`,
+    `- **Moedas de prata:** ${r.silver}${r.medals?.trim() ? ` · **Medalhas:** ${r.medals.trim()}` : ''}`,
   ];
 
   if (r.notes?.trim()) {

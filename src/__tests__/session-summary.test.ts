@@ -340,7 +340,7 @@ describe('session-summary — Exportação pós-sessão para Obsidian', () => {
     // Recursos do Grupo + cargas das cartas atribuídas
     expect(md).toContain('#### Recursos do Grupo');
     expect(md).toContain(
-      '- **Moedas de prata:** 12 · **Bálsamos:** 2 · **Medalhas:** Medalhas de cidadãos honorários de Wissembach'
+      '- **Moedas de prata:** 12 · **Medalhas:** Medalhas de cidadãos honorários de Wissembach'
     );
     expect(md).toContain('**Astrolábio de Latão** *(Louis)*: `2/3`');
     expect(md).toContain('**Bálsamo de Pinheiro** *(Pierre)*: `1/1 (uso único · esgotada)`');
