@@ -50,26 +50,26 @@ export function renderInlineMarkdown(text: string, depth = 0): React.ReactNode {
       nodes.push(
         <code
           key={key}
-          className="rounded-[2px] border border-line bg-void px-1 py-0.5 font-mono text-[13px] font-medium text-valgris-bright"
+          className="border border-z-rule bg-z-black px-1 py-0.5 text-[13px] text-z-app"
         >
           {codeContent}
         </code>
       );
     } else if (boldContent !== undefined) {
       nodes.push(
-        <strong key={key} className="font-medium text-ink">
+        <strong key={key} className="font-anton text-z-paper">
           {renderInlineMarkdown(boldContent, depth + 1)}
         </strong>
       );
     } else if (italicContent !== undefined) {
       nodes.push(
-        <em key={key} className="italic text-ink-secondary">
+        <em key={key} className="italic text-z-ink2">
           {renderInlineMarkdown(italicContent, depth + 1)}
         </em>
       );
     } else if (wikiTarget !== undefined) {
       nodes.push(
-        <span key={key} className="font-medium text-ink">
+        <span key={key} className="font-anton text-z-paper">
           {wikiAlias ?? wikiTarget}
         </span>
       );
@@ -107,7 +107,7 @@ export const CastleNodeTooltip: React.FC<CastleNodeTooltipProps> = ({
 }) => {
   if (!node) return null;
 
-  const entranceClass = animateEntrance ? 'animate-dossier-in' : '';
+  const entranceClass = animateEntrance ? 'zine-drop' : '';
 
   // Barreira absoluta anti-spoiler para jogadores em nós bloqueados
   if (!isDm && (node.status === 'locked' || node.isHiddenFromViewer)) {
@@ -115,11 +115,10 @@ export const CastleNodeTooltip: React.FC<CastleNodeTooltipProps> = ({
       <div
         role="tooltip"
         data-testid="castle-node-tooltip-locked"
-        style={{ transformOrigin: 'bottom left' }}
-        className={`${entranceClass} dossier-frame pointer-events-auto inline-flex items-center gap-2.5 border-line-strong bg-canvas/95 px-4 py-2.5 shadow-[0_20px_40px_-16px_rgba(0,0,0,0.85)]`}
+        className={`${entranceClass} z-panel z-panel--shadow pointer-events-auto inline-flex items-center gap-2.5 border-dashed border-z-empty px-4 py-2.5`}
       >
-        <Lock className="h-4 w-4 shrink-0 text-ink-muted" aria-hidden="true" />
-        <span className="text-[13px] font-medium text-ink-secondary">
+        <Lock className="h-4 w-4 shrink-0 text-z-ink3" aria-hidden="true" />
+        <span className="font-anton text-[15px] text-z-ink2">
           {LOCKED_TOOLTIP_TEXT}
         </span>
         {pinned && onClose ? (
@@ -127,7 +126,7 @@ export const CastleNodeTooltip: React.FC<CastleNodeTooltipProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Fechar detalhes"
-            className="btn-ghost ml-1 inline-flex h-6 w-6 items-center justify-center p-0 text-ink-muted"
+            className="no-hit z-btn-ghost ml-1 inline-flex h-6 w-6 items-center justify-center p-0"
           >
             <X className="h-3.5 w-3.5" />
           </button>
@@ -139,51 +138,56 @@ export const CastleNodeTooltip: React.FC<CastleNodeTooltipProps> = ({
   const isActive = node.status === 'active';
   const isAvailable = node.status === 'available';
   const isLockedDm = isDm && node.status === 'locked';
+  const isMorador = node.isResidentNode;
 
-  const topRuleClass = isActive
-    ? 'border-t-2 border-t-valgris'
-    : isLockedDm
-      ? 'border-t-2 border-t-brass'
-      : 'border-t-2 border-t-ink-muted';
+  const panelBorderClass = isActive
+    ? isMorador
+      ? 'border-z-app2'
+      : 'border-z-app'
+    : isAvailable
+      ? 'border-z-paper'
+      : 'border-z-rule';
+
+  const stateTagClass = isActive
+    ? isMorador
+      ? 'z-tag z-tag--pink text-[14px]'
+      : 'z-tag text-[14px]'
+    : isAvailable
+      ? 'z-tag z-tag--outline text-[14px]'
+      : 'z-tag z-tag--muted border-dashed text-[14px]';
 
   const stateText = isLockedDm
     ? 'Bloqueada para jogadores'
     : isActive
-      ? 'Construída / Ativa'
+      ? isMorador
+        ? 'Contato ativo'
+        : 'Construída · Ativa'
       : 'Disponível / Em Obra';
-
-  const stateTextTone = isActive
-    ? 'text-valgris-bright'
-    : isLockedDm
-      ? 'text-brass'
-      : 'text-ink-muted';
 
   return (
     <aside
       aria-label={`Detalhes de ${node.title}`}
       data-testid="castle-node-tooltip"
-      style={{ transformOrigin: 'bottom left' }}
-      className={`${entranceClass} dossier-frame ${topRuleClass} pointer-events-auto w-[min(92vw,352px)] border-line-strong bg-canvas/95 shadow-[0_24px_48px_-20px_rgba(0,0,0,0.88)]`}
+      className={`${entranceClass} z-panel z-panel--shadow ${panelBorderClass} pointer-events-auto w-[min(92vw,356px)]`}
     >
-      {/* Cabeçalho editorial seco (sem pílulas) */}
-      <div className="flex items-start justify-between gap-3 px-4 pb-3 pt-3.5">
+      {/* Cabeçalho Zine */}
+      <div className="flex items-start justify-between gap-3 px-4 pb-3 pt-4">
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-1.5 text-[13px] leading-tight">
-            <span className={`inline-flex items-center gap-1.5 font-medium ${stateTextTone}`}>
-              {isLockedDm ? <EyeOff className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /> : null}
-              <span>{stateText}</span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className={stateTagClass}>
+              {isLockedDm ? <EyeOff className="mr-1 inline h-3.5 w-3.5" aria-hidden="true" /> : null}
+              {stateText}
             </span>
-            <span aria-hidden="true" className="text-ink-faint">
-              ·
+            <span className="border-[2px] border-z-rule px-2 py-0.5 font-anton text-[13px] text-z-ink2">
+              {BRANCH_LABELS[node.branch]}
             </span>
-            <span className="text-ink-muted">{BRANCH_LABELS[node.branch]}</span>
           </div>
 
-          <h2 className="mt-1 font-display text-[24px] font-semibold leading-[1.12] tracking-[-0.015em] text-ink">
+          <h2 className="mt-2.5 font-gothic text-[32px] leading-[1.02] text-z-paper">
             {node.title}
           </h2>
           {node.subtitle ? (
-            <p className="mt-0.5 text-[13px] text-ink-muted">{node.subtitle}</p>
+            <p className="mt-1 text-[13px] text-z-ink3">{node.subtitle}</p>
           ) : null}
         </div>
 
@@ -192,97 +196,97 @@ export const CastleNodeTooltip: React.FC<CastleNodeTooltipProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Fechar detalhes"
-            className="btn-ghost -mr-1 -mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center p-0 text-ink-muted"
+            className="z-btn-ghost -mr-1 -mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center p-0"
           >
             <X className="h-4 w-4" />
           </button>
         ) : null}
       </div>
 
-      {/* Corpo com divisórias horizontais 1px (ZERO subcards aninhados) */}
-      <div className="px-4 pb-3.5 text-[14px] leading-[1.55]">
+      {/* Corpo com divisórias duras 3px */}
+      <div className="px-4 pb-4 text-[14px] leading-[1.55]">
         {node.description ? (
-          <p className="border-t border-line-subtle py-2.5 text-ink-secondary">
+          <p className="border-t-[3px] border-z-rule py-2.5 text-z-ink2">
             {renderInlineMarkdown(node.description)}
           </p>
         ) : null}
 
-        {/* Custo de Restauração (Available ou DM) */}
+        {/* Custo de Restauração */}
         {(isAvailable || isDm) && (node.costText || node.costSilver !== undefined) ? (
-          <div className="border-t border-line-subtle py-2.5">
-            <div className="flex items-baseline justify-between gap-2 text-[13px]">
-              <span className="font-medium text-ink-muted">Custo de Restauração</span>
+          <div className="border-t-[3px] border-z-rule py-2.5">
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="font-anton text-[16px] text-z-app">Custo de Restauração</span>
               {typeof node.costSilver === 'number' && node.costSilver > 0 ? (
-                <span className="tabular-nums font-medium text-brass">
+                <span className="tabular-nums font-anton text-[20px] text-z-app">
                   {node.costSilver} {node.costSilver === 1 ? 'prata' : 'pratas'}
                 </span>
               ) : null}
             </div>
             {node.costText ? (
-              <p className="mt-1 text-ink">{renderInlineMarkdown(node.costText)}</p>
+              <p className="mt-1 text-z-ink2">{renderInlineMarkdown(node.costText)}</p>
             ) : null}
           </div>
         ) : null}
 
-        {/* Benefício Permanente (Active ou DM) */}
+        {/* Benefício Permanente */}
         {(isActive || isDm) && node.benefit ? (
-          <div className="border-t border-line-subtle py-2.5">
-            <div className="text-[13px] font-medium text-valgris-bright">
+          <div className="border-t-[3px] border-z-rule py-2.5">
+            <div className="font-anton text-[16px] text-z-app">
               Benefício Permanente no Castelo
             </div>
-            <p className="mt-1 text-ink">{renderInlineMarkdown(node.benefit)}</p>
+            <p className="mt-1 text-z-ink2">{renderInlineMarkdown(node.benefit)}</p>
           </div>
         ) : null}
 
-        {/* Vantagem de Preparação (Active ou DM) */}
+        {/* Vantagem de Preparação (rosa) */}
         {(isActive || isDm) && node.prepAdvantage ? (
-          <div className="border-t border-line-subtle py-2.5">
-            <div className="text-[13px] font-medium text-ink-muted">
+          <div className="border-t-[3px] border-z-rule py-2.5">
+            <div className="font-anton text-[16px] text-z-app2">
               Vantagem de Preparação (1x/jornada)
             </div>
-            <p className="mt-1 text-ink">{renderInlineMarkdown(node.prepAdvantage)}</p>
+            <p className="mt-1 text-z-ink2">{renderInlineMarkdown(node.prepAdvantage)}</p>
           </div>
         ) : null}
 
         {/* Breve prévia do que libera quando Available (visão de jogador) */}
         {isAvailable && !isDm && node.benefit ? (
-          <div className="border-t border-line-subtle py-2.5">
-            <div className="text-[13px] font-medium text-ink-muted">O que libera ao concluir</div>
-            <p className="mt-1 text-ink-secondary">{renderInlineMarkdown(node.benefit)}</p>
+          <div className="border-t-[3px] border-z-rule py-2.5">
+            <div className="font-anton text-[15px] text-z-paper">O que libera ao concluir</div>
+            <p className="mt-1 text-z-ink2">{renderInlineMarkdown(node.benefit)}</p>
           </div>
         ) : null}
 
-        {/* Morador / Contato (Active ou DM) */}
+        {/* Morador / Contato */}
         {(isActive || isDm) && node.resident ? (
-          <div className="flex items-start gap-2 border-t border-line-subtle py-2.5 text-[13px]">
-            <UserRound className="mt-0.5 h-4 w-4 shrink-0 text-ink-muted" aria-hidden="true" />
+          <div className="flex items-start gap-2 border-t-[3px] border-z-rule py-2.5 text-[13px]">
+            <UserRound className="mt-0.5 h-4 w-4 shrink-0 text-z-app2" aria-hidden="true" />
             <div className="min-w-0">
-              <span className="text-ink-muted">Morador / Contato: </span>
-              <span className="font-medium text-ink">{renderInlineMarkdown(node.resident)}</span>
+              <span className="text-z-ink3">morador · </span>
+              <span className="text-z-paper">{renderInlineMarkdown(node.resident)}</span>
             </div>
           </div>
         ) : null}
 
-        {/* Notas secretas — SOMENTE DM (fio lateral latão 2px, sem caixa) */}
+        {/* Notas secretas — SOMENTE DM */}
         {isDm && node.secretNotes ? (
           <div
             data-testid="castle-dm-secret-notes"
-            className="border-t border-line-subtle py-2.5"
+            className="border-t-[3px] border-z-rule py-2.5"
           >
-            <div className="border-l-2 border-brass pl-3">
-              <div className="text-[13px] font-medium text-brass">Notas Secretas do Mestre</div>
-              <p className="mt-1 text-[13px] leading-[1.5] text-ink-secondary">
+            <div className="border-[2px] border-dashed border-z-app2 bg-z-black p-2.5">
+              <div className="font-anton text-[13px] text-z-app2">Só o mestre vê</div>
+              <p className="mt-1 text-[13px] leading-[1.5] text-z-ink2">
                 {renderInlineMarkdown(node.secretNotes)}
               </p>
             </div>
           </div>
         ) : null}
 
-        {/* Controles rápidos do DM (completamente ocultos para jogadores) */}
+        {/* Controles rápidos do DM */}
         {isDm ? (
-          <div className="flex items-center justify-between gap-2 border-t border-line pt-3">
+          <div className="flex items-center justify-between gap-2 border-t-[3px] border-z-rule pt-3">
             {onQuickStatusChange ? (
-              <div className="inline-flex divide-x divide-line rounded-[2px] border border-line bg-void">
+              <div className="inline-flex border-[2px] border-z-rule divide-x-[2px] divide-z-rule bg-z-black">
                 {STATUS_ORDER.map((status) => {
                   const selected = node.status === status;
                   return (
@@ -290,14 +294,10 @@ export const CastleNodeTooltip: React.FC<CastleNodeTooltipProps> = ({
                       key={status}
                       type="button"
                       onClick={() => onQuickStatusChange(node, status)}
-                      className={`px-2.5 py-1 text-[13px] font-medium ${
+                      className={`px-2 py-1 font-anton text-[13px] ${
                         selected
-                          ? status === 'active'
-                            ? 'bg-valgris text-ink'
-                            : status === 'available'
-                              ? 'bg-surface-hover text-ink'
-                              : 'bg-brass-wash text-brass'
-                          : 'text-ink-muted hover:bg-surface hover:text-ink'
+                          ? 'bg-z-app text-z-black'
+                          : 'text-z-ink3 hover:text-z-paper'
                       }`}
                     >
                       {STATUS_LABELS[status]}
@@ -311,9 +311,9 @@ export const CastleNodeTooltip: React.FC<CastleNodeTooltipProps> = ({
               <button
                 type="button"
                 onClick={() => onEditNode(node)}
-                className="btn-secondary ctl-sm gap-1.5"
+                className="z-btn ctl-sm gap-1.5"
               >
-                <Pencil className="h-3.5 w-3.5 shrink-0 text-ink-muted" aria-hidden="true" />
+                <Pencil className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>Editar</span>
               </button>
             ) : null}

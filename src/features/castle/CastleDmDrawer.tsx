@@ -133,22 +133,22 @@ export const CastleDmDrawer: React.FC<CastleDmDrawerProps> = ({
     <aside
       aria-label="Painel do Mestre — Editar nó do Castelo"
       data-testid="castle-dm-drawer"
-      className="dossier-drawer-surface animate-dossier-in fixed inset-y-0 right-0 z-40 flex w-full max-w-[404px] flex-col border-l border-line-strong bg-canvas/95 lg:static lg:z-20 lg:max-h-[calc(100dvh-6.75rem)] lg:w-[396px] lg:shrink-0"
+      className="z-panel fixed inset-y-0 right-0 z-40 flex w-full max-w-[404px] flex-col border-y-0 border-r-0 lg:static lg:z-20 lg:max-h-[calc(100dvh-6.75rem)] lg:w-[396px] lg:shrink-0"
       style={{ overscrollBehavior: 'contain' }}
     >
-      {/* Cabeçalho R3 */}
-      <div className="flex items-start justify-between gap-2 border-b border-line-subtle px-4 py-3">
+      {/* Cabeçalho Zine */}
+      <div className="flex items-start justify-between gap-2 border-b-[3px] border-z-rule px-4 py-3.5">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2 text-[13px] leading-tight">
-            <span className="r3-ribbon !py-1 !px-4 !text-[12px]">Editor do Mestre</span>
+            <span className="z-tag text-[13px]">Editor do Mestre</span>
             {draft.status === 'locked' ? (
-              <span className="inline-flex items-center gap-1 font-medium text-brass">
+              <span className="inline-flex items-center gap-1 font-anton text-[13px] text-z-app2">
                 <EyeOff className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                Bloqueada para jogadores
+                Bloqueada
               </span>
             ) : null}
           </div>
-          <h2 className="mt-1 truncate font-display text-[21px] font-semibold leading-tight text-ink">
+          <h2 className="mt-1.5 truncate font-gothic text-[28px] leading-none text-z-paper">
             {draft.title || 'Sem título'}
           </h2>
         </div>
@@ -157,7 +157,7 @@ export const CastleDmDrawer: React.FC<CastleDmDrawerProps> = ({
           type="button"
           onClick={onClose}
           aria-label="Fechar editor do nó"
-          className="btn-ghost inline-flex h-8 w-8 shrink-0 items-center justify-center p-0 text-ink-muted"
+          className="z-z-btn-ghost inline-flex h-8 w-8 shrink-0 items-center justify-center p-0"
         >
           <X className="h-4 w-4" />
         </button>
@@ -174,7 +174,7 @@ export const CastleDmDrawer: React.FC<CastleDmDrawerProps> = ({
           <span className="block text-[13px] font-medium text-ink-muted">
             Estado do nó
           </span>
-          <div className="mt-1.5 grid grid-cols-3 divide-x divide-line rounded-[2px] border border-line bg-void">
+          <div className="mt-1.5 grid grid-cols-3 divide-x divide-line border border-line bg-void">
             {STATUSES.map((status) => {
               const active = draft.status === status;
               return (
@@ -215,7 +215,7 @@ export const CastleDmDrawer: React.FC<CastleDmDrawerProps> = ({
               value={draft.title}
               onChange={(e) => setDraft({ ...draft, title: e.target.value })}
               onBlur={() => commitPatch({})}
-              className="dossier-input mt-1 w-full px-2.5 py-2 text-[14px]"
+              className="z-input mt-1 w-full px-2.5 py-2 text-[14px]"
             />
           </label>
 
@@ -227,7 +227,7 @@ export const CastleDmDrawer: React.FC<CastleDmDrawerProps> = ({
               onChange={(e) => setDraft({ ...draft, subtitle: e.target.value })}
               onBlur={() => commitPatch({})}
               placeholder="Ex.: Arrumada por Pierre…"
-              className="dossier-input mt-1 w-full px-2.5 py-2 text-[14px]"
+              className="z-input mt-1 w-full px-2.5 py-2 text-[14px]"
             />
           </label>
         </div>
@@ -239,7 +239,7 @@ export const CastleDmDrawer: React.FC<CastleDmDrawerProps> = ({
             <select
               value={draft.branch}
               onChange={(e) => commitPatch({ branch: e.target.value as CastleNodeBranch })}
-              className="dossier-input mt-1 w-full px-2.5 py-2 text-[14px]"
+              className="z-input mt-1 w-full px-2.5 py-2 text-[14px]"
             >
               {BRANCHES.map((branch) => (
                 <option key={branch} value={branch}>
@@ -254,7 +254,7 @@ export const CastleDmDrawer: React.FC<CastleDmDrawerProps> = ({
             <select
               value={draft.element ?? 'mundano'}
               onChange={(e) => commitPatch({ element: e.target.value as ElementType })}
-              className="dossier-input mt-1 w-full px-2.5 py-2 text-[14px]"
+              className="z-input mt-1 w-full px-2.5 py-2 text-[14px]"
             >
               {ELEMENTS.map((elem) => (
                 <option key={elem} value={elem}>
@@ -278,7 +278,7 @@ export const CastleDmDrawer: React.FC<CastleDmDrawerProps> = ({
                   title={opt.label}
                   aria-label={opt.label}
                   onClick={() => commitPatch({ icon: opt.id })}
-                  className={`flex h-10 items-center justify-center rounded-[2px] border ${
+                  className={`flex h-10 items-center justify-center border ${
                     selected
                       ? 'border-valgris-bright bg-valgris-wash'
                       : 'border-line bg-void hover:border-line-strong'
@@ -309,7 +309,7 @@ export const CastleDmDrawer: React.FC<CastleDmDrawerProps> = ({
                 })
               }
               onBlur={() => commitPatch({})}
-              className="dossier-input mt-1 w-full px-2.5 py-2 text-[14px] tabular-nums"
+              className="z-input mt-1 w-full px-2.5 py-2 text-[14px] tabular-nums"
             />
           </label>
 
@@ -320,7 +320,7 @@ export const CastleDmDrawer: React.FC<CastleDmDrawerProps> = ({
               value={draft.costText}
               onChange={(e) => setDraft({ ...draft, costText: e.target.value })}
               onBlur={() => commitPatch({})}
-              className="dossier-input mt-1 w-full px-2.5 py-2 text-[14px]"
+              className="z-input mt-1 w-full px-2.5 py-2 text-[14px]"
             />
           </label>
         </div>
@@ -333,7 +333,7 @@ export const CastleDmDrawer: React.FC<CastleDmDrawerProps> = ({
             value={draft.description}
             onChange={(e) => setDraft({ ...draft, description: e.target.value })}
             onBlur={() => commitPatch({})}
-            className="dossier-input mt-1 w-full px-2.5 py-2 text-[14px]"
+            className="z-input mt-1 w-full px-2.5 py-2 text-[14px]"
           />
         </label>
 
@@ -346,7 +346,7 @@ export const CastleDmDrawer: React.FC<CastleDmDrawerProps> = ({
             value={draft.benefit}
             onChange={(e) => setDraft({ ...draft, benefit: e.target.value })}
             onBlur={() => commitPatch({})}
-            className="dossier-input mt-1 w-full px-2.5 py-2 text-[14px]"
+            className="z-input mt-1 w-full px-2.5 py-2 text-[14px]"
           />
         </label>
 
@@ -359,7 +359,7 @@ export const CastleDmDrawer: React.FC<CastleDmDrawerProps> = ({
             value={draft.prepAdvantage}
             onChange={(e) => setDraft({ ...draft, prepAdvantage: e.target.value })}
             onBlur={() => commitPatch({})}
-            className="dossier-input mt-1 w-full px-2.5 py-2 text-[14px]"
+            className="z-input mt-1 w-full px-2.5 py-2 text-[14px]"
           />
         </label>
 
@@ -373,7 +373,7 @@ export const CastleDmDrawer: React.FC<CastleDmDrawerProps> = ({
             onChange={(e) => setDraft({ ...draft, resident: e.target.value })}
             onBlur={() => commitPatch({})}
             placeholder="Ex.: Gautier, o Carvoeiro…"
-            className="dossier-input mt-1 w-full px-2.5 py-2 text-[14px]"
+            className="z-input mt-1 w-full px-2.5 py-2 text-[14px]"
           />
         </label>
 
@@ -386,7 +386,7 @@ export const CastleDmDrawer: React.FC<CastleDmDrawerProps> = ({
             onChange={(e) => setDraft({ ...draft, secretNotes: e.target.value })}
             onBlur={() => commitPatch({})}
             placeholder="Nunca exibidas para jogadores…"
-            className="dossier-input mt-1 w-full border-brass-line px-2.5 py-2 text-[14px]"
+            className="z-input mt-1 w-full border-brass-line px-2.5 py-2 text-[14px]"
           />
         </label>
 
@@ -410,7 +410,7 @@ export const CastleDmDrawer: React.FC<CastleDmDrawerProps> = ({
                     },
                   })
                 }
-                className="dossier-input w-full px-2 py-1.5 text-[14px] tabular-nums"
+                className="z-input w-full px-2 py-1.5 text-[14px] tabular-nums"
               />
             </label>
             <label className="flex flex-1 items-center gap-1.5">
@@ -427,10 +427,10 @@ export const CastleDmDrawer: React.FC<CastleDmDrawerProps> = ({
                     },
                   })
                 }
-                className="dossier-input w-full px-2 py-1.5 text-[14px] tabular-nums"
+                className="z-input w-full px-2 py-1.5 text-[14px] tabular-nums"
               />
             </label>
-            <div className="flex items-center divide-x divide-line rounded-[2px] border border-line bg-void">
+            <div className="flex items-center divide-x divide-line border border-line bg-void">
               <button
                 type="button"
                 aria-label="Mover nó para esquerda"
@@ -479,7 +479,7 @@ export const CastleDmDrawer: React.FC<CastleDmDrawerProps> = ({
                       key={parent.id}
                       type="button"
                       onClick={() => handleToggleParent(parent.id)}
-                      className={`rounded-[2px] border px-2 py-1 text-[13px] ${
+                      className={`border px-2 py-1 text-[13px] ${
                         linked
                           ? 'border-valgris-line bg-valgris-wash text-valgris-bright'
                           : 'border-line bg-void text-ink-muted hover:border-line-strong hover:text-ink'
@@ -499,7 +499,7 @@ export const CastleDmDrawer: React.FC<CastleDmDrawerProps> = ({
           <div className="flex items-center gap-2">
             <button
               type="submit"
-              className="btn-primary ctl-lg gap-1.5"
+              className="z-btn-primary ctl-lg gap-1.5"
             >
               <Save className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>Salvar nó</span>
@@ -508,7 +508,7 @@ export const CastleDmDrawer: React.FC<CastleDmDrawerProps> = ({
             <button
               type="button"
               onClick={() => onAddChildNode(node)}
-              className="btn-secondary ctl-lg gap-1.5"
+              className="z-btn ctl-lg gap-1.5"
             >
               <GitBranchPlus className="h-3.5 w-3.5 shrink-0 text-ink-muted" aria-hidden="true" />
               <span>Adicionar ramo</span>
@@ -522,14 +522,14 @@ export const CastleDmDrawer: React.FC<CastleDmDrawerProps> = ({
                   <button
                     type="button"
                     onClick={() => onDeleteNode(node)}
-                    className="rounded-[2px] border border-crimson-line bg-crimson-wash px-2.5 py-1.5 text-[13px] font-medium text-crimson-text hover:bg-crimson hover:text-crimson-ink"
+                    className="border border-crimson-line bg-crimson-wash px-2.5 py-1.5 text-[13px] font-medium text-crimson-text hover:bg-crimson hover:text-crimson-ink"
                   >
                     Confirmar
                   </button>
                   <button
                     type="button"
                     onClick={() => setConfirmDelete(false)}
-                    className="btn-ghost ctl-md text-ink-muted"
+                    className="z-btn-ghost ctl-md text-ink-muted"
                   >
                     Cancelar
                   </button>
@@ -538,7 +538,7 @@ export const CastleDmDrawer: React.FC<CastleDmDrawerProps> = ({
                 <button
                   type="button"
                   onClick={() => setConfirmDelete(true)}
-                  className="btn-ghost ctl-md gap-1.5 text-crimson-text hover:bg-crimson-wash"
+                  className="z-btn-ghost ctl-md gap-1.5 text-crimson-text hover:bg-crimson-wash"
                 >
                   <Trash2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   <span>Remover</span>

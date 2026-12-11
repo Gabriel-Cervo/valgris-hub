@@ -367,13 +367,12 @@ describe('Castelo de Valgris — Estrutura da Árvore, Filigrana e Utilitários'
       })
     );
 
-    // Zero estética AI legada
+    // Zero estética AI legada e padrão Zine v5
     expect(dmHtml).not.toContain('rounded-xl');
     expect(dmHtml).not.toContain('rounded-lg');
     expect(dmHtml).not.toContain('transition-all');
     expect(dmHtml).not.toContain('grimoire-');
-    expect(dmHtml).toContain('dossier-frame');
-    expect(dmHtml).toContain('dossier-drawer-surface');
+    expect(dmHtml).toContain('z-panel');
 
     // Resolução de ícone do vault snapshot (`flame` na Cozinha -> caldeirão `utensils`)
     expect(

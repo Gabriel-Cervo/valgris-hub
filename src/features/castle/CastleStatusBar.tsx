@@ -44,168 +44,157 @@ export const CastleStatusBar: React.FC<CastleStatusBarProps> = ({
   return (
     <section
       aria-label="Estado da Base"
-      className="castle-status-bar relative z-20 border-b border-line-subtle bg-void/90"
+      className="castle-status-bar relative z-20 border-b-[3px] border-z-rule bg-z-black"
     >
-      <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-x-6 gap-y-2.5 px-4 py-3 sm:px-6">
-        {/* Identidade R3 + contagem seca */}
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
-          <h1 className="r3-ribbon">
-            {castleName}
+      <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-x-5 gap-y-2.5 px-4 py-3 sm:px-6">
+        {/* Identidade Zine + etiquetas de contagem */}
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <h1 className="z-title text-[30px] sm:text-[34px] leading-none">
+            {castleName.toLowerCase()}
           </h1>
 
           <div
-            className="hidden items-center gap-2 text-[13px] tabular-nums text-ink-muted lg:flex"
+            className="hidden items-center gap-2 lg:flex"
             aria-label="Resumo dos estados da árvore"
           >
-            <span className="inline-flex items-center gap-1.5 text-ink-secondary">
-              <span
-                aria-hidden="true"
-                className="h-1.5 w-1.5 rounded-full bg-valgris-bright"
-              />
+            <span className="z-tag text-[15px] tabular-nums">
               {pluralize(activeCount, 'ativa', 'ativas')}
             </span>
-            <span aria-hidden="true" className="text-ink-faint">
-              ·
+            <span className="z-tag z-tag--outline text-[15px] tabular-nums">
+              {pluralize(availableCount, 'disponível', 'disponíveis')}
             </span>
-            <span>{pluralize(availableCount, 'disponível', 'disponíveis')}</span>
-            <span aria-hidden="true" className="text-ink-faint">
-              ·
+            <span className="z-tag z-tag--muted border-dashed text-[15px] tabular-nums">
+              {pluralize(lockedCount, 'trancada', 'trancadas')}
             </span>
-            <span>{pluralize(lockedCount, 'bloqueada', 'bloqueadas')}</span>
           </div>
         </div>
 
-        {/* Métricas planas separadas por divisórias verticais 1px */}
-        <div className="flex flex-wrap items-center gap-y-2">
-          <div className="flex flex-wrap items-center divide-x divide-line">
-            {/* Moedas de Prata */}
-            <div
-              data-testid="base-silver"
-              className="inline-flex items-center gap-2 pr-3.5 sm:pr-4"
-            >
-              <Coins className="h-4 w-4 shrink-0 text-brass" aria-hidden="true" />
-              <span className="text-[13px] text-ink-muted">Prata</span>
-              {isDm && onAdjustSilver ? (
-                <button
-                  type="button"
-                  onClick={() => onAdjustSilver(-1)}
-                  disabled={silver <= 0}
-                  aria-label="Diminuir moedas de prata"
-                  className="inline-flex h-7 w-7 items-center justify-center rounded-[2px] border border-transparent text-ink-secondary hover:border-line hover:bg-surface-hover hover:text-ink disabled:opacity-35"
-                >
-                  <Minus className="h-3.5 w-3.5" />
-                </button>
-              ) : null}
-              <span className="tabular-nums min-w-[1.5rem] text-center text-[15px] font-medium text-ink">
-                {silver}
-              </span>
-              {isDm && onAdjustSilver ? (
-                <button
-                  type="button"
-                  onClick={() => onAdjustSilver(1)}
-                  aria-label="Aumentar moedas de prata"
-                  className="inline-flex h-7 w-7 items-center justify-center rounded-[2px] border border-transparent text-ink-secondary hover:border-line hover:bg-surface-hover hover:text-ink"
-                >
-                  <Plus className="h-3.5 w-3.5" />
-                </button>
-              ) : null}
-            </div>
-
-            {/* Nível de Atenção (0/6 com 6 losangos gravados) */}
-            <div
-              data-testid="base-attention"
-              className="inline-flex items-center gap-2 px-3.5 sm:px-4"
-              title="Sobe +1 a cada 2 instalações restauradas; rolagem de 1d12 ao fim da Fase de Abrigo."
-            >
-              <Eye className="h-4 w-4 shrink-0 text-ink-muted" aria-hidden="true" />
-              <span className="text-[13px] text-ink-muted">Atenção</span>
-              {isDm && onAdjustAttention ? (
-                <button
-                  type="button"
-                  onClick={() => onAdjustAttention(-1)}
-                  disabled={safeAttention <= 0}
-                  aria-label="Diminuir nível de atenção"
-                  className="inline-flex h-7 w-7 items-center justify-center rounded-[2px] border border-transparent text-ink-secondary hover:border-line hover:bg-surface-hover hover:text-ink disabled:opacity-35"
-                >
-                  <Minus className="h-3.5 w-3.5" />
-                </button>
-              ) : null}
-              <div className="flex items-center gap-1.5" aria-hidden="true">
-                {Array.from({ length: MAX_ATTENTION_LEVEL }, (_, index) => {
-                  const filled = index < safeAttention;
-                  const pipTone = !filled
-                    ? 'border-line-strong bg-transparent'
-                    : safeAttention >= 5
-                      ? 'border-crimson-text bg-crimson'
-                      : safeAttention >= 3
-                        ? 'border-brass bg-brass'
-                        : 'border-valgris-bright bg-valgris';
-                  return (
-                    <span
-                      key={index}
-                      className={`h-2 w-2 rotate-45 border ${pipTone}`}
-                    />
-                  );
-                })}
-              </div>
-              <span className="tabular-nums text-[13px] font-medium text-ink-secondary">
-                {safeAttention}/{MAX_ATTENTION_LEVEL}
-              </span>
-              {isDm && onAdjustAttention ? (
-                <button
-                  type="button"
-                  onClick={() => onAdjustAttention(1)}
-                  disabled={safeAttention >= MAX_ATTENTION_LEVEL}
-                  aria-label="Aumentar nível de atenção"
-                  className="inline-flex h-7 w-7 items-center justify-center rounded-[2px] border border-transparent text-ink-secondary hover:border-line hover:bg-surface-hover hover:text-ink disabled:opacity-35"
-                >
-                  <Plus className="h-3.5 w-3.5" />
-                </button>
-              ) : null}
-            </div>
-
-            {/* Dado de Suprimento */}
-            <div
-              data-testid="base-supply-die"
-              className="inline-flex items-center gap-2 pl-3.5 sm:pl-4"
-            >
-              <Dices className="h-4 w-4 shrink-0 text-valgris-bright" aria-hidden="true" />
-              <span className="text-[13px] text-ink-muted">Suprimento</span>
-              {isDm && onStepSupplyDie ? (
-                <button
-                  type="button"
-                  onClick={() => onStepSupplyDie(-1)}
-                  disabled={!canStepDown}
-                  aria-label="Reduzir passo do dado de suprimento"
-                  className="inline-flex h-7 w-7 items-center justify-center rounded-[2px] border border-transparent text-ink-secondary hover:border-line hover:bg-surface-hover hover:text-ink disabled:opacity-35"
-                >
-                  <Minus className="h-3.5 w-3.5" />
-                </button>
-              ) : null}
-              <span className="tabular-nums min-w-[2.1rem] text-center font-display text-[18px] font-semibold leading-none text-valgris-bright">
-                {supplyDie}
-              </span>
-              {isDm && onStepSupplyDie ? (
-                <button
-                  type="button"
-                  onClick={() => onStepSupplyDie(1)}
-                  disabled={!canStepUp}
-                  aria-label="Aumentar passo do dado de suprimento"
-                  className="inline-flex h-7 w-7 items-center justify-center rounded-[2px] border border-transparent text-ink-secondary hover:border-line hover:bg-surface-hover hover:text-ink disabled:opacity-35"
-                >
-                  <Plus className="h-3.5 w-3.5" />
-                </button>
-              ) : null}
-            </div>
+        {/* Métricas Zine: Prata, Atenção (6 quadrados rosa), Suprimento e Novo nó */}
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          {/* Moedas de Prata */}
+          <div
+            data-testid="base-silver"
+            className="inline-flex items-center gap-2"
+          >
+            <Coins className="h-4 w-4 shrink-0 text-z-app" aria-hidden="true" />
+            <span className="text-[13px] text-z-ink3">prata</span>
+            {isDm && onAdjustSilver ? (
+              <button
+                type="button"
+                onClick={() => onAdjustSilver(-1)}
+                disabled={silver <= 0}
+                aria-label="Diminuir moedas de prata"
+                className="z-btn h-8 w-8 p-0"
+              >
+                <Minus className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            ) : null}
+            <span className="tabular-nums min-w-[2.2rem] text-center font-anton text-[28px] leading-none text-z-app">
+              {silver}
+            </span>
+            {isDm && onAdjustSilver ? (
+              <button
+                type="button"
+                onClick={() => onAdjustSilver(1)}
+                aria-label="Aumentar moedas de prata"
+                className="z-btn h-8 w-8 p-0"
+              >
+                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            ) : null}
           </div>
 
-          {/* 1 único botão primário Lacre Carmesim (somente DM) */}
+          {/* Nível de Atenção (0/6 com 6 quadrados rosa) */}
+          <div
+            data-testid="base-attention"
+            className="inline-flex items-center gap-2"
+            title="Sobe +1 a cada 2 instalações restauradas; rolagem de 1d12 ao fim da Fase de Abrigo."
+          >
+            <Eye className="h-4 w-4 shrink-0 text-z-app2" aria-hidden="true" />
+            <span className="text-[13px] text-z-ink3">atenção</span>
+            {isDm && onAdjustAttention ? (
+              <button
+                type="button"
+                onClick={() => onAdjustAttention(-1)}
+                disabled={safeAttention <= 0}
+                aria-label="Diminuir nível de atenção"
+                className="z-btn h-8 w-8 p-0"
+              >
+                <Minus className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            ) : null}
+            <div className="flex items-center gap-1" aria-hidden="true">
+              {Array.from({ length: MAX_ATTENTION_LEVEL }, (_, index) => {
+                const filled = index < safeAttention;
+                return (
+                  <span
+                    key={index}
+                    className={`h-6 w-3.5 border-[2px] ${
+                      filled
+                        ? 'border-z-app2 bg-z-app2'
+                        : 'border-z-empty bg-transparent'
+                    }`}
+                  />
+                );
+              })}
+            </div>
+            <span className="tabular-nums font-anton text-[18px] leading-none text-z-paper">
+              {safeAttention}/{MAX_ATTENTION_LEVEL}
+            </span>
+            {isDm && onAdjustAttention ? (
+              <button
+                type="button"
+                onClick={() => onAdjustAttention(1)}
+                disabled={safeAttention >= MAX_ATTENTION_LEVEL}
+                aria-label="Aumentar nível de atenção"
+                className="z-btn h-8 w-8 p-0"
+              >
+                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            ) : null}
+          </div>
+
+          {/* Dado de Suprimento */}
+          <div
+            data-testid="base-supply-die"
+            className="inline-flex items-center gap-2"
+          >
+            <Dices className="h-4 w-4 shrink-0 text-z-app" aria-hidden="true" />
+            <span className="text-[13px] text-z-ink3">suprimento</span>
+            {isDm && onStepSupplyDie ? (
+              <button
+                type="button"
+                onClick={() => onStepSupplyDie(-1)}
+                disabled={!canStepDown}
+                aria-label="Reduzir passo do dado de suprimento"
+                className="z-btn h-8 w-8 p-0"
+              >
+                <Minus className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            ) : null}
+            <span className="inline-flex h-8 min-w-[2.4rem] items-center justify-center border-[2px] border-z-app bg-z-app px-2 font-anton text-[17px] leading-none tabular-nums text-z-black">
+              {supplyDie}
+            </span>
+            {isDm && onStepSupplyDie ? (
+              <button
+                type="button"
+                onClick={() => onStepSupplyDie(1)}
+                disabled={!canStepUp}
+                aria-label="Aumentar passo do dado de suprimento"
+                className="z-btn h-8 w-8 p-0"
+              >
+                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            ) : null}
+          </div>
+
+          {/* 1 único botão primário (somente DM) */}
           {isDm && onAddNode ? (
             <button
               type="button"
               onClick={onAddNode}
               data-testid="dm-add-castle-node"
-              className="btn-primary ctl-md ml-4 gap-1.5"
+              className="z-btn-primary ctl-md gap-1.5"
             >
               <PlusCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>Novo nó</span>
