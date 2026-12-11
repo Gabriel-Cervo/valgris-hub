@@ -3,6 +3,7 @@ import {
   buildCastleSection,
   buildEncounterAndRollsSection,
   buildHexcrawlSection,
+  buildImprovSections,
   buildPartyTableSection,
   buildResourcesSection,
   buildSessionSummaryMarkdown,
@@ -438,6 +439,103 @@ describe('session-summary — Exportação pós-sessão para Obsidian', () => {
 
   it('localDateKey formata AAAA-MM-DD com zeros à esquerda', () => {
     expect(localDateKey(new Date(2026, 0, 5, 9, 30))).toBe('2026-01-05');
+  });
+});
+
+describe('session-summary — seções de improviso do Escudo (A4)', () => {
+  const now = new Date('2026-12-13T22:30:00');
+  const at = (hhmm: string) => new Date(`2026-12-13T${hhmm}:00`).toISOString();
+
+  function stateWithImprov(): CampaignState {
+    const state = makeRichCampaignState();
+    const dm = state.dm!;
+    dm.secrets = [
+      {
+        id: 's1',
+        text: 'O livro da torre escreveu uma linha nova.',
+        caseName: 'A Noite de Yule',
+        revealed: true,
+        revealedTo: ['Louis', 'Céline'],
+        revealedAt: at('21:40'),
+      },
+      { id: 's2', text: 'Segredo ainda escondido.', revealed: false, revealedTo: [] },
+      {
+        id: 's3',
+        text: 'Pista de uma sessão antiga.',
+        revealed: true,
+        revealedTo: ['Louis'],
+        revealedAt: new Date('2026-11-22T21:00:00').toISOString(),
+      },
+    ];
+    dm.sessionNpcs = [
+      {
+        id: 'n1',
+        name: 'Greta Keller',
+        trade: 'Parteira',
+        trait: 'Sussurra no fim das frases',
+        wants: 'Reencontrar alguém que desapareceu',
+        knows: 'Viu algo estranho na estrada',
+        hides: 'Abrigou alguém procurado em casa',
+        underPressure: 'Foge, sem olhar para trás',
+        savedAt: at('21:10'),
+        relationNote: 'Deve um favor ao grupo',
+      },
+    ];
+    dm.sessionLog = [
+      { id: 'l1', kind: 'tabela', text: 'Oráculo sim ou não: Sim, mas… (com custo) (1d6 = 4)', at: at('21:50') },
+      { id: 'l2', kind: 'relogio', text: 'O pântano se espalha: 2/6 → 3/6', at: at('21:55') },
+      { id: 'l3', kind: 'viagem', text: 'Dia 2, manhã: pântano de morte — rastros de crianças', at: at('20:30') },
+      { id: 'l4', kind: 'espolio', text: '3 moedas de prata entregues ao cofre do Castelo', at: at('22:00') },
+      { id: 'l5', kind: 'tabela', text: 'Resultado antigo demais', at: new Date('2026-12-10T10:00:00').toISOString() },
+    ];
+    dm.challenges = dm.challenges.slice(0, 1).map((c) => ({
+      ...c,
+      state: 'Investigado',
+      information: c.information.map((i, idx) => ({ ...i, revealed: idx === 0 })),
+    }));
+    return state;
+  }
+
+  it('gera as seções pedidas: pistas, NPCs, estado do caso, tabelas, relógios, viagem e espólio', () => {
+    const md = buildSessionSummaryMarkdown(stateWithImprov(), now);
+    expect(md).toContain('#### Pistas descobertas');
+    expect(md).toContain('- O livro da torre escreveu uma linha nova. — revelada a Louis, Céline *(A Noite de Yule)*');
+    expect(md).not.toContain('Segredo ainda escondido.');
+    expect(md).not.toContain('Pista de uma sessão antiga.');
+
+    expect(md).toContain('#### NPCs e relações alterados');
+    expect(md).toContain('- **Greta Keller** *(Parteira)* — Deve um favor ao grupo');
+    expect(md).toContain('````markdown');
+    expect(md).toContain('papel: Parteira');
+    expect(md).toContain('- **O que faz sob pressão:** Foge, sem olhar para trás');
+
+    expect(md).toContain('#### Mudanças no estado do caso');
+    expect(md).toContain('Investigado');
+
+    expect(md).toContain('#### Resultados fixados das tabelas');
+    expect(md).toContain('Oráculo sim ou não: Sim, mas… (com custo) (1d6 = 4)');
+    expect(md).not.toContain('Resultado antigo demais');
+    expect(md).toContain('#### Relógios que avançaram');
+    expect(md).toContain('O pântano se espalha: 2/6 → 3/6');
+    expect(md).toContain('#### Eventos de viagem');
+    expect(md).toContain('#### Espólio entregue');
+    expect(md).toContain('`22:00` 3 moedas de prata entregues ao cofre do Castelo');
+  });
+
+  it('sem o que dizer, nenhuma seção de improviso aparece (e sem estado de Mestre também não)', () => {
+    const state = makeRichCampaignState();
+    state.dm!.secrets = [];
+    state.dm!.sessionNpcs = [];
+    state.dm!.sessionLog = [];
+    state.dm!.challenges = [];
+    expect(buildImprovSections(state, now)).toEqual([]);
+    expect(buildImprovSections({ ...state, dm: null }, now)).toEqual([]);
+  });
+
+  it('sem notas do Mestre, o NPC sai só como linha (sem o bloco com o que esconde)', () => {
+    const md = buildSessionSummaryMarkdown(stateWithImprov(), now, { includeDmNotes: false });
+    expect(md).toContain('- **Greta Keller** *(Parteira)*');
+    expect(md).not.toContain('Abrigou alguém procurado em casa');
   });
 });
 

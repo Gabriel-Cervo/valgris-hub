@@ -1,3 +1,4 @@
+import { buildImprovSections } from '../../lib/session-summary';
 import type { CampaignState } from '../../types';
 
 /** Data local AAAA-MM-DD (mesmo padrão das notas de sessão do vault). */
@@ -73,6 +74,10 @@ export function buildSessionSummaryMarkdown(state: CampaignState, now: Date = ne
       lines.push(`- ${time} ${roll.actorName}: ${roll.label} = ${roll.total}${dt}${outcome}${secret}`);
     }
     lines.push('');
+  }
+
+  for (const section of buildImprovSections(state, now)) {
+    lines.push(section, '');
   }
 
   const notes = state.dm?.sessionNotes?.trim();

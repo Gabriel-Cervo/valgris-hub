@@ -8,7 +8,9 @@ import type {
   HexTile,
   MembraneState,
   RollResult,
+  SessionLogKind,
 } from '../types';
+import { exportNpcToMarkdown } from './obsidian-exporter';
 import { COMBAT_PHASES, MEMBRANE_STATES } from './op2-rules';
 
 export interface SessionSummaryOptions {
@@ -485,6 +487,105 @@ export function buildEncounterAndRollsSection(
   return lines.join('\n');
 }
 
+/** Janela da "sessão" para o diário do Escudo: as últimas horas antes do resumo (cobre virar a meia-noite). */
+export const SESSION_WINDOW_HOURS = 16;
+
+function inSessionWindow(iso: string | undefined, now: Date): boolean {
+  if (!iso) return false;
+  const t = new Date(iso).getTime();
+  if (Number.isNaN(t)) return false;
+  const diff = now.getTime() - t;
+  return diff >= -60_000 && diff <= SESSION_WINDOW_HOURS * 3_600_000;
+}
+
+function logLines(
+  state: CampaignState,
+  kind: SessionLogKind,
+  now: Date
+): string[] {
+  return (state.dm?.sessionLog ?? [])
+    .filter((e) => e.kind === kind && inSessionWindow(e.at, now))
+    .map((e) => `- \`${localTimeKey(new Date(e.at))}\` ${e.text.replace(/\r?\n+/g, ' ')}`);
+}
+
+/**
+ * Seções de improviso do Escudo (só Mestre): pistas, NPCs, estado dos casos, tabelas fixadas,
+ * relógios, viagem e espólio. Devolve só as seções que têm conteúdo.
+ */
+export function buildImprovSections(
+  state: CampaignState,
+  now: Date = new Date(),
+  options: Pick<SessionSummaryOptions, 'includeDmNotes'> = {}
+): string[] {
+  const dm = state.dm;
+  if (!dm) return [];
+  const includeDmNotes = options.includeDmNotes ?? true;
+  const sections: string[] = [];
+
+  // Pistas descobertas (segredos soltos revelados nesta sessão)
+  const clues = (dm.secrets ?? []).filter((x) => x.revealed && inSessionWindow(x.revealedAt, now));
+  if (clues.length > 0) {
+    sections.push(
+      [
+        '#### Pistas descobertas',
+        '',
+        ...clues.map((x) => {
+          const who = x.revealedTo.length > 0 ? x.revealedTo.join(', ') : 'o grupo';
+          const origin = x.caseName ? ` *(${x.caseName})*` : '';
+          return `- ${x.text.replace(/\r?\n+/g, ' ')} — revelada a ${who}${origin}`;
+        }),
+      ].join('\n')
+    );
+  }
+
+  // NPCs improvisados e relações alteradas, com a nota pronta para `04 - Mundo/Pessoas/`
+  const npcs = (dm.sessionNpcs ?? []).filter((n) => inSessionWindow(n.savedAt, now));
+  if (npcs.length > 0) {
+    const lines = ['#### NPCs e relações alterados', ''];
+    for (const npc of npcs) {
+      const rel = npc.relationNote?.trim() ? ` — ${npc.relationNote.trim()}` : '';
+      lines.push(`- **${npc.name}** *(${npc.trade})*${rel}`);
+    }
+    if (includeDmNotes) {
+      lines.push('', '*Notas prontas para `04 - Mundo/Pessoas/` (copie o bloco):*');
+      for (const npc of npcs) {
+        lines.push('', '````markdown', exportNpcToMarkdown(npc), '````');
+      }
+    }
+    sections.push(lines.join('\n'));
+  }
+
+  // Mudanças no estado do caso: pontos de interesse mexidos na sessão
+  const caseChanges: string[] = [];
+  for (const poi of dm.challenges) {
+    const info = poi.information.filter((i) => i.revealed).map((i) => i.name);
+    const taken = poi.resources.filter((r) => r.taken).map((r) => r.name);
+    const touched = poi.state !== 'Intacto' || info.length > 0 || taken.length > 0;
+    if (!touched) continue;
+    const parts = [poi.state];
+    if (info.length > 0) parts.push(`pistas reveladas: ${info.join(', ')}`);
+    if (taken.length > 0) parts.push(`recursos pegos: ${taken.join(', ')}`);
+    caseChanges.push(`- **${poi.name}**${poi.caseName ? ` *(${poi.caseName})*` : ''}: ${parts.join(' · ')}`);
+  }
+  if (caseChanges.length > 0) {
+    sections.push(['#### Mudanças no estado do caso', '', ...caseChanges].join('\n'));
+  }
+
+  const blocks: Array<[string, SessionLogKind]> = [
+    ['#### Resultados fixados das tabelas', 'tabela'],
+    ['#### Relógios que avançaram', 'relogio'],
+    ['#### Eventos de viagem', 'viagem'],
+    ['#### Espólio entregue', 'espolio'],
+    ['#### Calendário', 'calendario'],
+  ];
+  for (const [title, kind] of blocks) {
+    const lines = logLines(state, kind, now);
+    if (lines.length > 0) sections.push([title, '', ...lines].join('\n'));
+  }
+
+  return sections;
+}
+
 /**
  * Gera o relatório pós-sessão completo em Markdown (Obsidian pt-BR) pronto para colar em
  * `## 2. Ao Vivo` ou `## 3. Pós-Sessão` da nota da sessão no vault.
@@ -511,6 +612,7 @@ export function buildSessionSummaryMarkdown(
     buildCastleSection(state.castle, today),
     buildHexcrawlSection(state.hexcrawl),
     buildEncounterAndRollsSection(state, effectiveNow, options),
+    ...buildImprovSections(state, effectiveNow, options),
   ];
 
   const dmNotes = state.dm?.sessionNotes?.trim();
