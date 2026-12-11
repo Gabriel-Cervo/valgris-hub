@@ -22,10 +22,10 @@ interface LesionTraumaModalProps {
 }
 
 const SEVERITY_TEXT: Record<TableOutcome['severity'], string> = {
-  fatal: 'text-crimson-text',
-  permanent: 'text-brass',
-  temporary: 'text-ink-secondary',
-  relief: 'text-ink',
+  fatal: 'text-z-app2',
+  permanent: 'text-z-main',
+  temporary: 'text-z-ink2',
+  relief: 'text-z-paper',
 };
 
 const SEVERITY_LABEL: Record<TableOutcome['severity'], string> = {
@@ -123,7 +123,7 @@ export const LesionTraumaModal: React.FC<LesionTraumaModalProps> = ({
 
   return (
     <div
-      className="no-print fixed inset-0 z-50 flex items-center justify-center bg-void/85 p-4 backdrop-blur-[4px]"
+      className="no-print fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="lesion-trauma-title"
@@ -134,29 +134,29 @@ export const LesionTraumaModal: React.FC<LesionTraumaModalProps> = ({
         }
       }}
     >
-      <div className="dossier-frame dossier-modal-surface animate-dossier-in flex max-h-[90dvh] w-full max-w-2xl flex-col overflow-hidden rounded-[3px]">
+      <div className="z-panel z-panel--shadow flex max-h-[90dvh] w-full max-w-2xl flex-col overflow-hidden">
         {/* Cabeçalho */}
-        <div className="flex items-center justify-between border-b border-line px-5 py-4">
+        <div className="flex items-center justify-between border-b-[3px] border-z-rule px-5 py-4">
           <div className="flex min-w-0 items-center gap-2.5">
             {mode === 'lesion' ? (
-              <Activity className="h-4 w-4 shrink-0 text-crimson-text" aria-hidden="true" />
+              <Activity className="h-5 w-5 shrink-0 text-z-app2" aria-hidden="true" />
             ) : mode === 'trauma' ? (
-              <Brain className="h-4 w-4 shrink-0 text-valgris-bright" aria-hidden="true" />
+              <Brain className="h-5 w-5 shrink-0 text-z-paper" aria-hidden="true" />
             ) : (
-              <Flame className="h-4 w-4 shrink-0 text-brass" aria-hidden="true" />
+              <Flame className="h-5 w-5 shrink-0 text-z-main" aria-hidden="true" />
             )}
             <div className="min-w-0">
               <h2
                 id="lesion-trauma-title"
-                className="font-display text-[22px] font-semibold leading-tight text-ink"
+                className="z-title text-[28px] leading-none"
               >
                 {mode === 'lesion'
-                  ? 'Tabela de lesões (0 PV)'
+                  ? 'tabela de lesões (0 pv)'
                   : mode === 'trauma'
-                    ? 'Tabela de traumas (0 PD)'
-                    : 'Condições de combate e essenciais'}
+                    ? 'tabela de traumas (0 pd)'
+                    : 'condições de combate e essenciais'}
               </h2>
-              <p className="text-[13px] text-ink-muted">
+              <p className="mt-1 text-[13px] text-z-ink3">
                 {mode === 'lesion'
                   ? `Vigor + Físico DT ${currentDt} · Em falha, role 1d20 + ${tierInfo.label}`
                   : mode === 'trauma'
@@ -172,7 +172,7 @@ export const LesionTraumaModal: React.FC<LesionTraumaModalProps> = ({
               onClose();
             }}
             aria-label="Fechar janela"
-            className="btn-ghost flex h-9 w-9 shrink-0 items-center justify-center rounded-[2px] text-ink-muted"
+            className="z-btn-ghost flex h-9 w-9 shrink-0 items-center justify-center p-0"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -183,13 +183,13 @@ export const LesionTraumaModal: React.FC<LesionTraumaModalProps> = ({
           {isTableMode ? (
             <>
               {/* Faixa de DT crescente + Rolagem 1d20 */}
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b-[3px] border-z-rule pb-4">
                 <div className="flex items-center gap-4 text-[13px]">
                   <div>
-                    <div className="text-ink-muted">Testes na cena</div>
-                    <div className="tabular-nums font-display text-[26px] font-semibold leading-tight text-ink">
+                    <div className="text-z-ink3">Testes na cena</div>
+                    <div className="tabular-nums font-anton text-[26px] leading-tight text-z-paper">
                       {sceneCount}{' '}
-                      <span className="font-sans text-[13px] font-normal text-ink-muted">
+                      <span className="font-typewriter text-[13px] text-z-ink3">
                         (DT {currentDt})
                       </span>
                     </div>
@@ -198,7 +198,7 @@ export const LesionTraumaModal: React.FC<LesionTraumaModalProps> = ({
                     <button
                       type="button"
                       onClick={handleResetSceneCounter}
-                      className="btn-secondary ctl-md gap-1.5"
+                      className="z-btn ctl-md gap-1.5"
                       title="Zerar contador de testes na cena"
                     >
                       <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" /> Zerar cena
@@ -209,7 +209,7 @@ export const LesionTraumaModal: React.FC<LesionTraumaModalProps> = ({
                 <button
                   type="button"
                   onClick={handleDigitalRoll}
-                  className="btn-primary ctl-lg min-h-[40px] gap-2"
+                  className="z-btn-primary ctl-lg min-h-[40px] gap-2"
                 >
                   <Dices className="h-4 w-4" aria-hidden="true" />
                   <span>
@@ -221,23 +221,23 @@ export const LesionTraumaModal: React.FC<LesionTraumaModalProps> = ({
               {/* Resultado rolado */}
               <div aria-live="polite">
                 {rolledResult ? (
-                  <div className="border-l-2 border-crimson bg-canvas p-4">
+                  <div className="border-l-[4px] border-z-app2 bg-z-black p-4">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div>
-                        <div className="tabular-nums text-[13px] text-ink-muted">
+                        <div className="tabular-nums text-[13px] text-z-ink3">
                           1d20 ({rolledResult.d20})
                           {rolledResult.tierBonus > 0
                             ? ` + Patamar (${rolledResult.tierBonus})`
                             : ''}{' '}
                           ={' '}
-                          <span className="font-display text-[24px] font-semibold text-ink">
+                          <span className="font-anton text-[24px] text-z-main">
                             {rolledResult.total}
                           </span>
                         </div>
-                        <h3 className="font-display mt-0.5 text-[22px] font-semibold text-ink">
+                        <h3 className="font-anton mt-0.5 text-[22px] text-z-paper">
                           {rolledResult.outcome.name}
                         </h3>
-                        <p className="mt-1 text-[14px] text-ink-secondary">
+                        <p className="mt-1 text-[14px] text-z-ink2">
                           {rolledResult.outcome.effect}
                         </p>
                       </div>
@@ -245,7 +245,7 @@ export const LesionTraumaModal: React.FC<LesionTraumaModalProps> = ({
                         <button
                           type="button"
                           onClick={() => handleApplyOutcome(rolledResult.outcome)}
-                          className="btn-secondary ctl-lg gap-1.5 border-crimson-line bg-crimson-wash text-crimson-text"
+                          className="z-btn ctl-lg gap-1.5 border-z-app2 text-z-app2"
                         >
                           <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>Aplicar na ficha</span>
@@ -259,13 +259,13 @@ export const LesionTraumaModal: React.FC<LesionTraumaModalProps> = ({
               {/* Tabela editorial seca */}
               <table className="w-full border-collapse text-left text-[13px]">
                 <thead>
-                  <tr className="border-b border-line text-ink-muted">
-                    <th className="w-16 py-2 pr-3 font-medium">1d20</th>
-                    <th className="py-2 pr-3 font-medium">Resultado</th>
-                    <th className="w-24 py-2 text-right font-medium">Ação</th>
+                  <tr className="border-b-[2px] border-z-rule font-anton text-[14px] text-z-ink3">
+                    <th className="w-16 py-2 pr-3 font-normal">1d20</th>
+                    <th className="py-2 pr-3 font-normal">Resultado</th>
+                    <th className="w-24 py-2 text-right font-normal">Ação</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-line-subtle">
+                <tbody className="divide-y-[2px] divide-z-rule">
                   {table.map((row) => {
                     const rangeLabel =
                       row.max >= 99
@@ -279,33 +279,33 @@ export const LesionTraumaModal: React.FC<LesionTraumaModalProps> = ({
                         key={row.name}
                         className={
                           isHighlighted
-                            ? 'bg-crimson-wash'
-                            : '[@media(hover:hover)]:hover:bg-surface-hover'
+                            ? 'bg-z-app2/15'
+                            : '[@media(hover:hover)]:hover:bg-[#1a1a1a]'
                         }
                       >
-                        <td className="tabular-nums py-2.5 pr-3 font-medium text-ink">
+                        <td className="tabular-nums py-2.5 pr-3 font-anton text-[15px] text-z-paper">
                           {rangeLabel}
                         </td>
                         <td className="py-2.5 pr-3">
                           <div className="flex flex-wrap items-baseline gap-2">
-                            <span className="font-medium text-ink">{row.name}</span>
+                            <span className="font-anton text-[15px] text-z-paper">{row.name}</span>
                             <span className={`text-[13px] ${SEVERITY_TEXT[row.severity]}`}>
                               · {SEVERITY_LABEL[row.severity]}
                             </span>
                           </div>
-                          <p className="mt-0.5 text-[14px] text-ink-secondary">{row.effect}</p>
+                          <p className="mt-0.5 text-[14px] text-z-ink2">{row.effect}</p>
                         </td>
                         <td className="py-2.5 text-right">
                           {editable ? (
                             <button
                               type="button"
                               onClick={() => handleApplyOutcome(row)}
-                              className="btn-secondary ctl-sm"
+                              className="z-btn ctl-sm"
                             >
                               Aplicar
                             </button>
                           ) : (
-                            <span className="text-ink-muted">—</span>
+                            <span className="text-z-ink3">—</span>
                           )}
                         </td>
                       </tr>
@@ -317,7 +317,7 @@ export const LesionTraumaModal: React.FC<LesionTraumaModalProps> = ({
           ) : (
             /* Modo Condições */
             <div className="space-y-5">
-              <div className="divide-y divide-line-subtle border-y border-line">
+              <div className="divide-y-[2px] divide-z-rule border-y-[2px] border-z-rule">
                 {ESSENTIAL_CONDITIONS.map((cond) => {
                   const active = sheet.conditions.some(
                     (c) => c.name.toLowerCase() === cond.name.toLowerCase()
@@ -330,16 +330,16 @@ export const LesionTraumaModal: React.FC<LesionTraumaModalProps> = ({
                       onClick={() => handleToggleEssentialCondition(cond)}
                       className={`flex w-full items-start justify-between gap-3 py-3 text-left ${
                         active
-                          ? 'border-l-2 border-l-brass bg-brass-wash px-3'
-                          : 'px-1 [@media(hover:hover)]:hover:bg-surface-hover'
+                          ? 'border-l-[4px] border-l-z-main bg-z-black px-3'
+                          : 'px-1 [@media(hover:hover)]:hover:bg-[#1a1a1a]'
                       } disabled:cursor-default`}
                     >
                       <div className="min-w-0">
-                        <div className="text-[14px] font-medium text-ink">{cond.name}</div>
-                        <p className="mt-0.5 text-[13px] text-ink-secondary">{cond.effect}</p>
+                        <div className="font-anton text-[16px] text-z-paper">{cond.name}</div>
+                        <p className="mt-0.5 text-[13px] text-z-ink2">{cond.effect}</p>
                       </div>
                       {active ? (
-                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-brass" aria-hidden="true" />
+                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-z-main" aria-hidden="true" />
                       ) : null}
                     </button>
                   );
@@ -348,7 +348,7 @@ export const LesionTraumaModal: React.FC<LesionTraumaModalProps> = ({
 
               {editable ? (
                 <form onSubmit={handleAddCustomCondition} className="space-y-2.5 pt-1">
-                  <div className="text-[13px] font-medium text-ink-secondary">
+                  <div className="text-[13px] text-z-ink2">
                     Adicionar condição personalizada
                   </div>
                   <div className="grid gap-2 sm:grid-cols-3">
@@ -358,7 +358,7 @@ export const LesionTraumaModal: React.FC<LesionTraumaModalProps> = ({
                       onChange={(e) => setCustomName(e.target.value)}
                       placeholder="Ex.: Hipotermia…"
                       aria-label="Nome da condição personalizada"
-                      className="dossier-input rounded-[2px] px-2.5 py-2 text-[14px]"
+                      className="z-input px-2.5 py-2 text-[14px]"
                     />
                     <input
                       type="text"
@@ -366,14 +366,14 @@ export const LesionTraumaModal: React.FC<LesionTraumaModalProps> = ({
                       onChange={(e) => setCustomEffect(e.target.value)}
                       placeholder="Efeito mecânico…"
                       aria-label="Efeito mecânico da condição"
-                      className="dossier-input rounded-[2px] px-2.5 py-2 text-[14px] sm:col-span-2"
+                      className="z-input px-2.5 py-2 text-[14px] sm:col-span-2"
                     />
                   </div>
                   <div className="flex justify-end">
                     <button
                       type="submit"
                       disabled={!customName.trim()}
-                      className="btn-primary ctl-lg gap-1.5"
+                      className="z-btn-primary ctl-lg gap-1.5"
                     >
                       <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Adicionar condição
                     </button>

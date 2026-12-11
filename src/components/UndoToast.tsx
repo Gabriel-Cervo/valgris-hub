@@ -59,32 +59,31 @@ export const UndoToastProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       {children}
       <div aria-live="polite" role="status" className="no-print">
         {offer ? (
-          /* Caixa externa fixa; o `.dossier-frame` (position: relative) fica por dentro, senão anularia o `fixed` */
           <div
             key={offer.id}
             className="fixed inset-x-4 bottom-[calc(1.25rem+var(--mobile-nav-h))] z-50 mx-auto max-w-md sm:left-auto sm:right-5 sm:mx-0"
           >
-            <div className="dossier-frame dossier-modal-surface animate-dossier-in flex items-center gap-3 px-4 py-2.5 text-[13px] text-ink">
-            <span className="min-w-0 flex-1">{offer.message}</span>
-            <button
-              type="button"
-              onClick={() => {
-                offer.restore();
-                clear();
-              }}
-              className="btn-primary ctl-sm shrink-0 gap-1.5"
-            >
-              <Undo2 size={13} aria-hidden="true" />
-              <span>Desfazer</span>
-            </button>
-            <button
-              type="button"
-              onClick={clear}
-              aria-label="Fechar aviso"
-              className="btn-ghost flex h-7 w-7 shrink-0 items-center justify-center text-ink-muted"
-            >
-              <X size={14} aria-hidden="true" />
-            </button>
+            <div className="z-panel z-panel--shadow flex items-center gap-3 px-4 py-2.5 text-[13px] text-z-paper">
+              <span className="min-w-0 flex-1">{offer.message}</span>
+              <button
+                type="button"
+                onClick={() => {
+                  offer.restore();
+                  clear();
+                }}
+                className="z-btn-primary ctl-sm shrink-0 gap-1.5"
+              >
+                <Undo2 size={13} aria-hidden="true" />
+                <span>Desfazer</span>
+              </button>
+              <button
+                type="button"
+                onClick={clear}
+                aria-label="Fechar aviso"
+                className="z-btn-ghost flex h-7 w-7 shrink-0 items-center justify-center p-0"
+              >
+                <X size={14} aria-hidden="true" />
+              </button>
             </div>
           </div>
         ) : null}

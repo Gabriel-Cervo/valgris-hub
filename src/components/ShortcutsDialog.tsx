@@ -53,7 +53,7 @@ export const ShortcutsDialog: React.FC<ShortcutsDialogProps> = ({ isDm, onClose 
 
   return (
     <div
-      className="no-print fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
+      className="no-print fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -62,13 +62,13 @@ export const ShortcutsDialog: React.FC<ShortcutsDialogProps> = ({ isDm, onClose 
         role="dialog"
         aria-modal="true"
         aria-labelledby="shortcuts-title"
-        className="dossier-frame dossier-modal-surface animate-dossier-in w-full max-w-md overflow-hidden text-ink"
+        className="z-panel z-panel--shadow w-full max-w-md overflow-hidden text-z-paper"
       >
-        <div className="flex items-center justify-between border-b border-line px-6 py-4">
+        <div className="flex items-center justify-between border-b-[3px] border-z-rule px-6 py-4">
           <div className="flex items-center gap-2.5">
-            <Keyboard size={18} aria-hidden="true" className="shrink-0 text-ink-muted" />
-            <h2 id="shortcuts-title" className="font-display text-[22px] font-semibold leading-[1.15]">
-              Atalhos de teclado
+            <Keyboard size={20} aria-hidden="true" className="shrink-0 text-z-app" />
+            <h2 id="shortcuts-title" className="z-title text-[28px] leading-none">
+              atalhos de teclado
             </h2>
           </div>
           <button
@@ -76,7 +76,7 @@ export const ShortcutsDialog: React.FC<ShortcutsDialogProps> = ({ isDm, onClose 
             type="button"
             onClick={onClose}
             aria-label="Fechar (Esc)"
-            className="btn-ghost p-2 text-ink-muted"
+            className="z-btn-ghost flex h-9 w-9 items-center justify-center p-0"
           >
             <X size={18} aria-hidden="true" />
           </button>
@@ -87,16 +87,16 @@ export const ShortcutsDialog: React.FC<ShortcutsDialogProps> = ({ isDm, onClose 
             if (items.length === 0) return null;
             return (
               <section key={group.title}>
-                <h3 className="mb-2 text-[13px] font-medium text-ink-muted">{group.title}</h3>
-                <dl className="divide-y divide-line">
+                <h3 className="mb-2 font-anton text-[15px] text-z-app">{group.title}</h3>
+                <dl className="divide-y-[2px] divide-z-rule">
                   {items.map((item) => (
                     <div key={item.label} className="flex items-center justify-between gap-4 py-2">
-                      <dt className="text-[14px] text-ink-secondary">{item.label}</dt>
+                      <dt className="text-[14px] text-z-ink2">{item.label}</dt>
                       <dd className="flex shrink-0 gap-1">
                         {item.keys.map((key) => (
                           <kbd
                             key={key}
-                            className="min-w-[1.75rem] rounded-[2px] border border-line px-1.5 py-0.5 text-center font-sans text-[13px] tabular-nums text-ink"
+                            className="min-w-[1.75rem] border-[2px] border-z-rule bg-z-black px-1.5 py-0.5 text-center font-anton text-[13px] tabular-nums text-z-paper"
                           >
                             {key}
                           </kbd>

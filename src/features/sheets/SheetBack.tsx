@@ -164,19 +164,19 @@ export const SheetBack: React.FC<SheetBackProps> = ({
   };
 
   return (
-    <div className="sheet-dossier grid gap-8 lg:grid-cols-12">
+    <div className="grid gap-8 bg-z-black px-4 py-6 sm:px-6 lg:grid-cols-12 lg:px-10 lg:py-9">
       {/* Esquerda (7 col): História, Resumo & Notas Pessoais + Notas do Mestre */}
       <div className="min-w-0 space-y-8 lg:col-span-7">
         <section aria-labelledby="section-lore">
           <div className="flex min-h-9 flex-wrap items-center justify-between gap-2">
-            <h2 id="section-lore" className="r3-ribbon">
-              História e notas
+            <h2 id="section-lore" className="z-title text-[36px] lg:text-[42px]">
+              história e notas
             </h2>
             {canEditOperational && notesDirty ? (
               <button
                 type="button"
                 onClick={handleSavePublicNotes}
-                className="r3-tg"
+                className="z-btn-primary ctl-sm"
               >
                 Salvar notas
               </button>
@@ -197,14 +197,14 @@ export const SheetBack: React.FC<SheetBackProps> = ({
                 }}
                 aria-label="História, resumo e notas pessoais"
                 placeholder="Passado do personagem, motivações, pistas e anotações de mesa…"
-                className="dossier-input w-full rounded-[2px] p-3.5 text-[15px] leading-[1.6]"
+                className="z-input w-full p-3.5 text-[15px] leading-[1.6]"
               />
             ) : (
-              <div className="min-h-[180px] max-w-[64ch] whitespace-pre-wrap py-1 text-[15px] leading-[1.65] text-ink-secondary">
+              <div className="min-h-[180px] max-w-[64ch] whitespace-pre-wrap py-1 text-[15px] leading-[1.65] text-z-ink2">
                 {sheet.publicNotes ? (
                   <InlineMarkdown text={sheet.publicNotes} />
                 ) : (
-                  <span className="italic text-ink-muted">Nenhuma história registrada ainda.</span>
+                  <span className="italic text-z-ink3">Nenhuma história registrada ainda.</span>
                 )}
               </div>
             )}
@@ -215,39 +215,39 @@ export const SheetBack: React.FC<SheetBackProps> = ({
         {isDm ? (
           <section
             aria-labelledby="section-dm-notes"
-            className="border-y border-brass-line bg-brass-wash/40"
+            className="border-[3px] border-dashed border-z-app2 bg-[#111111]"
           >
             <button
               type="button"
               onClick={() => setDmNotesOpen((v) => !v)}
               aria-expanded={dmNotesOpen}
-              className="flex w-full items-center justify-between px-4 py-3.5 text-left [@media(hover:hover)]:hover:bg-brass-wash"
+              className="flex w-full items-center justify-between px-4 py-3.5 text-left [@media(hover:hover)]:hover:bg-[#1a1a1a]"
             >
               <div className="flex flex-wrap items-center gap-2.5">
-                <ShieldAlert className="h-4 w-4 shrink-0 text-brass" aria-hidden="true" />
+                <ShieldAlert className="h-4 w-4 shrink-0 text-z-app2" aria-hidden="true" />
                 <span
                   id="section-dm-notes"
-                  className="font-display text-[20px] font-semibold leading-none text-brass"
+                  className="font-anton text-[20px] leading-none text-z-app2"
                 >
-                  Notas do mestre e segredos
+                  NOTAS DO MESTRE E SEGREDOS
                 </span>
-                <span className="inline-flex items-center gap-1 text-[13px] text-ink-muted">
+                <span className="inline-flex items-center gap-1 text-[13px] text-z-ink3">
                   <Lock className="h-3.5 w-3.5" aria-hidden="true" /> Oculto dos jogadores
                 </span>
               </div>
               {dmNotesOpen ? (
-                <ChevronDown className="h-4 w-4 shrink-0 text-ink-muted" aria-hidden="true" />
+                <ChevronDown className="h-4 w-4 shrink-0 text-z-ink3" aria-hidden="true" />
               ) : (
-                <ChevronRight className="h-4 w-4 shrink-0 text-ink-muted" aria-hidden="true" />
+                <ChevronRight className="h-4 w-4 shrink-0 text-z-ink3" aria-hidden="true" />
               )}
             </button>
 
             {dmNotesOpen ? (
-              <div className="space-y-4 border-t border-brass-line bg-surface p-4">
+              <div className="space-y-4 border-t-[3px] border-z-rule bg-[#111111] p-4">
                 <div>
                   <label
                     htmlFor="sheet-secret-notes"
-                    className="mb-1.5 block text-[13px] font-medium text-brass"
+                    className="mb-1.5 block text-[13px] text-z-app2"
                   >
                     Segredo do personagem (sincronizado com Obsidian)
                   </label>
@@ -260,14 +260,14 @@ export const SheetBack: React.FC<SheetBackProps> = ({
                       setDmNotesDirty(true);
                     }}
                     placeholder="Segredos de lore exclusivos do Mestre…"
-                    className="dossier-input w-full rounded-[2px] p-3 text-[14px] leading-[1.55]"
+                    className="z-input w-full p-3 text-[14px] leading-[1.55]"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="sheet-dm-notes"
-                    className="mb-1.5 block text-[13px] font-medium text-ink-secondary"
+                    className="mb-1.5 block text-[13px] text-z-ink2"
                   >
                     Notas operacionais do mestre
                   </label>
@@ -280,7 +280,7 @@ export const SheetBack: React.FC<SheetBackProps> = ({
                       setDmNotesDirty(true);
                     }}
                     placeholder="Ganchos de sessão, consequências pendentes, lembretes de mesa…"
-                    className="dossier-input w-full rounded-[2px] p-3 text-[14px] leading-[1.55]"
+                    className="z-input w-full p-3 text-[14px] leading-[1.55]"
                   />
                 </div>
 
@@ -289,7 +289,7 @@ export const SheetBack: React.FC<SheetBackProps> = ({
                     type="button"
                     disabled={!dmNotesDirty}
                     onClick={handleSaveDmNotes}
-                    className="btn-secondary ctl-md"
+                    className="z-btn ctl-md"
                   >
                     Salvar notas do mestre
                   </button>
@@ -301,11 +301,11 @@ export const SheetBack: React.FC<SheetBackProps> = ({
       </div>
 
       {/* Direita (5 col): Relações (3 pontos + Invocar + Reset) & Relógios Pessoais */}
-      <div className="min-w-0 space-y-8 lg:col-span-5 lg:border-l lg:border-line-subtle lg:pl-6">
+      <div className="min-w-0 space-y-8 lg:col-span-5 lg:border-l-[3px] lg:border-z-rule lg:pl-6">
         <section aria-labelledby="section-relations">
           <div className="flex min-h-9 flex-wrap items-center justify-between gap-2">
-            <h2 id="section-relations" className="r3-ribbon">
-              Relações e vínculos
+            <h2 id="section-relations" className="z-title text-[36px] lg:text-[42px]">
+              relações e vínculos
             </h2>
 
             <div className="flex items-center gap-1.5">
@@ -314,7 +314,7 @@ export const SheetBack: React.FC<SheetBackProps> = ({
                   type="button"
                   onClick={handleResetMissionBonds}
                   title="Restaurar 3/3 pontos em todas as relações para nova missão"
-                  className="r3-tg"
+                  className="z-btn ctl-sm"
                 >
                   <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Resetar missão</span>
@@ -324,7 +324,7 @@ export const SheetBack: React.FC<SheetBackProps> = ({
                 <button
                   type="button"
                   onClick={() => setAddingRelation((v) => !v)}
-                  className="r3-tg"
+                  className="z-btn ctl-sm"
                 >
                   <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Novo
                 </button>
@@ -332,13 +332,13 @@ export const SheetBack: React.FC<SheetBackProps> = ({
             </div>
           </div>
 
-          <p className="mt-1 text-[13px] text-ink-muted">
+          <p className="mt-1 text-[13px] text-z-ink3">
             3 pontos por missão. Invoque para somar +d6 ou +d8 em momentos decisivos.
           </p>
 
-          <div className="mt-3 divide-y divide-line-subtle">
+          <div className="mt-3 divide-y-[2px] divide-z-rule">
             {sheet.relations.length === 0 ? (
-              <p className="py-4 text-[14px] text-ink-muted">
+              <p className="py-4 text-[14px] text-z-ink3">
                 Nenhum vínculo cadastrado ainda.
                 {canEditStructural ? ' Use “Novo” para registrar vínculos do grupo ou NPCs.' : ''}
               </p>
@@ -349,10 +349,10 @@ export const SheetBack: React.FC<SheetBackProps> = ({
                   <article key={rel.id} className="py-4">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <h3 className="text-[15px] font-medium text-ink">{rel.target}</h3>
-                        <p className="mt-0.5 text-[14px] text-ink-secondary">{rel.bond}</p>
+                        <h3 className="font-anton text-[18px] text-z-paper">{rel.target}</h3>
+                        <p className="mt-0.5 text-[14px] text-z-ink2">{rel.bond}</p>
                         {rel.bonus ? (
-                          <p className="mt-0.5 text-[13px] text-brass">{rel.bonus}</p>
+                          <p className="mt-0.5 text-[13px] text-z-main">{rel.bonus}</p>
                         ) : null}
                       </div>
 
@@ -366,7 +366,7 @@ export const SheetBack: React.FC<SheetBackProps> = ({
                             }))
                           }
                           aria-label={`Remover vínculo com ${rel.target}`}
-                          className="btn-ghost flex h-8 w-8 shrink-0 items-center justify-center rounded-[2px] text-ink-muted [@media(hover:hover)]:hover:text-crimson-text"
+                          className="z-btn-ghost flex h-8 w-8 shrink-0 items-center justify-center p-0"
                         >
                           <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                         </button>
@@ -374,7 +374,7 @@ export const SheetBack: React.FC<SheetBackProps> = ({
                     </div>
 
                     <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-                      {/* 3 pontos clicáveis (0ms) */}
+                      {/* 3 quadrados clicáveis (0ms) */}
                       <div
                         className="flex items-center"
                         role="group"
@@ -394,16 +394,17 @@ export const SheetBack: React.FC<SheetBackProps> = ({
                             >
                               <span
                                 aria-hidden="true"
-                                className={`h-4 w-4 rounded-full border ${
+                                className="h-4 w-4 border-[2px]"
+                                style={
                                   available
-                                    ? 'border-crimson-line bg-crimson'
-                                    : 'border-line-strong bg-transparent [@media(hover:hover)]:group-hover/pip:border-crimson-line'
-                                }`}
+                                    ? { borderColor: 'var(--main)', backgroundColor: 'var(--main)' }
+                                    : { borderColor: '#555555', backgroundColor: 'transparent' }
+                                }
                               />
                             </button>
                           );
                         })}
-                        <span className="tabular-nums ml-1 text-[13px] text-ink-muted">
+                        <span className="tabular-nums ml-1 text-[13px] text-z-ink3">
                           {remaining}/{MAX_BOND_POINTS}
                         </span>
                       </div>
@@ -414,16 +415,16 @@ export const SheetBack: React.FC<SheetBackProps> = ({
                           type="button"
                           disabled={remaining <= 0}
                           onClick={() => handleInvokeRelation(rel, 'd6')}
-                          className="btn-secondary ctl-sm gap-1"
+                          className="z-btn ctl-sm gap-1"
                         >
-                          <Dices className="h-3.5 w-3.5 text-crimson-text" aria-hidden="true" />
+                          <Dices className="h-3.5 w-3.5 text-z-main" aria-hidden="true" />
                           <span>Invocar +d6</span>
                         </button>
                         <button
                           type="button"
                           disabled={remaining <= 0}
                           onClick={() => handleInvokeRelation(rel, 'd8')}
-                          className="btn-secondary ctl-sm gap-1"
+                          className="z-btn ctl-sm gap-1"
                         >
                           <span>+d8</span>
                         </button>
@@ -438,7 +439,7 @@ export const SheetBack: React.FC<SheetBackProps> = ({
           {canEditStructural && addingRelation ? (
             <form
               onSubmit={handleAddRelation}
-              className="dossier-surface mt-3 space-y-2.5 p-3.5"
+              className="z-panel mt-3 space-y-2.5 p-3.5"
             >
               <input
                 type="text"
@@ -446,7 +447,7 @@ export const SheetBack: React.FC<SheetBackProps> = ({
                 onChange={(e) => setRelTarget(e.target.value)}
                 placeholder="Ex.: Louis, Gautier, Odile…"
                 aria-label="Pessoa vinculada"
-                className="dossier-input w-full rounded-[2px] px-2.5 py-1.5 text-[14px]"
+                className="z-input w-full px-2.5 py-1.5 text-[14px]"
                 autoFocus
                 required
               />
@@ -456,7 +457,7 @@ export const SheetBack: React.FC<SheetBackProps> = ({
                 onChange={(e) => setRelBond(e.target.value)}
                 placeholder="O que une vocês…"
                 aria-label="Descrição do vínculo"
-                className="dossier-input w-full rounded-[2px] px-2.5 py-1.5 text-[14px]"
+                className="z-input w-full px-2.5 py-1.5 text-[14px]"
               />
               <input
                 type="text"
@@ -464,19 +465,19 @@ export const SheetBack: React.FC<SheetBackProps> = ({
                 onChange={(e) => setRelBonus(e.target.value)}
                 placeholder="Nota ou gatilho opcional…"
                 aria-label="Nota opcional do vínculo"
-                className="dossier-input w-full rounded-[2px] px-2.5 py-1.5 text-[14px]"
+                className="z-input w-full px-2.5 py-1.5 text-[14px]"
               />
               <div className="flex justify-end gap-1.5">
                 <button
                   type="button"
                   onClick={() => setAddingRelation(false)}
-                  className="btn-ghost ctl-sm"
+                  className="z-btn-ghost ctl-sm"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
-                  className="btn-secondary ctl-sm"
+                  className="z-btn ctl-sm"
                 >
                   Adicionar vínculo
                 </button>
@@ -486,34 +487,34 @@ export const SheetBack: React.FC<SheetBackProps> = ({
         </section>
 
         {/* Relógios pessoais */}
-        <section aria-labelledby="section-clocks" className="border-t border-line-subtle pt-6">
+        <section aria-labelledby="section-clocks" className="border-t-[3px] border-z-rule pt-6">
           <div className="flex min-h-9 items-center justify-between gap-2">
-            <h2 id="section-clocks" className="r3-ribbon">
-              Relógios pessoais
+            <h2 id="section-clocks" className="z-title text-[36px] lg:text-[42px]">
+              relógios pessoais
             </h2>
             {canEditOperational ? (
               <button
                 type="button"
                 onClick={() => setAddingClock((v) => !v)}
-                className="r3-tg"
+                className="z-btn ctl-sm"
               >
                 <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Novo relógio
               </button>
             ) : null}
           </div>
 
-          <div className="mt-2 divide-y divide-line-subtle">
+          <div className="mt-2 divide-y-[2px] divide-z-rule">
             {personalClocks.length === 0 ? (
-              <p className="py-3 text-[14px] text-ink-muted">
+              <p className="py-3 text-[14px] text-z-ink3">
                 Nenhum relógio ativo (recuperação de lesão, treino ou projeto no Castelo).
               </p>
             ) : (
               personalClocks.map((clock) => (
                 <div key={clock.id} className="py-3.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[14px] font-medium text-ink">{clock.title}</span>
+                    <span className="font-anton text-[16px] text-z-paper">{clock.title}</span>
                     <div className="flex shrink-0 items-center gap-2">
-                      <span className="tabular-nums text-[13px] text-ink-muted">
+                      <span className="tabular-nums text-[13px] text-z-ink3">
                         {clock.filled}/{clock.total}
                       </span>
                       {canEditOperational ? (
@@ -521,14 +522,14 @@ export const SheetBack: React.FC<SheetBackProps> = ({
                           type="button"
                           onClick={() => handleRemoveClock(clock.id)}
                           aria-label={`Remover relógio ${clock.title}`}
-                          className="btn-ghost flex h-7 w-7 items-center justify-center rounded-[2px] text-ink-muted [@media(hover:hover)]:hover:text-crimson-text"
+                          className="z-btn-ghost flex h-7 w-7 items-center justify-center p-0"
                         >
                           <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                         </button>
                       ) : null}
                     </div>
                   </div>
-                  <div className="mt-2 flex gap-1">
+                  <div className="mt-2 flex gap-1.5">
                     {Array.from({ length: clock.total }, (_, idx) => {
                       const filled = idx < clock.filled;
                       return (
@@ -539,11 +540,12 @@ export const SheetBack: React.FC<SheetBackProps> = ({
                           onClick={() => handleToggleClockSegment(clock, idx)}
                           aria-label={`Segmento ${idx + 1} de ${clock.total} de ${clock.title}`}
                           aria-pressed={filled}
-                          className={`h-3 flex-1 rounded-[1px] border ${
+                          className="h-6 flex-1 border-[2px]"
+                          style={
                             filled
-                              ? 'border-crimson-line bg-crimson'
-                              : 'border-line bg-transparent [@media(hover:hover)]:hover:border-line-strong'
-                          }`}
+                              ? { borderColor: 'var(--main)', backgroundColor: 'var(--main)' }
+                              : { borderColor: '#555555', backgroundColor: 'transparent' }
+                          }
                         />
                       );
                     })}
@@ -554,14 +556,14 @@ export const SheetBack: React.FC<SheetBackProps> = ({
           </div>
 
           {canEditOperational && addingClock ? (
-            <form onSubmit={handleAddClock} className="dossier-surface mt-3 space-y-2.5 p-3.5">
+            <form onSubmit={handleAddClock} className="z-panel mt-3 space-y-2.5 p-3.5">
               <input
                 type="text"
                 value={clockTitle}
                 onChange={(e) => setClockTitle(e.target.value)}
                 placeholder="Ex.: Decifrar grimório da Torre…"
                 aria-label="Título do relógio"
-                className="dossier-input w-full rounded-[2px] px-2.5 py-1.5 text-[14px]"
+                className="z-input w-full px-2.5 py-1.5 text-[14px]"
                 autoFocus
                 required
               />
@@ -570,7 +572,7 @@ export const SheetBack: React.FC<SheetBackProps> = ({
                   value={clockKind}
                   onChange={(e) => setClockKind(e.target.value as ClockEntry['kind'])}
                   aria-label="Tipo de relógio"
-                  className="dossier-input rounded-[2px] px-2 py-1.5 text-[13px]"
+                  className="z-input px-2 py-1.5 text-[13px]"
                 >
                   <option value="projeto">Projeto</option>
                   <option value="treino">Treino</option>
@@ -581,7 +583,7 @@ export const SheetBack: React.FC<SheetBackProps> = ({
                   value={clockTotal}
                   onChange={(e) => setClockTotal(Number(e.target.value))}
                   aria-label="Número de segmentos"
-                  className="dossier-input tabular-nums rounded-[2px] px-2 py-1.5 text-[13px]"
+                  className="z-input tabular-nums px-2 py-1.5 text-[13px]"
                 >
                   {[4, 6, 8, 10].map((n) => (
                     <option key={n} value={n}>
@@ -594,13 +596,13 @@ export const SheetBack: React.FC<SheetBackProps> = ({
                 <button
                   type="button"
                   onClick={() => setAddingClock(false)}
-                  className="btn-ghost ctl-sm"
+                  className="z-btn-ghost ctl-sm"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
-                  className="btn-secondary ctl-sm"
+                  className="z-btn ctl-sm"
                 >
                   Criar relógio
                 </button>

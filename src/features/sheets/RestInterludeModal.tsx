@@ -156,16 +156,16 @@ export const RestInterludeModal: React.FC<RestInterludeModalProps> = ({
   };
 
   const optionIcon = (id: RestOptionId) => {
-    if (id === 'camp') return <Tent className="h-4 w-4 shrink-0 text-brass" aria-hidden="true" />;
+    if (id === 'camp') return <Tent className="h-4 w-4 shrink-0 text-z-app" aria-hidden="true" />;
     if (id === 'valgris_capela') {
-      return <Flame className="h-4 w-4 shrink-0 text-valgris-bright" aria-hidden="true" />;
+      return <Flame className="h-4 w-4 shrink-0 text-z-app2" aria-hidden="true" />;
     }
-    return <Castle className="h-4 w-4 shrink-0 text-ink-secondary" aria-hidden="true" />;
+    return <Castle className="h-4 w-4 shrink-0 text-z-paper" aria-hidden="true" />;
   };
 
   const modalContent = (
     <div
-      className="no-print fixed inset-0 z-50 flex items-center justify-center bg-void/85 p-4 backdrop-blur-[4px]"
+      className="no-print fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="rest-modal-title"
@@ -173,19 +173,19 @@ export const RestInterludeModal: React.FC<RestInterludeModalProps> = ({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="dossier-frame dossier-modal-surface animate-dossier-in flex max-h-[90dvh] w-full max-w-xl flex-col overflow-hidden rounded-[4px]">
+      <div className="z-panel z-panel--shadow flex max-h-[90dvh] w-full max-w-xl flex-col overflow-hidden">
         {/* Cabeçalho */}
-        <div className="flex items-center justify-between border-b border-line px-5 py-4">
+        <div className="flex items-center justify-between border-b-[3px] border-z-rule px-5 py-4">
           <div className="flex min-w-0 items-center gap-2.5">
-            <Moon className="h-4 w-4 shrink-0 text-valgris-bright" aria-hidden="true" />
+            <Moon className="h-5 w-5 shrink-0 text-z-app" aria-hidden="true" />
             <div className="min-w-0">
               <h2
                 id="rest-modal-title"
-                className="font-display text-[20px] font-semibold leading-tight text-ink"
+                className="z-title text-[28px] leading-none"
               >
-                Descanso & Interlúdio
+                descanso &amp; interlúdio
               </h2>
-              <p className="truncate font-ui text-[13px] text-ink-muted">
+              <p className="mt-1 truncate text-[13px] text-z-ink3">
                 {scope === 'party'
                   ? `Grupo inteiro (${allSheets.length} PJs)`
                   : sheet.alias
@@ -199,7 +199,7 @@ export const RestInterludeModal: React.FC<RestInterludeModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Fechar assistente de descanso"
-            className="btn-ghost flex h-9 w-9 shrink-0 items-center justify-center text-ink-muted"
+            className="z-btn-ghost flex h-9 w-9 shrink-0 items-center justify-center p-0"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -208,22 +208,22 @@ export const RestInterludeModal: React.FC<RestInterludeModalProps> = ({
         {/* Corpo */}
         <div className="space-y-4 overflow-y-auto px-5 py-4">
           {/* Status das instalações detectadas em Valgris */}
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 border-b border-line-subtle pb-3 font-ui text-[13px]">
-            <span className="text-ink-muted">Valgris detectado:</span>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 border-b-[2px] border-z-rule pb-3 text-[13px]">
+            <span className="text-z-ink3">Valgris detectado:</span>
             <span
-              className={`inline-flex items-center gap-1.5 font-medium ${
-                bonuses.hasActiveCapela ? 'text-valgris-bright' : 'text-ink-muted'
+              className={`inline-flex items-center gap-1.5 font-anton text-[14px] ${
+                bonuses.hasActiveCapela ? 'text-z-app' : 'text-z-ink3'
               }`}
             >
               <Flame className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               Capela {bonuses.hasActiveCapela ? 'ativa' : 'inativa'}
             </span>
-            <span aria-hidden="true" className="text-ink-faint">
+            <span aria-hidden="true" className="text-z-ink3">
               ·
             </span>
             <span
-              className={`inline-flex items-center gap-1.5 font-medium ${
-                bonuses.hasActiveForja ? 'text-brass' : 'text-ink-muted'
+              className={`inline-flex items-center gap-1.5 font-anton text-[14px] ${
+                bonuses.hasActiveForja ? 'text-z-app2' : 'text-z-ink3'
               }`}
             >
               <Hammer className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -234,11 +234,11 @@ export const RestInterludeModal: React.FC<RestInterludeModalProps> = ({
           {/* Escopo (DM pode descansar 1 PJ ou todo o grupo) */}
           {isDm && onApplyPartyRest && allSheets.length > 1 ? (
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="font-ui text-[13px] font-medium text-ink-secondary">
+              <span className="text-[13px] text-z-ink2">
                 Aplicar descanso para
               </span>
               <div
-                className="inline-flex divide-x divide-line rounded-[4px] border border-line font-ui text-[13px]"
+                className="inline-flex border-[2px] border-z-rule"
                 role="radiogroup"
                 aria-label="Escopo do descanso"
               >
@@ -247,10 +247,10 @@ export const RestInterludeModal: React.FC<RestInterludeModalProps> = ({
                   role="radio"
                   aria-checked={scope === 'single'}
                   onClick={() => setScope('single')}
-                  className={`h-8 px-3 font-semibold transition-colors duration-[120ms] ${
+                  className={`h-8 px-3 font-anton text-[13px] transition-colors duration-[120ms] ${
                     scope === 'single'
-                      ? 'bg-[rgba(233,228,218,0.1)] text-ink'
-                      : 'text-ink-muted [@media(hover:hover)]:hover:text-ink'
+                      ? 'bg-z-app text-z-black'
+                      : 'bg-z-black text-z-ink3 [@media(hover:hover)]:hover:text-z-paper'
                   }`}
                 >
                   Apenas {sheet.name.split(' ')[0]}
@@ -260,10 +260,10 @@ export const RestInterludeModal: React.FC<RestInterludeModalProps> = ({
                   role="radio"
                   aria-checked={scope === 'party'}
                   onClick={() => setScope('party')}
-                  className={`inline-flex h-8 items-center gap-1.5 px-3 font-semibold transition-colors duration-[120ms] ${
+                  className={`inline-flex h-8 items-center gap-1.5 px-3 font-anton text-[13px] transition-colors duration-[120ms] ${
                     scope === 'party'
-                      ? 'bg-[rgba(233,228,218,0.1)] text-ink'
-                      : 'text-ink-muted [@media(hover:hover)]:hover:text-ink'
+                      ? 'bg-z-app text-z-black'
+                      : 'bg-z-black text-z-ink3 [@media(hover:hover)]:hover:text-z-paper'
                   }`}
                 >
                   <Users className="h-3.5 w-3.5" aria-hidden="true" />
@@ -277,7 +277,7 @@ export const RestInterludeModal: React.FC<RestInterludeModalProps> = ({
           <div
             role="radiogroup"
             aria-label="Modalidade de descanso"
-            className="divide-y divide-line-subtle border-y border-line"
+            className="divide-y-[2px] divide-z-rule border-y-[2px] border-z-rule"
           >
             {REST_OPTIONS.map((opt) => {
               const selected = selectedOption === opt.id;
@@ -293,30 +293,30 @@ export const RestInterludeModal: React.FC<RestInterludeModalProps> = ({
                   onClick={() => setSelectedOption(opt.id)}
                   className={`flex w-full items-start justify-between gap-3 py-3 text-left transition-colors duration-[120ms] ${
                     selected
-                      ? 'border-l-2 border-l-crimson bg-[rgba(233,228,218,0.06)] pl-3 pr-2'
-                      : 'pl-1 pr-2 [@media(hover:hover)]:hover:bg-[rgba(233,228,218,0.03)]'
+                      ? 'border-l-[4px] border-l-z-app bg-z-black pl-3 pr-2'
+                      : 'pl-1 pr-2 [@media(hover:hover)]:hover:bg-[#1a1a1a]'
                   }`}
                 >
                   <div className="flex min-w-0 items-start gap-2.5">
                     <span className="mt-0.5">{optionIcon(opt.id)}</span>
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-display text-[15px] font-semibold tracking-[0.04em] text-ink">
+                        <span className="font-anton text-[17px] text-z-paper">
                           {opt.title}
                         </span>
                         {isCapelaRecommended ? (
-                          <span className="font-ui text-[13px] font-semibold text-valgris-bright">
+                          <span className="font-anton text-[13px] text-z-app">
                             · Ativa
                           </span>
                         ) : null}
                         {isCapelaInactive ? (
-                          <span className="font-ui text-[13px] font-medium text-ink-muted">
+                          <span className="text-[13px] text-z-ink3">
                             · Capela inativa em Valgris
                           </span>
                         ) : null}
                       </div>
-                      <p className="mt-0.5 font-sans text-[13px] text-ink-muted">{opt.subtitle}</p>
-                      <p className="mt-1 font-ui text-[13px] font-medium text-ink-secondary">
+                      <p className="mt-0.5 text-[13px] text-z-ink3">{opt.subtitle}</p>
+                      <p className="mt-1 text-[13px] text-z-ink2">
                         {opt.summary(bonuses.hasActiveForja)}
                       </p>
                     </div>
@@ -324,7 +324,7 @@ export const RestInterludeModal: React.FC<RestInterludeModalProps> = ({
 
                   {selected ? (
                     <Check
-                      className="mt-0.5 h-4 w-4 shrink-0 text-crimson-text"
+                      className="mt-0.5 h-4 w-4 shrink-0 text-z-app"
                       aria-hidden="true"
                     />
                   ) : null}
@@ -335,36 +335,36 @@ export const RestInterludeModal: React.FC<RestInterludeModalProps> = ({
 
           {/* Prévia numérica da recuperação */}
           <div className="space-y-2">
-            <div className="flex flex-wrap items-center justify-between gap-2 font-ui text-[13px] text-ink-muted">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] text-z-ink3">
               <span>Prévia da recuperação</span>
-              <span className="inline-flex items-center gap-1 text-ink-secondary">
-                <RotateCcw className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1 text-z-ink2">
+                <RotateCcw className="h-3.5 w-3.5 text-z-ink3" aria-hidden="true" />
                 Zera testes de Lesão/Trauma na cena
               </span>
             </div>
 
             {scope === 'party' && targetSheets.length > 1 ? (
-              <div className="divide-y divide-line-subtle border border-line-subtle bg-canvas">
+              <div className="divide-y-[2px] divide-z-rule border-[2px] border-z-rule bg-z-black">
                 {targetSheets.map((member) => {
                   const preview = computeRestRecovery(member, selectedOption, bonuses);
                   return (
                     <div
                       key={member.id}
-                      className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 font-ui text-[13px]"
+                      className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-[13px]"
                     >
-                      <span className="font-display font-semibold text-ink">
+                      <span className="font-anton text-[15px] text-z-paper">
                         {member.alias ? `${member.name.split(' ')[0]} (${member.alias})` : member.name}
                       </span>
-                      <span className="tabular-nums text-ink-secondary">
-                        PV {preview.pvBefore}→<strong className="font-semibold text-ink">{preview.pvAfter}</strong>
+                      <span className="tabular-nums text-z-ink2">
+                        PV {preview.pvBefore}→<strong className="font-anton text-z-app2">{preview.pvAfter}</strong>
                         {' · '}
                         PD {preview.pdBefore}→
-                        <strong className="font-semibold text-valgris-bright">{preview.pdAfter}</strong>
+                        <strong className="font-anton text-z-paper">{preview.pdAfter}</strong>
                         {member.pa.max > 0 ? (
                           <>
                             {' · '}
                             PA {preview.paBefore}→
-                            <strong className="font-semibold text-brass">{preview.paAfter}</strong>
+                            <strong className="font-anton text-z-app">{preview.paAfter}</strong>
                           </>
                         ) : null}
                       </span>
@@ -373,31 +373,31 @@ export const RestInterludeModal: React.FC<RestInterludeModalProps> = ({
                 })}
               </div>
             ) : (
-              <div className="grid grid-cols-3 divide-x divide-line border border-line-subtle bg-canvas py-2.5 text-center">
+              <div className="grid grid-cols-3 divide-x-[2px] divide-z-rule border-[2px] border-z-rule bg-z-black py-2.5 text-center">
                 <div>
-                  <div className="font-ui text-[13px] text-ink-muted">PV</div>
-                  <div className="font-display tabular-nums mt-0.5 text-[20px] font-semibold text-ink">
+                  <div className="text-[13px] text-z-ink3">PV</div>
+                  <div className="font-anton tabular-nums mt-0.5 text-[22px] text-z-app2">
                     {activePreview.pvBefore} → {activePreview.pvAfter}
                   </div>
-                  <div className="font-ui tabular-nums text-[13px] text-ink-muted">
+                  <div className="tabular-nums text-[13px] text-z-ink3">
                     {activePreview.pvDelta > 0 ? `+${activePreview.pvDelta}` : 'Cheio'}
                   </div>
                 </div>
                 <div>
-                  <div className="font-ui text-[13px] text-ink-muted">PD</div>
-                  <div className="font-display tabular-nums mt-0.5 text-[20px] font-semibold text-valgris-bright">
+                  <div className="text-[13px] text-z-ink3">PD</div>
+                  <div className="font-anton tabular-nums mt-0.5 text-[22px] text-z-paper">
                     {activePreview.pdBefore} → {activePreview.pdAfter}
                   </div>
-                  <div className="font-ui tabular-nums text-[13px] text-ink-muted">
+                  <div className="tabular-nums text-[13px] text-z-ink3">
                     {activePreview.pdDelta > 0 ? `+${activePreview.pdDelta}` : 'Cheio'}
                   </div>
                 </div>
                 <div>
-                  <div className="font-ui text-[13px] text-ink-muted">PA</div>
-                  <div className="font-display tabular-nums mt-0.5 text-[20px] font-semibold text-brass">
+                  <div className="text-[13px] text-z-ink3">PA</div>
+                  <div className="font-anton tabular-nums mt-0.5 text-[22px] text-z-app">
                     {sheet.pa.max > 0 ? `${activePreview.paBefore} → ${activePreview.paAfter}` : '—'}
                   </div>
-                  <div className="font-ui tabular-nums text-[13px] text-ink-muted">
+                  <div className="tabular-nums text-[13px] text-z-ink3">
                     {sheet.pa.max === 0
                       ? 'Sem PA'
                       : activePreview.restoresPa
@@ -411,14 +411,14 @@ export const RestInterludeModal: React.FC<RestInterludeModalProps> = ({
             )}
           </div>
 
-          {/* Dado de Suprimento (opcional, d12 -> d10 -> d8 -> d6 -> d4; cai em 1-2) */}
-          <div className="border-t border-line-subtle pt-3.5">
+          {/* Dado de Suprimento */}
+          <div className="border-t-[2px] border-z-rule pt-3.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <div className="font-ui text-[13px] font-semibold text-ink">
+                <div className="font-anton text-[15px] text-z-paper">
                   Dado de Suprimento (opcional)
                 </div>
-                <p className="font-sans text-[13px] text-ink-muted">
+                <p className="text-[13px] text-z-ink3">
                   Em 1–2 o dado cai um passo (d12 → d10 → d8 → d6 → d4).
                 </p>
               </div>
@@ -432,7 +432,7 @@ export const RestInterludeModal: React.FC<RestInterludeModalProps> = ({
                     setSupplyRoll(null);
                     setSupplyApplied(false);
                   }}
-                  className="dossier-input font-ui tabular-nums h-8 px-2.5 text-[13px] font-semibold"
+                  className="z-input tabular-nums h-8 px-2.5 font-anton text-[14px]"
                 >
                   {SUPPLY_DIE_LADDER.map((step) => (
                     <option key={step} value={step}>
@@ -443,9 +443,9 @@ export const RestInterludeModal: React.FC<RestInterludeModalProps> = ({
                 <button
                   type="button"
                   onClick={handleRollSupply}
-                  className="r3-tg"
+                  className="z-btn ctl-md"
                 >
-                  <Dices className="h-3.5 w-3.5 text-brass" aria-hidden="true" />
+                  <Dices className="h-3.5 w-3.5 text-z-app" aria-hidden="true" />
                   <span>Rolar {supplyDie}</span>
                 </button>
               </div>
@@ -454,20 +454,20 @@ export const RestInterludeModal: React.FC<RestInterludeModalProps> = ({
             <div aria-live="polite">
               {supplyRoll ? (
                 <div
-                  className={`mt-2.5 flex flex-wrap items-center justify-between gap-2 border-l-2 px-3 py-2 font-ui text-[13px] ${
+                  className={`mt-2.5 flex flex-wrap items-center justify-between gap-2 border-l-[4px] bg-z-black px-3 py-2 text-[13px] ${
                     supplyRoll.steppedDown
-                      ? 'border-l-crimson bg-crimson-wash text-crimson-text'
-                      : 'border-l-line-strong bg-canvas text-ink-secondary'
+                      ? 'border-l-z-app2 text-z-app2'
+                      : 'border-l-z-app text-z-ink2'
                   }`}
                 >
                   <span className="inline-flex items-center gap-2 tabular-nums">
                     {supplyRoll.steppedDown ? (
                       <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     ) : (
-                      <Check className="h-3.5 w-3.5 shrink-0 text-ink" aria-hidden="true" />
+                      <Check className="h-3.5 w-3.5 shrink-0 text-z-app" aria-hidden="true" />
                     )}
                     <span>
-                      Rolou <strong className="font-semibold text-ink">{supplyRoll.rolled}</strong>{' '}
+                      Rolou <strong className="font-anton text-z-paper">{supplyRoll.rolled}</strong>{' '}
                       em {supplyRoll.die}:{' '}
                       {supplyRoll.exhausted
                         ? 'Suprimentos esgotados!'
@@ -482,7 +482,7 @@ export const RestInterludeModal: React.FC<RestInterludeModalProps> = ({
                       type="button"
                       disabled={supplyApplied}
                       onClick={handleApplySupplyStepDown}
-                      className="r3-tg"
+                      className="z-btn ctl-sm"
                     >
                       {supplyApplied ? `Castelo atualizado (${supplyRoll.nextDie})` : `Aplicar ${supplyRoll.nextDie} em Valgris`}
                     </button>
@@ -494,15 +494,15 @@ export const RestInterludeModal: React.FC<RestInterludeModalProps> = ({
         </div>
 
         {/* Rodapé */}
-        <div className="flex flex-wrap items-center justify-end gap-2 border-t border-line px-5 py-3.5">
-          <button type="button" onClick={onClose} className="btn-ghost ctl-md">
+        <div className="flex flex-wrap items-center justify-end gap-2 border-t-[3px] border-z-rule px-5 py-3.5">
+          <button type="button" onClick={onClose} className="z-btn-ghost ctl-md">
             Cancelar
           </button>
           <button
             type="button"
             disabled={!canApply}
             onClick={handleConfirmRest}
-            className="btn-primary ctl-lg gap-2"
+            className="z-btn-primary ctl-lg gap-2"
           >
             <Moon className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>

@@ -532,12 +532,12 @@ const SecretBox: React.FC<{ label?: string; text: string }> = ({
   label = 'Segredo do Mestre',
   text,
 }) => (
-  <div className="rounded-[4px] border border-brass-line bg-brass-wash px-3.5 py-2.5">
-    <div className="mb-1 flex items-center gap-1.5 font-ui text-[13px] font-semibold uppercase tracking-[0.06em] text-brass">
+  <div className="border-[2px] border-dashed border-z-app2 bg-z-black px-3.5 py-2.5">
+    <div className="mb-1 flex items-center gap-1.5 font-anton text-[14px] text-z-app2">
       <EyeOff className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
       <span>{label}</span>
     </div>
-    <p className="whitespace-pre-line text-[14px] leading-relaxed text-ink-secondary">{text}</p>
+    <p className="whitespace-pre-line text-[14px] leading-relaxed text-z-ink2">{text}</p>
   </div>
 );
 
@@ -546,7 +546,7 @@ const QuickPeekSection: React.FC<{ title: string; children: React.ReactNode }> =
   children,
 }) => (
   <section className="space-y-2">
-    <h4 className="border-b border-line-subtle pb-1 font-display text-[13px] font-semibold uppercase tracking-[0.14em] text-ink-muted">
+    <h4 className="border-b-[2px] border-z-rule pb-1 font-anton text-[14px] text-z-app">
       {title}
     </h4>
     {children}
@@ -563,15 +563,15 @@ const QuickPeekContent: React.FC<{ item: CommandPaletteItem }> = ({ item }) => {
       return (
         <div className="space-y-4">
           <div className="grid grid-cols-3 gap-2">
-            <div className="rounded-[4px] border border-line-subtle bg-void/80 px-3 py-2">
+            <div className="border border-line-subtle bg-void/80 px-3 py-2">
               <div className="font-ui text-[13px] text-ink-muted">PV</div>
               <div className="font-display text-[18px] font-semibold tabular-nums text-ink">{t.pv}</div>
             </div>
-            <div className="rounded-[4px] border border-line-subtle bg-void/80 px-3 py-2">
+            <div className="border border-line-subtle bg-void/80 px-3 py-2">
               <div className="font-ui text-[13px] text-ink-muted">RD</div>
               <div className="font-display text-[18px] font-semibold tabular-nums text-ink">{t.rd || '0'}</div>
             </div>
-            <div className="rounded-[4px] border border-line-subtle bg-void/80 px-3 py-2">
+            <div className="border border-line-subtle bg-void/80 px-3 py-2">
               <div className="font-ui text-[13px] text-ink-muted">Elemento</div>
               <div className={`font-ui text-[14px] font-semibold ${ELEMENT_COLOR_CLASS[t.element]}`}>
                 {elem?.label ?? t.element}
@@ -579,7 +579,7 @@ const QuickPeekContent: React.FC<{ item: CommandPaletteItem }> = ({ item }) => {
             </div>
           </div>
 
-          <div className="flex flex-wrap gap-x-5 gap-y-1.5 rounded-[4px] border border-line-subtle bg-surface/80 px-3 py-2 text-[13px] tabular-nums">
+          <div className="flex flex-wrap gap-x-5 gap-y-1.5 border border-line-subtle bg-surface/80 px-3 py-2 text-[13px] tabular-nums">
             <span>
               <strong className="font-semibold text-ink">FÍS</strong>{' '}
               <span className="text-ink-secondary">{t.attributes.fisico}</span>
@@ -622,7 +622,7 @@ const QuickPeekContent: React.FC<{ item: CommandPaletteItem }> = ({ item }) => {
                 {t.attacks.map((atk, idx) => (
                   <li
                     key={`${atk.name}-${idx}`}
-                    className="rounded-[4px] border border-line-subtle bg-void/70 px-3 py-2"
+                    className="border border-line-subtle bg-void/70 px-3 py-2"
                   >
                     <div className="font-ui text-[14px] font-semibold text-ink">{atk.name}</div>
                     <p className="mt-0.5 text-[14px] leading-snug text-ink-secondary">{atk.desc}</p>
@@ -666,11 +666,11 @@ const QuickPeekContent: React.FC<{ item: CommandPaletteItem }> = ({ item }) => {
       return (
         <div className="space-y-4">
           <div className="flex flex-wrap items-center gap-2 text-[13px]">
-            <span className="rounded-[4px] border border-line bg-void px-2.5 py-0.5 font-ui font-medium text-ink">
+            <span className="border border-line bg-void px-2.5 py-0.5 font-ui font-medium text-ink">
               Estado: {p.state || '—'}
             </span>
             {p.skills ? (
-              <span className="rounded-[4px] border border-line-subtle bg-void/70 px-2.5 py-0.5 text-ink-secondary">
+              <span className="border border-line-subtle bg-void/70 px-2.5 py-0.5 text-ink-secondary">
                 Perícias: {p.skills}
               </span>
             ) : null}
@@ -681,7 +681,7 @@ const QuickPeekContent: React.FC<{ item: CommandPaletteItem }> = ({ item }) => {
           ) : null}
 
           {p.solutionPiece ? (
-            <div className="rounded-[4px] border border-line bg-surface/80 px-3 py-2 text-[14px]">
+            <div className="border border-line bg-surface/80 px-3 py-2 text-[14px]">
               <strong className="font-semibold text-ink">Peça da solução:</strong>{' '}
               <span className="text-ink-secondary">{p.solutionPiece}</span>
             </div>
@@ -693,7 +693,7 @@ const QuickPeekContent: React.FC<{ item: CommandPaletteItem }> = ({ item }) => {
                 {p.information.map((info, idx) => (
                   <li
                     key={`${info.name}-${idx}`}
-                    className="rounded-[4px] border border-line-subtle bg-void/70 px-3 py-2"
+                    className="border border-line-subtle bg-void/70 px-3 py-2"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-ui text-[13px] font-semibold tabular-nums text-ink">
@@ -756,17 +756,17 @@ const QuickPeekContent: React.FC<{ item: CommandPaletteItem }> = ({ item }) => {
       return (
         <div className="space-y-4">
           <div className="flex flex-wrap items-center gap-2 text-[13px]">
-            <span className="rounded-[4px] border border-line bg-void px-2.5 py-0.5 font-ui font-medium text-ink">
+            <span className="border border-line bg-void px-2.5 py-0.5 font-ui font-medium text-ink">
               {CARD_TYPE_LABELS[c.tipo] ?? c.tipo}
             </span>
             <span
-              className={`rounded-[4px] border border-line-subtle bg-void/70 px-2.5 py-0.5 font-ui font-medium ${ELEMENT_COLOR_CLASS[c.elemento]}`}
+              className={`border border-line-subtle bg-void/70 px-2.5 py-0.5 font-ui font-medium ${ELEMENT_COLOR_CLASS[c.elemento]}`}
             >
               {elem?.label ?? c.elemento}
             </span>
             {c.custo ? (
               <span
-                className={`rounded-[4px] border border-line-subtle bg-void/70 px-2.5 py-0.5 font-ui font-semibold tabular-nums ${
+                className={`border border-line-subtle bg-void/70 px-2.5 py-0.5 font-ui font-semibold tabular-nums ${
                   isPdCost ? 'text-valgris-bright' : 'text-ink'
                 }`}
               >
@@ -774,16 +774,16 @@ const QuickPeekContent: React.FC<{ item: CommandPaletteItem }> = ({ item }) => {
               </span>
             ) : null}
             {typeof c.cargas === 'number' ? (
-              <span className="rounded-[4px] border border-line-subtle bg-void/70 px-2.5 py-0.5 font-ui tabular-nums text-ink-secondary">
+              <span className="border border-line-subtle bg-void/70 px-2.5 py-0.5 font-ui tabular-nums text-ink-secondary">
                 Cargas: {Math.max(0, c.cargas - (c.cargasUsadas ?? 0))}/{c.cargas}
               </span>
             ) : c.cargas === 'unico' ? (
-              <span className="rounded-[4px] border border-line-subtle bg-void/70 px-2.5 py-0.5 font-ui text-ink-secondary">
+              <span className="border border-line-subtle bg-void/70 px-2.5 py-0.5 font-ui text-ink-secondary">
                 Uso único
               </span>
             ) : null}
             {isDmOnly ? (
-              <span className="rounded-[4px] border border-brass-line bg-brass-wash px-2.5 py-0.5 font-ui font-semibold text-brass">
+              <span className="border border-brass-line bg-brass-wash px-2.5 py-0.5 font-ui font-semibold text-brass">
                 Só DM
               </span>
             ) : null}
@@ -800,7 +800,7 @@ const QuickPeekContent: React.FC<{ item: CommandPaletteItem }> = ({ item }) => {
           ) : null}
 
           {c.circulo || c.execucao || c.alcance || c.duracao || c.dt ? (
-            <div className="grid grid-cols-2 gap-2 rounded-[4px] border border-line-subtle bg-void/70 px-3 py-2.5 text-[13px] tabular-nums">
+            <div className="grid grid-cols-2 gap-2 border border-line-subtle bg-void/70 px-3 py-2.5 text-[13px] tabular-nums">
               {c.circulo ? (
                 <div>
                   <span className="text-ink-muted">Círculo: </span>
@@ -866,13 +866,13 @@ const QuickPeekContent: React.FC<{ item: CommandPaletteItem }> = ({ item }) => {
       return (
         <div className="space-y-4">
           <div className="flex flex-wrap items-center gap-2 text-[13px] tabular-nums">
-            <span className="rounded-[4px] border border-line bg-void px-2.5 py-0.5 font-ui font-medium text-ink">
+            <span className="border border-line bg-void px-2.5 py-0.5 font-ui font-medium text-ink">
               Hex ({h.q}, {h.r})
             </span>
-            <span className="rounded-[4px] border border-line-subtle bg-void/70 px-2.5 py-0.5 font-ui text-ink-secondary">
+            <span className="border border-line-subtle bg-void/70 px-2.5 py-0.5 font-ui text-ink-secondary">
               Visibilidade: {HEX_VISIBILITY_LABELS[h.visibility]}
             </span>
-            <span className="rounded-[4px] border border-line-subtle bg-void/70 px-2.5 py-0.5 font-ui text-ink-secondary">
+            <span className="border border-line-subtle bg-void/70 px-2.5 py-0.5 font-ui text-ink-secondary">
               Altitude: {h.elevationMeters} m
             </span>
           </div>
@@ -914,7 +914,7 @@ const QuickPeekContent: React.FC<{ item: CommandPaletteItem }> = ({ item }) => {
         <div className="space-y-4">
           <div className="flex flex-wrap items-center gap-2 text-[13px]">
             <span
-              className={`rounded-[4px] border px-2.5 py-0.5 font-ui font-semibold ${
+              className={`border px-2.5 py-0.5 font-ui font-semibold ${
                 n.status === 'active'
                   ? 'border-[#4E9F6E]/50 bg-[#4E9F6E]/15 text-[#4E9F6E]'
                   : n.status === 'available'
@@ -924,11 +924,11 @@ const QuickPeekContent: React.FC<{ item: CommandPaletteItem }> = ({ item }) => {
             >
               {CASTLE_STATUS_LABELS[n.status]}
             </span>
-            <span className="rounded-[4px] border border-line-subtle bg-void/70 px-2.5 py-0.5 font-ui text-ink-secondary">
+            <span className="border border-line-subtle bg-void/70 px-2.5 py-0.5 font-ui text-ink-secondary">
               Ramo: {n.branch}
             </span>
             {n.costText ? (
-              <span className="rounded-[4px] border border-line-subtle bg-void/70 px-2.5 py-0.5 font-ui tabular-nums text-brass">
+              <span className="border border-line-subtle bg-void/70 px-2.5 py-0.5 font-ui tabular-nums text-brass">
                 {n.costText}
               </span>
             ) : null}
@@ -966,7 +966,7 @@ const QuickPeekContent: React.FC<{ item: CommandPaletteItem }> = ({ item }) => {
       return (
         <div className="space-y-4">
           <div className="grid grid-cols-3 gap-2 tabular-nums">
-            <div className="rounded-[4px] border border-line-subtle bg-void/80 px-3 py-2">
+            <div className="border border-line-subtle bg-void/80 px-3 py-2">
               <div className="font-ui text-[13px] text-ink-muted">PV</div>
               <div
                 className={`font-display text-[18px] font-semibold ${
@@ -976,13 +976,13 @@ const QuickPeekContent: React.FC<{ item: CommandPaletteItem }> = ({ item }) => {
                 {s.pv.current}/{s.pv.max}
               </div>
             </div>
-            <div className="rounded-[4px] border border-line-subtle bg-void/80 px-3 py-2">
+            <div className="border border-line-subtle bg-void/80 px-3 py-2">
               <div className="font-ui text-[13px] text-ink-muted">PD</div>
               <div className="font-display text-[18px] font-semibold text-valgris-bright">
                 {s.pd.current}/{s.pd.max}
               </div>
             </div>
-            <div className="rounded-[4px] border border-line-subtle bg-void/80 px-3 py-2">
+            <div className="border border-line-subtle bg-void/80 px-3 py-2">
               <div className="font-ui text-[13px] text-ink-muted">PA</div>
               <div className="font-display text-[18px] font-semibold text-ink">
                 {s.pa.current}/{s.pa.max}
@@ -990,7 +990,7 @@ const QuickPeekContent: React.FC<{ item: CommandPaletteItem }> = ({ item }) => {
             </div>
           </div>
 
-          <div className="flex flex-wrap gap-x-5 gap-y-1.5 rounded-[4px] border border-line-subtle bg-surface/80 px-3 py-2 text-[13px] tabular-nums">
+          <div className="flex flex-wrap gap-x-5 gap-y-1.5 border border-line-subtle bg-surface/80 px-3 py-2 text-[13px] tabular-nums">
             <span>
               <strong className="font-semibold text-ink">FÍS</strong>{' '}
               <span className="text-ink-secondary">{s.attributes.fisico}</span>
@@ -1049,7 +1049,7 @@ const QuickPeekContent: React.FC<{ item: CommandPaletteItem }> = ({ item }) => {
         <div className="space-y-4">
           <div className="flex items-center gap-2 text-[13px]">
             <span
-              className={`rounded-[4px] border px-2.5 py-0.5 font-ui font-semibold ${
+              className={`border px-2.5 py-0.5 font-ui font-semibold ${
                 r.source === 'Homebrew'
                   ? 'border-brass-line bg-brass-wash text-brass'
                   : 'border-line bg-void text-ink'
@@ -1061,7 +1061,7 @@ const QuickPeekContent: React.FC<{ item: CommandPaletteItem }> = ({ item }) => {
 
           <p className="text-[14px] leading-relaxed text-ink-secondary">{r.summary}</p>
 
-          <dl className="divide-y divide-line-subtle rounded-[4px] border border-line-subtle bg-void/70">
+          <dl className="divide-y divide-line-subtle border border-line-subtle bg-void/70">
             {r.rows.map((row) => (
               <div key={row.label} className="px-3.5 py-2.5">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -1202,7 +1202,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
 
   const modalContent = (
     <div
-      className="no-print fixed inset-0 z-50 flex items-start justify-center bg-black/80 p-3 pt-[4dvh] sm:p-6 sm:pt-[7dvh]"
+      className="no-print fixed inset-0 z-50 flex items-start justify-center bg-black/85 p-3 pt-[4dvh] sm:p-6 sm:pt-[7dvh]"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -1212,15 +1212,15 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
         aria-modal="true"
         aria-labelledby="cmd-palette-title"
         onKeyDown={handleKeyDown}
-        className="dossier-frame dossier-modal-surface animate-dossier-in flex h-[min(86dvh,700px)] w-full max-w-5xl flex-col overflow-hidden text-ink"
+        className="z-panel z-panel--shadow flex h-[min(86dvh,700px)] w-full max-w-5xl flex-col overflow-hidden text-z-paper"
       >
         <h2 id="cmd-palette-title" className="sr-only">
           Paleta de comandos do Mestre
         </h2>
 
         {/* Barra de busca */}
-        <div className="flex items-center gap-3 border-b border-line px-4 py-3 sm:px-5">
-          <Search className="h-4 w-4 shrink-0 text-brass" aria-hidden="true" />
+        <div className="flex items-center gap-3 border-b-[3px] border-z-rule px-4 py-3 sm:px-5">
+          <Search className="h-4 w-4 shrink-0 text-z-app" aria-hidden="true" />
           <input
             ref={inputRef}
             type="text"
@@ -1236,7 +1236,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
             aria-activedescendant={selectedItem ? `cmd-opt-${selectedItem.id}` : undefined}
             aria-label="Buscar ameaças, POIs, cartas, hexes, alas, PJs ou regras OP2"
             placeholder="Buscar ameaças, POIs, cartas, hexes, alas, PJs ou regras OP2…"
-            className="min-w-0 flex-1 bg-transparent font-sans text-[15px] text-ink placeholder:text-ink-muted focus:outline-none"
+            className="min-w-0 flex-1 bg-transparent font-typewriter text-[16px] text-z-paper placeholder:text-z-ink3 focus:outline-none"
           />
           {query ? (
             <button
@@ -1246,13 +1246,13 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
                 setActiveIndex(0);
                 inputRef.current?.focus();
               }}
-              className="btn-ghost ctl-sm text-ink-muted"
+              className="z-btn-ghost ctl-sm"
               aria-label="Limpar busca"
             >
               Limpar
             </button>
           ) : null}
-          <span className="hidden items-center gap-1 rounded-[4px] border border-brass-line bg-brass-wash px-2 py-0.5 font-ui text-[13px] font-medium text-brass sm:inline-flex">
+          <span className="z-tag z-tag--pink hidden text-[13px] sm:inline-flex sm:items-center sm:gap-1">
             <ShieldAlert className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>Só DM</span>
           </span>
@@ -1260,17 +1260,17 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Fechar paleta (Esc)"
-            className="btn-ghost inline-flex h-8 w-8 items-center justify-center text-ink-muted"
+            className="z-btn-ghost inline-flex h-8 w-8 items-center justify-center p-0"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
-        {/* Pílulas de filtro por categoria */}
+        {/* Filtros por categoria */}
         <div
           role="tablist"
           aria-label="Filtrar por categoria"
-          className="scroll-strip flex items-center gap-1.5 overflow-x-auto border-b border-line-subtle bg-void/70 px-4 py-2 sm:px-5"
+          className="scroll-strip flex items-center gap-1.5 overflow-x-auto border-b-[2px] border-z-rule bg-z-black px-4 py-2 sm:px-5"
         >
           <button
             type="button"
@@ -1280,12 +1280,12 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
               setCategory('all');
               setActiveIndex(0);
             }}
-            className={`r3-tg shrink-0 tabular-nums ${
-              category === 'all' ? 'border-ink/60 bg-ink/10 text-ink' : ''
+            className={`z-btn ctl-sm shrink-0 tabular-nums ${
+              category === 'all' ? 'is-active' : ''
             }`}
           >
             <span>Tudo</span>
-            <span className="text-ink-muted">{counts.all}</span>
+            <span className={category === 'all' ? 'text-z-black' : 'text-z-ink3'}>{counts.all}</span>
           </button>
 
           {COMMAND_CATEGORIES.map((cat) => {
@@ -1302,40 +1302,40 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
                   setCategory(cat.id);
                   setActiveIndex(0);
                 }}
-                className={`r3-tg shrink-0 tabular-nums ${
-                  active ? 'border-ink/60 bg-ink/10 text-ink' : ''
+                className={`z-btn ctl-sm shrink-0 tabular-nums ${
+                  active ? 'is-active' : ''
                 } ${count === 0 && !active ? 'opacity-50' : ''}`}
               >
                 <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>{cat.shortLabel}</span>
-                <span className="text-ink-muted">{count}</span>
+                <span className={active ? 'text-z-black' : 'text-z-ink3'}>{count}</span>
               </button>
             );
           })}
         </div>
 
-        {/* Corpo em 2 painéis (Lista + Quick Peek ao vivo) */}
+        {/* Corpo em 2 painéis */}
         <div className="grid min-h-0 flex-1 grid-cols-1 md:grid-cols-[minmax(0,0.95fr)_minmax(0,1.15fr)]">
           {/* Painel Esquerdo: Lista de Resultados */}
           <div
             id="cmd-palette-listbox"
             role="listbox"
             aria-label="Resultados da busca"
-            className={`min-h-0 overflow-y-auto border-line-subtle md:border-r ${
+            className={`min-h-0 overflow-y-auto border-z-rule md:border-r-[3px] ${
               mobileShowPreview ? 'hidden md:block' : 'block'
             }`}
           >
             {results.length === 0 ? (
               <div className="flex h-full flex-col items-center justify-center px-6 py-12 text-center">
-                <p className="font-display text-[16px] font-semibold text-ink">
+                <p className="font-anton text-[18px] text-z-paper">
                   Nenhum registro encontrado
                 </p>
-                <p className="mt-1.5 max-w-xs text-[14px] text-ink-muted">
+                <p className="mt-1.5 max-w-xs text-[14px] text-z-ink3">
                   Tente outro termo ou mude o filtro de categoria acima.
                 </p>
               </div>
             ) : (
-              <div className="divide-y divide-line-subtle p-1.5">
+              <div className="divide-y-[2px] divide-z-rule p-1.5">
                 {results.map(({ item }, idx) => {
                   const active = idx === clampedIndex;
                   const meta = CATEGORY_MAP[item.category];
@@ -1357,34 +1357,32 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
                           handleNavigateToItem(item);
                         }
                       }}
-                      className={`relative flex w-full items-center gap-3 rounded-[4px] px-3 py-2.5 text-left transition-colors duration-100 ${
-                        active ? 'bg-ink/[0.08] text-ink' : 'text-ink-secondary hover:bg-ink/[0.04]'
+                      className={`relative flex w-full items-center gap-3 px-3 py-2.5 text-left transition-colors duration-100 ${
+                        active ? 'bg-z-app text-z-black' : 'text-z-ink2 hover:bg-[#1a1a1a]'
                       }`}
                     >
-                      {active ? (
-                        <span
-                          aria-hidden="true"
-                          className="absolute inset-y-1.5 left-0 w-[2px] bg-crimson"
-                        />
-                      ) : null}
                       <Icon
                         className={`h-4 w-4 shrink-0 ${
-                          item.isSecret ? 'text-brass' : active ? 'text-ink' : 'text-ink-muted'
+                          active ? 'text-z-black' : item.isSecret ? 'text-z-app2' : 'text-z-ink3'
                         }`}
                         aria-hidden="true"
                       />
                       <div className="min-w-0 flex-1">
-                        <div className="truncate font-ui text-[14px] font-semibold leading-snug text-ink">
+                        <div className={`truncate font-anton text-[15px] leading-snug ${active ? 'text-z-black' : 'text-z-paper'}`}>
                           {item.title}
                         </div>
-                        <div className="truncate text-[13px] text-ink-muted">{item.subtitle}</div>
+                        <div className={`truncate text-[13px] ${active ? 'text-z-black/80' : 'text-z-ink3'}`}>
+                          {item.subtitle}
+                        </div>
                       </div>
                       {item.badge ? (
                         <span
-                          className={`shrink-0 rounded-[4px] border px-2 py-0.5 font-ui text-[13px] tabular-nums ${
-                            item.isSecret
-                              ? 'border-brass-line bg-brass-wash text-brass'
-                              : 'border-line-subtle bg-void/70 text-ink-secondary'
+                          className={`shrink-0 border-[2px] px-2 py-0.5 font-anton text-[13px] tabular-nums ${
+                            active
+                              ? 'border-z-black bg-z-black text-z-app'
+                              : item.isSecret
+                                ? 'border-z-app2 bg-z-black text-z-app2'
+                                : 'border-z-rule bg-z-black text-z-ink2'
                           }`}
                         >
                           {item.badge}
@@ -1399,41 +1397,41 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
 
           {/* Painel Direito: Quick Peek ao Vivo */}
           <div
-            className={`min-h-0 flex-col overflow-hidden bg-void/40 ${
+            className={`min-h-0 flex-col overflow-hidden bg-z-black ${
               mobileShowPreview ? 'flex' : 'hidden md:flex'
             }`}
           >
             {selectedItem ? (
               <>
-                <div className="flex items-start justify-between gap-3 border-b border-line-subtle px-5 py-4">
+                <div className="flex items-start justify-between gap-3 border-b-[2px] border-z-rule px-5 py-4">
                   <div className="min-w-0 flex-1">
                     {mobileShowPreview ? (
                       <button
                         type="button"
                         onClick={() => setMobileShowPreview(false)}
-                        className="btn-ghost ctl-sm mb-2 -ml-2 text-ink-muted md:hidden"
+                        className="z-btn-ghost ctl-sm mb-2 -ml-2 md:hidden"
                       >
                         <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>Voltar aos resultados</span>
                       </button>
                     ) : null}
-                    <div className="mb-1 flex items-center gap-2 font-ui text-[13px] uppercase tracking-[0.08em] text-ink-muted">
+                    <div className="mb-1 flex items-center gap-2 font-anton text-[13px] text-z-ink3">
                       <span>{CATEGORY_MAP[selectedItem.category].label}</span>
                       {selectedItem.isSecret ? (
-                        <span className="text-brass">· Info do Mestre</span>
+                        <span className="text-z-app2">· Info do Mestre</span>
                       ) : null}
                     </div>
-                    <h3 className="font-display text-[20px] font-semibold leading-tight text-ink">
+                    <h3 className="font-anton text-[22px] leading-tight text-z-paper">
                       {selectedItem.title}
                     </h3>
-                    <p className="mt-1 text-[13px] text-ink-muted">{selectedItem.subtitle}</p>
+                    <p className="mt-1 text-[13px] text-z-ink3">{selectedItem.subtitle}</p>
                   </div>
 
                   {selectedItem.targetTab ? (
                     <button
                       type="button"
                       onClick={() => handleNavigateToItem(selectedItem)}
-                      className="btn-primary ctl-sm shrink-0"
+                      className="z-btn-primary ctl-sm shrink-0"
                     >
                       <span>{selectedItem.targetTabLabel ?? 'Ir para aba'}</span>
                       <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -1446,7 +1444,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
                 </div>
               </>
             ) : (
-              <div className="flex h-full items-center justify-center px-6 text-center text-[14px] text-ink-muted">
+              <div className="flex h-full items-center justify-center px-6 text-center text-[14px] text-z-ink3">
                 Selecione um resultado à esquerda para consulta rápida sem trocar de aba.
               </div>
             )}
@@ -1454,22 +1452,22 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
         </div>
 
         {/* Rodapé com atalhos */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line-subtle bg-void/90 px-4 py-2 text-[13px] text-ink-muted sm:px-5">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t-[3px] border-z-rule bg-z-black px-4 py-2 text-[13px] text-z-ink3 sm:px-5">
           <div className="flex flex-wrap items-center gap-3">
             <span>
-              <kbd className="rounded-[4px] border border-line px-1.5 py-0.5 font-ui text-[13px] text-ink">
+              <kbd className="border-[2px] border-z-rule bg-[#111111] px-1.5 py-0.5 font-anton text-[13px] text-z-paper">
                 ↑↓
               </kbd>{' '}
               navegar
             </span>
             <span>
-              <kbd className="rounded-[4px] border border-line px-1.5 py-0.5 font-ui text-[13px] text-ink">
+              <kbd className="border-[2px] border-z-rule bg-[#111111] px-1.5 py-0.5 font-anton text-[13px] text-z-paper">
                 Enter
               </kbd>{' '}
               abrir aba
             </span>
             <span>
-              <kbd className="rounded-[4px] border border-line px-1.5 py-0.5 font-ui text-[13px] text-ink">
+              <kbd className="border-[2px] border-z-rule bg-[#111111] px-1.5 py-0.5 font-anton text-[13px] text-z-paper">
                 Esc
               </kbd>{' '}
               fechar

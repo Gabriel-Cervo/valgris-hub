@@ -169,7 +169,7 @@ export const DiceRollerModal: React.FC<DiceRollerModalProps> = ({
 
   return (
     <div
-      className="no-print fixed inset-0 z-50 flex items-center justify-center bg-void/85 p-4 backdrop-blur-[4px]"
+      className="no-print fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="dice-roller-title"
@@ -177,19 +177,19 @@ export const DiceRollerModal: React.FC<DiceRollerModalProps> = ({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="dossier-frame dossier-modal-surface animate-dossier-in flex max-h-[90dvh] w-full max-w-xl flex-col overflow-hidden rounded-[3px]">
+      <div className="z-panel z-panel--shadow flex max-h-[90dvh] w-full max-w-xl flex-col overflow-hidden">
         {/* Cabeçalho */}
-        <div className="flex items-center justify-between border-b border-line px-5 py-4">
+        <div className="flex items-center justify-between border-b-[3px] border-z-rule px-5 py-4">
           <div className="flex min-w-0 items-center gap-2.5">
-            <Dices className="h-4 w-4 shrink-0 text-crimson-text" aria-hidden="true" />
+            <Dices className="h-5 w-5 shrink-0 text-z-main" aria-hidden="true" />
             <div className="min-w-0">
               <h2
                 id="dice-roller-title"
-                className="font-display text-[22px] font-semibold leading-tight text-ink"
+                className="z-title text-[30px] leading-none"
               >
-                Rolador OP2
+                rolador op2
               </h2>
-              <p className="truncate text-[13px] text-ink-muted">
+              <p className="mt-1 truncate text-[13px] text-z-ink3">
                 {sheet.name}
                 {sourceNote ? ` · ${sourceNote}` : ''}
               </p>
@@ -199,7 +199,7 @@ export const DiceRollerModal: React.FC<DiceRollerModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Fechar rolador"
-            className="btn-ghost flex h-9 w-9 shrink-0 items-center justify-center rounded-[2px] text-ink-muted"
+            className="z-btn-ghost flex h-9 w-9 shrink-0 items-center justify-center p-0"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -212,11 +212,11 @@ export const DiceRollerModal: React.FC<DiceRollerModalProps> = ({
             <div
               role="region"
               aria-label="Lembrete de condições e sequelas ativas"
-              className="border-l-2 border-l-brass bg-canvas px-3.5 py-2.5"
+              className="border-l-[4px] border-l-z-app2 bg-z-black px-3.5 py-2.5"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="font-ui flex items-center gap-1.5 text-[13px] font-semibold text-brass">
-                  <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <div className="flex items-center gap-1.5 font-anton text-[15px] text-z-app2">
+                  <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span className="tabular-nums">
                     {conditionReminders.totalCount === 1
                       ? '1 condição/sequela ativa'
@@ -225,7 +225,7 @@ export const DiceRollerModal: React.FC<DiceRollerModalProps> = ({
                 </div>
 
                 <div
-                  className="inline-flex divide-x divide-line rounded-[4px] border border-line font-ui text-[13px]"
+                  className="inline-flex border-[2px] border-z-rule"
                   role="group"
                   aria-label="Ajuste rápido de passo por condições"
                 >
@@ -243,14 +243,14 @@ export const DiceRollerModal: React.FC<DiceRollerModalProps> = ({
                         type="button"
                         aria-pressed={active}
                         onClick={() => setStepDelta(pill.value)}
-                        className={`h-7 px-2.5 font-semibold transition-colors duration-[120ms] ${
+                        className={`h-7 px-2.5 font-anton text-[13px] transition-colors duration-[120ms] ${
                           active
                             ? pill.value === -1
-                              ? 'bg-crimson-wash text-crimson-text'
+                              ? 'bg-z-app2 text-z-black'
                               : pill.value === 1
-                                ? 'bg-valgris-wash text-valgris-bright'
-                                : 'bg-[rgba(233,228,218,0.1)] text-ink'
-                            : 'text-ink-muted [@media(hover:hover)]:hover:text-ink'
+                                ? 'bg-z-main text-z-black'
+                                : 'bg-z-paper text-z-black'
+                            : 'bg-z-black text-z-ink3 [@media(hover:hover)]:hover:text-z-paper'
                         }`}
                       >
                         {pill.label}
@@ -264,16 +264,16 @@ export const DiceRollerModal: React.FC<DiceRollerModalProps> = ({
                 {conditionReminders.items.map((item) => {
                   const nameClass =
                     item.kind === 'lesion'
-                      ? 'text-crimson-text'
+                      ? 'text-z-app2'
                       : item.kind === 'trauma'
-                        ? 'text-valgris-bright'
-                        : 'text-brass';
+                        ? 'text-z-paper'
+                        : 'text-z-main';
                   return (
                     <li
                       key={`${item.kind}-${item.id}`}
-                      className="text-[13px] leading-snug text-ink-secondary"
+                      className="text-[13px] leading-snug text-z-ink2"
                     >
-                      <span className={`font-medium ${nameClass}`}>{item.name}:</span>{' '}
+                      <span className={`font-anton ${nameClass}`}>{item.name}:</span>{' '}
                       <span>{item.effect}</span>
                     </li>
                   );
@@ -286,7 +286,7 @@ export const DiceRollerModal: React.FC<DiceRollerModalProps> = ({
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="sm:col-span-2">
               <label
-                className="mb-1.5 block text-[13px] font-medium text-ink-secondary"
+                className="mb-1.5 block text-[13px] text-z-ink2"
                 htmlFor="roll-label"
               >
                 Teste ou ação
@@ -296,14 +296,14 @@ export const DiceRollerModal: React.FC<DiceRollerModalProps> = ({
                 type="text"
                 value={label}
                 onChange={(e) => setLabel(e.target.value)}
-                className="dossier-input w-full rounded-[2px] px-3 py-2 text-[14px]"
+                className="z-input w-full px-3 py-2 text-[14px]"
                 placeholder="Ex.: Físico + Luta…"
               />
             </div>
 
             <div>
               <label
-                className="mb-1.5 block text-[13px] font-medium text-ink-secondary"
+                className="mb-1.5 block text-[13px] text-z-ink2"
                 htmlFor="roll-dt"
               >
                 DT (opcional)
@@ -318,29 +318,29 @@ export const DiceRollerModal: React.FC<DiceRollerModalProps> = ({
                   value={dtInput}
                   onChange={(e) => setDtInput(e.target.value)}
                   placeholder="—"
-                  className="dossier-input tabular-nums w-full rounded-[2px] px-2.5 py-2 text-[14px]"
+                  className="z-input tabular-nums w-full px-2.5 py-2 text-[14px]"
                 />
                 {dtInput ? (
                   <button
                     type="button"
                     onClick={() => setDtInput('')}
                     aria-label="Limpar DT"
-                    className="btn-ghost flex h-9 w-9 shrink-0 items-center justify-center rounded-[2px] text-ink-muted"
+                    className="z-btn-ghost flex h-9 w-9 shrink-0 items-center justify-center p-0"
                   >
                     <X className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
                 ) : null}
               </div>
-              <div className="mt-1.5 flex divide-x divide-line border border-line rounded-[2px]">
+              <div className="mt-1.5 flex divide-x-[2px] divide-z-rule border-[2px] border-z-rule">
                 {DT_PRESETS.map((preset) => (
                   <button
                     key={preset}
                     type="button"
                     onClick={() => setDtInput(String(preset))}
-                    className={`tabular-nums flex-1 py-1 text-[13px] font-medium ${
+                    className={`tabular-nums flex-1 py-1 font-anton text-[13px] ${
                       dtInput === String(preset)
-                        ? 'bg-crimson-wash text-ink'
-                        : 'bg-canvas text-ink-muted [@media(hover:hover)]:hover:bg-surface-hover [@media(hover:hover)]:hover:text-ink'
+                        ? 'bg-z-main text-z-black'
+                        : 'bg-z-black text-z-ink3 [@media(hover:hover)]:hover:text-z-paper'
                     }`}
                   >
                     {preset}
@@ -350,10 +350,10 @@ export const DiceRollerModal: React.FC<DiceRollerModalProps> = ({
             </div>
           </div>
 
-          {/* Parada de Dados (dividida por fios 1px, sem caixa aninhada pesada) */}
-          <div className="border-y border-line py-4">
+          {/* Parada de Dados */}
+          <div className="border-y-[3px] border-z-rule py-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-[13px] font-medium text-ink-secondary">
+              <span className="text-[13px] text-z-ink2">
                 Parada ({effectivePool.length}/4 · soma os 3 maiores)
               </span>
 
@@ -361,15 +361,15 @@ export const DiceRollerModal: React.FC<DiceRollerModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setStepDelta((d) => Math.max(-4, d - 1))}
-                  className="btn-secondary ctl-sm gap-1"
+                  className="z-btn ctl-sm gap-1"
                   title="Reduzir 1 passo"
                 >
                   <Minus className="h-3.5 w-3.5" aria-hidden="true" /> 1 passo
                 </button>
                 {stepDelta !== 0 ? (
                   <span
-                    className={`tabular-nums px-1.5 text-[13px] font-medium ${
-                      stepDelta > 0 ? 'text-ink' : 'text-brass'
+                    className={`tabular-nums px-1.5 font-anton text-[14px] ${
+                      stepDelta > 0 ? 'text-z-main' : 'text-z-app2'
                     }`}
                   >
                     {stepDelta > 0 ? `+${stepDelta}` : stepDelta}
@@ -378,7 +378,7 @@ export const DiceRollerModal: React.FC<DiceRollerModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setStepDelta((d) => Math.min(4, d + 1))}
-                  className="btn-secondary ctl-sm gap-1"
+                  className="z-btn ctl-sm gap-1"
                   title="Aumentar 1 passo"
                 >
                   <Plus className="h-3.5 w-3.5" aria-hidden="true" /> 1 passo
@@ -393,14 +393,14 @@ export const DiceRollerModal: React.FC<DiceRollerModalProps> = ({
                 return (
                   <div
                     key={`${idx}-${die}`}
-                    className="flex items-center gap-1.5 rounded-[2px] border border-line bg-canvas px-2.5 py-1.5"
+                    className="flex items-center gap-1.5 border-[2px] border-z-rule bg-z-black px-2.5 py-1.5"
                   >
-                    <DieGlyph step={effective} size={20} className="text-ink-muted" />
+                    <DieGlyph step={effective} size={20} className="text-z-main" />
                     <select
                       value={die}
                       onChange={(e) => updateDieAt(idx, e.target.value as DieStep)}
                       aria-label={`Dado ${idx + 1}`}
-                      className="tabular-nums bg-input text-[14px] font-medium text-ink"
+                      className="tabular-nums bg-z-black font-anton text-[15px] text-z-paper"
                     >
                       {DIE_STEPS.map((s) => (
                         <option key={s} value={s}>
@@ -409,7 +409,7 @@ export const DiceRollerModal: React.FC<DiceRollerModalProps> = ({
                       ))}
                     </select>
                     {modified ? (
-                      <span className="tabular-nums text-[13px] font-medium text-crimson-text">
+                      <span className="tabular-nums font-anton text-[13px] text-z-app2">
                         → {effective}
                       </span>
                     ) : null}
@@ -418,7 +418,7 @@ export const DiceRollerModal: React.FC<DiceRollerModalProps> = ({
                         type="button"
                         onClick={() => removeDieAt(idx)}
                         aria-label={`Remover dado ${idx + 1}`}
-                        className="ml-0.5 text-ink-muted [@media(hover:hover)]:hover:text-crimson-text"
+                        className="no-hit ml-0.5 flex h-6 w-6 items-center justify-center text-z-ink3 [@media(hover:hover)]:hover:text-z-app2"
                       >
                         <X className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
@@ -434,7 +434,7 @@ export const DiceRollerModal: React.FC<DiceRollerModalProps> = ({
                       key={extra}
                       type="button"
                       onClick={() => addDie(extra)}
-                      className="btn-secondary ctl-md tabular-nums"
+                      className="z-btn ctl-md tabular-nums"
                       title={`Adicionar dado extra ${extra}`}
                     >
                       +{extra}
@@ -445,15 +445,15 @@ export const DiceRollerModal: React.FC<DiceRollerModalProps> = ({
             </div>
 
             {/* Opções OP2 */}
-            <div className="mt-3.5 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-line-subtle pt-3 text-[13px]">
-              <label className="inline-flex cursor-pointer items-center gap-2 text-ink-secondary">
+            <div className="mt-3.5 flex flex-wrap items-center gap-x-5 gap-y-2 border-t-[2px] border-z-rule pt-3 text-[13px]">
+              <label className="inline-flex cursor-pointer items-center gap-2 text-z-ink2">
                 <input
                   type="checkbox"
                   checked={useDreadDie}
                   onChange={(e) => setUseDreadDie(e.target.checked)}
-                  className="h-4 w-4 accent-[#C49B48]"
+                  className="h-4 w-4 accent-[#ff2fa0]"
                 />
-                <Skull className="h-3.5 w-3.5 text-brass" aria-hidden="true" />
+                <Skull className="h-3.5 w-3.5 text-z-app2" aria-hidden="true" />
                 <span>Dado de Pavor</span>
               </label>
 
@@ -462,7 +462,7 @@ export const DiceRollerModal: React.FC<DiceRollerModalProps> = ({
                   value={dreadDieStep}
                   onChange={(e) => setDreadDieStep(e.target.value as DieStep)}
                   aria-label="Passo do Dado de Pavor"
-                  className="dossier-input tabular-nums rounded-[2px] px-2 py-0.5 text-[13px] text-brass"
+                  className="z-input tabular-nums px-2 py-0.5 text-[13px] text-z-app2"
                 >
                   {(['d6', 'd8', 'd10', 'd12'] as DieStep[]).map((s) => (
                     <option key={s} value={s}>
@@ -472,33 +472,33 @@ export const DiceRollerModal: React.FC<DiceRollerModalProps> = ({
                 </select>
               ) : null}
 
-              <label className="inline-flex cursor-pointer items-center gap-2 text-ink-secondary">
+              <label className="inline-flex cursor-pointer items-center gap-2 text-z-ink2">
                 <input
                   type="checkbox"
                   checked={critThreshold === 5}
                   onChange={(e) => setCritThreshold(e.target.checked ? 5 : 6)}
-                  className="h-4 w-4 accent-[#B5262E]"
+                  className="h-4 w-4 accent-[#ffe600]"
                 />
                 <span>Crítico 5+</span>
               </label>
 
-              <label className="inline-flex cursor-pointer items-center gap-2 text-ink-secondary">
+              <label className="inline-flex cursor-pointer items-center gap-2 text-z-ink2">
                 <input
                   type="checkbox"
                   checked={allowParanormal}
                   onChange={(e) => setAllowParanormal(e.target.checked)}
-                  className="h-4 w-4 accent-[#B5262E]"
+                  className="h-4 w-4 accent-[#ffe600]"
                 />
                 <span>Limiar d20</span>
               </label>
 
               {isDm ? (
-                <label className="inline-flex cursor-pointer items-center gap-2 text-brass">
+                <label className="inline-flex cursor-pointer items-center gap-2 text-z-app2">
                   <input
                     type="checkbox"
                     checked={secretRoll}
                     onChange={(e) => setSecretRoll(e.target.checked)}
-                    className="h-4 w-4 accent-[#C49B48]"
+                    className="h-4 w-4 accent-[#ff2fa0]"
                   />
                   <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Secreta (DM)</span>
@@ -507,13 +507,13 @@ export const DiceRollerModal: React.FC<DiceRollerModalProps> = ({
             </div>
           </div>
 
-          {/* Ação principal única (.btn-primary Lacre Carmesim) */}
+          {/* Ação principal única (.z-btn-primary) */}
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={handleRoll}
               disabled={isRolling}
-              className="btn-primary ctl-lg flex min-h-[44px] flex-1 gap-2"
+              className="z-btn-primary ctl-lg flex min-h-[44px] flex-1 gap-2"
             >
               <Dices className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span className="btn-swap-label">
@@ -527,7 +527,7 @@ export const DiceRollerModal: React.FC<DiceRollerModalProps> = ({
                 onClick={handleRoll}
                 title="Rolar novamente"
                 aria-label="Rolar novamente"
-                className="btn-secondary flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-[2px]"
+                className="z-btn flex h-[44px] w-[44px] shrink-0 items-center justify-center p-0"
               >
                 <RotateCcw className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -538,12 +538,12 @@ export const DiceRollerModal: React.FC<DiceRollerModalProps> = ({
           <div aria-live="polite">
             {result ? (
               <div
-                className={`border-t-2 bg-canvas p-4 ${
+                className={`border-t-[3px] bg-z-black p-4 ${
                   result.isCritSuccess
-                    ? 'border-crimson'
+                    ? 'border-z-main'
                     : result.isCritFailure
-                      ? 'border-crimson-line'
-                      : 'border-line-strong'
+                      ? 'border-z-app2'
+                      : 'border-z-paper'
                 }`}
               >
                 {/* Dados 2D individuais */}
@@ -553,81 +553,81 @@ export const DiceRollerModal: React.FC<DiceRollerModalProps> = ({
                     const isMax = die.value === die.sides && die.kind !== 'dread';
                     const step = sidesToStep(die.sides);
 
-                    let boxClass = 'border-line bg-surface text-ink';
+                    let boxClass = 'border-z-rule bg-[#111111] text-z-paper';
                     if (die.kind === 'dread') {
-                      boxClass = 'border-brass-line bg-brass-wash text-brass';
+                      boxClass = 'border-z-app2 bg-[#111111] text-z-app2';
                     } else if (die.cancelled) {
-                      boxClass = 'border-crimson-line bg-canvas text-ink-muted line-through';
+                      boxClass = 'border-z-app2 bg-z-black text-z-ink3 line-through';
                     } else if (die.dropped) {
-                      boxClass = 'border-line-subtle bg-canvas text-ink-muted line-through';
+                      boxClass = 'border-z-rule bg-z-black text-z-ink3 line-through';
                     } else if (isOne) {
-                      boxClass = 'border-crimson-line bg-crimson-wash text-crimson-text';
+                      boxClass = 'border-z-app2 bg-[#111111] text-z-app2';
                     } else if (isMax) {
-                      boxClass = 'border-line-strong bg-surface text-ink';
+                      boxClass = 'border-z-main bg-[#111111] text-z-main';
                     }
 
                     return (
                       <div
                         key={`${idx}-${die.sides}-${die.value}`}
-                        className={`flex min-w-[68px] flex-col items-center rounded-[2px] border px-3 py-2 ${boxClass}`}
+                        className={`flex min-w-[68px] flex-col items-center border-[2px] px-3 py-2 ${boxClass}`}
                       >
                         <DieGlyph
                           step={step}
                           size={20}
                           className={
-                            die.kind === 'dread'
-                              ? 'text-brass'
-                              : isOne
-                                ? 'text-crimson-text'
-                                : 'text-ink-muted'
+                            die.kind === 'dread' || isOne
+                              ? 'text-z-app2'
+                              : isMax
+                                ? 'text-z-main'
+                                : 'text-z-ink3'
                           }
                         />
-                        <span className="font-display tabular-nums mt-1 text-[28px] font-semibold leading-none">
+                        <span className="font-anton tabular-nums mt-1 text-[28px] leading-none">
                           {die.value}
                         </span>
-                        <span className="tabular-nums mt-1 text-[13px] text-ink-muted">
+                        <span className="tabular-nums mt-1 text-[13px] text-z-ink3">
                           {die.kind === 'dread' ? `Pavor d${die.sides}` : `d${die.sides}`}
                         </span>
                         {die.cancelled ? (
-                          <span className="text-[13px] text-crimson-text">anulado</span>
+                          <span className="text-[13px] text-z-app2">anulado</span>
                         ) : null}
                         {die.dropped ? (
-                          <span className="text-[13px] text-ink-muted">menor</span>
+                          <span className="text-[13px] text-z-ink3">menor</span>
                         ) : null}
                       </div>
                     );
                   })}
                 </div>
 
-                {/* Total, RA e RB em grade contínua 1px */}
-                <div className="mt-4 grid grid-cols-3 divide-x divide-line border-y border-line py-3 text-center">
+                {/* Total, RA e RB */}
+                <div className="mt-4 grid grid-cols-3 divide-x-[2px] divide-z-rule border-y-[2px] border-z-rule py-3 text-center">
                   <div>
-                    <div className="text-[13px] text-ink-muted">Total</div>
-                    <div className="font-display tabular-nums mt-0.5 text-[40px] font-semibold leading-none tracking-[-0.02em] text-ink">
+                    <div className="text-[13px] text-z-ink3">Total</div>
+                    <div className="font-anton tabular-nums mt-0.5 text-[42px] leading-none text-z-main">
                       {result.total}
                     </div>
                   </div>
                   <div>
-                    <div className="text-[13px] text-ink-muted">RA (Alto)</div>
-                    <div className="font-display tabular-nums mt-0.5 text-[32px] font-semibold leading-none tracking-[-0.02em] text-crimson-text">
+                    <div className="text-[13px] text-z-ink3">RA (Alto)</div>
+                    <div className="font-anton tabular-nums mt-0.5 text-[32px] leading-none text-z-paper">
                       {result.ra}
                     </div>
                   </div>
                   <div>
-                    <div className="text-[13px] text-ink-muted">RB (Baixo)</div>
-                    <div className="font-display tabular-nums mt-0.5 text-[32px] font-semibold leading-none tracking-[-0.02em] text-ink-secondary">
+                    <div className="text-[13px] text-z-ink3">RB (Baixo)</div>
+                    <div className="font-anton tabular-nums mt-0.5 text-[32px] leading-none text-z-ink2">
                       {result.rb}
                     </div>
                   </div>
                 </div>
 
-                {/* Status da DT, Críticos e Copiar (largura congelada) */}
+                {/* Status da DT, Críticos e Copiar */}
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[13px]">
                   <div className="flex flex-wrap items-center gap-3">
                     {result.dt !== undefined ? (
                       <span
-                        className={`tabular-nums font-medium ${
-                          result.success ? 'text-ink' : 'text-crimson-text'
+                        className={`tabular-nums font-anton text-[15px] ${
+                          result.success ? 'text-z-main' : 'text-z-app2'
                         }`}
                       >
                         DT {result.dt}: {result.success ? 'Sucesso' : 'Falha'}
@@ -635,15 +635,15 @@ export const DiceRollerModal: React.FC<DiceRollerModalProps> = ({
                     ) : null}
 
                     {result.isCritSuccess ? (
-                      <span className="inline-flex items-center gap-1.5 font-medium text-crimson-text">
-                        <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span className="z-tag text-[14px]">
+                        <Sparkles className="mr-1 inline h-3.5 w-3.5" aria-hidden="true" />
                         Sucesso crítico
                       </span>
                     ) : null}
 
                     {result.isCritFailure ? (
-                      <span className="inline-flex items-center gap-1.5 font-medium text-crimson-text">
-                        <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span className="z-tag z-tag--pink text-[14px]">
+                        <AlertTriangle className="mr-1 inline h-3.5 w-3.5" aria-hidden="true" />
                         Falha crítica
                       </span>
                     ) : null}
@@ -652,15 +652,15 @@ export const DiceRollerModal: React.FC<DiceRollerModalProps> = ({
                   <button
                     type="button"
                     onClick={handleCopy}
-                    className="btn-secondary ctl-md gap-1.5"
+                    className="z-btn ctl-md gap-1.5"
                   >
                     <span className="btn-swap-label">
                       <span className={`inline-flex items-center gap-1.5 ${copied ? 'invisible' : ''}`}>
-                        <Copy className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
+                        <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                         Copiar
                       </span>
                       <span className={`inline-flex items-center gap-1.5 ${copied ? '' : 'invisible'}`}>
-                        <Check className="h-3.5 w-3.5 text-ink" aria-hidden="true" />
+                        <Check className="h-3.5 w-3.5" aria-hidden="true" />
                         Copiado
                       </span>
                     </span>
@@ -668,13 +668,13 @@ export const DiceRollerModal: React.FC<DiceRollerModalProps> = ({
                 </div>
 
                 {result.dreadCleared ? (
-                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-brass-line pt-3 text-[13px] text-brass">
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t-[2px] border-z-app2 pt-3 text-[13px] text-z-app2">
                     <span>Dado de Pavor rolou 1 — o efeito de Pavor se dissipa.</span>
                     {onClearDreadDie && sheet.dreadDie ? (
                       <button
                         type="button"
                         onClick={onClearDreadDie}
-                        className="btn-secondary ctl-sm border-brass-line bg-brass-wash text-brass"
+                        className="z-btn ctl-sm border-z-app2 text-z-app2"
                       >
                         Remover Pavor da ficha
                       </button>

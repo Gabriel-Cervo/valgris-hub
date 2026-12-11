@@ -180,16 +180,16 @@ export const DmWhisperDrawer: React.FC<DmWhisperDrawerProps> = ({
     const result = w.blindRollResult;
 
     return (
-      <li key={w.id} className="border-b border-line-subtle py-3 last:border-b-0">
+      <li key={w.id} className="border-b-[2px] border-z-rule py-3 last:border-b-0">
         <div className="flex flex-wrap items-center justify-between gap-2 text-[13px]">
           <div className="flex min-w-0 items-center gap-2">
-            <span className="truncate font-medium text-ink">{targetName}</span>
-            <span className="text-ink-faint" aria-hidden="true">
+            <span className="truncate font-anton text-[15px] text-z-paper">{targetName}</span>
+            <span className="text-z-ink3" aria-hidden="true">
               ·
             </span>
             <span
               className={
-                w.kind === 'blind_roll' ? 'font-ui font-semibold text-valgris-bright' : 'text-ink-muted'
+                w.kind === 'blind_roll' ? 'font-anton text-[13px] text-z-app2' : 'text-z-ink3'
               }
             >
               {w.kind === 'blind_roll' ? 'Rolagem cega' : 'Recado'}
@@ -197,52 +197,52 @@ export const DmWhisperDrawer: React.FC<DmWhisperDrawerProps> = ({
           </div>
           <div className="flex shrink-0 items-center gap-2 text-[13px] tabular-nums">
             {result ? (
-              <span className="inline-flex items-center gap-1 font-ui font-semibold text-brass">
+              <span className="inline-flex items-center gap-1 font-anton text-[13px] text-z-app">
                 <Dices className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Rolado</span>
               </span>
             ) : w.dismissed ? (
-              <span className="inline-flex items-center gap-1 text-ink-muted">
+              <span className="inline-flex items-center gap-1 text-z-ink3">
                 <Check className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Lido</span>
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1 text-brass">
+              <span className="inline-flex items-center gap-1 text-z-app">
                 <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Aguardando</span>
               </span>
             )}
-            <span className="text-ink-faint">{formatClockTime(w.createdAt)}</span>
+            <span className="text-z-ink3">{formatClockTime(w.createdAt)}</span>
           </div>
         </div>
 
-        <p className="mt-1.5 whitespace-pre-wrap text-[14px] leading-relaxed text-ink-secondary">
+        <p className="mt-1.5 whitespace-pre-wrap text-[14px] leading-relaxed text-z-ink2">
           {w.text}
         </p>
 
         {hint ? (
-          <p className="mt-1 text-[13px] text-ink-muted">Teste: {hint}</p>
+          <p className="mt-1 text-[13px] text-z-ink3">Teste: {hint}</p>
         ) : null}
 
         {result ? (
-          <div className="mt-2.5 border-l-2 border-brass bg-brass-wash px-3 py-2">
+          <div className="mt-2.5 border-l-[4px] border-z-app2 bg-z-black px-3 py-2">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <div className="flex items-center gap-1.5 text-[13px] font-medium text-brass">
+              <div className="flex items-center gap-1.5 text-[13px] text-z-app2">
                 <EyeOff className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>Só Mestre · {result.label}</span>
               </div>
               <div className="flex items-baseline gap-2">
                 {result.isCritSuccess ? (
-                  <span className="font-ui text-[13px] font-semibold text-brass">
+                  <span className="font-anton text-[13px] text-z-app">
                     Crítico
                   </span>
                 ) : null}
                 {result.isCritFailure ? (
-                  <span className="font-ui text-[13px] font-semibold text-crimson-text">
+                  <span className="font-anton text-[13px] text-z-app2">
                     Falha Crítica
                   </span>
                 ) : null}
-                <span className="font-display text-[20px] font-semibold leading-none text-ink tabular-nums">
+                <span className="font-anton text-[22px] leading-none text-z-app tabular-nums">
                   {result.total}
                 </span>
               </div>
@@ -255,12 +255,12 @@ export const DmWhisperDrawer: React.FC<DmWhisperDrawerProps> = ({
                 return (
                   <span
                     key={`${w.id}-die-${idx}`}
-                    className={`inline-flex items-center gap-1 rounded-[4px] border px-2 py-0.5 font-ui text-[13px] font-semibold tabular-nums ${
+                    className={`inline-flex items-center gap-1 border-[2px] px-2 py-0.5 font-anton text-[13px] tabular-nums ${
                       isDread
-                        ? 'border-crimson-line bg-crimson-wash text-crimson-text'
+                        ? 'border-z-app2 bg-[#111111] text-z-app2'
                         : muted
-                          ? 'border-line-subtle bg-void/80 text-ink-faint line-through'
-                          : 'border-line bg-void/90 text-ink'
+                          ? 'border-z-rule bg-z-black text-z-ink3 line-through'
+                          : 'border-z-rule bg-[#111111] text-z-paper'
                     }`}
                   >
                     <span>{isDread ? `Pavor d${die.sides}` : `d${die.sides}`}</span>
@@ -271,7 +271,7 @@ export const DmWhisperDrawer: React.FC<DmWhisperDrawerProps> = ({
             </div>
 
             {result.dreadCleared ? (
-              <p className="mt-1.5 text-[13px] text-brass">
+              <p className="mt-1.5 text-[13px] text-z-app2">
                 Dado de Pavor rolou 1 — efeito encerrado (avise o jogador quando julgar oportuno).
               </p>
             ) : null}
@@ -283,32 +283,32 @@ export const DmWhisperDrawer: React.FC<DmWhisperDrawerProps> = ({
 
   return createPortal(
     <div
-      className="no-print fixed inset-0 z-50 flex justify-end bg-black/75 backdrop-blur-[4px]"
+      className="no-print fixed inset-0 z-50 flex justify-end bg-black/80"
       role="dialog"
       aria-modal="true"
       aria-labelledby="dm-whisper-drawer-title"
       onClick={onClose}
     >
       <div
-        className="dossier-frame dossier-drawer-surface animate-dossier-in flex h-full w-full max-w-md flex-col rounded-none border-y-0 border-r-0"
+        className="z-panel flex h-full w-full max-w-md flex-col border-y-0 border-r-0"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Cabeçalho */}
-        <div className="flex items-start justify-between gap-3 px-5 pb-4 pt-5">
+        <div className="flex items-start justify-between gap-3 border-b-[3px] border-z-rule px-5 pb-4 pt-5">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               <h2
                 id="dm-whisper-drawer-title"
-                className="font-display text-[20px] font-semibold leading-tight text-ink"
+                className="z-title text-[28px] leading-none"
               >
-                Sussurros Privados
+                sussurros privados
               </h2>
-              <span className="inline-flex items-center gap-1 rounded-[4px] border border-brass-line bg-brass-wash px-2 py-0.5 font-ui text-[13px] font-semibold text-brass">
-                <Lock className="h-3 w-3" aria-hidden="true" />
+              <span className="z-tag z-tag--pink text-[13px]">
+                <Lock className="mr-1 inline h-3 w-3" aria-hidden="true" />
                 <span>Só DM</span>
               </span>
             </div>
-            <p className="mt-1 text-[13px] text-ink-muted">
+            <p className="mt-1.5 text-[13px] text-z-ink3">
               Isolado por jogador · resultados cegos só aparecem aqui.
             </p>
           </div>
@@ -316,20 +316,18 @@ export const DmWhisperDrawer: React.FC<DmWhisperDrawerProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Fechar sussurros privados"
-            className="btn-ghost flex h-8 w-8 shrink-0 items-center justify-center text-ink-muted"
+            className="z-btn-ghost flex h-8 w-8 shrink-0 items-center justify-center p-0"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
-
-        <div className="dossier-rule" />
 
         {/* Corpo rolável */}
         <div className="flex-1 overflow-y-auto px-5 py-4">
           <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
             {/* Destinatário */}
             <div>
-              <span className="block text-[13px] text-ink-muted">Destinatário (1 PJ)</span>
+              <span className="block text-[13px] text-z-ink3">Destinatário (1 PJ)</span>
               <div
                 className="mt-1.5 flex flex-wrap gap-1.5"
                 role="radiogroup"
@@ -344,11 +342,7 @@ export const DmWhisperDrawer: React.FC<DmWhisperDrawerProps> = ({
                       role="radio"
                       aria-checked={active}
                       onClick={() => setTargetSheetId(sheet.id)}
-                      className={`r3-tg ${
-                        active
-                          ? 'border-brass-line bg-brass-wash text-ink'
-                          : 'text-ink-secondary'
-                      }`}
+                      className={`z-btn ctl-sm ${active ? 'is-active' : ''}`}
                     >
                       {sheet.alias ? `${sheet.name} (${sheet.alias})` : sheet.name}
                     </button>
@@ -359,17 +353,13 @@ export const DmWhisperDrawer: React.FC<DmWhisperDrawerProps> = ({
 
             {/* Tipo */}
             <div>
-              <span className="block text-[13px] text-ink-muted">Tipo</span>
+              <span className="block text-[13px] text-z-ink3">Tipo</span>
               <div className="mt-1.5 grid grid-cols-2 gap-2">
                 <button
                   type="button"
                   aria-pressed={kind === 'note'}
                   onClick={() => setKind('note')}
-                  className={`r3-tg h-9 justify-center ${
-                    kind === 'note'
-                      ? 'border-brass-line bg-brass-wash text-ink'
-                      : 'text-ink-secondary'
-                  }`}
+                  className="z-btn ctl-md h-9 justify-center"
                 >
                   <MessageSquare className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   <span>Recado privado</span>
@@ -378,11 +368,7 @@ export const DmWhisperDrawer: React.FC<DmWhisperDrawerProps> = ({
                   type="button"
                   aria-pressed={kind === 'blind_roll'}
                   onClick={() => setKind('blind_roll')}
-                  className={`r3-tg h-9 justify-center ${
-                    kind === 'blind_roll'
-                      ? 'border-valgris-line bg-valgris-wash text-valgris-bright'
-                      : 'text-ink-secondary'
-                  }`}
+                  className="z-btn ctl-md h-9 justify-center"
                 >
                   <EyeOff className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   <span>Pedir rolagem cega</span>
@@ -392,9 +378,9 @@ export const DmWhisperDrawer: React.FC<DmWhisperDrawerProps> = ({
 
             {/* Preset de Perícia/Atributo (quando rolagem cega) */}
             {kind === 'blind_roll' ? (
-              <div className="space-y-3 border-l-2 border-valgris-line pl-3">
+              <div className="space-y-3 border-l-[4px] border-z-app2 pl-3">
                 <div>
-                  <span className="block text-[13px] text-ink-muted">Atalhos de teste</span>
+                  <span className="block text-[13px] text-z-ink3">Atalhos de teste</span>
                   <div className="mt-1.5 flex flex-wrap gap-1.5">
                     {BLIND_ROLL_PRESETS.map((preset) => {
                       const active = skillHint === preset.skill && (!attrHint || attrHint === preset.attr);
@@ -402,15 +388,12 @@ export const DmWhisperDrawer: React.FC<DmWhisperDrawerProps> = ({
                         <button
                           key={preset.skill}
                           type="button"
+                          aria-pressed={active}
                           onClick={() => {
                             setSkillHint(preset.skill);
                             setAttrHint(preset.attr);
                           }}
-                          className={`r3-tg ${
-                            active
-                              ? 'border-valgris-line bg-valgris-wash text-valgris-bright'
-                              : 'text-ink-secondary'
-                          }`}
+                          className="z-btn ctl-sm"
                         >
                           {preset.label}
                         </button>
@@ -423,7 +406,7 @@ export const DmWhisperDrawer: React.FC<DmWhisperDrawerProps> = ({
                   <div>
                     <label
                       htmlFor="dm-whisper-attr"
-                      className="block text-[13px] text-ink-muted"
+                      className="block text-[13px] text-z-ink3"
                     >
                       Atributo
                     </label>
@@ -431,7 +414,7 @@ export const DmWhisperDrawer: React.FC<DmWhisperDrawerProps> = ({
                       id="dm-whisper-attr"
                       value={attrHint}
                       onChange={(e) => setAttrHint(e.target.value)}
-                      className="dossier-input mt-1 w-full px-2.5 py-1.5 text-[13px]"
+                      className="z-input mt-1 w-full px-2.5 py-1.5 text-[13px]"
                     >
                       <option value="">Padrão da perícia</option>
                       {Object.values(ATTRIBUTES).map((a) => (
@@ -445,7 +428,7 @@ export const DmWhisperDrawer: React.FC<DmWhisperDrawerProps> = ({
                   <div>
                     <label
                       htmlFor="dm-whisper-skill"
-                      className="block text-[13px] text-ink-muted"
+                      className="block text-[13px] text-z-ink3"
                     >
                       Perícia
                     </label>
@@ -453,7 +436,7 @@ export const DmWhisperDrawer: React.FC<DmWhisperDrawerProps> = ({
                       id="dm-whisper-skill"
                       value={skillHint}
                       onChange={(e) => setSkillHint(e.target.value)}
-                      className="dossier-input mt-1 w-full px-2.5 py-1.5 text-[13px]"
+                      className="z-input mt-1 w-full px-2.5 py-1.5 text-[13px]"
                     >
                       <option value="">Só atributo</option>
                       {SKILLS.map((s) => (
@@ -466,9 +449,9 @@ export const DmWhisperDrawer: React.FC<DmWhisperDrawerProps> = ({
                 </div>
 
                 {dicePreview && selectedSheet ? (
-                  <p className="text-[13px] text-ink-muted tabular-nums">
-                    Parada de <span className="text-ink-secondary">{selectedSheet.name}</span>:{' '}
-                    <span className="text-ink">{dicePreview}</span>
+                  <p className="text-[13px] text-z-ink3 tabular-nums">
+                    Parada de <span className="text-z-ink2">{selectedSheet.name}</span>:{' '}
+                    <span className="text-z-paper">{dicePreview}</span>
                   </p>
                 ) : null}
               </div>
@@ -478,7 +461,7 @@ export const DmWhisperDrawer: React.FC<DmWhisperDrawerProps> = ({
             <div>
               <label
                 htmlFor="dm-whisper-text"
-                className="block text-[13px] text-ink-muted"
+                className="block text-[13px] text-z-ink3"
               >
                 {kind === 'blind_roll' ? 'Instrução ao jogador (opcional)' : 'Mensagem privada'}
               </label>
@@ -492,7 +475,7 @@ export const DmWhisperDrawer: React.FC<DmWhisperDrawerProps> = ({
                     ? 'Ex.: Algo se move atrás das tapeçarias. Role sem saber o resultado…'
                     : 'Ex.: Só você percebe a marca de giz no batente da porta.'
                 }
-                className="dossier-input mt-1.5 w-full resize-none px-3 py-2 text-[14px] leading-relaxed"
+                className="z-input mt-1.5 w-full resize-none px-3 py-2 text-[14px] leading-relaxed"
               />
             </div>
 
@@ -500,7 +483,7 @@ export const DmWhisperDrawer: React.FC<DmWhisperDrawerProps> = ({
               <p
                 role="status"
                 aria-live="polite"
-                className="border-l-2 border-brass bg-brass-wash px-3 py-2 text-[13px] text-brass"
+                className="border-l-[4px] border-z-app bg-z-black px-3 py-2 text-[13px] text-z-app"
               >
                 {sentFeedback}
               </p>
@@ -509,7 +492,7 @@ export const DmWhisperDrawer: React.FC<DmWhisperDrawerProps> = ({
             <button
               type="submit"
               disabled={!canSubmit}
-              className="btn-primary ctl-lg w-full gap-2"
+              className="z-btn-primary ctl-lg w-full gap-2"
             >
               <Send className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>
@@ -522,23 +505,23 @@ export const DmWhisperDrawer: React.FC<DmWhisperDrawerProps> = ({
             </button>
           </form>
 
-          <div className="dossier-rule my-5" />
+          <div className="my-5 border-t-[3px] border-z-rule" />
 
           {/* Histórico enviado e resultados cegos */}
           <div>
             <div className="mb-3 flex items-center justify-between gap-2">
-              <h3 className="r3-ribbon">Enviados &amp; Resultados</h3>
-              <span className="text-[13px] text-ink-muted tabular-nums">
+              <h3 className="z-title text-[24px] leading-none">enviados &amp; resultados</h3>
+              <span className="text-[13px] text-z-ink3 tabular-nums">
                 {whispers.length}
               </span>
             </div>
 
             {whispers.length === 0 ? (
-              <p className="py-4 text-[13px] text-ink-muted">
+              <p className="py-4 text-[13px] text-z-ink3">
                 Nenhum sussurro enviado nesta campanha ainda.
               </p>
             ) : (
-              <ul className="divide-y divide-line-subtle">
+              <ul className="divide-y-[2px] divide-z-rule">
                 {whispers.map(renderWhisperRow)}
               </ul>
             )}
@@ -591,12 +574,12 @@ export const DmWhisperButton: React.FC<DmWhisperButtonProps> = ({ onClick, class
             : 'Abrir sussurros privados do Mestre'
         }
         title="Sussurros privados e rolagens cegas (Só DM)"
-        className={`btn-ghost relative inline-flex h-8 items-center gap-1.5 rounded-[4px] px-2.5 text-[13px] font-medium text-ink-secondary ${className}`.trim()}
+        className={`z-btn-ghost relative inline-flex h-8 items-center gap-1.5 px-2.5 text-[13px] text-z-ink2 ${className}`.trim()}
       >
-        <EyeOff className="h-3.5 w-3.5 shrink-0 text-brass" aria-hidden="true" />
+        <EyeOff className="h-3.5 w-3.5 shrink-0 text-z-app2" aria-hidden="true" />
         <span className="hidden lg:inline">Sussurros</span>
         {unreadResults > 0 ? (
-          <span className="inline-flex h-4 min-w-[16px] items-center justify-center rounded-[4px] bg-brass-wash px-1 font-ui text-[13px] font-semibold leading-none text-brass tabular-nums">
+          <span className="inline-flex h-4 min-w-[16px] items-center justify-center bg-z-app2 px-1 font-anton text-[13px] leading-none text-z-black tabular-nums">
             {unreadResults}
           </span>
         ) : null}

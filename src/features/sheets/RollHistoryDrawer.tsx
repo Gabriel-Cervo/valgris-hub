@@ -68,7 +68,7 @@ export const RollHistoryDrawer: React.FC<RollHistoryDrawerProps> = ({
 
   return (
     <div
-      className="no-print fixed inset-0 z-50 flex justify-end bg-void/80 backdrop-blur-[4px]"
+      className="no-print fixed inset-0 z-50 flex justify-end bg-black/80"
       role="dialog"
       aria-modal="true"
       aria-labelledby="roll-history-title"
@@ -76,18 +76,18 @@ export const RollHistoryDrawer: React.FC<RollHistoryDrawerProps> = ({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <aside className="dossier-drawer-surface flex h-[100dvh] w-full max-w-md flex-col border-l border-line-strong bg-surface">
+      <aside className="z-panel flex h-[100dvh] w-full max-w-md flex-col border-y-0 border-r-0">
         {/* Cabeçalho */}
-        <div className="flex items-center justify-between border-b border-line px-5 py-4">
+        <div className="flex items-center justify-between border-b-[3px] border-z-rule px-5 py-4">
           <div className="flex items-center gap-2">
-            <History className="h-4 w-4 text-ink-muted" aria-hidden="true" />
+            <History className="h-5 w-5 text-z-main" aria-hidden="true" />
             <h2
               id="roll-history-title"
-              className="font-display text-[22px] font-semibold leading-none text-ink"
+              className="z-title text-[28px] leading-none"
             >
-              Histórico de rolagens
+              histórico de rolagens
             </h2>
-            <span className="tabular-nums text-[13px] text-ink-muted">({filtered.length})</span>
+            <span className="tabular-nums text-[13px] text-z-ink3">({filtered.length})</span>
           </div>
           <div className="flex items-center gap-1.5">
             {isDm && onClearHistory && rolls.length > 0 ? (
@@ -99,14 +99,14 @@ export const RollHistoryDrawer: React.FC<RollHistoryDrawerProps> = ({
                       onClearHistory();
                       setConfirmClear(false);
                     }}
-                    className="btn-secondary ctl-sm border-crimson-line bg-crimson-wash text-crimson-text"
+                    className="z-btn ctl-sm border-z-app2 text-z-app2"
                   >
                     Confirmar
                   </button>
                   <button
                     type="button"
                     onClick={() => setConfirmClear(false)}
-                    className="btn-ghost ctl-sm"
+                    className="z-btn-ghost ctl-sm"
                   >
                     Cancelar
                   </button>
@@ -117,7 +117,7 @@ export const RollHistoryDrawer: React.FC<RollHistoryDrawerProps> = ({
                   onClick={() => setConfirmClear(true)}
                   title="Limpar histórico da campanha"
                   aria-label="Limpar histórico da campanha"
-                  className="btn-ghost flex h-9 w-9 items-center justify-center rounded-[2px] text-ink-muted [@media(hover:hover)]:hover:text-crimson-text"
+                  className="z-btn-ghost flex h-9 w-9 items-center justify-center p-0"
                 >
                   <Trash2 className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -127,7 +127,7 @@ export const RollHistoryDrawer: React.FC<RollHistoryDrawerProps> = ({
               type="button"
               onClick={onClose}
               aria-label="Fechar histórico"
-              className="btn-ghost flex h-9 w-9 items-center justify-center rounded-[2px] text-ink-muted"
+              className="z-btn-ghost flex h-9 w-9 items-center justify-center p-0"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -136,38 +136,30 @@ export const RollHistoryDrawer: React.FC<RollHistoryDrawerProps> = ({
 
         {/* Filtro de escopo (0ms) */}
         {activeSheetId ? (
-          <div className="flex items-center gap-4 border-b border-line px-5 text-[13px]">
+          <div className="flex items-center gap-2 border-b-[2px] border-z-rule px-5 py-2.5">
             <button
               type="button"
+              aria-pressed={!onlyActiveSheet}
               onClick={() => setOnlyActiveSheet(false)}
-              className={`relative py-2.5 font-medium ${
-                !onlyActiveSheet ? 'text-ink' : 'text-ink-muted [@media(hover:hover)]:hover:text-ink'
-              }`}
+              className="z-btn ctl-sm"
             >
               Mesa inteira
-              {!onlyActiveSheet ? (
-                <span className="absolute inset-x-0 bottom-0 h-[2px] bg-crimson" aria-hidden="true" />
-              ) : null}
             </button>
             <button
               type="button"
+              aria-pressed={onlyActiveSheet}
               onClick={() => setOnlyActiveSheet(true)}
-              className={`relative py-2.5 font-medium ${
-                onlyActiveSheet ? 'text-ink' : 'text-ink-muted [@media(hover:hover)]:hover:text-ink'
-              }`}
+              className="z-btn ctl-sm"
             >
               Esta ficha
-              {onlyActiveSheet ? (
-                <span className="absolute inset-x-0 bottom-0 h-[2px] bg-crimson" aria-hidden="true" />
-              ) : null}
             </button>
           </div>
         ) : null}
 
-        {/* Lista editorial separada por fios 1px (sem subcards) */}
-        <div className="flex-1 divide-y divide-line-subtle overflow-y-auto px-5">
+        {/* Lista */}
+        <div className="flex-1 divide-y-[2px] divide-z-rule overflow-y-auto px-5">
           {filtered.length === 0 ? (
-            <div className="py-10 text-center text-[14px] text-ink-muted">
+            <div className="py-10 text-center text-[14px] text-z-ink3">
               Nenhuma rolagem registrada ainda. Clique em um atributo, perícia ou ataque para rolar.
             </div>
           ) : (
@@ -178,46 +170,46 @@ export const RollHistoryDrawer: React.FC<RollHistoryDrawerProps> = ({
                   key={roll.id}
                   className={`py-4 ${
                     roll.isCritSuccess
-                      ? 'border-l-2 border-l-crimson pl-3'
+                      ? 'border-l-[4px] border-l-z-main pl-3'
                       : roll.isCritFailure
-                        ? 'border-l-2 border-l-crimson-line pl-3'
+                        ? 'border-l-[4px] border-l-z-app2 pl-3'
                         : ''
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className="truncate text-[14px] font-medium text-ink">
+                        <span className="truncate font-anton text-[16px] text-z-paper">
                           {roll.actorName}
                         </span>
                         {roll.secret ? (
                           <span
                             title="Rolagem secreta do Mestre"
-                            className="inline-flex items-center text-brass"
+                            className="inline-flex items-center text-z-app2"
                           >
                             <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
                           </span>
                         ) : null}
-                        <span className="tabular-nums text-[13px] text-ink-muted">
+                        <span className="tabular-nums text-[13px] text-z-ink3">
                           {formatTime(roll.timestamp)}
                         </span>
                       </div>
-                      <p className="truncate text-[13px] text-ink-secondary">{roll.label}</p>
+                      <p className="truncate text-[13px] text-z-ink2">{roll.label}</p>
                     </div>
 
                     <button
                       type="button"
                       onClick={() => copyEntry(roll)}
-                      className="btn-ghost ctl-sm shrink-0 text-ink-secondary"
+                      className="z-btn-ghost ctl-sm shrink-0"
                       title="Copiar resultado formatado"
                     >
                       <span className="btn-swap-label">
                         <span className={`inline-flex items-center gap-1 ${isCopied ? 'invisible' : ''}`}>
-                          <Copy className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
+                          <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                           Copiar
                         </span>
                         <span className={`inline-flex items-center gap-1 ${isCopied ? '' : 'invisible'}`}>
-                          <Check className="h-3.5 w-3.5 text-ink" aria-hidden="true" />
+                          <Check className="h-3.5 w-3.5 text-z-main" aria-hidden="true" />
                           Copiado
                         </span>
                       </span>
@@ -229,20 +221,20 @@ export const RollHistoryDrawer: React.FC<RollHistoryDrawerProps> = ({
                     {roll.dice.map((d, idx) => (
                       <span
                         key={`${roll.id}-${idx}`}
-                        className={`tabular-nums rounded-[2px] border px-1.5 py-0.5 text-[13px] ${
+                        className={`tabular-nums border-[2px] px-1.5 py-0.5 text-[13px] ${
                           d.kind === 'dread'
-                            ? 'border-brass-line bg-brass-wash text-brass'
+                            ? 'border-z-app2 bg-z-black text-z-app2'
                             : d.cancelled || d.dropped
-                              ? 'border-line-subtle bg-canvas text-ink-muted line-through'
+                              ? 'border-z-rule bg-z-black text-z-ink3 line-through'
                               : d.value === 1
-                                ? 'border-crimson-line bg-crimson-wash text-crimson-text'
+                                ? 'border-z-app2 bg-z-black text-z-app2'
                                 : d.value === d.sides
-                                  ? 'border-line-strong bg-canvas text-ink'
-                                  : 'border-line bg-canvas text-ink-secondary'
+                                  ? 'border-z-main bg-z-black text-z-main'
+                                  : 'border-z-rule bg-z-black text-z-ink2'
                         }`}
                       >
                         {d.kind === 'dread' ? `Pavor d${d.sides}` : `d${d.sides}`}:{' '}
-                        <span className="font-medium text-ink">{d.value}</span>
+                        <span className="font-anton text-z-paper">{d.value}</span>
                       </span>
                     ))}
                   </div>
@@ -250,35 +242,35 @@ export const RollHistoryDrawer: React.FC<RollHistoryDrawerProps> = ({
                   {/* Totais */}
                   <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[13px]">
                     <div className="tabular-nums flex items-baseline gap-4">
-                      <span className="text-ink-muted">
+                      <span className="text-z-ink3">
                         Total{' '}
-                        <span className="font-display text-[20px] font-semibold text-ink">
+                        <span className="font-anton text-[22px] text-z-main">
                           {roll.total}
                         </span>
                       </span>
-                      <span className="text-ink-muted">
-                        RA <span className="font-medium text-crimson-text">{roll.ra}</span>
+                      <span className="text-z-ink3">
+                        RA <span className="font-anton text-[15px] text-z-paper">{roll.ra}</span>
                       </span>
-                      <span className="text-ink-muted">
-                        RB <span className="font-medium text-ink-secondary">{roll.rb}</span>
+                      <span className="text-z-ink3">
+                        RB <span className="font-anton text-[15px] text-z-ink2">{roll.rb}</span>
                       </span>
                     </div>
 
                     <div className="flex items-center gap-2">
                       {roll.dt !== undefined ? (
                         <span
-                          className={`tabular-nums font-medium ${
-                            roll.success ? 'text-ink' : 'text-crimson-text'
+                          className={`tabular-nums font-anton text-[14px] ${
+                            roll.success ? 'text-z-main' : 'text-z-app2'
                           }`}
                         >
                           DT {roll.dt} {roll.success ? '✓' : '✗'}
                         </span>
                       ) : null}
                       {roll.isCritSuccess ? (
-                        <span className="font-medium text-crimson-text">Crítico</span>
+                        <span className="font-anton text-[14px] text-z-main">Crítico</span>
                       ) : null}
                       {roll.isCritFailure ? (
-                        <span className="font-medium text-crimson-text">Falha crítica</span>
+                        <span className="font-anton text-[14px] text-z-app2">Falha crítica</span>
                       ) : null}
                     </div>
                   </div>

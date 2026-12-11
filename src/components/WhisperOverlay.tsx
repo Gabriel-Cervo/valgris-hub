@@ -183,38 +183,38 @@ export const WhisperOverlay: React.FC<WhisperOverlayProps> = ({ className = '' }
           aria-label={
             current.kind === 'blind_roll' ? 'Pedido de rolagem secreta' : 'Sussurro privado do Mestre'
           }
-          className={`dossier-frame dossier-modal-surface animate-dossier-in border-l-2 p-4 ${
-            current.kind === 'blind_roll' ? 'border-l-crimson' : 'border-l-brass'
+          className={`z-panel z-panel--shadow border-l-[4px] p-4 ${
+            current.kind === 'blind_roll' ? 'border-l-z-app2' : 'border-l-z-app'
           }`}
         >
           <div className="flex items-center justify-between gap-2 text-[13px]">
-            <div className="flex items-center gap-1.5 font-ui font-semibold uppercase tracking-[0.08em] text-brass">
+            <div className="flex items-center gap-1.5 font-anton text-[15px] text-z-app">
               {current.kind === 'blind_roll' ? (
-                <EyeOff className="h-3.5 w-3.5 shrink-0 text-crimson-text" aria-hidden="true" />
+                <EyeOff className="h-3.5 w-3.5 shrink-0 text-z-app2" aria-hidden="true" />
               ) : (
-                <Lock className="h-3.5 w-3.5 shrink-0 text-brass" aria-hidden="true" />
+                <Lock className="h-3.5 w-3.5 shrink-0 text-z-app" aria-hidden="true" />
               )}
-              <span>
+              <span className={current.kind === 'blind_roll' ? 'text-z-app2' : 'text-z-app'}>
                 {current.kind === 'blind_roll' ? 'Rolagem secreta' : 'Sussurro do Mestre'}
               </span>
             </div>
 
             {activeWhispers.length > 1 ? (
-              <span className="text-[13px] text-ink-muted tabular-nums">
+              <span className="text-[13px] text-z-ink3 tabular-nums">
                 1 de {activeWhispers.length}
               </span>
             ) : (
-              <span className="text-[13px] text-ink-muted">Só você vê</span>
+              <span className="text-[13px] text-z-ink3">Só você vê</span>
             )}
           </div>
 
-          <p className="mt-2 whitespace-pre-wrap text-[14px] leading-relaxed text-ink">
+          <p className="mt-2 whitespace-pre-wrap text-[14px] leading-relaxed text-z-paper">
             {current.text}
           </p>
 
           {current.kind === 'blind_roll' && requestedTest ? (
-            <p className="mt-1.5 text-[13px] text-ink-muted">
-              Teste pedido: <span className="text-ink-secondary">{requestedTest}</span>
+            <p className="mt-1.5 text-[13px] text-z-ink3">
+              Teste pedido: <span className="text-z-ink2">{requestedTest}</span>
             </p>
           ) : null}
 
@@ -224,7 +224,7 @@ export const WhisperOverlay: React.FC<WhisperOverlayProps> = ({ className = '' }
                 type="button"
                 disabled={busy}
                 onClick={() => void handleBlindRoll()}
-                className="btn-primary ctl-lg w-full gap-2"
+                className="z-btn-primary ctl-lg w-full gap-2"
               >
                 <Dices className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>{busy ? 'Rolando…' : 'Rolar às cegas'}</span>
@@ -234,7 +234,7 @@ export const WhisperOverlay: React.FC<WhisperOverlayProps> = ({ className = '' }
                 type="button"
                 disabled={busy}
                 onClick={() => void handleDismissNote()}
-                className="btn-secondary ctl-md w-full gap-1.5"
+                className="z-btn ctl-md w-full gap-1.5"
               >
                 <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>{busy ? 'Confirmando…' : 'Entendido'}</span>
@@ -245,17 +245,17 @@ export const WhisperOverlay: React.FC<WhisperOverlayProps> = ({ className = '' }
       ) : confirmation ? (
         <div
           role="status"
-          className="dossier-frame dossier-modal-surface animate-dossier-in flex items-center justify-between gap-3 border-l-2 border-l-brass px-4 py-3 text-[13px] text-ink"
+          className="z-panel z-panel--shadow flex items-center justify-between gap-3 border-l-[4px] border-l-z-app px-4 py-3 text-[13px] text-z-paper"
         >
           <div className="flex items-center gap-2">
-            <EyeOff className="h-4 w-4 shrink-0 text-brass" aria-hidden="true" />
+            <EyeOff className="h-4 w-4 shrink-0 text-z-app" aria-hidden="true" />
             <span>{confirmation}</span>
           </div>
           <button
             type="button"
             onClick={() => setConfirmation(null)}
             aria-label="Fechar confirmação"
-            className="btn-ghost flex h-7 w-7 shrink-0 items-center justify-center text-ink-muted"
+            className="z-btn-ghost flex h-7 w-7 shrink-0 items-center justify-center p-0"
           >
             <X className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
