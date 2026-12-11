@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Ficha · Zine do Fim · celular</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=UnifrakturCook:wght@700&family=Anton&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#000}
+.uf{font-family:'UnifrakturCook',cursive}
+.an{font-family:'Anton',sans-serif;text-transform:uppercase}
+.se{font-family:'Special Elite',monospace}
+.sk{all:unset;cursor:pointer;box-sizing:border-box;font-family:'Anton',sans-serif;text-transform:uppercase;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:3px 6px}
+.sk:hover{background:var(--main);color:#000}
+.sk:hover .dd{color:#000}
+.sk:focus-visible,.tal:focus-visible,.at:focus-visible,.ab:focus-visible{outline:3px solid var(--main);outline-offset:2px}
+.tal{all:unset;cursor:pointer;box-sizing:border-box;flex:1;height:30px;transition:background-color .25s ease,border-color .25s ease,transform .15s ease}
+.tal:hover{transform:translateY(-3px)}
+.at svg{transition:transform .2s ease}
+.at:hover svg{transform:rotate(-8deg) scale(1.06)}
+.sk{transition:background-color .12s ease,transform .12s ease}
+.sk:hover{transform:translateX(4px) rotate(-1deg)}
+@keyframes slam{0%{opacity:0;transform:translateY(-40px) rotate(-6deg) scale(1.08)}70%{opacity:1;transform:translateY(4px) rotate(1deg)}100%{opacity:1;transform:none}}
+@keyframes stampA{0%{transform:rotate(-3deg) scale(2.2);opacity:0}60%{transform:rotate(-6deg) scale(.92);opacity:1}100%{transform:rotate(-3deg) scale(1)}}
+@keyframes stampB{0%{transform:rotate(-3deg) scale(2.2);opacity:0}60%{transform:rotate(-6deg) scale(.92);opacity:1}100%{transform:rotate(-3deg) scale(1)}}
+@keyframes spinA{0%{transform:rotate(0)}100%{transform:rotate(720deg)}}
+@keyframes spinB{0%{transform:rotate(0)}100%{transform:rotate(720deg)}}
+@keyframes popA{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
+@keyframes popB{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
+@keyframes drop{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@keyframes flick{0%,100%{opacity:1}92%{opacity:1}94%{opacity:.4}96%{opacity:1}}
+.col{animation:slam .6s cubic-bezier(.2,.8,.2,1) both}
+.drop{animation:drop .25s ease both}
+.tg{all:unset;cursor:pointer;font:400 14px 'Special Elite',monospace;color:#9a9a9a;padding:6px 8px;border:2px solid #2b2b2b}
+.tg:hover{color:var(--main);border-color:var(--main)}
+.tg:focus-visible{outline:3px solid var(--main);outline-offset:2px}
+.th{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:10px}
+.th .ar{font:400 26px 'Anton',sans-serif;line-height:1;transition:transform .2s ease;display:inline-block}
+.th:hover .ar{transform:translateY(2px)}
+.th:focus-visible{outline:3px solid var(--main);outline-offset:4px}
+.rs{all:unset;cursor:pointer;font:400 16px 'Anton',sans-serif;text-transform:uppercase;padding:6px 10px;border:2px solid #333;color:#9a9a9a}
+.rs:hover{color:#f2f2f2;border-color:#f2f2f2}
+.rs:focus-visible{outline:3px solid var(--main);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.at{all:unset;cursor:pointer;display:flex;align-items:center;gap:12px;padding:6px 10px 6px 6px}
+.at:hover{background:color-mix(in srgb,var(--main) 10%,transparent)}
+.ab{all:unset;cursor:pointer;display:block;box-sizing:border-box;width:100%;padding:8px 12px;border-left:6px solid var(--main)}
+.ab:hover{background:color-mix(in srgb,var(--main) 10%,transparent)}
+.tag{display:inline-block;padding:2px 10px;font:400 18px 'Anton';text-transform:uppercase}
+</style>
+</helmet>
+<div style="--main:{{main}};width:390px;height:1900px;background:#0b0b0b;color:#f2f2f2;position:relative;overflow:hidden">
+  <div class="col" style="position:relative;height:400px">
+    <div style="position:absolute;left:-30px;top:-40px;width:460px;height:418px;background:var(--main);transform:rotate(-4deg)"></div>
+    <div style="position:absolute;left:18px;top:28px;width:170px;height:210px;border:5px solid #0b0b0b;background:#1b1b1b;overflow:hidden;transform:rotate(-5deg);box-shadow:7px 7px 0 #0b0b0b">
+      <div style="position:absolute;inset:0;background:radial-gradient(ellipse 45% 38% at 50% 38%,#cfcfcf 0%,#8a8a8a 45%,transparent 70%),radial-gradient(ellipse 70% 40% at 50% 100%,#9a9a9a 0%,#3a3a3a 60%,transparent 75%),#1b1b1b;filter:contrast(1.4) grayscale(1)"></div>
+      <div style="position:absolute;inset:0;background-image:radial-gradient(#0b0b0b 1.1px,transparent 1.3px);background-size:5px 5px;opacity:.55"></div>
+    </div>
+    <div style="position:absolute;left:120px;top:16px;width:80px;height:24px;background:rgba(242,242,242,.75);transform:rotate(14deg)"></div>
+    <div class="se" style="position:absolute;left:206px;top:40px;width:160px;font-size:14px;line-height:1.35;color:#0b0b0b;transform:rotate(3deg)">"cheira a urtiga e terra de cova. não confia no padre."</div>
+    <div style="position:absolute;left:206px;top:136px;display:flex;flex-direction:column;gap:6px;align-items:flex-start;transform:rotate(-4deg)"><span class="an" style="font-size:22px;line-height:1;background:#0b0b0b;color:var(--main);padding:4px 8px">{{roleName}}</span><span class="an" style="font-size:22px;line-height:1;background:#0b0b0b;color:#f2f2f2;padding:4px 8px">feiticeiro</span><span class="an" style="font-size:22px;line-height:1;background:#f2f2f2;color:#0b0b0b;padding:4px 8px">nível iii</span></div>
+    <div class="uf" style="position:absolute;left:16px;top:282px;font-size:104px;line-height:.85;color:#0b0b0b;transform:rotate(-4deg);animation:flick 6s linear infinite">Louis</div>
+  </div>
+  <div class="col" style="padding:8px 18px 0;display:flex;flex-direction:column;gap:18px;animation-delay:.12s">
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">
+      <sc-for list="{{attrs}}" as="a" hint-placeholder-count="3">
+        <button class="at" onClick="{{a.roll}}" aria-label="{{a.aria}}" style="flex-direction:column;gap:4px;padding:6px 0;justify-content:center">
+          <svg width="78" height="78" viewBox="0 0 100 100" aria-hidden="true" style="animation:{{a.anim}}"><polygon points="{{a.pts}}" fill="{{a.c}}" stroke="#0b0b0b" stroke-width="3"></polygon><polyline points="{{a.facet}}" fill="none" stroke="#0b0b0b" stroke-width="2.5" opacity=".35"></polyline><text x="50" y="{{a.ty}}" text-anchor="middle" font-family="Anton" font-size="28" fill="#0b0b0b">{{a.d}}</text></svg>
+          <span class="an" style="font-size:22px;line-height:1;color:{{a.c}}">{{a.name}}</span>
+        </button>
+      </sc-for>
+    </div>
+    <div>
+      <div style="display:flex;justify-content:space-between;align-items:flex-end"><span class="tag" style="background:var(--main);color:#000;transform:rotate(-2deg)">vida</span><span class="an" style="font-size:34px;color:var(--main);line-height:1">{{pvLeft}}<span style="font-size:18px;color:#777">/16</span></span></div>
+      <div style="display:flex;gap:4px;margin-top:8px"><sc-for list="{{pv}}" as="t" hint-placeholder-count="16"><button class="tal" onClick="{{t.click}}" aria-label="{{t.label}}" style="background:{{t.bg}};border:2px solid {{t.bd}};animation:{{t.anim}}"></button></sc-for></div>
+      <div class="se" style="font-size:14px;color:var(--main);margin-top:4px">{{pvLost}} perdidos</div>
+    </div>
+    <div>
+      <div style="display:flex;justify-content:space-between;align-items:flex-end"><span class="tag" style="background:#f2f2f2;color:#000;transform:rotate(1.5deg)">determinação</span><span class="an" style="font-size:34px;color:#f2f2f2;line-height:1">{{pdLeft}}<span style="font-size:18px;color:#777">/16</span></span></div>
+      <div style="display:flex;gap:4px;margin-top:8px"><sc-for list="{{pd}}" as="t" hint-placeholder-count="16"><button class="tal" onClick="{{t.click}}" aria-label="{{t.label}}" style="background:{{t.bg}};border:2px solid {{t.bd}};animation:{{t.anim}}"></button></sc-for></div>
+      <div class="se" style="font-size:14px;color:var(--main);margin-top:4px">{{pdLost}} gastos</div>
+    </div>
+    <div class="se" style="font-size:15px;line-height:1.5;color:#bdbdbd;border-top:3px solid #2b2b2b;padding-top:12px"><span class="an" style="color:var(--main);font-size:20px">faca de herborista</span> físico + luta · RA+1<br><span class="an" style="color:var(--main);font-size:20px">pote de vespa</span> o alvo perde a ação<br><span class="an" style="font-size:17px">pavor</span> d6 · <span class="an" style="font-size:17px">dt</span> 7</div>
+  </div>
+  <div class="col" style="padding:22px 18px 0;display:flex;flex-direction:column;gap:12px;animation-delay:.24s">
+    <div style="display:flex;align-items:baseline;justify-content:space-between"><button class="th" onClick="{{skToggle}}" aria-expanded="{{skExp}}"><span class="uf" style="font-size:46px;color:var(--main);line-height:1">perícias</span><span class="ar" style="color:var(--main);transform:rotate({{skRot}})">▾</span></button><span class="se" style="font-size:13px;color:#777">toque para rolar</span></div>
+    <sc-if value="{{skOpen}}" hint-placeholder-val="{{true}}"><div class="drop" style="display:grid;grid-template-columns:1fr 1fr;column-gap:12px">
+      <sc-for list="{{skills}}" as="s" hint-placeholder-count="18"><button class="sk an" onClick="{{s.roll}}" style="color:{{s.c}};font-size:{{s.fsm}};min-height:36px"><span>{{s.n}}</span><span class="dd" style="color:{{s.dc}}">{{s.d}}</span></button></sc-for>
+    </div></sc-if>
+    <div style="display:flex;align-items:baseline;justify-content:space-between;margin-top:8px"><button class="th" onClick="{{dnToggle}}" aria-expanded="{{dnExp}}"><span class="uf" style="font-size:38px;color:var(--main);line-height:1">dons</span><span class="ar" style="color:var(--main);transform:rotate({{dnRot}})">▾</span></button></div>
+    <sc-if value="{{dnOpen}}" hint-placeholder-val="{{true}}"><sc-for list="{{abs}}" as="a" hint-placeholder-count="3"><button class="ab" onClick="{{a.toggle}}" aria-expanded="{{a.exp}}" style="min-height:44px"><div style="display:flex;justify-content:space-between;align-items:baseline"><span class="an" style="font-size:19px">{{a.n}}</span><span class="se" style="font-size:13px;color:var(--main)">{{a.c}}</span></div><sc-if value="{{a.open}}" hint-placeholder-val="{{false}}"><div class="se drop" style="font-size:15px;line-height:1.45;color:#bdbdbd;margin-top:4px">{{a.d}}</div></sc-if></button></sc-for></sc-if>
+    <div style="margin-top:10px"><span class="tag" style="background:var(--main);color:#000;transform:rotate(-1.5deg)">alforge</span><div class="se" style="font-size:15px;line-height:1.6;color:#bdbdbd;margin-top:8px">tônico de urtiga <span style="color:var(--main)">■ □ □</span><br>bálsamo de confrei <span style="color:var(--main)">■</span><br>runas pagãs · faca · pote de vespa</div></div>
+    <div style="margin-top:16px"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span class="se" style="font-size:13px;color:#777">atribuição:</span><sc-for list="{{roles}}" as="r" hint-placeholder-count="3"><button class="rs" onClick="{{r.pick}}" aria-pressed="{{r.on}}" style="background:{{r.bg}};color:{{r.fg}};border-color:{{r.bd}}">{{r.n}}</button></sc-for></div></div>
+  </div>
+  <div style="position:absolute;right:14px;bottom:84px;background:var(--main);color:#000;padding:6px 14px;transform:rotate(-3deg);animation:{{stamp}};display:flex;align-items:center;gap:10px;box-shadow:4px 4px 0 #0b0b0b"><span class="an" style="font-size:44px;line-height:1">{{rollTotal}}</span><span class="se" style="font-size:14px;max-width:150px">{{rollLabel}}</span></div>
+  <nav style="position:absolute;left:0;right:0;bottom:0;height:64px;display:grid;grid-template-columns:repeat(5,1fr);background:#0b0b0b;border-top:3px solid var(--main)">
+    <span class="an" style="display:grid;place-items:center;font-size:15px;color:#000;background:var(--main)">fichas</span>
+    <span class="an" style="display:grid;place-items:center;font-size:15px;color:#9a9a9a">cartas</span>
+    <span class="an" style="display:grid;place-items:center;font-size:15px;color:#9a9a9a">castelo</span>
+    <span class="an" style="display:grid;place-items:center;font-size:15px;color:#9a9a9a">mapa</span>
+    <span class="an" style="display:grid;place-items:center;font-size:15px;color:#9a9a9a">mais</span>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1900}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { role: 'vigilante', pvLost: 4, pdLost: 7, roll: null, open: 0, n: 0, rolled: '', hit: '', skOpen: true, dnOpen: true }; }
+  renderVals() {
+    const st = this.state;
+    const RC = { vigilante: '#35e06a', executor: '#ff2fa0', analista: '#3ba3ff' };
+    const M = RC[st.role];
+    const SH = {
+      4: ['50,8 94,88 6,88', '50,8 50,88', 66],
+      6: ['14,14 86,14 86,86 14,86', '', 62],
+      8: ['50,4 94,50 50,96 6,50', '6,50 94,50', 62],
+      10: ['50,4 94,42 50,96 6,42', '6,42 50,58 94,42', 66],
+      12: ['50,4 95,36 78,92 22,92 5,36', '', 64]
+    };
+    const doRoll = (n, a, b) => { const x = 1 + Math.floor(Math.random() * a), y = b ? 1 + Math.floor(Math.random() * b) : 0; const t = x + y; this.setState({ n: st.n + 1, rolled: n, roll: { t, l: n + ' ' + x + (b ? '+' + y : '') + (b ? (t >= 7 ? ' · passou' : ' · falhou') : '') } }); };
+    const tal = (lost, key, c) => Array.from({ length: 16 }, (_, i) => { const off = i >= 16 - lost; const hit = st.hit === key + i; return { off, anim: hit ? ((st.n % 2 ? 'popA' : 'popB') + ' .3s ease') : 'none', bg: off ? 'transparent' : c, bd: off ? '#555' : c, label: (off ? 'Recuperar ' : 'Riscar ') + (key === 'pvLost' ? 'vida' : 'determinação'), click: () => this.setState({ [key]: off ? 16 - i - 1 : 16 - i, hit: key + i, n: st.n + 1 }) }; });
+    const A = [['Físico', 8, M], ['Mente', 8, '#f2f2f2'], ['Emoção', 6, M]];
+    const S = [['Medicina', 10, 8], ['Bruxaria', 8, 8], ['Aptidão', 8, 8], ['Alquimia', 6, 8], ['Atletismo', 6, 8], ['Intuição', 6, 6], ['Luta', 6, 8], ['Sobrevivência', 6, 8], ['Acrobacia', 4, 8], ['Animais', 4, 6], ['Crime', 4, 8], ['Disciplina', 4, 6], ['Enganação', 4, 6], ['Furtividade', 4, 8], ['Inspecionar', 4, 8], ['Intimidar', 4, 6], ['Percepção', 4, 8], ['Persuasão', 4, 6]];
+    const ro = st.roll;
+    return {
+      attrs: A.map((a) => ({ name: a[0], d: 'd' + a[1], n: a[1], c: a[2], pts: SH[a[1]][0], facet: SH[a[1]][1], ty: SH[a[1]][2], aria: 'Rolar ' + a[0] + ' d' + a[1], anim: st.rolled === a[0] ? ((st.n % 2 ? 'spinA' : 'spinB') + ' .6s cubic-bezier(.2,.8,.2,1)') : 'none', roll: () => doRoll(a[0], a[1]) })),
+      pv: tal(st.pvLost, 'pvLost', M), pd: tal(st.pdLost, 'pdLost', '#f2f2f2'), pvLost: st.pvLost, pdLost: st.pdLost, pvLeft: 16 - st.pvLost, pdLeft: 16 - st.pdLost,
+      skills: S.map((s) => ({ n: s[0], d: 'd' + s[1], c: s[1] > 4 ? '#f2f2f2' : '#6a6a6a', dc: s[1] > 4 ? M : '#555', fs: s[1] >= 8 ? '26px' : '20px', fsm: s[1] >= 8 ? '22px' : '18px', roll: () => doRoll(s[0], s[2], s[1]) })),
+      abs: [['Arsenal de Herborista', '−2 PD', 'prepara ervas em cena: cura d4+d4 PV ou rende um pote de vespa.'], ['Prontidão', '−2 PD', '1x por rodada, rerrola um dado seu ou de aliado em alcance curto.'], ['Leitura da Membrana', '−1 PD', 'sente se o véu ao redor está estável, danificado ou arruinado.']].map((a, i) => ({ n: a[0], c: a[1], d: a[2], open: st.open === i, exp: st.open === i ? 'true' : 'false', toggle: () => this.setState({ open: st.open === i ? -1 : i }) })),
+      main: M, roleName: st.role, roles: Object.keys(RC).map(k => ({ n: k, on: st.role === k ? 'true' : 'false', bg: st.role === k ? RC[k] : 'transparent', fg: st.role === k ? '#0b0b0b' : '#9a9a9a', bd: st.role === k ? RC[k] : '#333', pick: () => this.setState({ role: k }) })), skOpen: st.skOpen, dnOpen: st.dnOpen, skRot: st.skOpen ? '0deg' : '-90deg', dnRot: st.dnOpen ? '0deg' : '-90deg', skLbl: st.skOpen ? '▾ esconder' : '▸ mostrar', dnLbl: st.dnOpen ? '▾ esconder' : '▸ mostrar', skExp: st.skOpen ? 'true' : 'false', dnExp: st.dnOpen ? 'true' : 'false', skToggle: () => this.setState({ skOpen: !st.skOpen }), dnToggle: () => this.setState({ dnOpen: !st.dnOpen }), skSummary: '4 treinadas · medicina d10', dnSummary: '3 dons', stamp: ro ? ((st.n % 2 ? 'stampA' : 'stampB') + ' .45s cubic-bezier(.2,.8,.2,1)') : 'none', rollTotal: ro ? ro.t : '?', rollLabel: ro ? ro.l : 'clique num dado ou perícia'
+    };
+  }
+}
+</script>
+</body>
+</html>
