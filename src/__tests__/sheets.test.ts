@@ -278,15 +278,14 @@ describe('Formatação de rolagem, exportação Markdown e folha A4 imprimível'
 
     expect(html).toContain('Céline');
     expect(html).toContain('Princesa');
-    expect(html).toContain('Perícias (20 oficiais — Beta 1.2)');
+    expect(html).toContain('perícias');
     expect(html).toContain('Arco (À distância)');
-    expect(html).toContain('Página 1 / 2');
-    expect(html).toContain('Página 2 / 2');
+    expect(html).toContain('a4-sheet-zine');
+    expect(html).toContain('vida · risque ao sangrar');
     expect(html).not.toContain('SEGREDO_DM_NAO_IMPRIMIR');
     expect(html).not.toContain('SEGREDO_OCULTO_NAO_IMPRIMIR');
     expect(html).not.toContain('**');
     expect(html).not.toContain('`');
-    expect(html).toContain('<code');
   });
 
   it('formata inline Markdown (**negrito**, *itálico*, `código`, [[link|alias]]) sem deixar marcadores crus', () => {

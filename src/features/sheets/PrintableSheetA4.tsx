@@ -1,15 +1,10 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { Printer, X } from 'lucide-react';
-import { ATTRIBUTES, ELEMENTS, SKILLS, TIER_BONUS } from '../../lib/op2-rules';
-import type { AttributeKey, CardData, CharacterSheet } from '../../types';
+import { ATTRIBUTES, DIE_SIDES, ELEMENTS, SKILLS } from '../../lib/op2-rules';
+import type { AttributeKey, CardData, CharacterSheet, DieStep } from '../../types';
+import { DieSeal } from './DieSeal';
 import { InlineMarkdown } from './InlineMarkdown';
-import {
-  MAX_BOND_POINTS,
-  getCardChargesUsed,
-  getCardMaxCharges,
-  getRelationPointsRemaining,
-  getVisiblePersonalClocks,
-} from './sheet-utils';
+import { getCardMaxCharges, profileAccent, toRoman } from './sheet-utils';
 
 interface PrintableSheetA4Props {
   sheet: CharacterSheet;
@@ -18,38 +13,18 @@ interface PrintableSheetA4Props {
   partyCards: CardData[];
 }
 
-const PrintPipRow: React.FC<{ total: number; current: number; maxVisible?: number }> = ({
-  total,
-  current,
-  maxVisible = 20,
-}) => {
-  const count = Math.min(Math.max(0, total), maxVisible);
-  if (count === 0) return <span style={{ fontSize: '9px', color: '#6B7280' }}>—</span>;
-  return (
-    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '3px', marginTop: '4px' }}>
-      {Array.from({ length: count }, (_, idx) => {
-        const filled = idx < current;
-        return (
-          <span
-            key={idx}
-            style={{
-              display: 'inline-block',
-              width: '9px',
-              height: '9px',
-              borderRadius: '2px',
-              border: '1px solid #1F2937',
-              backgroundColor: filled ? '#1F2937' : '#FFFFFF',
-            }}
-          />
-        );
-      })}
-    </div>
-  );
-};
+interface PrintableSkillRow {
+  key: string;
+  label: string;
+  die: DieStep;
+}
+
+const DREAD_STEPS: DieStep[] = ['d6', 'd8', 'd10', 'd12'];
 
 /**
- * Folha A4 (210mm x 297mm, 2 páginas) otimizada para impressão econômica em tinta.
- * NUNCA inclui `dmNotes` nem `secretNotes` para evitar vazamento acidental na mesa física.
+ * Folha A4 paisagem Zine do Fim (297mm × 210mm, fundo #0b0b0b, 3 colunas).
+ * Campos preenchíveis à mão usam apenas linha sublinhada ou quadrados vazados (zero caixas brancas).
+ * NUNCA inclui `dmNotes` nem `secretNotes` para evitar vazamento na mesa física.
  */
 export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
   sheet,
@@ -57,728 +32,798 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
   ritualCards,
   partyCards,
 }) => {
-  const personalClocks = getVisiblePersonalClocks(sheet.clocks);
-  const allMarks = [...sheet.lesions, ...sheet.traumas, ...sheet.conditions];
-  const halfSkills = Math.ceil(SKILLS.length / 2);
-  const leftSkills = SKILLS.slice(0, halfSkills);
-  const rightSkills = SKILLS.slice(halfSkills);
+  const accent = profileAccent(sheet.profile);
+
+  const sortedSkills = useMemo<PrintableSkillRow[]>(() => {
+    const rows: PrintableSkillRow[] = SKILLS.map((def) => ({
+      key: def.id,
+      label: def.label,
+      die: sheet.skills[def.id],
+    }));
+    sheet.aptitudes.forEach((apt, idx) => {
+      rows.push({
+        key: `apt:${apt.name}:${idx}`,
+        label: apt.name,
+        die: apt.die,
+      });
+    });
+    sheet.crafts.forEach((crf, idx) => {
+      rows.push({
+        key: `crf:${crf.name}:${idx}`,
+        label: crf.name,
+        die: crf.die,
+      });
+    });
+    rows.sort((a, b) => {
+      const diff = DIE_SIDES[b.die] - DIE_SIDES[a.die];
+      if (diff !== 0) return diff;
+      return a.label.localeCompare(b.label, 'pt-BR');
+    });
+    return rows;
+  }, [sheet.skills, sheet.aptitudes, sheet.crafts]);
+
+  const skillRowsPerCol = Math.ceil(sortedSkills.length / 2);
+  const alforgeCards = [...personalCards, ...partyCards].slice(0, 6);
+  const nameFontSize = sheet.name.length > 14 ? '54px' : sheet.name.length > 9 ? '72px' : '92px';
+  const pvCount = Math.max(0, Math.min(20, sheet.pv.max));
+  const pdCount = Math.max(0, Math.min(20, sheet.pd.max));
+  const paCount = Math.max(0, Math.min(10, sheet.pa.max));
 
   return (
     <div className="a4-preview-wrapper">
-      {/* PÁGINA 1 — FRENTE (Identidade, Atributos, Vitais, 20 Perícias, Ataques & Habilidades) */}
       <div className="a4-scale-box">
         <article
-          className="a4-sheet"
+          className="a4-sheet-zine"
           style={{
-            padding: '11mm 12mm',
-            fontFamily: '"IBM Plex Sans", system-ui, sans-serif',
-            color: '#18181B',
-            backgroundColor: '#FFFFFF',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '4mm',
+            display: 'grid',
+            gridTemplateColumns: '296px 330px 1fr',
+            gap: '24px',
+            padding: '22px 24px 0',
+            fontFamily: 'var(--font-typewriter)',
           }}
         >
-          {/* Cabeçalho editorial */}
-          <header
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'flex-end',
-              borderBottom: '1.5px solid #18181B',
-              paddingBottom: '3mm',
-            }}
-          >
-            <div>
+          {/* ── COLUNA 1: Identidade (bloco inclinado na cor da atribuição + retrato halftone) ── */}
+          <div style={{ position: 'relative', minWidth: 0 }}>
+            <div
+              aria-hidden="true"
+              style={{
+                position: 'absolute',
+                left: '-48px',
+                top: '-48px',
+                width: '340px',
+                height: '625px',
+                backgroundColor: accent,
+                transform: 'rotate(-3deg)',
+              }}
+            />
+
+            {/* Retrato halftone inclinado + fita adesiva */}
+            <div
+              style={{
+                position: 'relative',
+                margin: '12px 0 0 12px',
+                width: '222px',
+                height: '260px',
+                border: '5px solid #0b0b0b',
+                backgroundColor: '#1b1b1b',
+                overflow: 'hidden',
+                transform: 'rotate(-4deg)',
+                boxShadow: '6px 6px 0 #0b0b0b',
+              }}
+            >
+              {sheet.avatarUrl ? (
+                <img
+                  src={sheet.avatarUrl}
+                  alt={`Retrato de ${sheet.name}`}
+                  style={{
+                    width: '100%',
+                    height: '100%',
+                    objectFit: 'cover',
+                    objectPosition: 'top',
+                    filter: 'grayscale(1) contrast(1.35)',
+                  }}
+                />
+              ) : (
+                <div
+                  aria-hidden="true"
+                  style={{
+                    position: 'absolute',
+                    inset: 0,
+                    background:
+                      'radial-gradient(ellipse 45% 38% at 50% 38%, #cfcfcf 0%, #8a8a8a 45%, transparent 70%), radial-gradient(ellipse 70% 40% at 50% 100%, #9a9a9a 0%, #3a3a3a 60%, transparent 75%), #1b1b1b',
+                    filter: 'contrast(1.4) grayscale(1)',
+                  }}
+                />
+              )}
               <div
+                aria-hidden="true"
                 style={{
-                  fontSize: '8px',
-                  letterSpacing: '0.14em',
-                  textTransform: 'uppercase',
-                  color: '#52525B',
+                  position: 'absolute',
+                  inset: 0,
+                  backgroundImage: 'radial-gradient(#0b0b0b 1.1px, transparent 1.3px)',
+                  backgroundSize: '5px 5px',
+                  opacity: 0.5,
                 }}
-              >
-                Ordem Paranormal 2 · Beta 1.2 · França Medieval (Século XIII)
-              </div>
+              />
+            </div>
+
+            <div
+              aria-hidden="true"
+              style={{
+                position: 'absolute',
+                left: '146px',
+                top: '2px',
+                width: '74px',
+                height: '20px',
+                backgroundColor: 'rgba(242, 242, 242, 0.78)',
+                transform: 'rotate(14deg)',
+              }}
+            />
+
+            {/* Nome, atribuição, vocação, nível e linha de jogador */}
+            <div style={{ position: 'relative', marginTop: '16px', paddingRight: '10px' }}>
               <h1
                 style={{
-                  margin: '1mm 0 0',
-                  fontFamily: '"Cinzel", Georgia, serif',
-                  fontSize: '20px',
+                  margin: 0,
+                  fontFamily: 'var(--font-gothic)',
+                  fontSize: nameFontSize,
                   fontWeight: 700,
-                  letterSpacing: '0.03em',
-                  color: '#09090B',
+                  lineHeight: 0.88,
+                  color: '#0b0b0b',
+                  wordBreak: 'break-word',
                 }}
               >
                 {sheet.name}
-                {sheet.alias ? (
-                  <span style={{ fontSize: '13px', fontWeight: 500, color: '#3F3F46' }}>
-                    {' '}
-                    ({sheet.alias})
-                  </span>
-                ) : null}
               </h1>
-            </div>
-
-            <div
-              style={{
-                textAlign: 'right',
-                fontSize: '10px',
-                lineHeight: 1.5,
-                color: '#27272A',
-              }}
-            >
-              <div>
-                <strong>{sheet.profile}</strong> · {sheet.vocation}
-              </div>
-              <div className="tabular-nums">
-                Nível <strong>{sheet.level}</strong> ({TIER_BONUS[sheet.tier]?.label ?? sheet.tier})
-                {sheet.playerName ? ` · Jogador: ${sheet.playerName}` : ''}
-              </div>
-            </div>
-          </header>
-
-          {/* Faixa superior: Atributos + Vitais (PV / PD / PA / Pavor) */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.65fr', gap: '4mm' }}>
-            {/* Atributos */}
-            <div
-              style={{
-                border: '1px solid #D4D4D8',
-                borderRadius: '4px',
-                padding: '3mm',
-              }}
-            >
+              {sheet.alias ? (
+                <div
+                  style={{
+                    fontFamily: 'var(--font-anton)',
+                    fontSize: '15px',
+                    textTransform: 'uppercase',
+                    color: '#0b0b0b',
+                    marginTop: '4px',
+                    opacity: 0.85,
+                  }}
+                >
+                  “{sheet.alias}”
+                </div>
+              ) : null}
               <div
                 style={{
-                  fontFamily: '"Cinzel", Georgia, serif',
-                  fontSize: '9px',
-                  fontWeight: 700,
-                  letterSpacing: '0.1em',
+                  fontFamily: 'var(--font-anton)',
+                  fontSize: '17px',
                   textTransform: 'uppercase',
-                  color: '#1E3A8A',
-                  marginBottom: '2mm',
+                  color: '#0b0b0b',
+                  marginTop: '6px',
+                  lineHeight: 1.2,
                 }}
               >
-                Atributos
+                {sheet.profile} · {sheet.vocation} · nível {toRoman(sheet.level)}
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '2mm' }}>
-                {(['fisico', 'mente', 'emocao'] as AttributeKey[]).map((key) => (
+              <div
+                style={{
+                  fontFamily: 'var(--font-typewriter)',
+                  fontSize: '12px',
+                  color: '#0b0b0b',
+                  marginTop: '10px',
+                }}
+              >
+                jogador
+              </div>
+              <div
+                style={{
+                  minHeight: '22px',
+                  width: '246px',
+                  borderBottom: '2px solid #0b0b0b',
+                  fontFamily: 'var(--font-typewriter)',
+                  fontSize: '14px',
+                  color: '#0b0b0b',
+                  paddingTop: '2px',
+                }}
+              >
+                {sheet.playerName ?? ''}
+              </div>
+            </div>
+          </div>
+
+          {/* ── COLUNA 2: Atributos · Vida · Determinação · Ataques · Pavor · Alforge ── */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '9px', minWidth: 0 }}>
+            {/* Atributos com dados poligonais */}
+            <div>
+              {(['fisico', 'mente', 'emocao'] as AttributeKey[]).map((key) => {
+                const isNeutral = key === 'mente';
+                const colColor = isNeutral ? '#f2f2f2' : accent;
+                return (
                   <div
                     key={key}
                     style={{
-                      border: '1px solid #A1A1AA',
-                      borderRadius: '4px',
-                      padding: '2.5mm 1.5mm',
-                      textAlign: 'center',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '12px',
+                      padding: '4px 0',
+                      borderBottom: '3px solid #2b2b2b',
                     }}
                   >
-                    <div
+                    <DieSeal step={sheet.attributes[key]} size={54} fillColor={colColor} />
+                    <span
                       style={{
-                        fontSize: '8px',
+                        fontFamily: 'var(--font-anton)',
+                        fontSize: '31px',
+                        lineHeight: 1,
                         textTransform: 'uppercase',
-                        letterSpacing: '0.06em',
-                        color: '#52525B',
+                        color: colColor,
                       }}
                     >
                       {ATTRIBUTES[key].label}
-                    </div>
-                    <div
-                      className="tabular-nums"
-                      style={{
-                        fontFamily: '"Cinzel", Georgia, serif',
-                        fontSize: '17px',
-                        fontWeight: 700,
-                        marginTop: '1mm',
-                        color: '#09090B',
-                      }}
-                    >
-                      {sheet.attributes[key]}
-                    </div>
-                  </div>
-                ))}
-              </div>
-              <div
-                style={{
-                  marginTop: '2.5mm',
-                  fontSize: '8.5px',
-                  color: '#52525B',
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                }}
-              >
-                <span>Dado de Pavor:</span>
-                <strong className="tabular-nums" style={{ color: '#18181B' }}>
-                  {sheet.dreadDie ?? 'Nenhum'}
-                </strong>
-              </div>
-            </div>
-
-            {/* Vitais PV / PD / PA */}
-            <div
-              style={{
-                border: '1px solid #D4D4D8',
-                borderRadius: '4px',
-                padding: '3mm',
-                display: 'grid',
-                gridTemplateColumns: '1fr 1fr 0.7fr',
-                gap: '3mm',
-              }}
-            >
-              <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '9.5px' }}>
-                  <strong>PV</strong>
-                  <span className="tabular-nums">
-                    {sheet.pv.current} / {sheet.pv.max}
-                  </span>
-                </div>
-                <PrintPipRow total={sheet.pv.max} current={sheet.pv.current} />
-              </div>
-
-              <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '9.5px' }}>
-                  <strong>PD</strong>
-                  <span className="tabular-nums">
-                    {sheet.pd.current} / {sheet.pd.max}
-                  </span>
-                </div>
-                <PrintPipRow total={sheet.pd.max} current={sheet.pd.current} />
-              </div>
-
-              <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '9.5px' }}>
-                  <strong>PA</strong>
-                  <span className="tabular-nums">
-                    {sheet.pa.current} / {sheet.pa.max}
-                  </span>
-                </div>
-                <PrintPipRow total={sheet.pa.max} current={sheet.pa.current} maxVisible={12} />
-              </div>
-            </div>
-          </div>
-
-          {/* Perícias (20 oficiais em 2 colunas + Aptidões / Ofícios) */}
-          <section
-            style={{
-              border: '1px solid #D4D4D8',
-              borderRadius: '4px',
-              padding: '3mm',
-            }}
-          >
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                marginBottom: '2mm',
-              }}
-            >
-              <h2
-                style={{
-                  margin: 0,
-                  fontFamily: '"Cinzel", Georgia, serif',
-                  fontSize: '9.5px',
-                  fontWeight: 700,
-                  letterSpacing: '0.1em',
-                  textTransform: 'uppercase',
-                  color: '#1E3A8A',
-                }}
-              >
-                Perícias (20 oficiais — Beta 1.2)
-              </h2>
-              {sheet.prepAdvantage && (
-                <span style={{ fontSize: '8.5px', color: '#3F3F46' }}>
-                  <strong>Preparação:</strong> {sheet.prepAdvantage}
-                </span>
-              )}
-            </div>
-
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4mm' }}>
-              {[leftSkills, rightSkills].map((group, colIdx) => (
-                <table
-                  key={colIdx}
-                  style={{ width: '100%', borderCollapse: 'collapse', fontSize: '9.2px' }}
-                >
-                  <tbody>
-                    {group.map((def) => {
-                      const die = sheet.skills[def.id];
-                      const trained = die !== 'd4';
-                      return (
-                        <tr key={def.id} style={{ borderBottom: '0.5px solid #E4E4E7' }}>
-                          <td
-                            style={{
-                              padding: '1.1mm 0',
-                              fontWeight: trained ? 700 : 400,
-                              color: trained ? '#09090B' : '#52525B',
-                            }}
-                          >
-                            {def.label}
-                          </td>
-                          <td style={{ padding: '1.1mm 2mm', fontSize: '8px', color: '#71717A' }}>
-                            {ATTRIBUTES[def.attribute].short}
-                          </td>
-                          <td
-                            className="tabular-nums"
-                            style={{
-                              padding: '1.1mm 0',
-                              textAlign: 'right',
-                              fontWeight: trained ? 700 : 500,
-                              color: trained ? '#1E3A8A' : '#71717A',
-                            }}
-                          >
-                            {die}
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              ))}
-            </div>
-
-            {(sheet.aptitudes.length > 0 || sheet.crafts.length > 0) && (
-              <div
-                style={{
-                  marginTop: '2.5mm',
-                  paddingTop: '2mm',
-                  borderTop: '0.75px solid #D4D4D8',
-                  fontSize: '8.8px',
-                  display: 'flex',
-                  flexWrap: 'wrap',
-                  gap: '4mm',
-                }}
-              >
-                {sheet.aptitudes.length > 0 && (
-                  <div>
-                    <strong>Aptidões:</strong>{' '}
-                    {sheet.aptitudes.map((a) => `${a.name} (${a.die})`).join(' · ')}
-                  </div>
-                )}
-                {sheet.crafts.length > 0 && (
-                  <div>
-                    <strong>Ofícios:</strong>{' '}
-                    {sheet.crafts.map((c) => `${c.name} (${c.die})`).join(' · ')}
-                  </div>
-                )}
-              </div>
-            )}
-          </section>
-
-          {/* Ataques & Habilidades lado a lado */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.2fr', gap: '4mm', flex: 1 }}>
-            {/* Ataques */}
-            <section
-              style={{
-                border: '1px solid #D4D4D8',
-                borderRadius: '4px',
-                padding: '3mm',
-              }}
-            >
-              <h2
-                style={{
-                  margin: '0 0 2mm',
-                  fontFamily: '"Cinzel", Georgia, serif',
-                  fontSize: '9.5px',
-                  fontWeight: 700,
-                  letterSpacing: '0.1em',
-                  textTransform: 'uppercase',
-                  color: '#1E3A8A',
-                }}
-              >
-                Ataques
-              </h2>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '2.5mm' }}>
-                {sheet.attacks.length === 0 ? (
-                  <p style={{ fontSize: '9px', color: '#71717A', margin: 0 }}>Nenhum ataque.</p>
-                ) : (
-                  sheet.attacks.map((atk) => (
-                    <div
-                      key={atk.id}
-                      style={{
-                        borderBottom: '0.5px solid #E4E4E7',
-                        paddingBottom: '2mm',
-                        fontSize: '9px',
-                      }}
-                    >
-                      <div style={{ display: 'flex', justifyContent: 'space-between', gap: '2mm' }}>
-                        <strong>{atk.name}</strong>
-                        <span className="tabular-nums" style={{ fontWeight: 600, color: '#1E3A8A' }}>
-                          {atk.damageFormula}
-                        </span>
-                      </div>
-                      <div style={{ marginTop: '0.8mm', color: '#3F3F46', lineHeight: 1.35 }}>
-                        <InlineMarkdown text={atk.desc} variant="print" />
-                      </div>
-                    </div>
-                  ))
-                )}
-              </div>
-            </section>
-
-            {/* Habilidades */}
-            <section
-              style={{
-                border: '1px solid #D4D4D8',
-                borderRadius: '4px',
-                padding: '3mm',
-              }}
-            >
-              <h2
-                style={{
-                  margin: '0 0 2mm',
-                  fontFamily: '"Cinzel", Georgia, serif',
-                  fontSize: '9.5px',
-                  fontWeight: 700,
-                  letterSpacing: '0.1em',
-                  textTransform: 'uppercase',
-                  color: '#1E3A8A',
-                }}
-              >
-                Habilidades & Rituais
-              </h2>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '2.2mm' }}>
-                {sheet.abilities.map((ab) => (
-                  <div
-                    key={ab.id}
-                    style={{
-                      borderBottom: '0.5px solid #E4E4E7',
-                      paddingBottom: '1.8mm',
-                      fontSize: '8.8px',
-                    }}
-                  >
-                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: '2mm' }}>
-                      <strong>{ab.name}</strong>
-                      {ab.costPd ? (
-                        <span className="tabular-nums" style={{ fontWeight: 600, color: '#1E3A8A' }}>
-                          {ab.costPd} PD
-                        </span>
-                      ) : null}
-                    </div>
-                    <div style={{ marginTop: '0.6mm', color: '#3F3F46', lineHeight: 1.35 }}>
-                      <InlineMarkdown text={ab.desc} variant="print" />
-                    </div>
-                  </div>
-                ))}
-                {ritualCards.map((rit) => (
-                  <div
-                    key={rit.id}
-                    style={{
-                      borderBottom: '0.5px solid #E4E4E7',
-                      paddingBottom: '1.8mm',
-                      fontSize: '8.8px',
-                    }}
-                  >
-                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: '2mm' }}>
-                      <strong>
-                        {rit.titulo} ({ELEMENTS[rit.elemento].label})
-                      </strong>
-                      <span>{rit.custo ?? ''}</span>
-                    </div>
-                    <div style={{ marginTop: '0.6mm', color: '#3F3F46', lineHeight: 1.35 }}>
-                      <InlineMarkdown text={rit.efeito} variant="print" />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </section>
-          </div>
-
-          <footer
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              fontSize: '8px',
-              color: '#71717A',
-              borderTop: '0.5px solid #D4D4D8',
-              paddingTop: '1.5mm',
-            }}
-          >
-            <span>Valgris Hub — Ficha de Personagem (OP2 Beta 1.2)</span>
-            <span>Página 1 / 2 · Frente</span>
-          </footer>
-        </article>
-      </div>
-
-      {/* PÁGINA 2 — VERSO (Equipamento, Cartas com Cargas ○ ○ ○, Relações, Lesões/Traumas & História) */}
-      <div className="a4-scale-box">
-        <article
-          className="a4-sheet"
-          style={{
-            padding: '11mm 12mm',
-            fontFamily: '"IBM Plex Sans", system-ui, sans-serif',
-            color: '#18181B',
-            backgroundColor: '#FFFFFF',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '4mm',
-          }}
-        >
-          <header
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'baseline',
-              borderBottom: '1.5px solid #18181B',
-              paddingBottom: '2.5mm',
-            }}
-          >
-            <h1
-              style={{
-                margin: 0,
-                fontFamily: '"Cinzel", Georgia, serif',
-                fontSize: '16px',
-                fontWeight: 700,
-              }}
-            >
-              {sheet.name} — Verso, Equipamento & Vínculos
-            </h1>
-            <span style={{ fontSize: '9px', color: '#52525B' }}>
-              {sheet.profile} · {sheet.vocation} · Nível {sheet.level}
-            </span>
-          </header>
-
-          {/* Equipamento & Cartas Vinculadas */}
-          <section
-            style={{
-              border: '1px solid #D4D4D8',
-              borderRadius: '4px',
-              padding: '3mm',
-            }}
-          >
-            <h2
-              style={{
-                margin: '0 0 2mm',
-                fontFamily: '"Cinzel", Georgia, serif',
-                fontSize: '9.5px',
-                fontWeight: 700,
-                letterSpacing: '0.1em',
-                textTransform: 'uppercase',
-                color: '#1E3A8A',
-              }}
-            >
-              Equipamento & Cartas Vinculadas
-            </h2>
-            {sheet.equipmentNotes && (
-              <p style={{ margin: '0 0 2.5mm', fontSize: '9px', color: '#27272A', lineHeight: 1.4 }}>
-                <InlineMarkdown text={sheet.equipmentNotes} variant="print" />
-              </p>
-            )}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2.5mm' }}>
-              {[...personalCards, ...partyCards].map((card) => {
-                const max = getCardMaxCharges(card);
-                const used = getCardChargesUsed(sheet, card);
-                return (
-                  <div
-                    key={card.id}
-                    style={{
-                      border: '0.75px solid #D4D4D8',
-                      borderRadius: '3px',
-                      padding: '2mm',
-                      fontSize: '8.5px',
-                    }}
-                  >
-                    <div
-                      style={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        gap: '2mm',
-                      }}
-                    >
-                      <strong>{card.titulo}</strong>
-                      {max > 0 && (
-                        <span className="tabular-nums" style={{ letterSpacing: '2px', fontSize: '10px' }}>
-                          {Array.from({ length: max }, (_, i) => (i < used ? '●' : '○')).join('')}
-                        </span>
-                      )}
-                    </div>
-                    <div style={{ marginTop: '0.8mm', color: '#3F3F46', lineHeight: 1.3 }}>
-                      <InlineMarkdown text={card.efeito} variant="print" />
-                    </div>
+                    </span>
                   </div>
                 );
               })}
             </div>
-          </section>
 
-          {/* Relações + Lesões / Traumas / Condições */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4mm' }}>
-            <section
-              style={{
-                border: '1px solid #D4D4D8',
-                borderRadius: '4px',
-                padding: '3mm',
-              }}
-            >
-              <h2
-                style={{
-                  margin: '0 0 2mm',
-                  fontFamily: '"Cinzel", Georgia, serif',
-                  fontSize: '9.5px',
-                  fontWeight: 700,
-                  letterSpacing: '0.1em',
-                  textTransform: 'uppercase',
-                  color: '#1E3A8A',
-                }}
-              >
-                Relações & Vínculos (3 pontos / missão)
-              </h2>
-              {sheet.relations.length === 0 ? (
-                <div style={{ fontSize: '8.5px', color: '#71717A', lineHeight: 2.2 }}>
-                  <div>_________________________________________ ○ ○ ○</div>
-                  <div>_________________________________________ ○ ○ ○</div>
-                  <div>_________________________________________ ○ ○ ○</div>
-                </div>
-              ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '2mm' }}>
-                  {sheet.relations.map((rel) => {
-                    const rem = getRelationPointsRemaining(sheet, rel.id);
-                    return (
-                      <div
-                        key={rel.id}
-                        style={{
-                          borderBottom: '0.5px solid #E4E4E7',
-                          paddingBottom: '1.5mm',
-                          fontSize: '8.8px',
-                        }}
-                      >
-                        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                          <strong>{rel.target}</strong>
-                          <span style={{ letterSpacing: '2px', fontSize: '10px' }}>
-                            {Array.from({ length: MAX_BOND_POINTS }, (_, i) =>
-                              i < rem ? '●' : '○'
-                            ).join('')}
-                          </span>
-                        </div>
-                        <div style={{ color: '#3F3F46', marginTop: '0.5mm' }}>{rel.bond}</div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </section>
+            {/* Vida (PV) — quadrados vazados */}
+            <div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
+                <span
+                  style={{
+                    display: 'inline-block',
+                    padding: '2px 9px',
+                    backgroundColor: accent,
+                    color: '#0b0b0b',
+                    fontFamily: 'var(--font-anton)',
+                    fontSize: '15px',
+                    textTransform: 'uppercase',
+                    transform: 'rotate(-2deg)',
+                    lineHeight: 1.2,
+                  }}
+                >
+                  vida · risque ao sangrar
+                </span>
+                <span
+                  style={{
+                    fontFamily: 'var(--font-anton)',
+                    fontSize: '24px',
+                    color: accent,
+                    lineHeight: 1,
+                  }}
+                >
+                  __
+                  <span style={{ fontSize: '14px', color: '#8a8a8a' }}>/{sheet.pv.max}</span>
+                </span>
+              </div>
+              <div style={{ marginTop: '6px', display: 'flex', flexWrap: 'wrap', gap: '3px' }}>
+                {Array.from({ length: pvCount }).map((_, idx) => (
+                  <span
+                    key={idx}
+                    style={{
+                      display: 'inline-block',
+                      width: '15px',
+                      height: '24px',
+                      backgroundColor: 'transparent',
+                      border: `2px solid ${accent}`,
+                    }}
+                  />
+                ))}
+              </div>
+            </div>
 
-            <section
-              style={{
-                border: '1px solid #D4D4D8',
-                borderRadius: '4px',
-                padding: '3mm',
-              }}
-            >
-              <h2
-                style={{
-                  margin: '0 0 2mm',
-                  fontFamily: '"Cinzel", Georgia, serif',
-                  fontSize: '9.5px',
-                  fontWeight: 700,
-                  letterSpacing: '0.1em',
-                  textTransform: 'uppercase',
-                  color: '#991B1B',
-                }}
-              >
-                Lesões, Traumas & Condições
-              </h2>
-              {allMarks.length === 0 ? (
-                <div style={{ fontSize: '8.5px', color: '#71717A', lineHeight: 2.2 }}>
-                  <div>Nenhuma sequela ativa no momento.</div>
-                  <div>_____________________________________________</div>
-                  <div>_____________________________________________</div>
-                </div>
-              ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '1.8mm' }}>
-                  {allMarks.map((m) => (
-                    <div
-                      key={m.id}
+            {/* Determinação (PD) — quadrados vazados */}
+            <div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
+                <span
+                  style={{
+                    display: 'inline-block',
+                    padding: '2px 9px',
+                    backgroundColor: '#f2f2f2',
+                    color: '#0b0b0b',
+                    fontFamily: 'var(--font-anton)',
+                    fontSize: '15px',
+                    textTransform: 'uppercase',
+                    transform: 'rotate(1.5deg)',
+                    lineHeight: 1.2,
+                  }}
+                >
+                  determinação
+                </span>
+                <span
+                  style={{
+                    fontFamily: 'var(--font-anton)',
+                    fontSize: '24px',
+                    color: '#f2f2f2',
+                    lineHeight: 1,
+                  }}
+                >
+                  __
+                  <span style={{ fontSize: '14px', color: '#8a8a8a' }}>/{sheet.pd.max}</span>
+                </span>
+              </div>
+              <div style={{ marginTop: '6px', display: 'flex', flexWrap: 'wrap', gap: '3px' }}>
+                {Array.from({ length: pdCount }).map((_, idx) => (
+                  <span
+                    key={idx}
+                    style={{
+                      display: 'inline-block',
+                      width: '15px',
+                      height: '24px',
+                      backgroundColor: 'transparent',
+                      border: `2px solid ${accent}`,
+                    }}
+                  />
+                ))}
+              </div>
+            </div>
+
+            {/* PA se o personagem tiver */}
+            {paCount > 0 ? (
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <span
+                  style={{
+                    fontFamily: 'var(--font-anton)',
+                    fontSize: '14px',
+                    textTransform: 'uppercase',
+                    color: '#f2f2f2',
+                  }}
+                >
+                  pa
+                </span>
+                <div style={{ display: 'flex', gap: '3px' }}>
+                  {Array.from({ length: paCount }).map((_, idx) => (
+                    <span
+                      key={idx}
                       style={{
-                        borderBottom: '0.5px solid #E4E4E7',
-                        paddingBottom: '1.5mm',
-                        fontSize: '8.6px',
+                        display: 'inline-block',
+                        width: '14px',
+                        height: '14px',
+                        backgroundColor: 'transparent',
+                        border: '2px solid #f2f2f2',
                       }}
-                    >
-                      <strong>
-                        {m.name} ({m.category})
-                      </strong>
-                      : {m.effect}
-                    </div>
+                    />
                   ))}
                 </div>
-              )}
+              </div>
+            ) : null}
 
-              {personalClocks.length > 0 && (
-                <div style={{ marginTop: '3mm', paddingTop: '2mm', borderTop: '0.75px solid #D4D4D8' }}>
-                  <strong style={{ fontSize: '8.5px', color: '#1E3A8A' }}>Relógios Pessoais:</strong>
-                  {personalClocks.map((c) => (
-                    <div
-                      key={c.id}
-                      className="tabular-nums"
+            {/* Ataques + Pavor/DT */}
+            <div style={{ borderTop: '3px solid #2b2b2b', paddingTop: '5px' }}>
+              {sheet.attacks.slice(0, 3).map((atk) => (
+                <div key={atk.id} style={{ marginTop: '4px', lineHeight: 1.25 }}>
+                  <span
+                    style={{
+                      fontFamily: 'var(--font-anton)',
+                      fontSize: '16px',
+                      textTransform: 'uppercase',
+                      color: accent,
+                    }}
+                  >
+                    {atk.name}
+                  </span>{' '}
+                  <span style={{ fontSize: '11.5px', color: '#bdbdbd' }}>
+                    {atk.damageFormula ? `${atk.damageFormula} · ` : ''}
+                    <InlineMarkdown text={atk.desc} variant="screen" />
+                  </span>
+                </div>
+              ))}
+
+              <div style={{ marginTop: '8px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <span
+                  style={{
+                    fontFamily: 'var(--font-anton)',
+                    fontSize: '15px',
+                    textTransform: 'uppercase',
+                    color: '#f2f2f2',
+                  }}
+                >
+                  pavor
+                </span>
+                {DREAD_STEPS.map((step) => (
+                  <span
+                    key={step}
+                    style={{
+                      fontSize: '12px',
+                      color: '#f2f2f2',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '3px',
+                    }}
+                  >
+                    <span
                       style={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        fontSize: '8.5px',
-                        marginTop: '1mm',
+                        width: '12px',
+                        height: '12px',
+                        border: `2px solid ${accent}`,
+                        display: 'inline-block',
+                      }}
+                    />
+                    {step}
+                  </span>
+                ))}
+                <span
+                  style={{
+                    fontFamily: 'var(--font-anton)',
+                    fontSize: '15px',
+                    textTransform: 'uppercase',
+                    color: '#f2f2f2',
+                    marginLeft: '4px',
+                  }}
+                >
+                  dt
+                </span>
+                <span
+                  style={{
+                    width: '36px',
+                    height: '16px',
+                    borderBottom: '2px solid #9a9a9a',
+                    display: 'inline-block',
+                  }}
+                />
+              </div>
+            </div>
+
+            {/* Alforge (pratas, bálsamos, itens com caixinhas de carga vazadas) */}
+            <div style={{ borderTop: '3px solid #2b2b2b', paddingTop: '7px' }}>
+              <span
+                style={{
+                  display: 'inline-block',
+                  padding: '2px 9px',
+                  backgroundColor: accent,
+                  color: '#0b0b0b',
+                  fontFamily: 'var(--font-anton)',
+                  fontSize: '15px',
+                  textTransform: 'uppercase',
+                  transform: 'rotate(-1.5deg)',
+                  lineHeight: 1.2,
+                }}
+              >
+                alforge
+              </span>
+              <div
+                style={{
+                  fontSize: '12px',
+                  color: '#bdbdbd',
+                  marginTop: '6px',
+                  display: 'flex',
+                  gap: '8px',
+                  alignItems: 'center',
+                }}
+              >
+                <span>pratas</span>
+                <span
+                  style={{
+                    width: '48px',
+                    height: '14px',
+                    borderBottom: '2px solid #9a9a9a',
+                    display: 'inline-block',
+                  }}
+                />
+                <span>bálsamos</span>
+                <span
+                  style={{
+                    width: '48px',
+                    height: '14px',
+                    borderBottom: '2px solid #9a9a9a',
+                    display: 'inline-block',
+                  }}
+                />
+              </div>
+
+              {alforgeCards.map((card) => {
+                const maxCharges = Math.min(4, Math.max(1, getCardMaxCharges(card)));
+                return (
+                  <div
+                    key={card.id}
+                    style={{
+                      fontSize: '12px',
+                      color: '#bdbdbd',
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      marginTop: '3px',
+                    }}
+                  >
+                    <span
+                      style={{
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap',
+                        paddingRight: '8px',
                       }}
                     >
-                      <span>{c.title}</span>
-                      <span>
-                        {c.filled} / {c.total}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </section>
+                      {card.titulo}
+                    </span>
+                    <span style={{ display: 'inline-flex', gap: '3px', flexShrink: 0 }}>
+                      {Array.from({ length: maxCharges }).map((_, i) => (
+                        <span
+                          key={i}
+                          style={{
+                            display: 'inline-block',
+                            width: '13px',
+                            height: '13px',
+                            border: `2px solid ${accent}`,
+                          }}
+                        />
+                      ))}
+                    </span>
+                  </div>
+                );
+              })}
+
+              <div style={{ height: '16px', borderBottom: '2px solid #9a9a9a', marginTop: '3px' }} />
+            </div>
           </div>
 
-          {/* História & Notas Pessoais */}
-          <section
-            style={{
-              border: '1px solid #D4D4D8',
-              borderRadius: '4px',
-              padding: '3mm',
-              flex: 1,
-            }}
-          >
+          {/* ── COLUNA 3: Perícias (2 colunas em fluxo vertical) + Dons & Rituais abertos ── */}
+          <div style={{ minWidth: 0 }}>
             <h2
               style={{
-                margin: '0 0 2mm',
-                fontFamily: '"Cinzel", Georgia, serif',
-                fontSize: '9.5px',
+                margin: 0,
+                fontFamily: 'var(--font-gothic)',
+                fontSize: '38px',
                 fontWeight: 700,
-                letterSpacing: '0.1em',
-                textTransform: 'uppercase',
-                color: '#1E3A8A',
+                color: accent,
+                lineHeight: 1,
               }}
             >
-              História, Resumo & Notas de Mesa
+              perícias
             </h2>
             <div
               style={{
-                fontSize: '9px',
-                lineHeight: 1.5,
-                color: '#27272A',
-                whiteSpace: 'pre-wrap',
+                display: 'grid',
+                gridTemplateColumns: '1fr 1fr',
+                gridTemplateRows: `repeat(${skillRowsPerCol}, auto)`,
+                gridAutoFlow: 'column',
+                columnGap: '14px',
+                marginTop: '4px',
               }}
             >
-              {sheet.publicNotes ? (
-                <InlineMarkdown text={sheet.publicNotes} variant="print" />
-              ) : (
-                ''
-              )}
+              {sortedSkills.map((row) => {
+                const isD4 = row.die === 'd4';
+                const isHigh = DIE_SIDES[row.die] >= 8;
+                const fontSize = isHigh ? '16px' : '13.5px';
+                return (
+                  <div
+                    key={row.key}
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      padding: '1px 3px',
+                    }}
+                  >
+                    <span
+                      style={{
+                        fontFamily: 'var(--font-anton)',
+                        fontSize,
+                        textTransform: 'uppercase',
+                        color: isD4 ? '#8a8a8a' : '#f2f2f2',
+                        lineHeight: 1.2,
+                      }}
+                    >
+                      {row.label}
+                    </span>
+                    <span
+                      style={{
+                        fontFamily: 'var(--font-anton)',
+                        fontSize,
+                        textTransform: 'uppercase',
+                        color: isD4 ? '#8a8a8a' : accent,
+                        lineHeight: 1.2,
+                      }}
+                    >
+                      {row.die}
+                    </span>
+                  </div>
+                );
+              })}
             </div>
-          </section>
 
-          <footer
+            <h2
+              style={{
+                margin: '8px 0 0',
+                fontFamily: 'var(--font-gothic)',
+                fontSize: '32px',
+                fontWeight: 700,
+                color: accent,
+                lineHeight: 1,
+              }}
+            >
+              dons
+            </h2>
+
+            {sheet.abilities.map((ab) => (
+              <div
+                key={ab.id}
+                style={{
+                  borderLeft: `5px solid ${accent}`,
+                  padding: '2px 0 2px 9px',
+                  marginTop: '6px',
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+                  <span
+                    style={{
+                      fontFamily: 'var(--font-anton)',
+                      fontSize: '15px',
+                      textTransform: 'uppercase',
+                      color: '#f2f2f2',
+                    }}
+                  >
+                    {ab.name}
+                  </span>
+                  {ab.costPd ? (
+                    <span style={{ fontSize: '11.5px', color: accent }}>−{ab.costPd} PD</span>
+                  ) : null}
+                </div>
+                <div style={{ fontSize: '10.5px', lineHeight: 1.32, color: '#bdbdbd' }}>
+                  <InlineMarkdown text={ab.desc} variant="screen" />
+                </div>
+              </div>
+            ))}
+
+            {ritualCards.map((rit) => (
+              <div
+                key={rit.id}
+                style={{
+                  borderLeft: `5px solid ${accent}`,
+                  padding: '2px 0 2px 9px',
+                  marginTop: '6px',
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+                  <span
+                    style={{
+                      fontFamily: 'var(--font-anton)',
+                      fontSize: '15px',
+                      textTransform: 'uppercase',
+                      color: '#f2f2f2',
+                    }}
+                  >
+                    {rit.titulo} ({ELEMENTS[rit.elemento].label})
+                  </span>
+                  {rit.custo ? (
+                    <span style={{ fontSize: '11.5px', color: accent }}>{rit.custo}</span>
+                  ) : null}
+                </div>
+                <div style={{ fontSize: '10.5px', lineHeight: 1.32, color: '#bdbdbd' }}>
+                  <InlineMarkdown text={rit.efeito} variant="screen" />
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* ── RODAPÉ FIXO: Condições · Lesões · Traumas (linhas sublinhadas à mão) ── */}
+          <div
             style={{
+              position: 'absolute',
+              left: '24px',
+              right: '24px',
+              bottom: '12px',
               display: 'flex',
-              justifyContent: 'space-between',
-              fontSize: '8px',
-              color: '#71717A',
-              borderTop: '0.5px solid #D4D4D8',
-              paddingTop: '1.5mm',
+              gap: '18px',
+              paddingTop: '8px',
+              borderTop: '3px solid #2b2b2b',
+              backgroundColor: '#0b0b0b',
             }}
           >
-            <span>Valgris Hub — Ficha de Personagem (OP2 Beta 1.2)</span>
-            <span>Página 2 / 2 · Verso</span>
-          </footer>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <span
+                style={{
+                  display: 'inline-block',
+                  padding: '2px 9px',
+                  backgroundColor: accent,
+                  color: '#0b0b0b',
+                  fontFamily: 'var(--font-anton)',
+                  fontSize: '15px',
+                  textTransform: 'uppercase',
+                  transform: 'rotate(-1.5deg)',
+                  lineHeight: 1.2,
+                }}
+              >
+                condições
+              </span>
+              <div
+                style={{
+                  minHeight: '19px',
+                  borderBottom: '2px solid #9a9a9a',
+                  marginTop: '2px',
+                  fontSize: '11px',
+                  color: '#f2f2f2',
+                }}
+              >
+                {sheet.conditions[0]?.name ?? ''}
+              </div>
+              <div
+                style={{
+                  minHeight: '19px',
+                  borderBottom: '2px solid #9a9a9a',
+                  marginTop: '2px',
+                  fontSize: '11px',
+                  color: '#f2f2f2',
+                }}
+              >
+                {sheet.conditions[1]?.name ?? ''}
+              </div>
+            </div>
+
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <span
+                style={{
+                  display: 'inline-block',
+                  padding: '2px 9px',
+                  backgroundColor: '#f2f2f2',
+                  color: '#0b0b0b',
+                  fontFamily: 'var(--font-anton)',
+                  fontSize: '15px',
+                  textTransform: 'uppercase',
+                  transform: 'rotate(1deg)',
+                  lineHeight: 1.2,
+                }}
+              >
+                lesões
+              </span>
+              <div
+                style={{
+                  minHeight: '19px',
+                  borderBottom: '2px solid #9a9a9a',
+                  marginTop: '2px',
+                  fontSize: '11px',
+                  color: '#f2f2f2',
+                }}
+              >
+                {sheet.lesions[0]?.name ?? ''}
+              </div>
+              <div
+                style={{
+                  minHeight: '19px',
+                  borderBottom: '2px solid #9a9a9a',
+                  marginTop: '2px',
+                  fontSize: '11px',
+                  color: '#f2f2f2',
+                }}
+              >
+                {sheet.lesions[1]?.name ?? ''}
+              </div>
+            </div>
+
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <span
+                style={{
+                  display: 'inline-block',
+                  padding: '1px 9px',
+                  border: '2px solid #f2f2f2',
+                  color: '#f2f2f2',
+                  fontFamily: 'var(--font-anton)',
+                  fontSize: '15px',
+                  textTransform: 'uppercase',
+                  lineHeight: 1.2,
+                }}
+              >
+                traumas
+              </span>
+              <div
+                style={{
+                  minHeight: '19px',
+                  borderBottom: '2px solid #9a9a9a',
+                  marginTop: '2px',
+                  fontSize: '11px',
+                  color: '#f2f2f2',
+                }}
+              >
+                {sheet.traumas[0]?.name ?? ''}
+              </div>
+              <div
+                style={{
+                  minHeight: '19px',
+                  borderBottom: '2px solid #9a9a9a',
+                  marginTop: '2px',
+                  fontSize: '11px',
+                  color: '#f2f2f2',
+                }}
+              >
+                {sheet.traumas[1]?.name ?? ''}
+              </div>
+            </div>
+          </div>
         </article>
       </div>
     </div>
@@ -815,25 +860,25 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex flex-col bg-void/95 print:static print:block print:bg-white"
+      className="fixed inset-0 z-50 flex flex-col bg-z-black/95 print:static print:block print:bg-z-black"
       role="dialog"
       aria-modal="true"
       aria-label={`Prévia A4 para impressão — ${sheet.name}`}
     >
-      <div className="no-print flex flex-wrap items-center justify-between gap-3 border-b border-line bg-void px-5 py-3">
+      <div className="no-print flex flex-wrap items-center justify-between gap-3 border-b-[3px] border-z-paper bg-z-black px-5 py-3">
         <div>
-          <h2 className="font-display text-[20px] font-semibold leading-tight text-ink">
-            Prévia de impressão A4 — {sheet.name}
+          <h2 className="z-title text-[24px] leading-tight text-z-paper">
+            Folha A4 Zine — {sheet.name}
           </h2>
-          <p className="text-[13px] text-ink-muted">
-            Layout branco econômico de tinta em 2 páginas A4 (sem notas secretas do Mestre).
+          <p className="font-typewriter text-[12px] text-z-ink3">
+            A4 paisagem em 1 página (ativa “Gráficos de segundo plano” no diálogo de impressão; sem notas secretas do Mestre).
           </p>
         </div>
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => window.print()}
-            className="btn-primary ctl-lg gap-1.5"
+            className="z-btn-primary ctl-lg gap-1.5"
           >
             <Printer className="h-4 w-4" aria-hidden="true" />
             <span>Imprimir / Salvar PDF A4</span>
@@ -841,7 +886,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="btn-secondary ctl-lg gap-1.5"
+            className="z-btn ctl-lg gap-1.5"
           >
             <X className="h-4 w-4" aria-hidden="true" />
             <span>Fechar</span>
