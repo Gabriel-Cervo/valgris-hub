@@ -7,10 +7,10 @@ import sharp from 'sharp';
 
 const seal = (padding: number) => `
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" fill="#09080A"/>
+  <rect width="32" height="32" fill="#0b0b0b"/>
   <g transform="translate(${padding} ${padding}) scale(${(32 - padding * 2) / 32})">
-    <path d="M16 3L27.5 9.5V22.5L16 29L4.5 22.5V9.5L16 3Z" fill="none" stroke="#B5262E" stroke-width="1.8"/>
-    <path d="M11 11.5L16 22L21 11.5" fill="none" stroke="#ECE6DA" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter"/>
+    <rect x="2" y="2" width="28" height="28" fill="none" stroke="#ffe600" stroke-width="2.5"/>
+    <path d="M10 10L16 23L22 10" fill="none" stroke="#f2f2f2" stroke-width="2.6" stroke-linecap="square" stroke-linejoin="miter"/>
   </g>
 </svg>`;
 
