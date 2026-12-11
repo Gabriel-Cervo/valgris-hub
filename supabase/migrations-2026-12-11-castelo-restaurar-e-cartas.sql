@@ -1,5 +1,5 @@
--- Restaurar nó do Castelo (jogador): ativa um nó `available` e desconta o custo do cofre.
--- Aplicar no SQL Editor do Supabase. Substitui a função update_player_sheet_state.
+-- Jogadores: restaurar nó do Castelo e adicionar cartas de item (existentes liberadas ou cartas rápidas).
+-- Aplicar no SQL Editor do Supabase. Substitui a função update_player_sheet_state (inclui o que já havia na migração de restaurar nó).
 
 create or replace function public.update_player_sheet_state(
   p_slug text,
@@ -72,6 +72,93 @@ begin
   from jsonb_array_elements(coalesce(v_data->'sheets', '[]'::jsonb)) as s;
 
   v_data := jsonb_set(v_data, '{sheets}', v_updated_sheets, true);
+
+  -- Cartas de item do jogador: cartas rápidas novas e vínculo de cartas existentes liberadas pelo Mestre
+  if p_patch is not null and ((p_patch ? 'addCardIds') or (p_patch ? 'newCards')) then
+    declare
+      v_el jsonb;
+      v_id text;
+      v_ids text[] := '{}';
+      v_cards jsonb := coalesce(v_data->'cards', '[]'::jsonb);
+      v_owned int;
+    begin
+      if jsonb_typeof(p_patch->'newCards') = 'array' then
+        for v_el in select value from jsonb_array_elements(p_patch->'newCards') limit 5 loop
+          v_id := v_el->>'id';
+          if jsonb_typeof(v_el) = 'object'
+             and v_id ~ '^[a-z0-9-]{6,60}$'
+             and length(btrim(coalesce(v_el->>'titulo', ''))) between 1 and 60
+             and length(coalesce(v_el->>'efeito', '')) <= 600
+             and not exists (select 1 from jsonb_array_elements(v_cards) c where c->>'id' = v_id) then
+            select count(*) into v_owned
+            from jsonb_array_elements(v_cards) c
+            where c->>'ownerSheetId' = p_sheet_id
+              and coalesce((c->>'custom')::boolean, false);
+            if v_owned < 40 then
+              v_cards := v_cards || jsonb_build_array(jsonb_strip_nulls(jsonb_build_object(
+                'id', v_id,
+                'tipo', 'item',
+                'titulo', btrim(v_el->>'titulo'),
+                'elemento', 'mundano',
+                'icone', 'sparkles',
+                'cargas', case
+                  when v_el->'cargas' = '"unico"'::jsonb then to_jsonb('unico'::text)
+                  when jsonb_typeof(v_el->'cargas') = 'number'
+                       and (v_el->>'cargas')::numeric between 1 and 10
+                    then to_jsonb(floor((v_el->>'cargas')::numeric)::int)
+                  else null
+                end,
+                'efeito', btrim(coalesce(v_el->>'efeito', '')),
+                'tamanho', 'poker',
+                'visibility', 'public',
+                'hidden', false,
+                'ownerSheetId', p_sheet_id,
+                'custom', true,
+                'origem', 'jogador'
+              )));
+              v_ids := v_ids || v_id;
+            end if;
+          end if;
+        end loop;
+      end if;
+
+      if jsonb_typeof(p_patch->'addCardIds') = 'array' then
+        for v_id in select value #>> '{}' from jsonb_array_elements(p_patch->'addCardIds') limit 10 loop
+          if exists (
+            select 1 from jsonb_array_elements(coalesce(v_data->'cards', '[]'::jsonb)) c
+            where c->>'id' = v_id
+              and c->>'tipo' = 'item'
+              and coalesce(c->>'visibility', 'public') <> 'dm_only'
+              and coalesce((c->>'hidden')::boolean, false) = false
+              and coalesce(c->>'ownerSheetId', '') = ''
+          ) then
+            v_ids := v_ids || v_id;
+          end if;
+        end loop;
+      end if;
+
+      if coalesce(array_length(v_ids, 1), 0) > 0 then
+        v_data := jsonb_set(v_data, '{cards}', v_cards, true);
+        select coalesce(jsonb_agg(
+          case when s->>'id' = p_sheet_id then
+            jsonb_set(
+              s,
+              '{assignedCardIds}',
+              coalesce(s->'assignedCardIds', '[]'::jsonb) || (
+                select coalesce(jsonb_agg(to_jsonb(d.i)), '[]'::jsonb)
+                from (select distinct i from unnest(v_ids) as i) d
+                where not (coalesce(s->'assignedCardIds', '[]'::jsonb) ? d.i)
+              ),
+              true
+            )
+          else s end
+        ), '[]'::jsonb)
+        into v_updated_sheets
+        from jsonb_array_elements(coalesce(v_data->'sheets', '[]'::jsonb)) as s;
+        v_data := jsonb_set(v_data, '{sheets}', v_updated_sheets, true);
+      end if;
+    end;
+  end if;
 
   -- Restaurar nó do castelo: o jogador ativa um nó `available` gastando o custo em prata do cofre
   if p_patch is not null and (p_patch ? 'restoreNodeId')

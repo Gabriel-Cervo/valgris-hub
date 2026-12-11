@@ -116,6 +116,15 @@ test('jogador troca o próprio retrato na ficha', async ({ page }) => {
   await expect(page.getByRole('img', { name: 'Retrato de Louis' })).toHaveCount(0);
 });
 
+test('jogador cria um item rápido pelo + do alforge', async ({ page }) => {
+  await page.goto('/?view=player&sheet=pj-louis&aba=fichas');
+  await page.getByTestId('add-item-open').click();
+  await page.getByTestId('add-item-new').click();
+  await page.getByLabel('Nome').fill('Corda de cânhamo');
+  await page.getByTestId('add-item-create').click();
+  await expect(page.getByText('Corda de cânhamo').first()).toBeVisible();
+});
+
 test('modal de Acesso abre fixo sobre o conteúdo na viewport', async ({ page }) => {
   await page.goto('/');
   await entrarComoMestre(page);

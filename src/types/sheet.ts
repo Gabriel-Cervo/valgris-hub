@@ -182,4 +182,17 @@ export interface PlayerSheetPatch {
   partySilver?: number;
   /** Restaura (ativa) um nó disponível do Castelo, gastando o custo em prata do cofre. */
   restoreNodeId?: string;
+  /** Vincula à ficha cartas de item já existentes e liberadas aos jogadores. */
+  addCardIds?: string[];
+  /** Cartas rápidas de item criadas pelo jogador (mínimo de campos). */
+  newCards?: QuickCardInput[];
+}
+
+/** Carta de item criada rapidamente pelo jogador: só o essencial. */
+export interface QuickCardInput {
+  /** Gerado no cliente: minúsculas, números e hífens (6 a 60 caracteres). */
+  id: string;
+  titulo: string;
+  efeito: string;
+  cargas?: number | 'unico';
 }

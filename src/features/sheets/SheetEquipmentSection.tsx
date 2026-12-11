@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { FileText, Minus, Plus, X } from 'lucide-react';
 import type { CardData, CharacterSheet, PlayerSheetPatch } from '../../types';
 import { CardFace } from '../cards/CardFace';
+import { AddItemDialog } from './AddItemDialog';
 import { InlineMarkdown } from './InlineMarkdown';
 import { ChargePips } from './ChargePips';
 import { getCardChargesUsed, getCardMaxCharges } from './sheet-utils';
@@ -68,6 +69,7 @@ export const SheetEquipmentSection: React.FC<SheetEquipmentSectionProps> = ({
   const [editingEquipment, setEditingEquipment] = useState(false);
   const [equipmentDraft, setEquipmentDraft] = useState(sheet.equipmentNotes);
   const [linkingCard, setLinkingCard] = useState(false);
+  const [addingItem, setAddingItem] = useState(false);
   const [cardLinkSearch, setCardLinkSearch] = useState('');
   const sectionRef = useRef<HTMLElement>(null);
 
@@ -97,6 +99,7 @@ export const SheetEquipmentSection: React.FC<SheetEquipmentSectionProps> = ({
     setEditingEquipment(false);
     setEquipmentDraft(sheet.equipmentNotes);
     setLinkingCard(false);
+    setAddingItem(false);
     setHoverPreview(null);
     setPinnedCardId(null);
   }, [sheet.id, sheet.equipmentNotes]);
@@ -190,6 +193,17 @@ export const SheetEquipmentSection: React.FC<SheetEquipmentSectionProps> = ({
               className="z-btn ctl-sm"
             >
               <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Carta
+            </button>
+          ) : canEditOperational ? (
+            <button
+              type="button"
+              data-testid="add-item-open"
+              onClick={() => setAddingItem(true)}
+              aria-label="Adicionar item ao alforge"
+              title="Adicionar item"
+              className="z-btn ctl-sm"
+            >
+              <Plus className="h-4 w-4" aria-hidden="true" />
             </button>
           ) : null}
         </div>
@@ -381,6 +395,15 @@ export const SheetEquipmentSection: React.FC<SheetEquipmentSectionProps> = ({
             document.body
           )
         : null}
+
+      {addingItem && !canEditStructural ? (
+        <AddItemDialog
+          sheet={sheet}
+          allCards={allCards}
+          onClose={() => setAddingItem(false)}
+          onUpdateOperational={onUpdateOperational}
+        />
+      ) : null}
 
       {/* Seletor DM de vínculo de cartas */}
       {canEditStructural && linkingCard ? (

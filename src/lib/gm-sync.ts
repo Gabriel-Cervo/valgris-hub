@@ -172,5 +172,12 @@ export class GmSyncQueue {
 
 /** Junta patches seguidos da mesma ficha: os campos são valores absolutos, então o mais novo vence. */
 export function mergePlayerPatches<T extends object>(older: T | undefined, newer: T): T {
-  return { ...(older ?? {}), ...newer } as T;
+  const merged = { ...(older ?? {}), ...newer } as Record<string, unknown>;
+  // Listas de ações (adicionar cartas) acumulam em vez de a última substituir a anterior
+  for (const key of ['addCardIds', 'newCards']) {
+    const a = (older as unknown as Record<string, unknown> | undefined)?.[key];
+    const b = (newer as unknown as Record<string, unknown>)[key];
+    if (Array.isArray(a) && Array.isArray(b)) merged[key] = [...a, ...b];
+  }
+  return merged as T;
 }

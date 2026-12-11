@@ -16,7 +16,7 @@ import {
   validateLocalPlayerPin,
 } from './auth';
 import {
-  applyPartySilver,
+  applyPlayerStatePatch,
   applyPlayerSheetPatch,
   filterWhispersForPlayer,
   sanitizeCampaignForPlayer,
@@ -515,11 +515,12 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     // Se DM, aplica e salva estado completo normalmente
     if (cur.role === 'dm') {
       await updateCampaign((prev) =>
-        applyPartySilver(
+        applyPlayerStatePatch(
           {
             ...prev,
             sheets: prev.sheets.map((s) => (s.id === sheetId ? applyPlayerSheetPatch(s, patch) : s)),
           },
+          sheetId,
           patch
         )
       );
@@ -535,11 +536,12 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     if (cur.mode === 'supabase') {
       // Aplica na hora na tela e junta os cliques seguidos num envio só
       setRawState((prev) => {
-        const updated: CampaignState = applyPartySilver(
+        const updated: CampaignState = applyPlayerStatePatch(
           {
             ...prev,
             sheets: prev.sheets.map((sh) => (sh.id === sheetId ? applyPlayerSheetPatch(sh, patch) : sh)),
           },
+          sheetId,
           patch
         );
         rawStateRef.current = updated;
@@ -564,7 +566,7 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       if (!validateLocalPlayerPin(sheetId, cur.playerPin, pins)) {
         throw new Error('PIN inválido para editar esta ficha.');
       }
-      const updatedFull: CampaignState = applyPartySilver(
+      const updatedFull: CampaignState = applyPlayerStatePatch(
         {
           ...fullLocal,
           meta: { ...fullLocal.meta, updatedAt: new Date().toISOString() },
@@ -572,6 +574,7 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             s.id === sheetId ? applyPlayerSheetPatch(s, patch) : s
           ),
         },
+        sheetId,
         patch
       );
       writeLocalCampaign(cur.slug, updatedFull);

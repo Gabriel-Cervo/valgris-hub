@@ -22,6 +22,7 @@ import {
   MAX_PARTY_SILVER,
   MAX_RELATIONS,
   restoreCastleNode,
+  applyPlayerCardPatch,
 } from '../lib/sanitize';
 import { createDefaultCastleNodes, createDefaultCastleState } from '../lib/seed-campaign';
 import type {
@@ -1010,5 +1011,50 @@ describe('restoreCastleNode', () => {
     const b = base();
     expect(restoreCastleNode(b, 'n2')).toBe(b);
     expect(restoreCastleNode(b, 'zzz')).toBe(b);
+  });
+});
+
+
+describe('applyPlayerCardPatch', () => {
+  const state = () =>
+    ({
+      sheets: [
+        { id: 'a', assignedCardIds: [] },
+        { id: 'b', assignedCardIds: [] },
+      ],
+      cards: [
+        { id: 'livre', tipo: 'item', visibility: 'public' },
+        { id: 'secreta', tipo: 'item', visibility: 'dm_only', hidden: true },
+        { id: 'do-b', tipo: 'item', ownerSheetId: 'b' },
+        { id: 'ritual-x', tipo: 'ritual' },
+      ],
+    }) as unknown as CampaignState;
+
+  it('vincula só item público, sem dono e sem duplicar', () => {
+    const out = applyPlayerCardPatch(state(), 'a', {
+      addCardIds: ['livre', 'secreta', 'do-b', 'ritual-x', 'nao-existe', 'livre'],
+    });
+    expect(out.sheets[0].assignedCardIds).toEqual(['livre']);
+  });
+
+  it('cria carta rápida pública, do jogador, e a vincula', () => {
+    const out = applyPlayerCardPatch(state(), 'a', {
+      newCards: [
+        { id: 'minha-faca-1', titulo: ' Faca ', efeito: 'Corta', cargas: 3 },
+        { id: 'ID RUIM', titulo: 'x', efeito: '' },
+        { id: 'sem-nome-1', titulo: '   ', efeito: '' },
+      ],
+    });
+    const card = out.cards.find((c) => c.id === 'minha-faca-1')!;
+    expect(card).toMatchObject({
+      titulo: 'Faca',
+      tipo: 'item',
+      cargas: 3,
+      ownerSheetId: 'a',
+      visibility: 'public',
+      custom: true,
+    });
+    expect(out.cards).toHaveLength(5);
+    expect(out.sheets[0].assignedCardIds).toEqual(['minha-faca-1']);
   });
 });

@@ -8,6 +8,7 @@ import type {
   HexMapData,
   HexTile,
   PlayerSheetPatch,
+  QuickCardInput,
   PlayerWhisper,
   RelationEntry,
   RollResult,
@@ -325,6 +326,104 @@ export function isAllowedImageUrl(value: unknown): value is string {
  * Aplica a prata do cofre do castelo (`partySilver` de um patch de jogador) ao estado da campanha,
  * mantendo `castle.silver` e `resources.silver` iguais, como faz a RPC `update_player_sheet_state`.
  */
+export const MAX_ADD_CARDS = 10;
+export const MAX_NEW_CARDS = 5;
+export const MAX_PLAYER_CUSTOM_CARDS = 40;
+const QUICK_CARD_ID_RE = /^[a-z0-9-]{6,60}$/;
+
+export function sanitizeQuickCards(raw: unknown[]): QuickCardInput[] {
+  const out: QuickCardInput[] = [];
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue;
+    const r = item as Record<string, unknown>;
+    const id = typeof r.id === 'string' ? r.id : '';
+    const titulo = typeof r.titulo === 'string' ? r.titulo.trim().slice(0, 60) : '';
+    const efeito = typeof r.efeito === 'string' ? r.efeito.trim().slice(0, 600) : '';
+    if (!QUICK_CARD_ID_RE.test(id) || !titulo) continue;
+    const card: QuickCardInput = { id, titulo, efeito };
+    if (r.cargas === 'unico') card.cargas = 'unico';
+    else if (typeof r.cargas === 'number' && Number.isFinite(r.cargas) && r.cargas >= 1 && r.cargas <= 10) {
+      card.cargas = Math.floor(r.cargas);
+    }
+    out.push(card);
+    if (out.length >= MAX_NEW_CARDS) break;
+  }
+  return out;
+}
+
+/**
+ * Cartas de item do jogador: cria as cartas rápidas e vincula à ficha as cartas existentes que o Mestre
+ * liberou (item, pública, não oculta e sem dono). Espelha a RPC `update_player_sheet_state`.
+ */
+export function applyPlayerCardPatch(
+  state: CampaignState,
+  sheetId: string,
+  patch: PlayerSheetPatch
+): CampaignState {
+  const clean = sanitizePlayerSheetPatch(patch);
+  if (!clean.addCardIds?.length && !clean.newCards?.length) return state;
+  const sheet = state.sheets.find((s) => s.id === sheetId);
+  if (!sheet) return state;
+
+  let cards = state.cards;
+  const toLink: string[] = [];
+  let owned = cards.filter((c) => c.ownerSheetId === sheetId && c.custom).length;
+
+  for (const q of clean.newCards ?? []) {
+    if (cards.some((c) => c.id === q.id) || owned >= MAX_PLAYER_CUSTOM_CARDS) continue;
+    owned += 1;
+    cards = [
+      ...cards,
+      {
+        id: q.id,
+        tipo: 'item',
+        titulo: q.titulo,
+        elemento: 'mundano',
+        icone: 'sparkles',
+        ...(q.cargas !== undefined ? { cargas: q.cargas } : {}),
+        efeito: q.efeito,
+        tamanho: 'poker',
+        visibility: 'public',
+        hidden: false,
+        ownerSheetId: sheetId,
+        custom: true,
+        origem: 'jogador',
+      },
+    ];
+    toLink.push(q.id);
+  }
+
+  for (const id of clean.addCardIds ?? []) {
+    const card = state.cards.find((c) => c.id === id);
+    if (
+      card &&
+      card.tipo === 'item' &&
+      card.visibility !== 'dm_only' &&
+      !card.hidden &&
+      !card.ownerSheetId
+    ) {
+      toLink.push(id);
+    }
+  }
+  if (!toLink.length) return state;
+
+  const assigned = Array.from(new Set([...sheet.assignedCardIds, ...toLink]));
+  return {
+    ...state,
+    cards,
+    sheets: state.sheets.map((s) => (s.id === sheetId ? { ...s, assignedCardIds: assigned } : s)),
+  };
+}
+
+/** Efeitos de um patch de jogador que vivem fora da ficha: cofre, restauração e cartas. */
+export function applyPlayerStatePatch(
+  state: CampaignState,
+  sheetId: string,
+  patch: PlayerSheetPatch
+): CampaignState {
+  return applyPlayerCardPatch(applyPartySilver(state, patch), sheetId, patch);
+}
+
 export function applyPartySilver(state: CampaignState, patch: PlayerSheetPatch): CampaignState {
   const clean = sanitizePlayerSheetPatch(patch);
   let next = state;
@@ -462,6 +561,18 @@ export function sanitizePlayerSheetPatch(rawPatch: unknown): PlayerSheetPatch {
 
   if (Array.isArray(source.relations)) {
     clean.relations = sanitizeRelations(source.relations);
+  }
+
+  if (Array.isArray(source.addCardIds)) {
+    const ids = source.addCardIds
+      .filter((id): id is string => typeof id === 'string' && id.length > 0 && id.length <= 80)
+      .slice(0, MAX_ADD_CARDS);
+    if (ids.length) clean.addCardIds = Array.from(new Set(ids));
+  }
+
+  if (Array.isArray(source.newCards)) {
+    const cards = sanitizeQuickCards(source.newCards);
+    if (cards.length) clean.newCards = cards;
   }
 
   if (

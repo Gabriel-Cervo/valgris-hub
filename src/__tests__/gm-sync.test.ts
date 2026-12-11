@@ -125,6 +125,17 @@ describe('GmSyncQueue — gravação do mestre no Supabase', () => {
   });
 });
 
+describe('mergePlayerPatches (listas de cartas)', () => {
+  it('acumula addCardIds e newCards em vez de substituir', () => {
+    const out = mergePlayerPatches(
+      { addCardIds: ['a'], newCards: [{ id: 'n1' }] } as never,
+      { addCardIds: ['b'], newCards: [{ id: 'n2' }] } as never
+    ) as unknown as { addCardIds: string[]; newCards: unknown[] };
+    expect(out.addCardIds).toEqual(['a', 'b']);
+    expect(out.newCards).toHaveLength(2);
+  });
+});
+
 describe('mergePlayerPatches', () => {
   it('o valor mais novo de cada campo vence', () => {
     expect(mergePlayerPatches({ pv: { current: 10 }, pd: { current: 5 } }, { pv: { current: 9 } })).toEqual({
