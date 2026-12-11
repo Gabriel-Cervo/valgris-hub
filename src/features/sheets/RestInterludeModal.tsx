@@ -23,6 +23,7 @@ import {
   SUPPLY_DIE_LADDER,
   buildRestSheetPatch,
   computeRestRecovery,
+  type CampRestRolls,
   detectCastleRestBonuses,
   rollSupplyDieCheck,
   type RestOptionId,
@@ -46,29 +47,28 @@ interface RestOptionMeta {
   id: RestOptionId;
   title: string;
   subtitle: string;
-  summary: (hasForja: boolean) => string;
+  summary: (hasForja: boolean, hasCapela: boolean) => string;
 }
 
 const REST_OPTIONS: readonly RestOptionMeta[] = [
   {
     id: 'camp',
-    title: 'Acampamento',
-    subtitle: 'Estrada, mata ou pouso provisório',
+    title: 'Em campo',
+    subtitle: 'Acampamento na estrada, mata ou pouso provisório',
+    summary: () => '+1d4 PV · +1d4 PD · sem reparo de PA',
+  },
+  {
+    id: 'inn',
+    title: 'Em estalagem',
+    subtitle: 'Estalagem, vila segura ou outra instalação fora de Valgris',
     summary: () => '+50% PV · +50% PD · sem reparo de PA',
   },
   {
     id: 'valgris',
-    title: 'Abrigo em Valgris',
-    subtitle: 'Descanso protegido no Castelo',
-    summary: (hasForja) =>
-      hasForja ? 'PV total · +50% PD · PA total (Forja)' : 'PV total · +50% PD',
-  },
-  {
-    id: 'valgris_capela',
-    title: 'Valgris com Capela ativa',
-    subtitle: 'Altar consagrado e repouso pleno',
-    summary: (hasForja) =>
-      hasForja ? 'PV total · PD total · PA total (Forja)' : 'PV total · PD total',
+    title: 'Em Valgris',
+    subtitle: 'Descanso protegido no Castelo; as alas ativas entram sozinhas',
+    summary: (hasForja, hasCapela) =>
+      `PV total · ${hasCapela ? 'PD total (Capela)' : '+50% PD'}${hasForja ? ' · PA total (Forja)' : ''}`,
   },
 ];
 
@@ -85,7 +85,7 @@ export const RestInterludeModal: React.FC<RestInterludeModalProps> = ({
   onUpdateSupplyDie,
 }) => {
   const bonuses = useMemo(() => detectCastleRestBonuses(castle.nodes), [castle.nodes]);
-  const defaultOption: RestOptionId = bonuses.hasActiveCapela ? 'valgris_capela' : 'valgris';
+  const defaultOption: RestOptionId = 'valgris';
 
   const [selectedOption, setSelectedOption] = useState<RestOptionId>(defaultOption);
   const [scope, setScope] = useState<'single' | 'party'>('single');
@@ -97,12 +97,12 @@ export const RestInterludeModal: React.FC<RestInterludeModalProps> = ({
 
   useEffect(() => {
     if (!open) return;
-    setSelectedOption(bonuses.hasActiveCapela ? 'valgris_capela' : 'valgris');
+    setSelectedOption('valgris');
     setScope('single');
     setSupplyDie(SUPPLY_DIE_LADDER.includes(castle.supplyDie) ? castle.supplyDie : 'd6');
     setSupplyRoll(null);
     setSupplyApplied(false);
-  }, [open, bonuses.hasActiveCapela, castle.supplyDie, sheet.id]);
+  }, [open, castle.supplyDie, sheet.id]);
 
   useEffect(() => {
     if (!open) return;
@@ -140,16 +140,22 @@ export const RestInterludeModal: React.FC<RestInterludeModalProps> = ({
     setSupplyApplied(true);
   };
 
+  // Em campo: 1d4 de PV e 1d4 de PD, rolados na hora de confirmar
+  const rollCamp = (): CampRestRolls | undefined =>
+    selectedOption === 'camp'
+      ? { pv: 1 + Math.floor(Math.random() * 4), pd: 1 + Math.floor(Math.random() * 4) }
+      : undefined;
+
   const handleConfirmRest = () => {
     if (!canApply) return;
     if (isDm && scope === 'party' && onApplyPartyRest) {
       const patches = allSheets.map((member) => ({
         sheetId: member.id,
-        patch: buildRestSheetPatch(member, selectedOption, bonuses),
+        patch: buildRestSheetPatch(member, selectedOption, bonuses, rollCamp()),
       }));
       onApplyPartyRest(patches);
     } else {
-      const patch = buildRestSheetPatch(sheet, selectedOption, bonuses);
+      const patch = buildRestSheetPatch(sheet, selectedOption, bonuses, rollCamp());
       onApplySheetRest(sheet.id, patch);
     }
     onClose();
@@ -157,7 +163,7 @@ export const RestInterludeModal: React.FC<RestInterludeModalProps> = ({
 
   const optionIcon = (id: RestOptionId) => {
     if (id === 'camp') return <Tent className="h-4 w-4 shrink-0 text-z-app" aria-hidden="true" />;
-    if (id === 'valgris_capela') {
+    if (id === 'inn') {
       return <Flame className="h-4 w-4 shrink-0 text-z-app2" aria-hidden="true" />;
     }
     return <Castle className="h-4 w-4 shrink-0 text-z-paper" aria-hidden="true" />;
@@ -281,8 +287,7 @@ export const RestInterludeModal: React.FC<RestInterludeModalProps> = ({
           >
             {REST_OPTIONS.map((opt) => {
               const selected = selectedOption === opt.id;
-              const isCapelaRecommended = opt.id === 'valgris_capela' && bonuses.hasActiveCapela;
-              const isCapelaInactive = opt.id === 'valgris_capela' && !bonuses.hasActiveCapela;
+              const isValgris = opt.id === 'valgris';
 
               return (
                 <button
@@ -304,20 +309,18 @@ export const RestInterludeModal: React.FC<RestInterludeModalProps> = ({
                         <span className="font-anton text-[17px] text-z-paper">
                           {opt.title}
                         </span>
-                        {isCapelaRecommended ? (
+                        {isValgris && (bonuses.hasActiveCapela || bonuses.hasActiveForja) ? (
                           <span className="font-anton text-[13px] text-z-app">
-                            · Ativa
-                          </span>
-                        ) : null}
-                        {isCapelaInactive ? (
-                          <span className="text-[13px] text-z-ink3">
-                            · Capela inativa em Valgris
+                            · {[bonuses.hasActiveCapela ? 'Capela' : null, bonuses.hasActiveForja ? 'Forja' : null]
+                              .filter(Boolean)
+                              .join(' + ')}{' '}
+                            ativa
                           </span>
                         ) : null}
                       </div>
                       <p className="mt-0.5 text-[13px] text-z-ink3">{opt.subtitle}</p>
                       <p className="mt-1 text-[13px] text-z-ink2">
-                        {opt.summary(bonuses.hasActiveForja)}
+                        {opt.summary(bonuses.hasActiveForja, bonuses.hasActiveCapela)}
                       </p>
                     </div>
                   </div>
@@ -356,10 +359,15 @@ export const RestInterludeModal: React.FC<RestInterludeModalProps> = ({
                         {member.alias ? `${member.name.split(' ')[0]} (${member.alias})` : member.name}
                       </span>
                       <span className="tabular-nums text-z-ink2">
-                        PV {preview.pvBefore}→<strong className="font-anton text-z-app2">{preview.pvAfter}</strong>
+                        PV {preview.pvBefore}→
+                        <strong className="font-anton text-z-app2">
+                          {selectedOption === 'camp' ? '+1d4' : preview.pvAfter}
+                        </strong>
                         {' · '}
                         PD {preview.pdBefore}→
-                        <strong className="font-anton text-z-paper">{preview.pdAfter}</strong>
+                        <strong className="font-anton text-z-paper">
+                          {selectedOption === 'camp' ? '+1d4' : preview.pdAfter}
+                        </strong>
                         {member.pa.max > 0 ? (
                           <>
                             {' · '}
@@ -377,19 +385,31 @@ export const RestInterludeModal: React.FC<RestInterludeModalProps> = ({
                 <div>
                   <div className="text-[13px] text-z-ink3">PV</div>
                   <div className="font-anton tabular-nums mt-0.5 text-[22px] text-z-app2">
-                    {activePreview.pvBefore} → {activePreview.pvAfter}
+                    {selectedOption === 'camp'
+                      ? `${activePreview.pvBefore} → +1d4`
+                      : `${activePreview.pvBefore} → ${activePreview.pvAfter}`}
                   </div>
                   <div className="tabular-nums text-[13px] text-z-ink3">
-                    {activePreview.pvDelta > 0 ? `+${activePreview.pvDelta}` : 'Cheio'}
+                    {selectedOption === 'camp'
+                      ? 'rolado ao confirmar'
+                      : activePreview.pvDelta > 0
+                        ? `+${activePreview.pvDelta}`
+                        : 'Cheio'}
                   </div>
                 </div>
                 <div>
                   <div className="text-[13px] text-z-ink3">PD</div>
                   <div className="font-anton tabular-nums mt-0.5 text-[22px] text-z-paper">
-                    {activePreview.pdBefore} → {activePreview.pdAfter}
+                    {selectedOption === 'camp'
+                      ? `${activePreview.pdBefore} → +1d4`
+                      : `${activePreview.pdBefore} → ${activePreview.pdAfter}`}
                   </div>
                   <div className="tabular-nums text-[13px] text-z-ink3">
-                    {activePreview.pdDelta > 0 ? `+${activePreview.pdDelta}` : 'Cheio'}
+                    {selectedOption === 'camp'
+                      ? 'rolado ao confirmar'
+                      : activePreview.pdDelta > 0
+                        ? `+${activePreview.pdDelta}`
+                        : 'Cheio'}
                   </div>
                 </div>
                 <div>

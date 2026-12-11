@@ -390,29 +390,39 @@ describe('Assistente de Descanso & Interlúdio (Homebrew OP2)', () => {
     expect(activeBonuses.hasActiveForja).toBe(true);
   });
 
-  it('calcula recuperação exata em Acampamento, Abrigo em Valgris e Valgris com Capela + Forja', () => {
-    // Acampamento: +50% PV (+10 -> 15) / +50% PD (+6 -> 9), sem PA mesmo com Forja ativa
-    const camp = computeRestRecovery(woundedJacques, 'camp', { hasActiveForja: true });
-    expect(camp.pvAfter).toBe(15);
-    expect(camp.pdAfter).toBe(9);
-    expect(camp.paAfter).toBe(0);
+  it('calcula recuperação por tipo: em campo (1d4), em estalagem (metade) e em Valgris (alas ativas)', () => {
+    // Em campo: +1d4 PV e +1d4 PD vindos de `rolls`; nada sem rolagem; sem PA mesmo com Forja
+    const camp = computeRestRecovery(woundedJacques, 'camp', { hasActiveForja: true }, { pv: 3, pd: 2 });
+    expect(camp.pvAfter).toBe(woundedJacques.pv.current + 3);
+    expect(camp.pdAfter).toBe(woundedJacques.pd.current + 2);
     expect(camp.restoresPa).toBe(false);
     expect(camp.resetsSceneTests).toBe(true);
+    expect(computeRestRecovery(woundedJacques, 'camp', { hasActiveForja: true }).pvAfter).toBe(
+      woundedJacques.pv.current
+    );
 
-    // Abrigo em Valgris sem Forja: PV total (20) / +50% PD (9), PA mantido
-    const valgrisNoForja = computeRestRecovery(woundedJacques, 'valgris', {
+    // Em estalagem: +50% PV (+10 -> 15) / +50% PD (+6 -> 9), sem PA
+    const inn = computeRestRecovery(woundedJacques, 'inn', { hasActiveForja: true });
+    expect(inn.pvAfter).toBe(15);
+    expect(inn.pdAfter).toBe(9);
+    expect(inn.paAfter).toBe(0);
+    expect(inn.restoresPa).toBe(false);
+
+    // Em Valgris sem alas: PV total (20) / +50% PD (9), PA mantido
+    const plain = computeRestRecovery(woundedJacques, 'valgris', {
       hasActiveForja: false,
+      hasActiveCapela: false,
     });
-    expect(valgrisNoForja.pvAfter).toBe(20);
-    expect(valgrisNoForja.pdAfter).toBe(9);
-    expect(valgrisNoForja.paAfter).toBe(0);
-    expect(valgrisNoForja.restoresPa).toBe(false);
+    expect(plain.pvAfter).toBe(20);
+    expect(plain.pdAfter).toBe(9);
+    expect(plain.restoresPa).toBe(false);
 
-    // Valgris com Capela ativa + Forja ativa: PV total, PD total e PA total
-    const capelaPatch = buildRestSheetPatch(woundedJacques, 'valgris_capela', {
+    // Em Valgris com Capela e Forja ativas: PV, PD e PA totais
+    const patch = buildRestSheetPatch(woundedJacques, 'valgris', {
       hasActiveForja: true,
+      hasActiveCapela: true,
     });
-    const rested = applyPlayerSheetPatch(woundedJacques, capelaPatch);
+    const rested = applyPlayerSheetPatch(woundedJacques, patch);
     expect(rested.pv.current).toBe(20);
     expect(rested.pv.nonLethal).toBe(0);
     expect(rested.pd.current).toBe(12);

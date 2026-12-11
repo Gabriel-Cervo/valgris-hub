@@ -569,7 +569,14 @@ export function getSheetActiveMarksCount(
   return sheet.conditions.length + sheet.lesions.length + sheet.traumas.length;
 }
 
-export type RestOptionId = 'camp' | 'valgris' | 'valgris_capela';
+/** Em campo (estrada), Em estalagem/vila segura e Em Valgris (aplica sozinho as alas ativas). */
+export type RestOptionId = 'camp' | 'inn' | 'valgris';
+
+/** Dados de 1d4 do descanso em campo (PV e PD). */
+export interface CampRestRolls {
+  pv: number;
+  pd: number;
+}
 
 export interface CastleRestBonuses {
   hasActiveCapela: boolean;
@@ -610,30 +617,37 @@ export interface RestRecoveryPreview {
 }
 
 /**
- * Calcula a recuperação de PV, PD e PA para cada modalidade de descanso OP2 (Homebrew).
- * - Acampamento: +50% PV / +50% PD (sem reparo de PA).
- * - Abrigo em Valgris: PV total / +50% PD (+ PA total se Forja ativa).
- * - Valgris com Capela ativa: PV total / PD total (+ PA total se Forja ativa).
+ * Calcula a recuperação de PV, PD e PA por tipo de descanso (Descanso, Viagem e Economia — Homebrew):
+ * - Em campo (acampamento na estrada): +1d4 PV e +1d4 PD (`rolls`; sem rolagem, nada recupera), sem reparo de PA.
+ * - Em estalagem ou vila segura: metade do máximo de PV e de PD, sem reparo de PA.
+ * - Em Valgris: PV total; PD total com a Capela ativa, senão metade; PA total com a Forja ativa.
+ *   As alas ativas do Castelo são detectadas sozinhas (`bonuses`).
  */
 export function computeRestRecovery(
   sheet: Pick<CharacterSheet, 'pv' | 'pd' | 'pa' | 'lesionTestsInScene' | 'traumaTestsInScene'>,
   option: RestOptionId,
-  bonuses: Pick<CastleRestBonuses, 'hasActiveForja'>
+  bonuses: Pick<CastleRestBonuses, 'hasActiveForja'> & Partial<Pick<CastleRestBonuses, 'hasActiveCapela'>>,
+  rolls?: CampRestRolls
 ): RestRecoveryPreview {
   const halfPv = Math.ceil(Math.max(0, sheet.pv.max) * 0.5);
   const halfPd = Math.ceil(Math.max(0, sheet.pd.max) * 0.5);
+  const curPv = Math.max(0, sheet.pv.current);
+  const curPd = Math.max(0, sheet.pd.current);
 
-  const pvAfter =
-    option === 'camp'
-      ? Math.min(sheet.pv.max, Math.max(0, sheet.pv.current) + halfPv)
-      : sheet.pv.max;
+  let pvAfter: number;
+  let pdAfter: number;
+  if (option === 'camp') {
+    pvAfter = Math.min(sheet.pv.max, curPv + (rolls?.pv ?? 0));
+    pdAfter = Math.min(sheet.pd.max, curPd + (rolls?.pd ?? 0));
+  } else if (option === 'inn') {
+    pvAfter = Math.min(sheet.pv.max, curPv + halfPv);
+    pdAfter = Math.min(sheet.pd.max, curPd + halfPd);
+  } else {
+    pvAfter = sheet.pv.max;
+    pdAfter = bonuses.hasActiveCapela ? sheet.pd.max : Math.min(sheet.pd.max, curPd + halfPd);
+  }
 
-  const pdAfter =
-    option === 'valgris_capela'
-      ? sheet.pd.max
-      : Math.min(sheet.pd.max, Math.max(0, sheet.pd.current) + halfPd);
-
-  const restoresPa = option !== 'camp' && bonuses.hasActiveForja && sheet.pa.max > 0;
+  const restoresPa = option === 'valgris' && bonuses.hasActiveForja && sheet.pa.max > 0;
   const paAfter = restoresPa ? sheet.pa.max : sheet.pa.current;
 
   return {
@@ -657,9 +671,10 @@ export function computeRestRecovery(
 export function buildRestSheetPatch(
   sheet: CharacterSheet,
   option: RestOptionId,
-  bonuses: Pick<CastleRestBonuses, 'hasActiveForja'>
+  bonuses: Pick<CastleRestBonuses, 'hasActiveForja'> & Partial<Pick<CastleRestBonuses, 'hasActiveCapela'>>,
+  rolls?: CampRestRolls
 ): PlayerSheetPatch {
-  const recovery = computeRestRecovery(sheet, option, bonuses);
+  const recovery = computeRestRecovery(sheet, option, bonuses, rolls);
   const patch: PlayerSheetPatch = {
     pv: {
       ...sheet.pv,
