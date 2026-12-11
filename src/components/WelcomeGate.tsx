@@ -133,46 +133,53 @@ export const WelcomeGate: React.FC<WelcomeGateProps> = ({ open, dismissible, onC
   const pinSheet = state.sheets.find((s) => s.id === pinSheetId);
 
   return createPortal(
-    <div className="no-print fixed inset-0 z-[60] flex items-center justify-center bg-[rgba(8,8,9,0.6)] p-4 backdrop-blur-[3px]">
+    <div className="no-print fixed inset-0 z-[60] flex items-center justify-center bg-z-black p-4">
       <div
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="welcome-gate relative flex max-h-[calc(100dvh-32px)] w-full max-w-[560px] flex-col gap-6 overflow-y-auto rounded-[4px] border border-line-strong bg-[rgba(18,19,20,0.94)] px-6 pb-8 pt-10 shadow-[0_30px_80px_rgba(0,0,0,0.6)] sm:px-8"
+        className="welcome-gate relative flex max-h-[calc(100dvh-32px)] w-full max-w-[560px] flex-col gap-6 overflow-y-auto border-[3px] border-z-paper bg-z-black px-6 pb-8 pt-10 shadow-[8px_8px_0_#000] sm:px-8"
       >
         {dismissible ? (
           <button
             type="button"
             onClick={onClose}
             aria-label="Fechar"
-            className="btn-ghost absolute right-3 top-3 inline-flex h-8 w-8 items-center justify-center"
+            className="z-btn-ghost absolute right-3 top-3 inline-flex h-8 w-8 items-center justify-center p-0"
           >
             <X className="h-4 w-4" aria-hidden={true} />
           </button>
         ) : null}
 
-        <div className="flex flex-col items-center gap-4 text-center">
-          <svg aria-hidden="true" width="40" height="40" viewBox="0 0 40 40">
-            <circle cx="20" cy="20" r="18" fill="none" stroke="currentColor" strokeWidth="1.5" />
-            <path d="M12 13 L20 29 L28 13" fill="none" stroke="currentColor" strokeWidth="2" />
-          </svg>
-          <p className="m-0 font-display text-[28px] font-black tracking-[0.08em] text-ink">Valgris</p>
-          <h2 id={titleId} className="r3-ribbon">
+        <div className="flex flex-col items-center gap-3 text-center">
+          <p className="font-gothic zine-flick m-0 text-[58px] leading-[0.88] text-z-paper">
+            Valgris
+          </p>
+          <h2 id={titleId} className="z-tag m-0">
             {STEP_TITLE[step]}
           </h2>
         </div>
 
         {step === 'role' ? (
-          <div className="flex flex-wrap gap-4">
-            <button type="button" data-autofocus className="welcome-choice" onClick={() => go('dm')}>
-              <ShieldCheck className="h-9 w-9" strokeWidth={1.5} aria-hidden={true} />
-              <span className="font-display text-[22px] font-bold">Mestre</span>
+          <div className="flex flex-wrap gap-5 pt-1">
+            <button
+              type="button"
+              data-autofocus
+              className="welcome-choice welcome-choice--dm"
+              onClick={() => go('dm')}
+            >
+              <ShieldCheck className="h-9 w-9" strokeWidth={2} aria-hidden={true} />
+              <span className="font-anton text-[28px] leading-none">Mestre</span>
               <span className="welcome-hint">DM · pede a senha</span>
             </button>
-            <button type="button" className="welcome-choice" onClick={() => go('player')}>
-              <UserRound className="h-9 w-9" strokeWidth={1.5} aria-hidden={true} />
-              <span className="font-display text-[22px] font-bold">Jogador</span>
+            <button
+              type="button"
+              className="welcome-choice welcome-choice--player"
+              onClick={() => go('player')}
+            >
+              <UserRound className="h-9 w-9" strokeWidth={2} aria-hidden={true} />
+              <span className="font-anton text-[28px] leading-none">Jogador</span>
               <span className="welcome-hint">Player · escolhe a ficha</span>
             </button>
           </div>
@@ -194,18 +201,18 @@ export const WelcomeGate: React.FC<WelcomeGateProps> = ({ open, dismissible, onC
                     <img
                       src={sheet.avatarUrl}
                       alt=""
-                      className="img-outline h-11 w-11 shrink-0 rounded-full object-cover object-top"
+                      className="img-outline h-11 w-11 shrink-0 object-cover object-top grayscale contrast-125"
                     />
                   ) : (
                     <span
                       aria-hidden="true"
-                      className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#2a2b2d] font-display text-[16px] font-bold"
+                      className="grid h-11 w-11 shrink-0 place-items-center border-2 border-z-rule bg-[#161616] font-anton text-[18px] text-z-paper"
                     >
                       {sheet.name.slice(0, 2)}
                     </span>
                   )}
                   <span className="flex min-w-0 flex-col gap-0.5 text-left">
-                    <span className="font-display text-[18px] font-bold leading-tight text-ink">
+                    <span className="font-anton text-[20px] leading-tight text-z-paper">
                       {sheet.alias ? `${sheet.name} (${sheet.alias})` : sheet.name}
                     </span>
                     <span className="welcome-hint tabular-nums">

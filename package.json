@@ -20,11 +20,14 @@
     "e2e": "playwright test --trace off"
   },
   "dependencies": {
+    "@fontsource/anton": "^5.3.1",
     "@fontsource/barlow": "^5.3.1",
     "@fontsource/barlow-condensed": "^5.3.1",
     "@fontsource/cinzel": "^5.3.1",
     "@fontsource/eb-garamond": "^5.3.1",
     "@fontsource/ibm-plex-sans": "^5.3.1",
+    "@fontsource/special-elite": "^5.3.1",
+    "@fontsource/unifrakturcook": "^5.3.1",
     "@react-three/drei": "^9.120.4",
     "@react-three/fiber": "^8.17.10",
     "@supabase/supabase-js": "^2.49.1",

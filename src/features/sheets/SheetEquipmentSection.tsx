@@ -8,11 +8,6 @@ import { ChargePips } from './ChargePips';
 import { getCardChargesUsed, getCardMaxCharges } from './sheet-utils';
 import { pluralize } from './sheet-front-shared';
 
-/**
- * Equipamento R3: fita "Equipamento" e, abaixo dela, itens como botões 36px (cantos 4px).
- * Passar o mouse mostra prévia do CardFace real acima do botão; clicar abre a carta em tamanho
- * ampliado (372×521px no desktop) para leitura confortável + controle de cargas.
- */
 interface SheetEquipmentSectionProps {
   sheet: CharacterSheet;
   allCards: CardData[];
@@ -53,6 +48,7 @@ const ScaledCardFace: React.FC<{
   );
 };
 
+/** Alforge Zine do Fim: etiqueta --main torta, lista em Special Elite com cargas ■ □ □ e prévia/modal do CardFace real. */
 export const SheetEquipmentSection: React.FC<SheetEquipmentSectionProps> = ({
   sheet,
   allCards,
@@ -107,7 +103,6 @@ export const SheetEquipmentSection: React.FC<SheetEquipmentSectionProps> = ({
     setPinnedCardId(null);
   }, [sheet.id, sheet.equipmentNotes]);
 
-  // Limpa prévia flutuante ao rolar a página ou perder foco da janela
   useEffect(() => {
     if (!hoverPreview) return;
     const clear = () => setHoverPreview(null);
@@ -119,7 +114,6 @@ export const SheetEquipmentSection: React.FC<SheetEquipmentSectionProps> = ({
     };
   }, [hoverPreview]);
 
-  // Esc fecha a carta ampliada
   useEffect(() => {
     if (!pinnedCardId) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -170,11 +164,11 @@ export const SheetEquipmentSection: React.FC<SheetEquipmentSectionProps> = ({
     <section
       ref={sectionRef}
       aria-labelledby="section-equipment"
-      className="flex flex-col items-start gap-4"
+      className="flex flex-col items-start gap-2.5 border-t-[3px] border-z-rule pt-3"
     >
-      <div className="flex w-full min-h-9 flex-wrap items-center justify-between gap-2">
-        <h2 id="section-equipment" className="r3-ribbon">
-          Equipamento
+      <div className="flex w-full flex-wrap items-center justify-between gap-2">
+        <h2 id="section-equipment" className="z-tag m-0">
+          alforge
         </h2>
 
         <div className="flex items-center gap-1.5">
@@ -185,79 +179,99 @@ export const SheetEquipmentSection: React.FC<SheetEquipmentSectionProps> = ({
                 setEquipmentDraft(sheet.equipmentNotes);
                 setEditingEquipment((v) => !v);
               }}
-              className="r3-tg"
+              className="z-btn ctl-sm"
             >
-              <FileText className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
-              <span>{editingEquipment ? 'Fechar notas' : 'Notas'}</span>
+              <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{editingEquipment ? 'Fechar' : 'Notas'}</span>
             </button>
           ) : null}
           {canEditStructural ? (
             <button
               type="button"
               onClick={() => setLinkingCard((v) => !v)}
-              className="r3-tg"
+              className="z-btn ctl-sm"
             >
-              <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Vincular carta
+              <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Carta
             </button>
           ) : null}
         </div>
       </div>
 
-      {/* Botões R3 de item (36px, cantos 4px) com prévia no hover + pratas e bálsamos */}
-      <div className="flex flex-wrap items-center gap-3">
+      {/* Lista Zine em Special Elite com cargas ■ □ □ */}
+      <div className="w-full space-y-1 font-typewriter text-[15px] leading-[1.6] text-z-ink2 lg:text-[16px]">
         {equipmentEntries.map(({ card, isParty }) => {
           const maxCharges = getCardMaxCharges(card);
           const used = getCardChargesUsed(sheet, card);
+          const remaining = Math.max(0, maxCharges - used);
           const depleted = maxCharges > 0 && used >= maxCharges;
           const isPinned = pinnedCardId === card.id;
 
           return (
-            <button
-              key={card.id}
-              type="button"
-              data-pinned={isPinned ? 'true' : 'false'}
-              aria-expanded={isPinned}
-              onPointerEnter={(e) => {
-                if (e.pointerType !== 'mouse') return;
-                openHoverPreview(card.id, e.currentTarget);
-              }}
-              onPointerLeave={() =>
-                setHoverPreview((cur) => (cur?.cardId === card.id ? null : cur))
-              }
-              onClick={() => {
-                setHoverPreview(null);
-                setPinnedCardId((cur) => (cur === card.id ? null : card.id));
-              }}
-              className={`r3-item-btn ${depleted ? 'opacity-55 line-through' : ''}`}
-            >
-              {isParty ? (
-                <span
-                  aria-hidden="true"
-                  title="Item do grupo"
-                  className="h-1.5 w-1.5 shrink-0 rounded-full bg-brass"
-                />
-              ) : null}
-              <span>{card.titulo}</span>
+            <div key={card.id} className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+              <button
+                type="button"
+                data-pinned={isPinned ? 'true' : 'false'}
+                aria-expanded={isPinned}
+                onPointerEnter={(e) => {
+                  if (e.pointerType !== 'mouse') return;
+                  openHoverPreview(card.id, e.currentTarget);
+                }}
+                onPointerLeave={() =>
+                  setHoverPreview((cur) => (cur?.cardId === card.id ? null : cur))
+                }
+                onClick={() => {
+                  setHoverPreview(null);
+                  setPinnedCardId((cur) => (cur === card.id ? null : card.id));
+                }}
+                className={`bg-transparent p-0 text-left text-z-ink2 transition-colors duration-150 hover:text-z-paper hover:underline ${
+                  depleted ? 'opacity-55 line-through' : ''
+                }`}
+              >
+                {card.titulo}
+                {isParty ? <span className="ml-1 text-[13px] text-z-ink3">(grupo)</span> : null}
+              </button>
+
               {maxCharges > 0 ? (
-                <span className="tabular-nums text-[13px] text-ink-muted">
-                  {maxCharges - used}/{maxCharges}
+                <span
+                  aria-label={`${remaining} de ${maxCharges} cargas restantes`}
+                  className="inline-flex items-center text-[15px]"
+                  style={{ color: 'var(--main)' }}
+                >
+                  {Array.from({ length: maxCharges }, (_, i) => {
+                    const filled = i < remaining;
+                    return (
+                      <button
+                        key={i}
+                        type="button"
+                        disabled={!canEditOperational}
+                        onClick={() => handleToggleCardCharge(card, i)}
+                        aria-label={`${card.titulo}: carga ${i + 1}`}
+                        className="no-hit inline-flex h-6 w-6 items-center justify-center bg-transparent p-0 leading-none disabled:cursor-default"
+                        style={{ color: 'var(--main)' }}
+                      >
+                        {filled ? '■' : '□'}
+                      </button>
+                    );
+                  })}
                 </span>
               ) : null}
-            </button>
+            </div>
           );
         })}
 
-        {equipmentEntries.length === 0 ? (
-          <span className="font-ui text-[13px] text-ink-muted">Sem cartas vinculadas</span>
-        ) : null}
-
-        <span className="font-ui tabular-nums ml-1 text-[13px] font-semibold text-ink-muted">
+        <div className="tabular-nums text-[14px] text-z-ink3">
           {pluralize(resources.silver, 'prata', 'pratas')} ·{' '}
           {pluralize(resources.balms, 'bálsamo', 'bálsamos')}
-        </span>
+        </div>
+
+        {!editingEquipment && sheet.equipmentNotes ? (
+          <p className="m-0 text-[15px] leading-[1.5] text-z-ink2">
+            <InlineMarkdown text={sheet.equipmentNotes} />
+          </p>
+        ) : null}
       </div>
 
-      {/* Prévia flutuante em Portal (evita rastros de sombra/GPU dentro do .sheet-dossier) */}
+      {/* Prévia flutuante em Portal */}
       {hoverEntry && hoverPreview && typeof document !== 'undefined'
         ? createPortal(
             <div
@@ -265,21 +279,19 @@ export const SheetEquipmentSection: React.FC<SheetEquipmentSectionProps> = ({
               className="pointer-events-none fixed z-50 hidden sm:block"
               style={{ left: hoverPreview.left, bottom: hoverPreview.bottom }}
             >
-              <div className="rounded-[8px] shadow-[0_14px_28px_rgba(0,0,0,0.62)] ring-1 ring-black/60">
-                <div className="overflow-hidden rounded-[8px]">
-                  <ScaledCardFace
-                    card={hoverEntry.card}
-                    chargesUsed={getCardChargesUsed(sheet, hoverEntry.card)}
-                    scale={1.2}
-                  />
-                </div>
+              <div className="border-[3px] border-z-black shadow-[8px_8px_0_#000]">
+                <ScaledCardFace
+                  card={hoverEntry.card}
+                  chargesUsed={getCardChargesUsed(sheet, hoverEntry.card)}
+                  scale={1.2}
+                />
               </div>
             </div>,
             document.body
           )
         : null}
 
-      {/* Visualizador ampliado ao clicar numa carta (Portal em document.body) */}
+      {/* Visualizador ampliado ao clicar numa carta */}
       {pinnedEntry && typeof document !== 'undefined'
         ? createPortal(
             <div
@@ -287,37 +299,34 @@ export const SheetEquipmentSection: React.FC<SheetEquipmentSectionProps> = ({
               aria-modal="true"
               aria-label={`Carta: ${pinnedEntry.card.titulo}`}
               onClick={() => setPinnedCardId(null)}
-              className="fixed inset-0 z-50 flex items-center justify-center bg-void/75 p-4 backdrop-blur-[3px]"
+              className="fixed inset-0 z-50 flex items-center justify-center bg-z-black/85 p-4"
             >
               <div
                 onClick={(e) => e.stopPropagation()}
                 className="animate-dossier-in flex flex-col items-center gap-3"
               >
-                <div className="rounded-[10px] shadow-[0_24px_60px_rgba(0,0,0,0.8)] ring-1 ring-[rgba(233,228,218,0.22)]">
-                  <div className="overflow-hidden rounded-[10px]">
-                    {/* Desktop: 372×521 (scale 1.55) · Celular: 312×437 (scale 1.3) */}
-                    <div className="hidden sm:block">
-                      <ScaledCardFace
-                        card={pinnedEntry.card}
-                        chargesUsed={getCardChargesUsed(sheet, pinnedEntry.card)}
-                        scale={1.55}
-                      />
-                    </div>
-                    <div className="block sm:hidden">
-                      <ScaledCardFace
-                        card={pinnedEntry.card}
-                        chargesUsed={getCardChargesUsed(sheet, pinnedEntry.card)}
-                        scale={1.3}
-                      />
-                    </div>
+                <div className="border-[3px] border-z-paper shadow-[8px_8px_0_#000]">
+                  <div className="hidden sm:block">
+                    <ScaledCardFace
+                      card={pinnedEntry.card}
+                      chargesUsed={getCardChargesUsed(sheet, pinnedEntry.card)}
+                      scale={1.55}
+                    />
+                  </div>
+                  <div className="block sm:hidden">
+                    <ScaledCardFace
+                      card={pinnedEntry.card}
+                      chargesUsed={getCardChargesUsed(sheet, pinnedEntry.card)}
+                      scale={1.3}
+                    />
                   </div>
                 </div>
 
-                <div className="dossier-frame flex w-full items-center justify-between gap-4 px-4 py-2.5 text-[13px]">
+                <div className="z-panel flex w-full items-center justify-between gap-4 px-4 py-2.5 text-[14px]">
                   <div className="flex items-center gap-3">
                     {getCardMaxCharges(pinnedEntry.card) > 0 ? (
                       <>
-                        <span className="font-ui font-semibold text-ink-muted">
+                        <span className="font-anton text-[15px] text-z-ink2">
                           {pinnedEntry.isParty ? 'Cargas (Grupo)' : 'Cargas'}
                         </span>
                         <ChargePips
@@ -330,7 +339,7 @@ export const SheetEquipmentSection: React.FC<SheetEquipmentSectionProps> = ({
                         />
                       </>
                     ) : (
-                      <span className="font-ui font-medium text-ink-muted">
+                      <span className="font-typewriter text-z-ink3">
                         {pinnedEntry.isParty ? 'Item do grupo' : 'Equipamento do personagem'}
                       </span>
                     )}
@@ -339,7 +348,7 @@ export const SheetEquipmentSection: React.FC<SheetEquipmentSectionProps> = ({
                   <button
                     type="button"
                     onClick={() => setPinnedCardId(null)}
-                    className="r3-tg"
+                    className="z-btn ctl-sm"
                   >
                     <X className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Fechar</span>
@@ -353,7 +362,7 @@ export const SheetEquipmentSection: React.FC<SheetEquipmentSectionProps> = ({
 
       {/* Seletor DM de vínculo de cartas */}
       {canEditStructural && linkingCard ? (
-        <div className="dossier-surface w-full max-w-md p-3">
+        <div className="z-panel w-full max-w-md p-3">
           <div className="flex items-center justify-between gap-2">
             <input
               type="text"
@@ -361,19 +370,19 @@ export const SheetEquipmentSection: React.FC<SheetEquipmentSectionProps> = ({
               onChange={(e) => setCardLinkSearch(e.target.value)}
               placeholder="Buscar carta de item ou ritual…"
               aria-label="Buscar carta para vincular"
-              className="dossier-input min-w-0 flex-1 px-2.5 py-1 text-[14px]"
+              className="z-input min-w-0 flex-1 px-2.5 py-1 text-[16px]"
               autoFocus
             />
             <button
               type="button"
               onClick={() => setLinkingCard(false)}
               aria-label="Fechar busca de cartas"
-              className="btn-ghost flex h-8 w-8 shrink-0 items-center justify-center text-ink-muted"
+              className="z-btn-ghost flex h-8 w-8 shrink-0 items-center justify-center p-0"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
-          <div className="mt-2 max-h-44 divide-y divide-line-subtle overflow-y-auto">
+          <div className="mt-2 max-h-44 divide-y divide-z-rule overflow-y-auto">
             {linkableCards.map((c) => {
               const assigned = sheet.assignedCardIds.includes(c.id);
               return (
@@ -381,14 +390,12 @@ export const SheetEquipmentSection: React.FC<SheetEquipmentSectionProps> = ({
                   key={c.id}
                   type="button"
                   onClick={() => handleToggleAssignedCard(c.id)}
-                  className={`flex w-full items-center justify-between gap-2 px-2 py-1.5 text-left text-[13px] ${
-                    assigned
-                      ? 'bg-[rgba(233,228,218,0.08)] font-medium text-ink'
-                      : 'text-ink-secondary [@media(hover:hover)]:hover:bg-[rgba(233,228,218,0.06)]'
+                  className={`flex w-full items-center justify-between gap-2 px-2 py-1.5 text-left font-typewriter text-[14px] ${
+                    assigned ? 'bg-[var(--main-wash)] text-z-paper' : 'text-z-ink2 hover:text-z-paper'
                   }`}
                 >
                   <span className="truncate">{c.titulo}</span>
-                  <span className="shrink-0 text-[13px] text-brass">
+                  <span className="font-anton shrink-0 text-[13px]" style={{ color: 'var(--main)' }}>
                     {assigned ? 'Vinculada ✓' : '+ Vincular'}
                   </span>
                 </button>
@@ -398,23 +405,23 @@ export const SheetEquipmentSection: React.FC<SheetEquipmentSectionProps> = ({
         </div>
       ) : null}
 
-      {/* Notas livres de equipamento */}
+      {/* Editor de notas de equipamento */}
       {editingEquipment ? (
-        <div className="w-full max-w-xl space-y-2">
+        <div className="w-full space-y-2">
           <textarea
             rows={3}
             value={equipmentDraft}
             onChange={(e) => setEquipmentDraft(e.target.value)}
             aria-label="Anotações de equipamento"
-            className="dossier-input w-full px-3 py-2 text-[14px]"
+            className="z-input w-full px-3 py-2 text-[16px]"
             placeholder="Itens carregados, armas, mantimentos…"
             autoFocus
           />
-          <div className="flex justify-end gap-1.5">
+          <div className="flex justify-end gap-2">
             <button
               type="button"
               onClick={() => setEditingEquipment(false)}
-              className="btn-ghost ctl-sm"
+              className="z-btn-ghost ctl-sm"
             >
               Cancelar
             </button>
@@ -424,16 +431,12 @@ export const SheetEquipmentSection: React.FC<SheetEquipmentSectionProps> = ({
                 onUpdateOperational({ equipmentNotes: equipmentDraft });
                 setEditingEquipment(false);
               }}
-              className="btn-secondary ctl-sm"
+              className="z-btn ctl-sm"
             >
               Salvar notas
             </button>
           </div>
         </div>
-      ) : sheet.equipmentNotes ? (
-        <p className="m-0 max-w-[68ch] text-[14px] leading-[1.5] text-ink-muted">
-          <InlineMarkdown text={sheet.equipmentNotes} />
-        </p>
       ) : null}
     </section>
   );

@@ -33,11 +33,13 @@ import {
   isRitualAbility,
   parseAbilityRollHint,
   parseInlineMarkdown,
+  profileAccent,
   resetAllRelationPoints,
   resolveInitialSheetId,
   rollLesionOrTraumaTable,
   rollSupplyDieCheck,
   setRelationPointsRemaining,
+  toRoman,
   toggleCardChargePip,
 } from '../features/sheets';
 import { LESION_TABLE, TRAUMA_TABLE, executeOp2Roll, lookupTableOutcome } from '../lib/op2-rules';
@@ -520,5 +522,18 @@ describe('Lembrete de condições no rolador e conjuração de rituais', () => {
     const bloodPatch = computeRitualSpendPatch(louis, 3, true);
     expect(bloodPatch?.pv?.current).toBe(louis.pv.current - 3);
     expect(bloodPatch?.pd).toBeUndefined();
+  });
+
+  it('mapeia cor única (--main) por atribuição e nível romano no padrão Zine do Fim', () => {
+    expect(profileAccent('Vigilante')).toBe('#35e06a');
+    expect(profileAccent('Executor')).toBe('#ff2fa0');
+    expect(profileAccent('Analista')).toBe('#3ba3ff');
+    expect(profileAccent(undefined)).toBe('#35e06a');
+
+    expect(toRoman(1)).toBe('i');
+    expect(toRoman(3)).toBe('iii');
+    expect(toRoman(4)).toBe('iv');
+    expect(toRoman(9)).toBe('ix');
+    expect(toRoman(14)).toBe('xiv');
   });
 });

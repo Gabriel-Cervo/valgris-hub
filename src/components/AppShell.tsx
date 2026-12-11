@@ -138,23 +138,30 @@ export const AppShell: React.FC<AppShellProps> = ({
 
   const brandMark = (size: number) => (
     <svg width={size} height={size} viewBox="0 0 32 32" fill="none" aria-hidden="true" className="shrink-0">
-      <path d="M16 2.5L28 9.2V22.8L16 29.5L4 22.8V9.2L16 2.5Z" stroke="#B5262E" strokeWidth="1.6" />
+      <rect x="2" y="2" width="28" height="28" stroke="#ffe600" strokeWidth="2.5" />
       <path
-        d="M11 11.2L16 22L21 11.2"
-        stroke="#E9E4DA"
-        strokeWidth="1.9"
+        d="M10 10L16 23L22 10"
+        stroke="#f2f2f2"
+        strokeWidth="2.6"
         strokeLinecap="square"
         strokeLinejoin="miter"
       />
     </svg>
   );
 
+  const welcomeVisible = welcomeOpen && !loading;
+
   return (
-    <div className="app-shell dossier-backdrop flex min-h-[100dvh] text-ink">
+    <div
+      aria-hidden={welcomeVisible ? true : undefined}
+      className={`app-shell flex min-h-[100dvh] bg-z-black text-z-paper ${
+        welcomeVisible && !welcomeDismissible ? 'invisible' : ''
+      }`}
+    >
       {/* Skip-link acessível */}
       <a
         href="#main-content"
-        className="no-print sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded-[2px] focus:border focus:border-crimson-line focus:bg-void focus:px-3 focus:py-2 focus:text-[13px] focus:font-medium focus:text-ink"
+        className="no-print sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:border-2 focus:border-z-app focus:bg-z-black focus:px-3 focus:py-2 focus:font-anton focus:text-[14px] focus:text-z-app"
       >
         Pular para o conteúdo
       </a>
@@ -162,7 +169,7 @@ export const AppShell: React.FC<AppShellProps> = ({
       {/* Desktop: menu lateral (aberto 248px / recolhido 72px) */}
       <aside
         aria-label="Menu do app"
-        className={`app-sidebar no-print sticky top-0 hidden h-[100dvh] shrink-0 flex-col gap-6 overflow-y-auto overflow-x-hidden border-r border-line-subtle bg-void/95 px-3 py-4 md:flex ${
+        className={`app-sidebar no-print sticky top-0 hidden h-[100dvh] shrink-0 flex-col gap-6 overflow-y-auto overflow-x-hidden border-r-[3px] border-z-rule bg-z-black px-3 py-4 md:flex ${
           collapsed ? 'w-[72px]' : 'w-[248px]'
         }`}
         data-collapsed={collapsed ? 'true' : undefined}
@@ -171,8 +178,8 @@ export const AppShell: React.FC<AppShellProps> = ({
           {brandMark(28)}
           {!collapsed ? (
             <div className="flex min-w-0 flex-col leading-tight">
-              <span className="app-brand font-display text-[19px] text-ink">Valgris</span>
-              <span className="truncate font-ui text-[13px] font-medium text-ink-muted">
+              <span className="app-brand text-[26px] leading-none text-z-paper">Valgris</span>
+              <span className="truncate font-typewriter text-[13px] text-z-ink3">
                 {state.meta.title}
               </span>
             </div>
@@ -222,17 +229,17 @@ export const AppShell: React.FC<AppShellProps> = ({
                     <img
                       src={sheet.avatarUrl}
                       alt=""
-                      className="img-outline h-7 w-7 shrink-0 rounded-full object-cover object-top"
+                      className="img-outline h-7 w-7 shrink-0 object-cover object-top grayscale contrast-125"
                     />
                   ) : (
                     <span
                       aria-hidden="true"
-                      className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#2a2b2d] font-display text-[12px] font-bold text-ink"
+                      className="grid h-7 w-7 shrink-0 place-items-center border border-z-rule bg-[#161616] font-anton text-[13px] text-z-paper"
                     >
                       {sheet.name.slice(0, 2)}
                     </span>
                   )}
-                  <span className="truncate font-display text-[14px] font-bold tracking-[0.04em] text-ink">
+                  <span className="truncate font-anton text-[15px] text-z-paper">
                     {sheet.alias || sheet.name.split(' ')[0]}
                   </span>
                 </span>
@@ -335,20 +342,20 @@ export const AppShell: React.FC<AppShellProps> = ({
             onClick={openSwitch}
             aria-label={collapsed ? `${roleLabel}: trocar quem está jogando` : undefined}
             title="Trocar entre Mestre e Jogador"
-            className="side-tool h-12 border border-line-default"
+            className="side-tool h-12 border-2 border-z-rule"
           >
             <span
               aria-hidden="true"
-              className={`grid h-6 w-6 shrink-0 place-items-center rounded-full font-display text-[12px] font-black text-void ${
-                effectiveRole === 'dm' ? 'bg-brass' : 'bg-ink-secondary'
+              className={`grid h-6 w-6 shrink-0 place-items-center font-anton text-[14px] text-z-black ${
+                effectiveRole === 'dm' ? 'bg-z-app' : 'bg-z-paper'
               }`}
             >
               {roleLabel.slice(0, 1)}
             </span>
             {!collapsed ? (
               <span className="flex min-w-0 flex-col text-left leading-tight">
-                <span className="truncate text-ink">{roleLabel}</span>
-                <span className="text-[13px] text-ink-muted">Trocar</span>
+                <span className="truncate font-anton text-[14px] text-z-paper">{roleLabel}</span>
+                <span className="font-typewriter text-[13px] text-z-ink3">trocar</span>
               </span>
             ) : null}
           </button>
@@ -374,13 +381,13 @@ export const AppShell: React.FC<AppShellProps> = ({
       <div className="flex min-w-0 flex-1 flex-col">
       {/* Celular: topo enxuto (marca + status) */}
       <header
-        className="app-topbar no-print sticky top-0 z-40 border-b border-line-subtle bg-void/95 backdrop-blur-[6px] md:hidden"
+        className="app-topbar no-print sticky top-0 z-40 border-b-[3px] border-z-rule bg-z-black md:hidden"
         style={{ paddingTop: 'env(safe-area-inset-top)' }}
       >
-        <div className="flex h-14 items-center justify-between gap-2 px-4">
+        <div className="flex h-[52px] items-center justify-between gap-2 px-4">
           <div className="flex items-center gap-2">
             {brandMark(22)}
-            <span className="app-brand font-display text-[16px] text-ink">Valgris</span>
+            <span className="app-brand text-[22px] leading-none text-z-paper">Valgris</span>
           </div>
           <SyncStatusBadge sync={sync} saving={saving} />
         </div>
@@ -418,10 +425,10 @@ export const AppShell: React.FC<AppShellProps> = ({
 
       </div>
 
-      {/* Celular: abas embaixo (módulos dos jogadores + "Mais" com o resto) */}
+      {/* Celular: abas embaixo no estilo Zine (§4.1 / 04-celular-vigilante.png) */}
       <nav
         aria-label="Módulos da campanha (mobile)"
-        className="app-bottom-nav no-print fixed inset-x-0 bottom-0 z-40 grid border-t border-line-subtle bg-void/95 backdrop-blur-[6px] md:hidden"
+        className="app-bottom-nav no-print fixed inset-x-0 bottom-0 z-40 grid border-t-[3px] border-[var(--main)] bg-z-black md:hidden"
         style={{
           gridTemplateColumns: `repeat(${mobileTabs.length + 1}, minmax(0, 1fr))`,
           paddingBottom: 'env(safe-area-inset-bottom)',
@@ -440,11 +447,10 @@ export const AppShell: React.FC<AppShellProps> = ({
               }}
               onTouchStart={() => preloadTab(item.id)}
               aria-current={active ? 'page' : undefined}
-              className={`relative flex h-14 min-w-0 flex-col items-center justify-center gap-1 px-1 text-[13px] leading-none ${
-                active ? 'font-medium text-ink' : 'font-normal text-ink-muted'
+              className={`relative flex h-16 min-w-0 flex-col items-center justify-center gap-1 px-1 text-[14px] leading-none ${
+                active ? 'bg-[var(--main)] text-z-black' : 'bg-z-black text-z-ink3'
               }`}
             >
-              {active ? <span aria-hidden="true" className="absolute inset-x-3 top-0 h-[2px] bg-crimson" /> : null}
               <Icon aria-hidden={true} className="h-[18px] w-[18px] shrink-0" />
               <span className="max-w-full truncate">{item.label}</span>
             </button>
@@ -455,13 +461,12 @@ export const AppShell: React.FC<AppShellProps> = ({
           onClick={() => setMoreOpen((v) => !v)}
           aria-expanded={moreOpen}
           aria-haspopup="dialog"
-          className={`relative flex h-14 min-w-0 flex-col items-center justify-center gap-1 px-1 text-[13px] leading-none ${
-            moreOpen || (activeTab === 'dm' && !moreOpen) ? 'font-medium text-ink' : 'font-normal text-ink-muted'
+          className={`relative flex h-16 min-w-0 flex-col items-center justify-center gap-1 px-1 text-[14px] leading-none ${
+            moreOpen || (activeTab === 'dm' && !moreOpen)
+              ? 'bg-[var(--main)] text-z-black'
+              : 'bg-z-black text-z-ink3'
           }`}
         >
-          {moreOpen || activeTab === 'dm' ? (
-            <span aria-hidden="true" className="absolute inset-x-3 top-0 h-[2px] bg-crimson" />
-          ) : null}
           <Menu aria-hidden={true} className="h-[18px] w-[18px] shrink-0" />
           <span className="max-w-full truncate">Mais</span>
         </button>
@@ -469,15 +474,14 @@ export const AppShell: React.FC<AppShellProps> = ({
 
       {moreOpen ? (
         <div className="no-print fixed inset-0 z-[39] md:hidden" onClick={() => setMoreOpen(false)}>
-          <div aria-hidden="true" className="absolute inset-0 bg-[rgba(8,8,9,0.6)]" />
+          <div aria-hidden="true" className="absolute inset-0 bg-z-black/80" />
           <div
             role="dialog"
             aria-label="Mais opções"
-            className="more-sheet absolute inset-x-0 flex flex-col gap-0.5 rounded-t-[8px] border-t border-line-strong bg-[#141516] px-2 pb-3 pt-4"
+            className="more-sheet absolute inset-x-0 flex flex-col gap-0.5 border-t-[3px] border-[var(--main)] bg-[#111111] px-2 pb-3 pt-3"
             style={{ bottom: 'var(--mobile-nav-h)' }}
             onClick={(e) => e.stopPropagation()}
           >
-            <span aria-hidden="true" className="mx-auto mb-3 h-1 w-9 rounded-full bg-[rgba(233,228,218,0.25)]" />
             {effectiveRole === 'dm' ? (
               <button
                 type="button"

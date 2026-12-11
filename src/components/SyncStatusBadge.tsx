@@ -4,50 +4,80 @@ import type { SyncIndicator } from '../lib/store';
 interface SyncStatusBadgeProps {
   sync: SyncIndicator;
   saving: boolean;
-  /** Só o ponto colorido (menu lateral recolhido); o texto fica no title e no leitor de tela. */
+  /** Só o quadrado (menu lateral recolhido); o texto fica no title e no leitor de tela. */
   compact?: boolean;
 }
 
 interface BadgeView {
   label: string;
-  dot: string;
+  squareClass: string;
   title: string;
   urgent: boolean;
 }
 
-/** Decide rótulo e cor. Erro e desconexão vencem tudo: são o que impede o jogo de ser gravado. */
+/**
+ * Indicador de sync Zine (§4.1):
+ * - salvo: quadrado chapado na cor de destaque (--main)
+ * - salvando/conectando: quadrado branco piscando
+ * - erro/offline: só borda tracejada branca
+ */
 export function describeSync(sync: SyncIndicator, saving: boolean): BadgeView | null {
   if (sync.kind === 'local') {
     return saving
-      ? { label: 'Salvando…', dot: 'bg-brass', title: 'Gravando neste navegador', urgent: false }
+      ? {
+          label: 'Salvando…',
+          squareClass: 'bg-z-paper animate-pulse',
+          title: 'Gravando neste navegador',
+          urgent: false,
+        }
       : null;
   }
   if (sync.offline) {
     return {
       label: 'Sem internet',
-      dot: 'bg-crimson',
+      squareClass: 'border-2 border-dashed border-z-paper bg-transparent',
       title: 'As mudanças ficam na tela e são enviadas quando a conexão voltar',
       urgent: true,
     };
   }
   if (sync.save === 'error') {
-    return { label: 'Erro ao salvar', dot: 'bg-crimson', title: 'Tentando de novo a cada 3 segundos', urgent: true };
+    return {
+      label: 'Erro ao salvar',
+      squareClass: 'border-2 border-dashed border-z-paper bg-transparent',
+      title: 'Tentando de novo a cada 3 segundos',
+      urgent: true,
+    };
   }
   if (sync.connection === 'disconnected') {
     return {
       label: 'Desconectado',
-      dot: 'bg-crimson',
+      squareClass: 'border-2 border-dashed border-z-paper bg-transparent',
       title: 'O tempo real caiu: mudanças dos outros podem não aparecer. Recarregue a página.',
       urgent: true,
     };
   }
   if (sync.save === 'saving' || sync.save === 'pending') {
-    return { label: 'Salvando…', dot: 'bg-brass', title: 'Gravando no Supabase', urgent: false };
+    return {
+      label: 'Salvando…',
+      squareClass: 'bg-z-paper animate-pulse',
+      title: 'Gravando no Supabase',
+      urgent: false,
+    };
   }
   if (sync.connection === 'connecting') {
-    return { label: 'Conectando…', dot: 'bg-ink-muted', title: 'Abrindo o canal em tempo real', urgent: false };
+    return {
+      label: 'Conectando…',
+      squareClass: 'bg-z-paper animate-pulse',
+      title: 'Abrindo o canal em tempo real',
+      urgent: false,
+    };
   }
-  return { label: 'Salvo', dot: 'bg-[#4E9F6E]', title: 'Tudo gravado e em tempo real', urgent: false };
+  return {
+    label: 'Salvo',
+    squareClass: 'bg-[var(--main)]',
+    title: 'Tudo gravado e em tempo real',
+    urgent: false,
+  };
 }
 
 export const SyncStatusBadge: React.FC<SyncStatusBadgeProps> = ({ sync, saving, compact = false }) => {
@@ -59,15 +89,15 @@ export const SyncStatusBadge: React.FC<SyncStatusBadgeProps> = ({ sync, saving, 
       title={view ? (compact ? `${view.label} · ${view.title}` : view.title) : undefined}
       className={`${view?.urgent ? 'inline-flex' : 'hidden sm:inline-flex'} ${
         compact ? 'h-6 w-6 justify-center' : 'min-w-[7.5rem] justify-end'
-      } items-center gap-1.5 text-[13px] tabular-nums ${
-        view?.urgent ? 'text-crimson-text' : 'text-ink-muted'
+      } font-typewriter items-center gap-2 text-[13px] tabular-nums ${
+        view?.urgent ? 'text-z-paper' : 'text-z-ink3'
       }`}
     >
       {view ? (
         <>
           <span
             aria-hidden="true"
-            className={`${compact ? 'h-2 w-2' : 'h-1.5 w-1.5'} shrink-0 rounded-full ${view.dot}`}
+            className={`h-2.5 w-2.5 shrink-0 ${view.squareClass}`}
           />
           {compact ? <span className="sr-only">{view.label}</span> : view.label}
         </>

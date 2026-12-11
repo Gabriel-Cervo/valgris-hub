@@ -6,6 +6,7 @@ import {
   getCharacterMonogram,
   getSheetActiveMarksCount,
   getSheetVitalState,
+  profileAccent,
 } from './sheet-utils';
 
 export interface PartyVitalsBarProps {
@@ -89,12 +90,7 @@ export const PartyVitalsBar: React.FC<PartyVitalsBarProps> = ({
     const marksTooltip = buildMarksTooltip(sheet);
     const shortName = getShortName(sheet);
 
-    const pvFillClass =
-      vitalState === 'morrendo' || vitalState === 'machucado'
-        ? 'bg-crimson'
-        : 'bg-ink/80';
-    const pdFillClass =
-      vitalState === 'perturbado' ? 'bg-valgris-bright' : 'bg-valgris-bright/80';
+    const pcColor = profileAccent(sheet.profile);
 
     return (
       <button
@@ -109,13 +105,13 @@ export const PartyVitalsBar: React.FC<PartyVitalsBarProps> = ({
           compactMobile ? 'w-full px-3 py-2.5' : 'px-3 py-2.5'
         } ${
           selected
-            ? 'bg-[rgba(233,228,218,0.06)] text-ink'
-            : 'bg-transparent text-ink-muted [@media(hover:hover)]:hover:bg-[rgba(233,228,218,0.04)] [@media(hover:hover)]:hover:text-ink'
+            ? 'bg-[#141414] text-z-paper'
+            : 'bg-transparent text-z-ink3 hover:bg-[#111111] hover:text-z-paper'
         } disabled:cursor-default`}
       >
         {/* Miniatura / monograma */}
         <span
-          className={`img-outline relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-[4px] bg-surface ${
+          className={`img-outline relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden bg-surface ${
             vitalState === 'morrendo' ? 'grayscale' : ''
           }`}
           aria-hidden="true"
@@ -125,15 +121,15 @@ export const PartyVitalsBar: React.FC<PartyVitalsBarProps> = ({
               src={sheet.avatarUrl}
               alt=""
               aria-hidden="true"
-              className="h-full w-full object-cover object-top"
+              className="h-full w-full object-cover object-top grayscale contrast-125"
             />
           ) : (
-            <span className="font-display text-[13px] font-semibold tracking-[0.04em] text-ink-secondary">
+            <span className="font-anton text-[14px] text-z-ink2">
               {getCharacterMonogram(sheet.name)}
             </span>
           )}
           <span
-            className={`absolute bottom-0.5 right-0.5 h-2 w-2 rounded-full border border-void ${STATUS_DOT[sheet.status]}`}
+            className={`absolute bottom-0.5 right-0.5 h-2 w-2 border border-void ${STATUS_DOT[sheet.status]}`}
           />
         </span>
 
@@ -201,36 +197,28 @@ export const PartyVitalsBar: React.FC<PartyVitalsBarProps> = ({
               </span>
               <span
                 aria-hidden="true"
-                className="mt-1 block h-[3px] w-full overflow-hidden bg-[rgba(233,228,218,0.12)]"
+                className="mt-1 block h-[4px] w-full overflow-hidden bg-z-rule"
               >
                 <span
-                  className={`block h-full ${pvFillClass}`}
-                  style={{ width: `${pvPct}%` }}
+                  className="block h-full"
+                  style={{ width: `${pvPct}%`, backgroundColor: pcColor }}
                 />
               </span>
             </span>
 
             <span className="min-w-0">
               <span className="font-ui tabular-nums flex items-baseline justify-between gap-1 text-[13px] leading-none">
-                <span
-                  className={
-                    vitalState === 'perturbado'
-                      ? 'font-semibold text-valgris-bright'
-                      : 'font-medium text-ink-muted'
-                  }
-                >
-                  PD
-                </span>
-                <span className="font-medium text-ink-secondary">
+                <span className="text-z-ink3">PD</span>
+                <span className="text-z-ink2">
                   {sheet.pd.current}/{sheet.pd.max}
                 </span>
               </span>
               <span
                 aria-hidden="true"
-                className="mt-1 block h-[3px] w-full overflow-hidden bg-[rgba(233,228,218,0.12)]"
+                className="mt-1 block h-[4px] w-full overflow-hidden bg-z-rule"
               >
                 <span
-                  className={`block h-full ${pdFillClass}`}
+                  className="block h-full bg-z-paper"
                   style={{ width: `${pdPct}%` }}
                 />
               </span>
@@ -241,7 +229,8 @@ export const PartyVitalsBar: React.FC<PartyVitalsBarProps> = ({
         {selected ? (
           <span
             aria-hidden="true"
-            className="absolute inset-x-0 bottom-0 h-[2px] bg-crimson"
+            className="absolute inset-x-0 bottom-0 h-[3px]"
+            style={{ backgroundColor: pcColor }}
           />
         ) : null}
       </button>
@@ -251,14 +240,14 @@ export const PartyVitalsBar: React.FC<PartyVitalsBarProps> = ({
   return (
     <section
       aria-label="Barra de grupo ao vivo"
-      className="border-b border-line-subtle"
+      className="border-b-[3px] border-z-rule"
     >
       {/* Mobile (< md): resumo compacto da ficha ativa + botão recolhível do grupo */}
       <div className="md:hidden">
-        <div className="flex items-center justify-between gap-2 py-2">
+        <div className="flex items-center justify-between gap-2 px-2 py-2">
           <div className="flex min-w-0 items-center gap-2">
             <span
-              className={`img-outline relative flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-[4px] bg-surface ${
+              className={`img-outline relative flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden bg-surface ${
                 activeVital === 'morrendo' ? 'grayscale' : ''
               }`}
               aria-hidden="true"
@@ -268,15 +257,15 @@ export const PartyVitalsBar: React.FC<PartyVitalsBarProps> = ({
                   src={activeSheet.avatarUrl}
                   alt=""
                   aria-hidden="true"
-                  className="h-full w-full object-cover object-top"
+                  className="h-full w-full object-cover object-top grayscale contrast-125"
                 />
               ) : (
-                <span className="font-display text-[13px] font-semibold text-ink-secondary">
+                <span className="font-anton text-[13px] text-z-ink2">
                   {getCharacterMonogram(activeSheet.name)}
                 </span>
               )}
               <span
-                className={`absolute bottom-0.5 right-0.5 h-1.5 w-1.5 rounded-full ${STATUS_DOT[activeSheet.status]}`}
+                className={`absolute bottom-0.5 right-0.5 h-1.5 w-1.5 ${STATUS_DOT[activeSheet.status]}`}
               />
             </span>
 

@@ -25,6 +25,7 @@ import type {
   ConditionEntry,
   DieStep,
   PlayerSheetPatch,
+  ProfileType,
   RelationEntry,
   RollResult,
   SkillId,
@@ -33,6 +34,40 @@ import type {
 
 export const BOND_CLOCK_PREFIX = 'bond-pips:';
 export const MAX_BOND_POINTS = 3;
+
+/** Cor única de destaque (`--main`) por atribuição no design Zine do Fim (v5). */
+export const PROFILE_ACCENTS: Record<ProfileType, string> = {
+  Vigilante: '#35e06a',
+  Executor: '#ff2fa0',
+  Analista: '#3ba3ff',
+};
+
+export function profileAccent(profile: ProfileType | string | undefined): string {
+  if (!profile) return PROFILE_ACCENTS.Vigilante;
+  const key = profile as ProfileType;
+  return PROFILE_ACCENTS[key] ?? PROFILE_ACCENTS.Vigilante;
+}
+
+/** Converte nível (1..20) para algarismo romano em minúsculas (ex.: 3 → "iii"). */
+export function toRoman(n: number): string {
+  const num = Math.max(1, Math.min(39, Math.floor(n)));
+  const table: ReadonlyArray<readonly [number, string]> = [
+    [10, 'x'],
+    [9, 'ix'],
+    [5, 'v'],
+    [4, 'iv'],
+    [1, 'i'],
+  ];
+  let rest = num;
+  let out = '';
+  for (const [val, sym] of table) {
+    while (rest >= val) {
+      out += sym;
+      rest -= val;
+    }
+  }
+  return out;
+}
 
 export interface DiceRollDraft {
   label: string;

@@ -1,25 +1,28 @@
 import React, { useEffect, useState } from 'react';
-import { Dices, Plus, Trash2 } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
 import { ATTRIBUTES, SKILLS } from '../../lib/op2-rules';
 import type { AttackEntry, AttributeKey, CharacterSheet, SkillId } from '../../types';
 import { restoreAt, useUndoToast } from '../../components/UndoToast';
 import { InlineMarkdown } from './InlineMarkdown';
 import { buildAttackRollDraft, type DiceRollDraft } from './sheet-utils';
-import { PHASE_LABELS } from './sheet-front-shared';
 
-/** Ataques R3 do PJ: fita "Ataques", linhas limpas sem cartões e rolagem direta. */
 interface SheetAttacksSectionProps {
   sheet: CharacterSheet;
+  canEditOperational?: boolean;
   canEditStructural: boolean;
   onUpdateFullSheet: (updater: (prev: CharacterSheet) => CharacterSheet) => void;
   onOpenRoller: (draft: DiceRollDraft) => void;
+  onCycleDread?: () => void;
 }
 
+/** Ataques + Pavor/DT no estilo Zine do Fim: nome em Anton --main, fórmula em Special Elite, fio 3px no topo. */
 export const SheetAttacksSection: React.FC<SheetAttacksSectionProps> = ({
   sheet,
+  canEditOperational = false,
   canEditStructural,
   onUpdateFullSheet,
   onOpenRoller,
+  onCycleDread,
 }) => {
   const offerUndo = useUndoToast();
   const [addingAttack, setAddingAttack] = useState(false);
@@ -54,103 +57,126 @@ export const SheetAttacksSection: React.FC<SheetAttacksSectionProps> = ({
   }, [sheet.id]);
 
   return (
-    <section aria-labelledby="section-attacks" className="min-w-0 flex flex-col gap-2">
-      <div className="mb-2 flex min-h-9 items-center justify-between gap-2">
-        <h2 id="section-attacks" className="r3-ribbon">
-          Ataques
-        </h2>
-        {canEditStructural ? (
-          <button
-            type="button"
-            onClick={() => setAddingAttack((v) => !v)}
-            className="r3-tg"
-          >
-            <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Novo ataque
-          </button>
-        ) : null}
-      </div>
+    <section
+      aria-label="Ataques, pavor e dificuldade"
+      className="min-w-0 border-t-[3px] border-z-rule pt-3"
+    >
+      <div className="flex flex-col gap-1.5 font-typewriter text-[15px] leading-[1.5] text-z-ink2 lg:text-[16px]">
+        {sheet.attacks.map((atk) => {
+          const draft = buildAttackRollDraft(sheet, atk);
+          const attrLabel = ATTRIBUTES[atk.attribute]?.label.toLowerCase() ?? atk.attribute;
+          const skillDef = SKILLS.find((s) => s.id === atk.skill);
+          const skillLabel = skillDef ? skillDef.label.toLowerCase() : atk.skill;
 
-      <div>
-        {sheet.attacks.length === 0 ? (
-          <p className="py-2 text-[14px] text-ink-muted">Nenhum ataque registrado.</p>
-        ) : (
-          sheet.attacks.map((atk) => {
-            const draft = buildAttackRollDraft(sheet, atk);
-            return (
-              <article key={atk.id} className="border-b border-line-subtle py-3">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <h3 className="r3-bn r3-bn--plain">{atk.name}</h3>
-                    <div className="font-ui tabular-nums mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[13px] font-semibold text-ink-muted">
-                      <span className="text-ink">{draft.dice.join(' + ')}</span>
-                      <span aria-hidden="true">·</span>
-                      <span>Dano {atk.damageFormula}</span>
-                      {atk.phase ? (
-                        <>
-                          <span aria-hidden="true">·</span>
-                          <span>{PHASE_LABELS[atk.phase] ?? atk.phase}</span>
-                        </>
-                      ) : null}
-                    </div>
-                  </div>
-
-                  <div className="flex shrink-0 items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => onOpenRoller(draft)}
-                      className="r3-tg"
-                    >
-                      <Dices className="h-3.5 w-3.5 text-crimson-text" aria-hidden="true" />
-                      <span>Rolar</span>
-                    </button>
-                    {canEditStructural ? (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const index = sheet.attacks.findIndex((a) => a.id === atk.id);
-                          onUpdateFullSheet((prev) => ({
-                            ...prev,
-                            attacks: prev.attacks.filter((a) => a.id !== atk.id),
-                          }));
-                          offerUndo(
-                            <>
-                              Ataque <strong className="font-medium">{atk.name}</strong> removido.
-                            </>,
-                            () =>
-                              onUpdateFullSheet((prev) => ({
-                                ...prev,
-                                attacks: restoreAt(prev.attacks, index, atk),
-                              }))
-                          );
-                        }}
-                        aria-label={`Remover ataque ${atk.name}`}
-                        className="btn-ghost flex h-7 w-7 items-center justify-center text-ink-muted [@media(hover:hover)]:hover:text-crimson-text"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                      </button>
-                    ) : null}
-                  </div>
-                </div>
+          return (
+            <div key={atk.id} className="group flex items-start justify-between gap-2">
+              <button
+                type="button"
+                onClick={() => onOpenRoller(draft)}
+                title={`Rolar ataque ${atk.name} (${draft.dice.join(' + ')})`}
+                className="min-w-0 flex-1 bg-transparent p-0 text-left transition-colors duration-150 hover:bg-[var(--main-wash)]"
+              >
+                <span
+                  className="font-anton mr-2 text-[20px] leading-tight lg:text-[22px]"
+                  style={{ color: 'var(--main)' }}
+                >
+                  {atk.name}
+                </span>
+                <span className="text-z-ink2">
+                  {attrLabel} + {skillLabel} · {atk.damageFormula}
+                </span>
                 {atk.desc ? (
-                  <p className="mt-1.5 max-w-[64ch] text-[15px] leading-[1.55] text-ink-secondary">
+                  <span className="block text-[14px] text-z-ink3">
                     <InlineMarkdown text={atk.desc} />
-                  </p>
+                  </span>
                 ) : null}
-              </article>
-            );
-          })
-        )}
+              </button>
+
+              {canEditStructural ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const index = sheet.attacks.findIndex((a) => a.id === atk.id);
+                    onUpdateFullSheet((prev) => ({
+                      ...prev,
+                      attacks: prev.attacks.filter((a) => a.id !== atk.id),
+                    }));
+                    offerUndo(
+                      <>
+                        Ataque <strong>{atk.name}</strong> removido.
+                      </>,
+                      () =>
+                        onUpdateFullSheet((prev) => ({
+                          ...prev,
+                          attacks: restoreAt(prev.attacks, index, atk),
+                        }))
+                    );
+                  }}
+                  aria-label={`Remover ataque ${atk.name}`}
+                  className="z-btn-ghost flex h-7 w-7 shrink-0 items-center justify-center p-0"
+                >
+                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              ) : null}
+            </div>
+          );
+        })}
+
+        {/* Linha de Pavor e DT */}
+        <div className="mt-0.5 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            {onCycleDread && canEditOperational ? (
+              <button
+                type="button"
+                onClick={onCycleDread}
+                title="Alternar Dado de Pavor (desligado → d6 → d8 → d10 → d12)"
+                className="inline-flex items-baseline gap-1.5 bg-transparent p-0 text-left hover:underline"
+              >
+                <span className="font-anton text-[17px] text-z-paper lg:text-[18px]">pavor</span>
+                <span className="font-typewriter text-[15px] text-z-ink2 lg:text-[16px]">
+                  {sheet.dreadDie ?? '—'}
+                </span>
+              </button>
+            ) : (
+              <span className="inline-flex items-baseline gap-1.5">
+                <span className="font-anton text-[17px] text-z-paper lg:text-[18px]">pavor</span>
+                <span className="font-typewriter text-[15px] text-z-ink2 lg:text-[16px]">
+                  {sheet.dreadDie ?? '—'}
+                </span>
+              </span>
+            )}
+            <span aria-hidden="true" className="text-z-ink3">
+              ·
+            </span>
+            <span className="inline-flex items-baseline gap-1.5">
+              <span className="font-anton text-[17px] text-z-paper lg:text-[18px]">dt</span>
+              <span className="font-typewriter tabular-nums text-[15px] text-z-ink2 lg:text-[16px]">
+                7
+              </span>
+            </span>
+          </div>
+
+          {canEditStructural ? (
+            <button
+              type="button"
+              onClick={() => setAddingAttack((v) => !v)}
+              className="z-btn ctl-sm"
+            >
+              <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Ataque
+            </button>
+          ) : null}
+        </div>
       </div>
 
       {canEditStructural && addingAttack ? (
-        <form onSubmit={handleAddAttack} className="dossier-surface mt-2 space-y-2.5 p-3.5">
+        <form onSubmit={handleAddAttack} className="z-panel mt-3 space-y-2.5 p-3">
           <input
             type="text"
             value={newAttackName}
             onChange={(e) => setNewAttackName(e.target.value)}
             placeholder="Nome do ataque…"
             aria-label="Nome do ataque"
-            className="dossier-input w-full px-2.5 py-1.5 text-[14px]"
+            className="z-input w-full px-2.5 py-1.5 text-[16px]"
             required
           />
           <div className="grid grid-cols-3 gap-2">
@@ -158,7 +184,7 @@ export const SheetAttacksSection: React.FC<SheetAttacksSectionProps> = ({
               value={newAttackAttr}
               onChange={(e) => setNewAttackAttr(e.target.value as AttributeKey)}
               aria-label="Atributo do ataque"
-              className="dossier-input px-2 py-1.5 text-[13px]"
+              className="z-input px-2 py-1.5 text-[16px]"
             >
               <option value="fisico">Físico</option>
               <option value="mente">Mente</option>
@@ -168,7 +194,7 @@ export const SheetAttacksSection: React.FC<SheetAttacksSectionProps> = ({
               value={newAttackSkill}
               onChange={(e) => setNewAttackSkill(e.target.value as SkillId)}
               aria-label="Perícia do ataque"
-              className="dossier-input px-2 py-1.5 text-[13px]"
+              className="z-input px-2 py-1.5 text-[16px]"
             >
               {SKILLS.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -182,7 +208,7 @@ export const SheetAttacksSection: React.FC<SheetAttacksSectionProps> = ({
               onChange={(e) => setNewAttackDamage(e.target.value)}
               placeholder="RA + 1"
               aria-label="Fórmula de dano"
-              className="dossier-input px-2 py-1.5 text-[13px]"
+              className="z-input px-2 py-1.5 text-[16px]"
             />
           </div>
           <input
@@ -191,17 +217,17 @@ export const SheetAttacksSection: React.FC<SheetAttacksSectionProps> = ({
             onChange={(e) => setNewAttackDesc(e.target.value)}
             placeholder="Descrição e efeitos especiais…"
             aria-label="Descrição do ataque"
-            className="dossier-input w-full px-2.5 py-1.5 text-[14px]"
+            className="z-input w-full px-2.5 py-1.5 text-[16px]"
           />
-          <div className="flex justify-end gap-1.5">
+          <div className="flex justify-end gap-2">
             <button
               type="button"
               onClick={() => setAddingAttack(false)}
-              className="btn-ghost ctl-sm"
+              className="z-btn-ghost ctl-sm"
             >
               Cancelar
             </button>
-            <button type="submit" className="btn-secondary ctl-sm">
+            <button type="submit" className="z-btn ctl-sm">
               Adicionar ataque
             </button>
           </div>

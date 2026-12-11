@@ -15,65 +15,52 @@ interface VitalMeterProps {
   onChange: (next: { current: number; max: number; nonLethal?: number }) => void;
   onTriggerZero?: () => void;
   zeroActionLabel?: string;
-  /** `stack`: linha com número à direita (uso compacto). `medallion`: R3 (sigla em caixa + selo 56px borda dupla + marcas 16×12). */
-  layout?: 'stack' | 'medallion';
+  /** `zine`: barras de quadrados Zine do Fim. `stack`: linha compacta para tabelas/barras. */
+  layout?: 'stack' | 'medallion' | 'zine';
 }
-
-const VARIANT_STYLES: Record<
-  VitalVariant,
-  {
-    fill: string;
-    pipActive: string;
-    pipEmpty: string;
-    accentText: string;
-    sealBorder: string;
-    damageClass: string;
-    drainPulse: string;
-    lossColor: string;
-  }
-> = {
-  pv: {
-    fill: 'bg-elem-sangue',
-    pipActive: 'border-crimson-line bg-elem-sangue',
-    pipEmpty: 'border-line bg-transparent [@media(hover:hover)]:hover:border-crimson-line',
-    accentText: 'text-crimson-text',
-    sealBorder: 'border-[rgba(233,228,218,0.6)]',
-    damageClass: 'r3-seal-damage-pv',
-    drainPulse: 'drain-pv',
-    lossColor: 'text-crimson-text',
-  },
-  pd: {
-    fill: 'bg-valgris',
-    pipActive: 'border-valgris-line bg-valgris',
-    pipEmpty: 'border-line bg-transparent [@media(hover:hover)]:hover:border-valgris-line',
-    accentText: 'text-valgris-bright',
-    sealBorder: 'border-[rgba(233,228,218,0.6)]',
-    damageClass: 'r3-seal-damage-pd',
-    drainPulse: 'drain-pd',
-    lossColor: 'text-valgris-bright',
-  },
-  pa: {
-    fill: 'bg-brass',
-    pipActive: 'border-brass-line bg-brass',
-    pipEmpty: 'border-line bg-transparent [@media(hover:hover)]:hover:border-brass-line',
-    accentText: 'text-brass',
-    sealBorder: 'border-brass-line',
-    damageClass: 'r3-seal-damage-pa',
-    drainPulse: 'drain-pa',
-    lossColor: 'text-brass',
-  },
-};
 
 interface VitalChangePulse {
   seq: number;
   delta: number;
-  from: number;
-  to: number;
 }
 
-/**
- * Medidor tátil R3 com feedback animado (selo, delta flutuante e cascata nos pips).
- */
+const ZINE_META: Record<
+  VitalVariant,
+  {
+    desktopTag: string;
+    mobileTag: string;
+    tagClass: string;
+    fillColor: string;
+    numColor: string;
+    lostWord: string;
+  }
+> = {
+  pv: {
+    desktopTag: 'vida · risque ao sangrar',
+    mobileTag: 'vida',
+    tagClass: 'z-tag',
+    fillColor: 'var(--main)',
+    numColor: 'var(--main)',
+    lostWord: 'perdidos',
+  },
+  pd: {
+    desktopTag: 'determinação',
+    mobileTag: 'determinação',
+    tagClass: 'z-tag z-tag--paper',
+    fillColor: '#f2f2f2',
+    numColor: '#f2f2f2',
+    lostWord: 'gastos',
+  },
+  pa: {
+    desktopTag: 'armadura',
+    mobileTag: 'armadura',
+    tagClass: 'z-tag z-tag--outline',
+    fillColor: 'var(--main)',
+    numColor: 'var(--main)',
+    lostWord: 'gastos',
+  },
+};
+
 export const VitalMeter: React.FC<VitalMeterProps> = ({
   label,
   shortLabel,
@@ -86,29 +73,28 @@ export const VitalMeter: React.FC<VitalMeterProps> = ({
   onChange,
   onTriggerZero,
   zeroActionLabel,
-  layout = 'stack',
+  layout = 'zine',
 }) => {
   const [editingNumbers, setEditingNumbers] = useState(false);
   const [draftCurrent, setDraftCurrent] = useState(String(current));
   const [draftMax, setDraftMax] = useState(String(max));
   const [pulse, setPulse] = useState<VitalChangePulse | null>(null);
+  const [hitIdx, setHitIdx] = useState<number | null>(null);
+  const [hitToggle, setHitToggle] = useState(false);
 
-  const styles = VARIANT_STYLES[variant];
   const safeMax = Math.max(0, max);
   const safeCurrent = Math.max(0, Math.min(safeMax > 0 ? safeMax + 20 : 20, current));
-  const pct = safeMax > 0 ? Math.min(100, Math.max(0, (safeCurrent / safeMax) * 100)) : 0;
-  const isCriticalLow = safeMax > 0 && safeCurrent <= Math.floor(safeMax / 2);
+  const lost = Math.max(0, safeMax - safeCurrent);
+  const meta = ZINE_META[variant];
 
-  // Detecta variação de valor para animar selo, delta flutuante e pips alterados
   const prevRef = useRef<{ current: number; max: number }>({ current: safeCurrent, max: safeMax });
   useEffect(() => {
     const prev = prevRef.current;
     prevRef.current = { current: safeCurrent, max: safeMax };
-    // Se max mudou junto (ex.: trocou de personagem), não dispara animação falsa
     if (prev.max !== safeMax || prev.current === safeCurrent) return;
     const delta = safeCurrent - prev.current;
     const nextSeq = Date.now();
-    setPulse({ seq: nextSeq, delta, from: prev.current, to: safeCurrent });
+    setPulse({ seq: nextSeq, delta });
     const timer = window.setTimeout(() => {
       setPulse((cur) => (cur?.seq === nextSeq ? null : cur));
     }, 680);
@@ -121,29 +107,18 @@ export const VitalMeter: React.FC<VitalMeterProps> = ({
     onChange({ current: nextCurrent, max: safeMax, nonLethal });
   };
 
-  const handlePipClick = (pipNumber: number) => {
+  /**
+   * Clique no quadrado `idx` (0..safeMax-1):
+   * - se preenchido (idx < safeCurrent) → gasta daquele em diante (novo valor = idx)
+   * - se vazio (idx >= safeCurrent) → recupera até ali (novo valor = idx + 1)
+   */
+  const handleSquareClick = (idx: number) => {
     if (!editable) return;
-    const nextCurrent = safeCurrent === pipNumber ? pipNumber - 1 : pipNumber;
-    onChange({ current: Math.max(0, nextCurrent), max: safeMax, nonLethal });
-  };
-
-  const handleTrackClick = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!editable) return;
-    const pips = Array.from(e.currentTarget.querySelectorAll<HTMLElement>('[data-pip]'));
-    let best = 0;
-    let bestDist = Number.POSITIVE_INFINITY;
-    for (const pip of pips) {
-      const r = pip.getBoundingClientRect();
-      const dist = Math.hypot(
-        e.clientX - (r.left + r.width / 2),
-        e.clientY - (r.top + r.height / 2)
-      );
-      if (dist < bestDist) {
-        bestDist = dist;
-        best = Number(pip.dataset.pip);
-      }
-    }
-    if (best > 0) handlePipClick(best);
+    const isFilled = idx < safeCurrent;
+    const nextCurrent = isFilled ? idx : idx + 1;
+    setHitIdx(idx);
+    setHitToggle((t) => !t);
+    onChange({ current: Math.max(0, Math.min(safeMax, nextCurrent)), max: safeMax, nonLethal });
   };
 
   const handleTrackKey = (e: React.KeyboardEvent<HTMLDivElement>) => {
@@ -180,36 +155,8 @@ export const VitalMeter: React.FC<VitalMeterProps> = ({
     setEditingNumbers(false);
   };
 
-  const showIndividualPips = safeMax > 0 && safeMax <= 24;
-
-  const zeroAlert = (
-    <>
-      {(nonLethal && nonLethal > 0) || (safeMax > 0 && safeCurrent === 0 && onTriggerZero) ? (
-        <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[13px]">
-          {nonLethal && nonLethal > 0 ? (
-            <span className="tabular-nums text-brass">Não-letal: {nonLethal}</span>
-          ) : (
-            <span className="text-crimson-text">
-              {variant === 'pv' ? '0 PV — Teste de lesão' : '0 PD — Teste de trauma'}
-            </span>
-          )}
-
-          {safeMax > 0 && safeCurrent === 0 && onTriggerZero && zeroActionLabel ? (
-            <button
-              type="button"
-              onClick={onTriggerZero}
-              className="btn-secondary ctl-sm border-crimson-line bg-crimson-wash text-crimson-text"
-            >
-              {zeroActionLabel}
-            </button>
-          ) : null}
-        </div>
-      ) : null}
-    </>
-  );
-
   const inlineEditForm = (
-    <form onSubmit={saveInlineEdit} className="flex items-center gap-1.5">
+    <form onSubmit={saveInlineEdit} className="mt-2 flex flex-wrap items-center gap-1.5">
       <input
         type="number"
         inputMode="numeric"
@@ -218,10 +165,10 @@ export const VitalMeter: React.FC<VitalMeterProps> = ({
         value={draftCurrent}
         onChange={(e) => setDraftCurrent(e.target.value)}
         aria-label={`${label} atual`}
-        className="dossier-input tabular-nums w-14 px-1.5 py-0.5 text-center text-[14px] font-medium"
+        className="z-input tabular-nums w-16 px-2 py-1 text-center text-[16px]"
         autoFocus
       />
-      <span className="text-ink-muted">/</span>
+      <span className="font-anton text-[18px] text-z-ink3">/</span>
       <input
         type="number"
         inputMode="numeric"
@@ -231,300 +178,226 @@ export const VitalMeter: React.FC<VitalMeterProps> = ({
         disabled={!canEditMax}
         onChange={(e) => setDraftMax(e.target.value)}
         aria-label={`${label} máximo`}
-        className="dossier-input tabular-nums w-14 px-1.5 py-0.5 text-center text-[14px] text-ink-secondary disabled:opacity-50"
+        className="z-input tabular-nums w-16 px-2 py-1 text-center text-[16px] text-z-ink2 disabled:opacity-50"
       />
-      <button type="submit" className="r3-tg">
+      <button type="submit" className="z-btn ctl-sm">
         OK
       </button>
-      <button
-        type="button"
-        onClick={() => setEditingNumbers(false)}
-        className="btn-ghost ctl-sm"
-      >
+      <button type="button" onClick={() => setEditingNumbers(false)} className="z-btn-ghost ctl-sm">
         Cancelar
       </button>
     </form>
   );
 
-  /* ── Layout R3 (medallion): sigla em caixa + selo redondo 56px borda dupla + marcas 16×12 (8/linha) ── */
-  if (layout === 'medallion') {
-    const isZero = safeCurrent === 0 && safeMax > 0;
-    const sealBorderClass = isZero
-      ? 'border-crimson-line'
-      : isCriticalLow && variant === 'pv'
-        ? 'border-brass-line'
-        : styles.sealBorder;
+  const zeroAlert =
+    (nonLethal && nonLethal > 0) || (safeMax > 0 && safeCurrent === 0 && onTriggerZero) ? (
+      <div className="mt-1.5 flex flex-wrap items-center gap-2 font-typewriter text-[13px]">
+        {nonLethal && nonLethal > 0 ? (
+          <span className="tabular-nums text-z-ink2">não-letal: {nonLethal}</span>
+        ) : (
+          <span style={{ color: 'var(--main)' }}>
+            {variant === 'pv' ? '0 PV — teste de lesão' : '0 PD — teste de trauma'}
+          </span>
+        )}
+        {safeMax > 0 && safeCurrent === 0 && onTriggerZero && zeroActionLabel ? (
+          <button type="button" onClick={onTriggerZero} className="z-btn ctl-sm">
+            {zeroActionLabel}
+          </button>
+        ) : null}
+      </div>
+    ) : null;
 
-    const sealAnimClass = pulse
-      ? pulse.delta < 0
-        ? styles.damageClass
-        : 'r3-seal-heal'
-      : isZero
-        ? 'r3-seal-zero'
-        : '';
+  /* ── Layout Zine (padrão da ficha, também usado quando layout === 'medallion') ── */
+  if (layout === 'zine' || layout === 'medallion') {
+    const showSquares = safeMax > 0 && safeMax <= 40;
+    const nonLethalCount = variant === 'pv' ? Math.max(0, nonLethal ?? 0) : 0;
+    const nonLethalStart = Math.max(0, safeCurrent - nonLethalCount);
+
+    const numberDisplay = (
+      <div className="relative inline-flex shrink-0 items-baseline">
+        {pulse ? (
+          <span
+            key={pulse.seq}
+            aria-hidden="true"
+            className="r3-delta-float tabular-nums"
+            style={{ color: meta.numColor }}
+          >
+            {pulse.delta > 0 ? `+${pulse.delta}` : pulse.delta}
+          </span>
+        ) : null}
+        <button
+          type="button"
+          onClick={openInlineEdit}
+          disabled={!editable}
+          title={editable ? `Clique para editar ${label} manualmente` : `${label}: ${safeCurrent}/${safeMax}`}
+          className="font-anton tabular-nums inline-flex items-baseline bg-transparent p-0 leading-none disabled:cursor-default"
+          style={{ color: meta.numColor }}
+        >
+          <span className="text-[34px] lg:text-[40px]">{safeCurrent}</span>
+          <span className="text-[18px] text-z-ink3 lg:text-[20px]">/{safeMax}</span>
+          <span className="sr-only"> {label}</span>
+        </button>
+      </div>
+    );
 
     return (
-      <div>
-        <div className="flex flex-wrap items-center gap-3.5">
-          {/* Sigla em caixa com fio */}
-          <span
-            className="font-display inline-flex min-w-[48px] items-center justify-center border border-[rgba(233,228,218,0.55)] px-2 text-[22px] font-bold leading-[1.3] text-ink"
-            aria-hidden="true"
-          >
-            {shortLabel}
+      <div className="min-w-0">
+        {/* Linha do título (no celular traz o número à direita; no desktop o número vai ao lado dos quadrados) */}
+        <div className="flex items-end justify-between gap-2">
+          <span className={meta.tagClass}>
+            <span className="hidden lg:inline">{meta.desktopTag}</span>
+            <span className="lg:hidden">{meta.mobileTag}</span>
           </span>
-
-          {/* Selo redondo 56px com borda dupla + delta flutuante */}
-          <div className="relative shrink-0">
-            <button
-              key={pulse ? `seal-${pulse.seq}` : 'seal-idle'}
-              type="button"
-              onClick={openInlineEdit}
-              disabled={!editable}
-              title={
-                editable
-                  ? `${label}: ${safeCurrent}/${safeMax} — clique para editar`
-                  : `${label}: ${safeCurrent}/${safeMax}`
-              }
-              aria-label={`${label}: ${safeCurrent} de ${safeMax}${editable ? ' (editar)' : ''}`}
-              className={`font-display tabular-nums grid h-[56px] w-[56px] place-items-center rounded-full border-[3px] border-double transition-[border-color,color,box-shadow] duration-200 ${sealBorderClass} ${sealAnimClass} text-[28px] font-bold leading-none ${
-                isZero
-                  ? 'text-crimson-text'
-                  : isCriticalLow && variant === 'pv'
-                    ? 'text-brass'
-                    : 'text-ink'
-              } ${editable ? 'cursor-pointer [@media(hover:hover)]:hover:bg-[rgba(233,228,218,0.08)]' : 'cursor-default'}`}
-            >
-              <span key={pulse ? `num-${pulse.seq}` : 'num-idle'} className={pulse ? 'r3-num-tick' : ''}>
-                {safeCurrent}
-              </span>
-            </button>
-
-            {pulse ? (
-              <span
-                key={`delta-${pulse.seq}`}
-                aria-hidden="true"
-                className={`r3-delta-float tabular-nums ${
-                  pulse.delta < 0 ? styles.lossColor : 'text-[#7FD39F]'
-                }`}
-              >
-                {pulse.delta > 0 ? `+${pulse.delta}` : `−${Math.abs(pulse.delta)}`}
-              </span>
-            ) : null}
-          </div>
-
-          {/* Marcas retangulares 16×12 (8 por linha) ou edição inline */}
-          {editingNumbers ? (
-            inlineEditForm
-          ) : (
-            <div className="flex flex-wrap items-center gap-2.5">
-              {showIndividualPips ? (
-                <div
-                  role="slider"
-                  tabIndex={editable ? 0 : -1}
-                  aria-label={label}
-                  aria-valuemin={0}
-                  aria-valuemax={safeMax}
-                  aria-valuenow={safeCurrent}
-                  aria-valuetext={`${safeCurrent} de ${safeMax}`}
-                  aria-readonly={!editable || undefined}
-                  onClick={handleTrackClick}
-                  onKeyDown={handleTrackKey}
-                  className={`r3-pips-grid rounded-[2px] py-1 ${editable ? 'cursor-pointer' : 'cursor-default'}`}
-                >
-                  {Array.from({ length: safeMax }, (_, idx) => {
-                    const pipNum = idx + 1;
-                    const filled = pipNum <= safeCurrent;
-                    let pipPulse: string | undefined;
-                    let delayMs = 0;
-
-                    if (pulse) {
-                      if (pulse.delta > 0 && pipNum > pulse.from && pipNum <= pulse.to) {
-                        pipPulse = 'fill';
-                        delayMs = Math.min(140, (pipNum - pulse.from - 1) * 22);
-                      } else if (pulse.delta < 0 && pipNum > pulse.to && pipNum <= pulse.from) {
-                        pipPulse = styles.drainPulse;
-                        delayMs = Math.min(140, (pulse.from - pipNum) * 22);
-                      }
-                    }
-
-                    return (
-                      <span
-                        key={pipPulse ? `${pipNum}-${pulse?.seq}` : pipNum}
-                        data-pip={pipNum}
-                        title={editable ? `Definir ${shortLabel} em ${pipNum}/${safeMax}` : undefined}
-                        data-filled={filled ? 'true' : 'false'}
-                        data-pulse={pipPulse}
-                        style={delayMs > 0 ? { animationDelay: `${delayMs}ms` } : undefined}
-                        className="r3-pip"
-                      />
-                    );
-                  })}
-                </div>
-              ) : (
-                <div className="h-2.5 w-36 overflow-hidden rounded-[1px] border border-line bg-input">
-                  <div
-                    className={`h-full transition-[width] duration-200 ${styles.fill}`}
-                    style={{ width: `${pct}%` }}
-                  />
-                </div>
-              )}
-
-              {editable ? (
-                <div className="flex shrink-0 items-center gap-1">
-                  <button
-                    type="button"
-                    onClick={() => commitDelta(-1)}
-                    disabled={safeCurrent <= 0}
-                    aria-label={`Reduzir ${label} em 1`}
-                    className="r3-tg !h-7 !w-7 !px-0"
-                  >
-                    <Minus className="h-3.5 w-3.5" aria-hidden="true" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => commitDelta(1)}
-                    disabled={safeMax > 0 && safeCurrent >= safeMax}
-                    aria-label={`Aumentar ${label} em 1`}
-                    className="r3-tg !h-7 !w-7 !px-0"
-                  >
-                    <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                  </button>
-                </div>
-              ) : null}
-            </div>
-          )}
+          <div className="lg:hidden">{numberDisplay}</div>
         </div>
+
+        {/* Barra de quadrados + número à direita no desktop */}
+        {editingNumbers ? (
+          inlineEditForm
+        ) : (
+          <div className="mt-2 flex items-center gap-3">
+            {showSquares ? (
+              <div
+                role="slider"
+                tabIndex={editable ? 0 : undefined}
+                aria-label={label}
+                aria-valuemin={0}
+                aria-valuemax={safeMax}
+                aria-valuenow={safeCurrent}
+                aria-valuetext={`${safeCurrent} de ${safeMax}`}
+                onKeyDown={handleTrackKey}
+                className="flex min-w-0 flex-1 flex-wrap items-center gap-[4px] lg:flex-initial lg:gap-[5px]"
+                style={{ maxWidth: safeMax > 20 ? '495px' : undefined }}
+              >
+                {Array.from({ length: safeMax }, (_, i) => {
+                  const isFilled = i < safeCurrent;
+                  const isNonLethal = isFilled && nonLethalCount > 0 && i >= nonLethalStart;
+                  const isHit = hitIdx === i;
+                  const popClass = isHit ? (hitToggle ? 'zine-pop-a' : 'zine-pop-b') : '';
+                  return (
+                    <span
+                      key={i}
+                      data-pip={i}
+                      onClick={() => handleSquareClick(i)}
+                      className={`zine-tal block h-[30px] min-w-[12px] flex-1 lg:h-[34px] lg:w-[20px] lg:flex-none ${
+                        editable ? 'cursor-pointer' : 'cursor-default'
+                      } ${popClass}`}
+                      style={{
+                        backgroundColor: isFilled ? meta.fillColor : 'transparent',
+                        borderWidth: '2px',
+                        borderStyle: isNonLethal ? 'dashed' : 'solid',
+                        borderColor: isFilled
+                          ? isNonLethal
+                            ? '#0b0b0b'
+                            : meta.fillColor
+                          : '#555555',
+                      }}
+                    />
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="flex items-center gap-2">
+                {editable ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => commitDelta(-1)}
+                      aria-label={`Diminuir ${label}`}
+                      className="z-btn ctl-sm"
+                    >
+                      <Minus className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => commitDelta(1)}
+                      aria-label={`Aumentar ${label}`}
+                      className="z-btn ctl-sm"
+                    >
+                      <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                    {safeCurrent < safeMax ? (
+                      <button
+                        type="button"
+                        onClick={() => onChange({ current: safeMax, max: safeMax, nonLethal: 0 })}
+                        aria-label={`Restaurar ${label}`}
+                        className="z-btn-ghost ctl-sm"
+                      >
+                        <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                    ) : null}
+                  </>
+                ) : null}
+              </div>
+            )}
+
+            <div className="hidden lg:block">{numberDisplay}</div>
+          </div>
+        )}
+
+        {/* Rodapé discreto: só "{lost} perdidos" / "{lost} gastos" */}
+        <div
+          className="mt-1 font-typewriter text-[14px] tabular-nums"
+          style={{ color: 'var(--main)' }}
+        >
+          {lost} {meta.lostWord}
+        </div>
+
         {zeroAlert}
       </div>
     );
   }
 
-  /* ── Layout compacto (stack) ── */
-  const stackTrack = (
-    <div className="mt-2.5">
-      {showIndividualPips ? (
-        <div
-          role="slider"
-          tabIndex={editable ? 0 : -1}
-          aria-label={label}
-          aria-valuemin={0}
-          aria-valuemax={safeMax}
-          aria-valuenow={safeCurrent}
-          aria-valuetext={`${safeCurrent} de ${safeMax}`}
-          aria-readonly={!editable || undefined}
-          onClick={handleTrackClick}
-          onKeyDown={handleTrackKey}
-          className={`-my-1.5 flex flex-wrap gap-1 rounded-[2px] py-1.5 [@media(pointer:coarse)]:grid [@media(pointer:coarse)]:grid-cols-[repeat(auto-fill,minmax(28px,1fr))] [@media(pointer:coarse)]:gap-y-2 ${
-            editable ? 'cursor-pointer' : 'cursor-default'
-          }`}
-        >
-          {Array.from({ length: safeMax }, (_, idx) => {
-            const pipNum = idx + 1;
-            const filled = pipNum <= safeCurrent;
-            return (
-              <span
-                key={pipNum}
-                data-pip={pipNum}
-                title={editable ? `Definir ${shortLabel} em ${pipNum}/${safeMax}` : undefined}
-                data-filled={filled ? 'true' : 'false'}
-                className={`vital-pip block h-3 min-w-[12px] flex-1 rounded-[1px] border transition-[background-color,border-color] duration-150 ${
-                  filled ? styles.pipActive : styles.pipEmpty
-                }`}
-              />
-            );
-          })}
-        </div>
-      ) : (
-        <div className="h-2 w-full overflow-hidden rounded-[1px] border border-line bg-input">
-          <div
-            className={`h-full transition-[width] duration-200 ${styles.fill}`}
-            style={{ width: `${pct}%` }}
-          />
-        </div>
-      )}
-    </div>
-  );
+  /* ── Layout compacto (`stack`) para telas auxiliares ── */
+  const pct = safeMax > 0 ? Math.min(100, Math.max(0, (safeCurrent / safeMax) * 100)) : 0;
 
   return (
-    <div className="border-b border-line-subtle py-3.5 last:border-b-0 last:pb-0">
+    <div className="min-w-0">
       <div className="flex items-center justify-between gap-2">
-        <div className="min-w-0">
-          <div className="flex items-baseline gap-2">
-            <span className={`font-ui text-[13px] font-semibold tracking-[0.06em] ${styles.accentText}`}>
-              {shortLabel}
-            </span>
-            <span className="truncate text-[13px] text-ink-muted">{label}</span>
-          </div>
-        </div>
-
-        <div className="flex shrink-0 items-center gap-1.5">
-          {editable ? (
-            <button
-              type="button"
-              onClick={() => commitDelta(-1)}
-              disabled={safeCurrent <= 0}
-              aria-label={`Reduzir ${label} em 1`}
-              className="btn-secondary flex h-9 w-9 items-center justify-center text-ink sm:h-7 sm:w-7"
-            >
-              <Minus className="h-3.5 w-3.5" aria-hidden="true" />
-            </button>
-          ) : null}
-
-          {editingNumbers ? (
-            inlineEditForm
-          ) : (
+        <span className="font-anton text-[15px] text-z-paper">{shortLabel}</span>
+        {editingNumbers ? (
+          inlineEditForm
+        ) : (
+          <div className="flex items-center gap-1.5">
+            {editable ? (
+              <button
+                type="button"
+                onClick={() => commitDelta(-1)}
+                aria-label={`Reduzir ${label}`}
+                className="z-btn h-7 w-7 p-0"
+              >
+                <Minus className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            ) : null}
             <button
               type="button"
               onClick={openInlineEdit}
               disabled={!editable}
-              title={editable ? 'Clique para editar valor atual e máximo' : undefined}
-              className={`tabular-nums rounded-[4px] px-1.5 py-0.5 text-right ${
-                editable ? '[@media(hover:hover)]:hover:bg-[rgba(233,228,218,0.06)]' : 'cursor-default'
-              }`}
+              className="font-anton tabular-nums bg-transparent px-1 text-[18px] leading-none"
+              style={{ color: meta.numColor }}
             >
-              <span
-                className={`font-display text-[26px] font-semibold leading-none ${
-                  safeCurrent === 0 && safeMax > 0
-                    ? 'text-crimson-text'
-                    : isCriticalLow && variant === 'pv'
-                      ? 'text-brass'
-                      : 'text-ink'
-                }`}
+              {safeCurrent}
+              <span className="text-[14px] text-z-ink3">/{safeMax}</span>
+            </button>
+            {editable ? (
+              <button
+                type="button"
+                onClick={() => commitDelta(1)}
+                aria-label={`Aumentar ${label}`}
+                className="z-btn h-7 w-7 p-0"
               >
-                {safeCurrent}
-              </span>
-              <span className="text-[13px] text-ink-muted"> / {safeMax}</span>
-            </button>
-          )}
-
-          {editable ? (
-            <button
-              type="button"
-              onClick={() => commitDelta(1)}
-              disabled={safeMax > 0 && safeCurrent >= safeMax}
-              aria-label={`Aumentar ${label} em 1`}
-              className="btn-secondary flex h-9 w-9 items-center justify-center text-ink sm:h-7 sm:w-7"
-            >
-              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-            </button>
-          ) : null}
-
-          {editable && safeMax > 0 && safeCurrent < safeMax && variant === 'pa' ? (
-            <button
-              type="button"
-              onClick={() => onChange({ current: safeMax, max: safeMax, nonLethal })}
-              title="Restaurar PA ao máximo"
-              aria-label="Restaurar PA ao máximo"
-              className="btn-ghost flex h-9 w-9 items-center justify-center text-ink-muted sm:h-7 sm:w-7"
-            >
-              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-            </button>
-          ) : null}
-        </div>
+                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            ) : null}
+          </div>
+        )}
       </div>
-
-      {stackTrack}
+      <div className="mt-1.5 h-2.5 w-full border-2 border-z-empty bg-z-black">
+        <div
+          className="h-full"
+          style={{ width: `${pct}%`, backgroundColor: meta.fillColor }}
+        />
+      </div>
       {zeroAlert}
     </div>
   );

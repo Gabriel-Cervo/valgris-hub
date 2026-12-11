@@ -1,13 +1,13 @@
-import React from 'react';
-import { DIE_LEVEL_LABELS } from '../../lib/op2-rules';
+import React, { useEffect, useState } from 'react';
+import { executeOp2Roll } from '../../lib/op2-rules';
 import type {
   CardData,
   CharacterSheet,
   DieStep,
   PartyResources,
   PlayerSheetPatch,
+  RollResult,
 } from '../../types';
-import { ImagePicker } from '../../components/ImagePicker';
 import { SheetAttributesBracket } from './SheetAttributesBracket';
 import { SheetEquipmentSection } from './SheetEquipmentSection';
 import { SheetAbilitiesSection } from './SheetAbilitiesSection';
@@ -19,11 +19,65 @@ import { VitalMeter } from './VitalMeter';
 import {
   getCardChargesUsed,
   getCardMaxCharges,
-  getCharacterMonogram,
-  getSheetVitalState,
+  profileAccent,
   toggleCardChargePip,
   type DiceRollDraft,
 } from './sheet-utils';
+
+const COLLAPSED_STORAGE_KEY = 'valgris-hub:zine:collapsed:v1';
+
+/** Rastreia quais fichas já fizeram a entrada `slam` nesta sessão (não repete ao trocar abas). */
+const slammedSheetIds = new Set<string>();
+
+interface CollapsedState {
+  skills: boolean;
+  abilities: boolean;
+}
+
+function loadCollapsedState(): CollapsedState {
+  try {
+    const raw = localStorage.getItem(COLLAPSED_STORAGE_KEY);
+    if (!raw) return { skills: true, abilities: true };
+    const parsed = JSON.parse(raw) as Partial<CollapsedState>;
+    return {
+      skills: parsed.skills !== false,
+      abilities: parsed.abilities !== false,
+    };
+  } catch {
+    return { skills: true, abilities: true };
+  }
+}
+
+function saveCollapsedState(next: CollapsedState): void {
+  try {
+    localStorage.setItem(COLLAPSED_STORAGE_KEY, JSON.stringify(next));
+  } catch {
+    // Ignora storage indisponível
+  }
+}
+
+interface StampDisplay {
+  total: string;
+  label: string;
+}
+
+function formatRollForStamp(roll: RollResult): StampDisplay {
+  const normalDice = roll.dice.filter((d) => d.kind !== 'dread');
+  const values = normalDice.map((d) => d.value).join('+');
+  const suffix = roll.isCritSuccess
+    ? ' · crítico'
+    : roll.isCritFailure
+      ? ' · falha crítica'
+      : roll.success === true
+        ? ' · passou'
+        : roll.success === false
+          ? ' · falhou'
+          : '';
+  return {
+    total: String(roll.total),
+    label: `${roll.label} (${values})${suffix}`,
+  };
+}
 
 interface SheetFrontProps {
   sheet: CharacterSheet;
@@ -34,9 +88,12 @@ interface SheetFrontProps {
   resources: PartyResources;
   canEditOperational: boolean;
   canEditStructural: boolean;
+  latestRoll?: RollResult | null;
   onUpdateOperational: (patch: PlayerSheetPatch) => void;
   onUpdateFullSheet: (updater: (prev: CharacterSheet) => CharacterSheet) => void;
   onOpenRoller: (draft: DiceRollDraft) => void;
+  onRollCommitted?: (entry: RollResult) => void;
+  onOpenHistory?: () => void;
   onOpenOp2Modal: (mode: 'lesion' | 'trauma' | 'condition') => void;
   onCycleDread: () => void;
 }
@@ -50,12 +107,66 @@ export const SheetFront: React.FC<SheetFrontProps> = ({
   resources,
   canEditOperational,
   canEditStructural,
+  latestRoll,
   onUpdateOperational,
   onUpdateFullSheet,
   onOpenRoller,
+  onRollCommitted,
+  onOpenHistory,
   onOpenOp2Modal,
   onCycleDread,
 }) => {
+  const [collapsed, setCollapsed] = useState<CollapsedState>(() => loadCollapsedState());
+  const [stamp, setStamp] = useState<StampDisplay | null>(() =>
+    latestRoll ? formatRollForStamp(latestRoll) : null
+  );
+  const [rollTick, setRollTick] = useState(0);
+  const [lastRolledKey, setLastRolledKey] = useState('');
+  const [shouldSlam, setShouldSlam] = useState(() => !slammedSheetIds.has(sheet.id));
+
+  useEffect(() => {
+    if (!slammedSheetIds.has(sheet.id)) {
+      slammedSheetIds.add(sheet.id);
+      setShouldSlam(true);
+    } else {
+      setShouldSlam(false);
+    }
+    setLastRolledKey('');
+  }, [sheet.id]);
+
+  // Atualiza carimbo quando chega uma rolagem nova (ex.: via DiceRollerModal)
+  useEffect(() => {
+    if (!latestRoll) return;
+    setStamp(formatRollForStamp(latestRoll));
+    setRollTick((n) => n + 1);
+  }, [latestRoll]);
+
+  const toggleSection = (key: keyof CollapsedState) => {
+    setCollapsed((prev) => {
+      const next = { ...prev, [key]: !prev[key] };
+      saveCollapsedState(next);
+      return next;
+    });
+  };
+
+  const handleQuickRoll = (label: string, dice: DieStep[], rolledKey: string) => {
+    const result = executeOp2Roll({
+      actorName: sheet.name,
+      sheetId: sheet.id,
+      label,
+      dice,
+      dreadDie: sheet.dreadDie,
+      dt: dice.length >= 2 ? 7 : undefined,
+    });
+    setStamp(formatRollForStamp(result));
+    setLastRolledKey(rolledKey);
+    setRollTick((n) => n + 1);
+    onRollCommitted?.(result);
+    if (result.dreadCleared && canEditOperational) {
+      onUpdateOperational({ dreadDie: null });
+    }
+  };
+
   const handleToggleCardCharge = (card: CardData, pipIndex: number) => {
     if (!canEditOperational) return;
     const max = getCardMaxCharges(card);
@@ -82,126 +193,96 @@ export const SheetFront: React.FC<SheetFrontProps> = ({
     onUpdateOperational({ pv: { ...sheet.pv, current: nextCurrent } });
   };
 
-  const vitalState = getSheetVitalState(sheet);
-  const showPortraitSlot = Boolean(sheet.avatarUrl) || canEditOperational;
+  const accent = profileAccent(sheet.profile);
+  const stampAnimClass =
+    stamp && rollTick > 0 ? (rollTick % 2 === 1 ? 'zine-stamp-a' : 'zine-stamp-b') : '';
+  const slamClass = shouldSlam ? 'zine-col-slam' : '';
 
   return (
-    <div className="sheet-dossier flex flex-col gap-8">
-      {/* Cabeçalho R3: Nome monumental Cinzel 900 à esquerda · Perfil ◆ Vocação · Nível à direita */}
-      <SheetHeader
-        sheet={sheet}
-        canEditOperational={canEditOperational}
-        canEditStructural={canEditStructural}
-        onUpdateOperational={onUpdateOperational}
-        onUpdateFullSheet={onUpdateFullSheet}
-      />
-
-      {/* Composição principal R3: conteúdo fluindo sobre a névoa à esquerda · Retrato grande recortado à direita */}
-      <div
-        className={
-          showPortraitSlot
-            ? 'grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_250px] xl:grid-cols-[minmax(0,1fr)_320px] 2xl:grid-cols-[minmax(0,1fr)_390px]'
-            : 'block'
-        }
-      >
-        <div className="min-w-0 flex flex-col gap-8">
-          {/* Faixa 1: Atributos (fita + chave ‹) + Recursos (PV / PD / PA) lado a lado */}
-          <div className="flex flex-wrap items-center gap-x-10 gap-y-6 xl:gap-x-12">
-            <SheetAttributesBracket
-              sheet={sheet}
-              canEditStructural={canEditStructural}
-              onUpdateFullSheet={onUpdateFullSheet}
-              onOpenRoller={onOpenRoller}
-            />
-
-            <section aria-label="Recursos vitais" className="flex flex-col gap-3.5">
-              <VitalMeter
-                layout="medallion"
-                label="Pontos de Vida"
-                shortLabel="PV"
-                variant="pv"
-                current={sheet.pv.current}
-                max={sheet.pv.max}
-                nonLethal={sheet.pv.nonLethal}
-                editable={canEditOperational}
-                canEditMax={canEditOperational}
-                onChange={(pv) => onUpdateOperational({ pv })}
-                onTriggerZero={() => onOpenOp2Modal('lesion')}
-                zeroActionLabel="Rolar lesão"
-              />
-              <VitalMeter
-                layout="medallion"
-                label="Pontos de Determinação"
-                shortLabel="PD"
-                variant="pd"
-                current={sheet.pd.current}
-                max={sheet.pd.max}
-                editable={canEditOperational}
-                canEditMax={canEditOperational}
-                onChange={(pd) => onUpdateOperational({ pd })}
-                onTriggerZero={() => onOpenOp2Modal('trauma')}
-                zeroActionLabel="Rolar trauma"
-              />
-              {sheet.pa.max > 0 ? (
-                <VitalMeter
-                  layout="medallion"
-                  label="Pontos de Armadura"
-                  shortLabel="PA"
-                  variant="pa"
-                  current={sheet.pa.current}
-                  max={sheet.pa.max}
-                  editable={canEditOperational}
-                  canEditMax={canEditOperational}
-                  onChange={(pa) => onUpdateOperational({ pa })}
-                />
-              ) : null}
-            </section>
-          </div>
-
-          {/* Lesões, traumas e condições ativas (só aparece se houver) */}
-          <SheetMarksSection
+    <div
+      style={{ '--main': accent } as React.CSSProperties}
+      className="zine-sheet pb-24 lg:pb-8"
+    >
+      {/* Grade Zine: 3 colunas no desktop (410px | 440px | 1fr), 1 coluna no celular */}
+      <div className="grid grid-cols-1 gap-7 px-4 pt-2 lg:grid-cols-[360px_400px_minmax(0,1fr)] lg:gap-9 lg:px-8 lg:pt-8 xl:grid-cols-[410px_440px_minmax(0,1fr)] xl:px-10">
+        {/* Coluna 1 — Identidade (bloco --main torto + retrato em retícula + nome gótico) */}
+        <div className={`min-w-0 ${slamClass}`}>
+          <SheetHeader
             sheet={sheet}
             canEditOperational={canEditOperational}
+            canEditStructural={canEditStructural}
             onUpdateOperational={onUpdateOperational}
+            onUpdateFullSheet={onUpdateFullSheet}
+          />
+        </div>
+
+        {/* Coluna 2 — Mecânica (Atributos, PV, PD, PA, Ataques + Pavor/DT, Alforge) */}
+        <div
+          className={`flex min-w-0 flex-col gap-5 ${slamClass}`}
+          style={shouldSlam ? { animationDelay: '120ms' } : undefined}
+        >
+          <SheetAttributesBracket
+            sheet={sheet}
+            canEditStructural={canEditStructural}
+            onUpdateFullSheet={onUpdateFullSheet}
+            onOpenRoller={onOpenRoller}
+            onQuickRoll={handleQuickRoll}
+            lastRolledKey={lastRolledKey}
+            rollTick={rollTick}
           />
 
-          {/* Faixa 2: Perícias + Habilidades (acordeão) & Ataques com 56px entre colunas */}
-          <div
-            className={`grid items-start gap-10 xl:gap-12 ${
-              canEditStructural
-                ? 'md:grid-cols-[minmax(320px,372px)_minmax(0,1fr)]'
-                : 'md:grid-cols-[minmax(284px,324px)_minmax(0,1fr)]'
-            }`}
-          >
-            <SheetSkillsSection
-              sheet={sheet}
-              canEditStructural={canEditStructural}
-              onUpdateFullSheet={onUpdateFullSheet}
-              onOpenRoller={onOpenRoller}
+          <section aria-label="Recursos vitais" className="flex flex-col gap-4">
+            <VitalMeter
+              layout="zine"
+              label="Pontos de Vida"
+              shortLabel="PV"
+              variant="pv"
+              current={sheet.pv.current}
+              max={sheet.pv.max}
+              nonLethal={sheet.pv.nonLethal}
+              editable={canEditOperational}
+              canEditMax={canEditOperational}
+              onChange={(pv) => onUpdateOperational({ pv })}
+              onTriggerZero={() => onOpenOp2Modal('lesion')}
+              zeroActionLabel="Rolar lesão"
             />
-
-            <div className="min-w-0 flex flex-col gap-8">
-              <SheetAbilitiesSection
-                sheet={sheet}
-                ritualCards={ritualCards}
-                canEditOperational={canEditOperational}
-                canEditStructural={canEditStructural}
-                onUpdateFullSheet={onUpdateFullSheet}
-                onOpenRoller={onOpenRoller}
-                handleSpendPd={handleSpendPd}
-                handleSpendPv={handleSpendPv}
+            <VitalMeter
+              layout="zine"
+              label="Pontos de Determinação"
+              shortLabel="PD"
+              variant="pd"
+              current={sheet.pd.current}
+              max={sheet.pd.max}
+              editable={canEditOperational}
+              canEditMax={canEditOperational}
+              onChange={(pd) => onUpdateOperational({ pd })}
+              onTriggerZero={() => onOpenOp2Modal('trauma')}
+              zeroActionLabel="Rolar trauma"
+            />
+            {sheet.pa.max > 0 ? (
+              <VitalMeter
+                layout="zine"
+                label="Pontos de Armadura"
+                shortLabel="PA"
+                variant="pa"
+                current={sheet.pa.current}
+                max={sheet.pa.max}
+                editable={canEditOperational}
+                canEditMax={canEditOperational}
+                onChange={(pa) => onUpdateOperational({ pa })}
               />
+            ) : null}
+          </section>
 
-              <SheetAttacksSection
-                sheet={sheet}
-                canEditStructural={canEditStructural}
-                onUpdateFullSheet={onUpdateFullSheet}
-                onOpenRoller={onOpenRoller}
-              />
-            </div>
-          </div>
+          <SheetAttacksSection
+            sheet={sheet}
+            canEditOperational={canEditOperational}
+            canEditStructural={canEditStructural}
+            onUpdateFullSheet={onUpdateFullSheet}
+            onOpenRoller={onOpenRoller}
+            onCycleDread={onCycleDread}
+          />
 
-          {/* Faixa 3: Equipamento (botões 36px com popover de carta real + pratas e bálsamos) */}
           <SheetEquipmentSection
             sheet={sheet}
             allCards={allCards}
@@ -216,107 +297,64 @@ export const SheetFront: React.FC<SheetFrontProps> = ({
           />
         </div>
 
-        {/* Retrato grande à direita, recortado, sem moldura, dissolvendo embaixo */}
-        {showPortraitSlot ? (
-          <aside className="flex min-w-0 flex-col items-center gap-3 lg:sticky lg:top-20">
-            {sheet.avatarUrl ? (
-              <figure
-                data-vital-state={vitalState}
-                className="sheet-portrait m-0 h-[320px] w-full lg:h-[540px] xl:h-[640px]"
-              >
-                <img
-                  src={sheet.avatarUrl}
-                  alt={`Retrato de ${sheet.name}`}
-                  className="h-full w-full object-contain object-top"
-                />
-              </figure>
-            ) : (
-              <div
-                data-vital-state={vitalState}
-                className="sheet-portrait sheet-portrait--empty flex h-[220px] w-full flex-col items-center justify-center gap-2 bg-gradient-to-b from-[rgba(233,228,218,0.06)] to-transparent px-4 text-center lg:h-[440px]"
-              >
-                <span className="font-display text-[48px] font-bold leading-none text-ink-muted/60">
-                  {getCharacterMonogram(sheet.name)}
-                </span>
-                <span className="font-ui text-[13px] font-medium text-ink-muted">
-                  Retrato recortado (sem moldura)
-                </span>
-              </div>
-            )}
-            {canEditOperational ? (
-              <ImagePicker
-                value={sheet.avatarUrl}
-                subject={`retrato de ${sheet.name}`}
-                onChange={(avatarUrl) => onUpdateOperational({ avatarUrl })}
-              />
-            ) : null}
-          </aside>
-        ) : null}
-      </div>
-
-      {/* Rodapé R3: referência OP2 à esquerda · pílulas flutuantes (+ Pavor, Lesões, Traumas, Condições) à direita */}
-      <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-line-subtle pt-4">
-        <span className="font-ui text-[13px] text-ink-muted">
-          Passos OP2:{' '}
-          {(['d4', 'd6', 'd8', 'd10', 'd12'] as DieStep[])
-            .map((s) => `${s} ${DIE_LEVEL_LABELS[s].split('/')[0].trim()}`)
-            .join(' · ')}
-        </span>
-
+        {/* Coluna 3 — Perícias, Dons e Carimbo de Rolagem */}
         <div
-          role="group"
-          aria-label="Ações de pavor, lesões, traumas e condições"
-          className="flex flex-wrap items-center gap-2"
+          className={`flex min-w-0 flex-col gap-4 ${slamClass}`}
+          style={shouldSlam ? { animationDelay: '240ms' } : undefined}
         >
-          <button
-            type="button"
-            disabled={!canEditOperational}
-            onClick={onCycleDread}
-            title={
-              canEditOperational
-                ? 'Alternar Dado de Pavor (desligado → d6 → d8 → d10 → d12)'
-                : 'Dado de Pavor atual'
-            }
-            className={`r3-pill tabular-nums ${
-              sheet.dreadDie ? '!border-brass-line !bg-brass-wash !text-brass' : ''
-            }`}
-          >
-            {sheet.dreadDie ? `Pavor: ${sheet.dreadDie}` : '+ Pavor'}
-          </button>
+          <SheetSkillsSection
+            sheet={sheet}
+            canEditStructural={canEditStructural}
+            open={collapsed.skills}
+            onToggleOpen={() => toggleSection('skills')}
+            onUpdateFullSheet={onUpdateFullSheet}
+            onOpenRoller={onOpenRoller}
+            onQuickRoll={handleQuickRoll}
+          />
 
-          <button
-            type="button"
-            onClick={() => onOpenOp2Modal('lesion')}
-            className={`r3-pill tabular-nums ${
-              sheet.lesions.length > 0 ? '!border-crimson-line !text-crimson-text' : ''
-            }`}
-          >
-            Lesões ({sheet.lesions.length})
-          </button>
+          <SheetAbilitiesSection
+            sheet={sheet}
+            ritualCards={ritualCards}
+            canEditOperational={canEditOperational}
+            canEditStructural={canEditStructural}
+            open={collapsed.abilities}
+            onToggleOpen={() => toggleSection('abilities')}
+            onUpdateFullSheet={onUpdateFullSheet}
+            onOpenRoller={onOpenRoller}
+            handleSpendPd={handleSpendPd}
+            handleSpendPv={handleSpendPv}
+          />
 
-          <button
-            type="button"
-            onClick={() => onOpenOp2Modal('trauma')}
-            className={`r3-pill tabular-nums ${
-              sheet.traumas.length > 0 ? '!border-valgris-line !text-valgris-bright' : ''
-            }`}
-          >
-            Traumas ({sheet.traumas.length})
-          </button>
-
-          {sheet.conditions.length > 0 || canEditOperational ? (
+          {/* Carimbo de rolagem: fixo acima das abas no celular, canto inferior direito no desktop */}
+          <div className="fixed bottom-[76px] right-3.5 z-30 lg:static lg:mt-auto lg:self-end lg:pt-4">
             <button
               type="button"
-              onClick={() => onOpenOp2Modal('condition')}
-              className={`r3-pill tabular-nums ${
-                sheet.conditions.length > 0 ? '!border-brass-line !text-brass' : ''
-              }`}
+              onClick={() => onOpenHistory?.()}
+              title="Abrir histórico de rolagens"
+              className={`zine-stamp px-3.5 py-1.5 lg:px-4 lg:py-2 ${stampAnimClass}`}
             >
-              Condições ({sheet.conditions.length})
+              <span className="font-anton tabular-nums text-[42px] leading-none lg:text-[56px]">
+                {stamp ? stamp.total : '?'}
+              </span>
+              <span className="max-w-[160px] font-typewriter text-[14px] leading-snug lg:max-w-[220px] lg:text-[16px]">
+                {stamp ? stamp.label : 'clique num dado ou perícia'}
+              </span>
+              <span className="sr-only"> — abrir histórico</span>
             </button>
-          ) : null}
+          </div>
         </div>
-      </footer>
+
+        {/* Rodapé de etiquetas (condições, lesões, traumas + botões de ação) */}
+        <div className="lg:col-span-3">
+          <SheetMarksSection
+            sheet={sheet}
+            canEditOperational={canEditOperational}
+            onUpdateOperational={onUpdateOperational}
+            onOpenOp2Modal={onOpenOp2Modal}
+            onCycleDread={onCycleDread}
+          />
+        </div>
+      </div>
     </div>
   );
 };

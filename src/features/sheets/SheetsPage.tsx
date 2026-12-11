@@ -17,6 +17,7 @@ import {
   canEditStructuralSheet,
   downloadSheetAsMarkdown,
   getSheetLinkedCards,
+  profileAccent,
   resolveInitialSheetId,
   type DiceRollDraft,
 } from './sheet-utils';
@@ -95,6 +96,14 @@ export const SheetsPage: React.FC = () => {
     if (!activeSheet) return { personalCards: [], ritualCards: [], partyCards: [] };
     return getSheetLinkedCards(activeSheet, state.cards);
   }, [activeSheet, state.cards]);
+
+  const latestSheetRoll = useMemo(
+    () =>
+      activeSheet
+        ? state.rollHistory.find((r) => r.sheetId === activeSheet.id && !r.secret) ?? null
+        : null,
+    [activeSheet, state.rollHistory]
+  );
 
   if (!activeSheet) {
     return (
@@ -177,9 +186,14 @@ export const SheetsPage: React.FC = () => {
     }));
   };
 
+  const sheetAccent = profileAccent(activeSheet.profile);
+
   return (
     <>
-      <div className="no-print mx-auto max-w-[1600px] px-4 pb-10 pt-3 sm:px-6">
+      <div
+        style={{ '--main': sheetAccent } as React.CSSProperties}
+        className="no-print mx-auto max-w-[1600px] px-2 pb-10 pt-3 sm:px-4 lg:px-6"
+      >
         {/* Barra de Grupo ao Vivo (4 PJs: avatar, PV/PD, condições, troca de ficha) */}
         <PartyVitalsBar
           sheets={state.sheets}
@@ -191,10 +205,10 @@ export const SheetsPage: React.FC = () => {
         />
 
         {/* Barra de ações enxuta abaixo do grupo: Frente/Verso + Estado + Descanso + Rolar */}
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-line-subtle py-2">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b-[3px] border-z-rule px-2 py-2 lg:px-0">
           <div className="flex flex-wrap items-center gap-2">
             <div
-              className="inline-flex divide-x divide-line rounded-[4px] border border-line font-ui text-[13px]"
+              className="inline-flex border-2 border-z-rule"
               role="tablist"
               aria-label="Lado da ficha"
             >
@@ -203,42 +217,30 @@ export const SheetsPage: React.FC = () => {
                 role="tab"
                 aria-selected={side === 'front'}
                 onClick={() => setSide('front')}
-                className={`relative h-8 px-3 font-semibold ${
+                className={`font-anton h-8 px-3 text-[15px] ${
                   side === 'front'
-                    ? 'bg-[rgba(233,228,218,0.08)] text-ink'
-                    : 'bg-transparent text-ink-muted [@media(hover:hover)]:hover:text-ink'
+                    ? 'bg-[var(--main)] text-z-black'
+                    : 'bg-z-black text-z-ink3 hover:text-z-paper'
                 }`}
               >
                 <span className="nav-tab-stable" data-text="Frente">
                   Frente
                 </span>
-                {side === 'front' ? (
-                  <span
-                    aria-hidden="true"
-                    className="absolute inset-x-0 bottom-0 h-[2px] bg-crimson"
-                  />
-                ) : null}
               </button>
               <button
                 type="button"
                 role="tab"
                 aria-selected={side === 'back'}
                 onClick={() => setSide('back')}
-                className={`relative h-8 px-3 font-semibold ${
+                className={`font-anton h-8 border-l-2 border-z-rule px-3 text-[15px] ${
                   side === 'back'
-                    ? 'bg-[rgba(233,228,218,0.08)] text-ink'
-                    : 'bg-transparent text-ink-muted [@media(hover:hover)]:hover:text-ink'
+                    ? 'bg-[var(--main)] text-z-black'
+                    : 'bg-z-black text-z-ink3 hover:text-z-paper'
                 }`}
               >
                 <span className="nav-tab-stable" data-text="Verso">
                   Verso
                 </span>
-                {side === 'back' ? (
-                  <span
-                    aria-hidden="true"
-                    className="absolute inset-x-0 bottom-0 h-[2px] bg-crimson"
-                  />
-                ) : null}
               </button>
             </div>
 
@@ -250,7 +252,7 @@ export const SheetsPage: React.FC = () => {
               onChange={(e) =>
                 handleUpdateOperational({ status: e.target.value as CharacterSheet['status'] })
               }
-              className="dossier-input font-ui h-8 px-2.5 text-[13px] font-semibold disabled:opacity-60"
+              className="z-input h-8 px-2.5 text-[14px] disabled:opacity-60"
             >
               {(Object.keys(STATUS_LABELS) as CharacterSheet['status'][]).map((st) => (
                 <option key={st} value={st}>
@@ -263,10 +265,10 @@ export const SheetsPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setRestModalOpen(true)}
-                className="r3-tg gap-1.5"
+                className="z-btn ctl-md gap-1.5"
                 title="Abrir assistente de descanso e interlúdio OP2"
               >
-                <Moon className="h-3.5 w-3.5 shrink-0 text-valgris-bright" aria-hidden="true" />
+                <Moon className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--main)' }} aria-hidden="true" />
                 <span>Descanso</span>
               </button>
             ) : null}
@@ -276,7 +278,7 @@ export const SheetsPage: React.FC = () => {
             <button
               type="button"
               onClick={() => handleOpenRoller()}
-              className="btn-primary ctl-md gap-1.5"
+              className="z-btn-primary ctl-md gap-1.5"
             >
               <Dices className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>
@@ -287,13 +289,13 @@ export const SheetsPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setHistoryOpen(true)}
-              className="btn-secondary ctl-md gap-1.5"
+              className="z-btn ctl-md gap-1.5"
               title="Abrir histórico de rolagens da mesa"
             >
-              <History className="h-3.5 w-3.5 shrink-0 text-ink-muted" aria-hidden="true" />
+              <History className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span className="sr-only sm:not-sr-only">Histórico</span>
               {state.rollHistory.length > 0 ? (
-                <span className="tabular-nums text-[13px] text-ink-muted">
+                <span className="tabular-nums text-[13px]">
                   ({state.rollHistory.length})
                 </span>
               ) : null}
@@ -302,20 +304,20 @@ export const SheetsPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setPrintPreviewOpen(true)}
-              className="btn-secondary ctl-md gap-1.5"
+              className="z-btn ctl-md gap-1.5"
               title="Abrir folha A4 pronta para imprimir ou salvar em PDF"
             >
-              <Printer className="h-3.5 w-3.5 shrink-0 text-ink-muted" aria-hidden="true" />
+              <Printer className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span className="sr-only md:not-sr-only">PDF A4</span>
             </button>
 
             <button
               type="button"
               onClick={handleExportMarkdown}
-              className="btn-ghost ctl-md gap-1.5"
+              className="z-btn-ghost ctl-md gap-1.5"
               title="Baixar ficha em Markdown (.md) compatível com Obsidian"
             >
-              <Download className="h-3.5 w-3.5 shrink-0 text-ink-muted" aria-hidden="true" />
+              <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span className="sr-only xl:not-sr-only">.md</span>
             </button>
           </div>
@@ -332,9 +334,12 @@ export const SheetsPage: React.FC = () => {
             resources={state.resources}
             canEditOperational={canEditOperational}
             canEditStructural={canEditStructural}
+            latestRoll={latestSheetRoll}
             onUpdateOperational={handleUpdateOperational}
             onUpdateFullSheet={handleUpdateFullSheet}
             onOpenRoller={handleOpenRoller}
+            onRollCommitted={handleRollCommitted}
+            onOpenHistory={() => setHistoryOpen(true)}
             onOpenOp2Modal={(mode) => setOp2ModalMode(mode)}
             onCycleDread={handleCycleDread}
           />

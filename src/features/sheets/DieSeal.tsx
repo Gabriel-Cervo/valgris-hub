@@ -4,55 +4,70 @@ import type { DieStep } from '../../types';
 interface DieSealProps {
   step: DieStep;
   size?: number;
+  fillColor?: string;
   className?: string;
 }
 
-/** Contorno geométrico R3 de cada dado (viewBox 40×40). */
-const SHAPES: Record<DieStep, string> = {
-  d4: 'M20 2 L38 38 H2 Z',
-  d6: 'M2 2 H38 V38 H2 Z',
-  d8: 'M20 1 L39 20 L20 39 L1 20 Z',
-  d10: 'M20 1 L39 15.2 L32.8 39 H7.2 L1 15.2 Z',
-  d12: 'M20 1 L36.5 10.5 V29.5 L20 39 L3.5 29.5 V10.5 Z',
-  d20: 'M12 2 H28 L38 12 V28 L28 38 H12 L2 28 V12 Z',
-};
+interface DiePolygonSpec {
+  points: string;
+  facet: string;
+  textY: number;
+}
 
-/** Posição vertical óptica do algarismo em cada forma. */
-const TEXT_Y: Record<DieStep, number> = {
-  d4: 28,
-  d6: 21,
-  d8: 21,
-  d10: 23,
-  d12: 21,
-  d20: 21,
+/** Formas poligonais Zine do Fim (viewBox 100×100, contorno preto 3px, faceta interna). */
+const ZINE_SHAPES: Record<DieStep, DiePolygonSpec> = {
+  d4: { points: '50,8 94,88 6,88', facet: '50,8 50,88', textY: 69 },
+  d6: { points: '14,14 86,14 86,86 14,86', facet: '', textY: 60 },
+  d8: { points: '50,4 94,50 50,96 6,50', facet: '6,50 94,50', textY: 60 },
+  d10: { points: '50,4 94,42 50,96 6,42', facet: '6,42 50,58 94,42', textY: 64 },
+  d12: { points: '50,4 95,36 78,92 22,92 5,36', facet: '', textY: 62 },
+  d20: { points: '50,4 92,28 92,72 50,96 8,72 8,28', facet: '8,28 50,50 92,28', textY: 62 },
 };
 
 /**
- * Selo de dado R3: forma geométrica cheia em tinta osso (#E9E4DA) com número escuro (#121314)
- * em Barlow 700 (d4 triângulo, d6 quadrado, d8 losango, d10 pentágono, d12 hexágono, d20 octógono).
+ * Dado poligonal Zine: preenchido com `fillColor` (`var(--main)` ou `#f2f2f2`),
+ * contorno `#0b0b0b` de 3px, faceta interna sutil e texto `dN` em Anton preto.
  */
-export const DieSeal: React.FC<DieSealProps> = ({ step, size = 22, className = '' }) => {
-  const faces = step.slice(1);
+export const DieSeal: React.FC<DieSealProps> = ({
+  step,
+  size = 24,
+  fillColor = 'var(--z-paper)',
+  className = '',
+}) => {
+  const spec = ZINE_SHAPES[step] ?? ZINE_SHAPES.d6;
   return (
     <svg
       width={size}
       height={size}
-      viewBox="0 0 40 40"
+      viewBox="0 0 100 100"
       aria-hidden="true"
       className={`die-seal shrink-0 ${className}`}
     >
-      <path d={SHAPES[step]} fill="var(--ink)" strokeLinejoin="miter" />
+      <polygon
+        points={spec.points}
+        fill={fillColor}
+        stroke="#0b0b0b"
+        strokeWidth="3"
+        strokeLinejoin="miter"
+      />
+      {spec.facet ? (
+        <polyline
+          points={spec.facet}
+          fill="none"
+          stroke="#0b0b0b"
+          strokeWidth="2.5"
+          opacity="0.35"
+        />
+      ) : null}
       <text
-        x="20"
-        y={TEXT_Y[step]}
+        x="50"
+        y={spec.textY}
         textAnchor="middle"
-        dominantBaseline="central"
-        fill="var(--bg-canvas)"
-        fontFamily="var(--font-ui)"
-        fontWeight="700"
-        fontSize={faces.length > 1 ? 18 : step === 'd4' ? 18 : 22}
+        fill="#0b0b0b"
+        fontFamily="var(--font-anton)"
+        fontSize={step === 'd10' || step === 'd12' || step === 'd20' ? 26 : 28}
       >
-        {faces}
+        {step}
       </text>
     </svg>
   );
