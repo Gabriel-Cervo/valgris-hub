@@ -6,7 +6,7 @@ App web da mesa da campanha **França Medieval** (Ordem Paranormal 2, Playtest B
 - **Supabase:** projeto `valgris-hub` (`dmzsiihbyzofeepaoibe`, região `sa-east-1`)
 - **CI:** https://github.com/Gabriel-Cervo/valgris-hub/actions (lint, testes, build e e2e a cada push)
 
-> Antes de mexer no app, leia [`HANDOFF.md`](HANDOFF.md) (estado, decisões e notas técnicas), [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md) (sistema visual v5 "Zine do Fim", obrigatório para qualquer UI) e [`docs/skills-taste-digest.md`](docs/skills-taste-digest.md) (regras de acabamento e movimento).
+> Antes de mexer no app, leia [`HANDOFF.md`](HANDOFF.md) (estado, decisões e notas técnicas), [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md) (sistema visual v5.1 "Zine do Fim", paleta A3: guia de cores, componentes e prints; obrigatório para qualquer UI), [`AGENTS.md`](AGENTS.md) (regras para agentes e contribuidores) e [`docs/skills-taste-digest.md`](docs/skills-taste-digest.md) (regras de acabamento e movimento).
 
 ## Módulos
 
@@ -19,6 +19,14 @@ App web da mesa da campanha **França Medieval** (Ordem Paranormal 2, Playtest B
 | **Escudo do Mestre** | `src/features/dm` | Bestiário, desafios e pontos de interesse, rastreador de encontro (combate, perseguição e furtividade), Membrana, **Improviso** (tabelas, NPC e lugar na hora, segredos, relógios, viagem e calendário, espólio, recap), Resumo da sessão e import/export `.md`. |
 
 Extras do Mestre: **tela da mesa** (`?view=display`, só leitura, com Cortina), paleta de comandos (`Cmd+K` / `Ctrl+K`), sussurros e rolagens secretas para um jogador, barra do grupo com PV/PD dos PJs e tela acesa (Wake Lock).
+
+## Visual (Zine do Fim · paleta A3)
+
+Fanzine punk de terror em papel envelhecido: fundo marrom-preto `#14110f`, tinta creme, âmbar e rosa-queimado, cantos retos e sombras duras. Guia de cores, componentes e como contribuir em [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md); todos os prints em [`docs/design/`](docs/design/).
+
+| Ficha | Castelo | Escudo do Mestre |
+|---|---|---|
+| ![Ficha](docs/design/a3-ficha.png) | ![Castelo](docs/design/a3-castelo.png) | ![Escudo](docs/design/a3-escudo.png) |
 
 ## Início rápido
 
@@ -81,7 +89,7 @@ O build publicado não leva nada que seja só do Mestre:
 
 - **Bundle dividido:** cada aba é um chunk `React.lazy` (`src/lib/module-loaders.ts`), pré-carregado no hover/foco do botão. A abertura baixa só `index`, `react-vendor` e `icons`; o Three.js fica no chunk do Mapa 3D. Os chunks são definidos por função em `vite.config.ts` (confira que `dist/index.html` não referencia `three-vendor` nem `supabase-vendor`).
 - **PWA offline:** `vite-plugin-pwa` com manifest, ícones em `public/icons/` e cache offline do app, fontes e versos de carta. Os modelos 3D entram no cache na primeira abertura do mapa. Dá para instalar no celular pela opção "Adicionar à tela de início".
-- **Fontes locais** via `@fontsource` (Cinzel, Barlow, Barlow Condensed, IBM Plex Sans, EB Garamond), sem chamadas externas.
+- **Fontes locais** via `@fontsource` (UnifrakturCook, Anton, Special Elite e EB Garamond nas cartas), sem chamadas externas.
 
 ## Sincronização
 
@@ -128,4 +136,4 @@ O CI já roda assim, sem `.env`.
 
 - `npm run sync:vault` (`scripts/sync-vault.ts`) lê o vault e gera o snapshot. Blocos ```` ```card ```` explícitos têm prioridade sobre cartas extraídas automaticamente com o mesmo ID.
 - O Escudo do Mestre importa e exporta `.md` com blocos `statblock` e `card`, e o **Resumo da sessão** gera Markdown pronto para colar em `## 2. Ao Vivo` da nota da sessão.
-- Ao editar o vault, siga o `AGENTS.md` do vault.
+- Ao editar o vault, siga o `AGENTS.md` **do vault** (não confundir com o [`AGENTS.md`](AGENTS.md) deste repositório).
