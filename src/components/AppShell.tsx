@@ -18,6 +18,7 @@ import { SyncStatusBadge } from './SyncStatusBadge';
 import { useCampaign } from '../lib/store';
 import type { AppTab } from '../types';
 import { AccessGate } from './AccessGate';
+import { UndoToastProvider } from './UndoToast';
 
 interface AppShellProps {
   activeTab: AppTab;
@@ -268,40 +269,6 @@ export const AppShell: React.FC<AppShellProps> = ({ activeTab, onSelectTab, chil
           </div>
         </div>
 
-        {/* Navegação responsiva para telas menores (alvos >= 44px, fio 2px carmesim) */}
-        <nav
-          aria-label="Módulos da campanha (mobile)"
-          className="flex items-stretch gap-1 overflow-x-auto border-t border-line-subtle bg-void px-3 md:hidden"
-        >
-          {visibleNavItems.map((item) => {
-            const Icon = item.icon;
-            const active = activeTab === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => onSelectTab(item.id)}
-                onTouchStart={() => preloadTab(item.id)}
-                aria-current={active ? 'page' : undefined}
-                className={`relative inline-flex min-h-[44px] shrink-0 items-center gap-1.5 px-3 text-[13px] ${
-                  active ? 'font-medium text-ink' : 'font-normal text-ink-muted'
-                }`}
-              >
-                <Icon
-                  aria-hidden={true}
-                  className={`h-4 w-4 shrink-0 ${active ? 'text-ink' : 'text-ink-faint'}`}
-                />
-                <span>{item.label}</span>
-                {active ? (
-                  <span
-                    aria-hidden="true"
-                    className="absolute inset-x-1.5 bottom-0 h-[2px] bg-crimson"
-                  />
-                ) : null}
-              </button>
-            );
-          })}
-        </nav>
       </header>
 
       {/* Banner de aviso / erro */}
@@ -331,8 +298,44 @@ export const AppShell: React.FC<AppShellProps> = ({ activeTab, onSelectTab, chil
 
       {/* Área principal do módulo ativo */}
       <main ref={mainRef} id="main-content" tabIndex={-1} className="app-workspace flex-1 outline-none">
-        {children}
+        <UndoToastProvider>{children}</UndoToastProvider>
       </main>
+
+      {/* Celular: barra de abas embaixo, ao alcance do polegar (até 5 itens, ícone + rótulo, fio 2px carmesim no topo) */}
+      <nav
+        aria-label="Módulos da campanha (mobile)"
+        className="app-bottom-nav no-print fixed inset-x-0 bottom-0 z-40 grid border-t border-line bg-void md:hidden"
+        style={{
+          gridTemplateColumns: `repeat(${visibleNavItems.length}, minmax(0, 1fr))`,
+          paddingBottom: 'env(safe-area-inset-bottom)',
+        }}
+      >
+        {visibleNavItems.map((item) => {
+          const Icon = item.icon;
+          const active = activeTab === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => onSelectTab(item.id)}
+              onTouchStart={() => preloadTab(item.id)}
+              aria-current={active ? 'page' : undefined}
+              className={`relative flex h-14 min-w-0 flex-col items-center justify-center gap-1 px-1 text-[13px] leading-none ${
+                active ? 'font-medium text-ink' : 'font-normal text-ink-muted'
+              }`}
+            >
+              {active ? (
+                <span aria-hidden="true" className="absolute inset-x-3 top-0 h-[2px] bg-crimson" />
+              ) : null}
+              <Icon
+                aria-hidden={true}
+                className={`h-[18px] w-[18px] shrink-0 ${active ? 'text-ink' : 'text-ink-muted'}`}
+              />
+              <span className="max-w-full truncate">{item.label}</span>
+            </button>
+          );
+        })}
+      </nav>
 
       <AccessGate open={accessOpen} onClose={() => setAccessOpen(false)} />
     </div>

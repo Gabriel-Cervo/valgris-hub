@@ -101,6 +101,32 @@
   box-sizing: border-box;
 }
 
+:root {
+  /* Altura da barra de abas inferior do celular (0 no desktop); telas cheias descontam isto */
+  --mobile-nav-h: 0px;
+}
+
+@media (max-width: 767px) {
+  :root {
+    --mobile-nav-h: calc(3.5rem + 1px + env(safe-area-inset-bottom));
+  }
+
+  .app-shell {
+    padding-bottom: var(--mobile-nav-h);
+  }
+}
+
+/* A barra inferior escapa do `.dossier-backdrop > *` (relative, z 1) e some enquanto um
+   modal ou gaveta de tela cheia está aberto, para não cobrir os botões dele. */
+.dossier-backdrop > .app-bottom-nav {
+  position: fixed;
+  z-index: 40;
+}
+
+.app-shell:has(main .fixed.inset-0, main .fixed.inset-y-0) > .app-bottom-nav {
+  display: none;
+}
+
 html {
   color-scheme: dark;
   -webkit-tap-highlight-color: transparent;
@@ -418,6 +444,30 @@ textarea:focus-visible,
   .nav-tab-btn:hover {
     color: var(--ink);
   }
+}
+
+/* Faixa de abas com rolagem horizontal: esmaece a borda onde há abas escondidas (useScrollStrip) */
+.scroll-strip {
+  scrollbar-width: none;
+}
+
+.scroll-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.scroll-strip[data-fade-end='true'] {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+}
+
+.scroll-strip[data-fade-start='true'] {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 32px);
+  mask-image: linear-gradient(to right, transparent, #000 32px);
+}
+
+.scroll-strip[data-fade-start='true'][data-fade-end='true'] {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 32px), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 32px), transparent);
 }
 
 .btn-swap-label {

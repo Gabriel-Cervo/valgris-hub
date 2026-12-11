@@ -63,3 +63,23 @@ test('jogador não vê o Escudo do mestre', async ({ page }) => {
   await expect(page.getByRole('button', { name: /Resumo da sessão/ })).toHaveCount(0);
   expect(errors).toEqual([]);
 });
+
+test('apagar um ataque oferece Desfazer e devolve o ataque', async ({ page }) => {
+  await page.goto('/?aba=fichas');
+  const remove = page.getByRole('button', { name: /^Remover ataque / }).first();
+  const label = (await remove.getAttribute('aria-label')) ?? '';
+  await remove.click();
+  await expect(page.getByRole('button', { name: label, exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Desfazer' }).click();
+  await expect(page.getByRole('button', { name: label, exact: true })).toHaveCount(1);
+});
+
+test('no celular as abas ficam numa barra embaixo', async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 1280) >= 768, 'só no celular');
+  await page.goto('/');
+  const nav = page.getByRole('navigation', { name: 'Módulos da campanha (mobile)', exact: true });
+  const box = await nav.boundingBox();
+  const viewport = page.viewportSize();
+  expect(box && viewport && Math.round(box.y + box.height)).toBe(viewport?.height);
+  await expect(nav.getByRole('button')).toHaveCount(5);
+});

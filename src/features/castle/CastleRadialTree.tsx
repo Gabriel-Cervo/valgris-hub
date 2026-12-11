@@ -302,7 +302,7 @@ export const CastleRadialTree: React.FC<CastleRadialTreeProps> = ({
     <div
       className="castle-stage relative flex flex-1 flex-col overflow-hidden select-none"
       style={{
-        minHeight: 'calc(100dvh - 6.75rem)',
+        minHeight: 'calc(100dvh - 6.75rem - var(--mobile-nav-h))',
         backgroundColor: '#060608',
         backgroundImage: [
           /* Fissuras / névoa atmosférica sutil carmesim-ferrugem e índigo nas extremidades laterais (fiel à foto) */
@@ -752,7 +752,7 @@ export const CastleRadialTree: React.FC<CastleRadialTreeProps> = ({
       {/* Lâmina editorial flutuante de detalhes */}
       {activeNode ? (
         <div
-          className={`pointer-events-none fixed bottom-4 left-4 z-30 max-w-[calc(100vw-2rem)] sm:absolute sm:bottom-5 sm:left-5 ${
+          className={`pointer-events-none fixed bottom-[calc(1rem+var(--mobile-nav-h))] left-4 z-30 max-w-[calc(100vw-2rem)] sm:absolute sm:bottom-5 sm:left-5 ${
             isDm && isPinned ? 'hidden lg:block' : 'block'
           }`}
         >

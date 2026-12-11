@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Activity, Brain, Flame, X } from 'lucide-react';
 import type { CharacterSheet, PlayerSheetPatch } from '../../types';
+import { restoreAt, useUndoToast } from '../../components/UndoToast';
 
 /** Lesões, traumas e condições ativas, com remoção e os atalhos para registrar novas marcas. */
 interface SheetMarksSectionProps {
@@ -10,15 +11,30 @@ interface SheetMarksSectionProps {
 }
 
 export const SheetMarksSection: React.FC<SheetMarksSectionProps> = ({ sheet, canEditOperational, onUpdateOperational }) => {
+  const offerUndo = useUndoToast();
+  // O "Desfazer" chega segundos depois: devolve a marca à lista mais recente, não à da hora da remoção
+  const latestSheet = useRef(sheet);
+  useEffect(() => {
+    latestSheet.current = sheet;
+  }, [sheet]);
+
+  const MARK_LISTS = { condition: 'conditions', lesion: 'lesions', trauma: 'traumas' } as const;
+  const MARK_NOUN = { condition: 'Condição', lesion: 'Lesão', trauma: 'Trauma' } as const;
+
   const handleRemoveMark = (kind: 'condition' | 'lesion' | 'trauma', id: string) => {
     if (!canEditOperational) return;
-    if (kind === 'condition') {
-      onUpdateOperational({ conditions: sheet.conditions.filter((c) => c.id !== id) });
-    } else if (kind === 'lesion') {
-      onUpdateOperational({ lesions: sheet.lesions.filter((c) => c.id !== id) });
-    } else {
-      onUpdateOperational({ traumas: sheet.traumas.filter((c) => c.id !== id) });
-    }
+    const key = MARK_LISTS[kind];
+    const list = sheet[key];
+    const index = list.findIndex((c) => c.id === id);
+    const removed = list[index];
+    if (!removed) return;
+    onUpdateOperational({ [key]: list.filter((c) => c.id !== id) });
+    offerUndo(
+      <>
+        {MARK_NOUN[kind]} <strong className="font-medium">{removed.name}</strong> removida.
+      </>,
+      () => onUpdateOperational({ [key]: restoreAt(latestSheet.current[key], index, removed) })
+    );
   };
   const totalActiveMarks = sheet.lesions.length + sheet.traumas.length + sheet.conditions.length;
 

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Dices, Plus, Trash2 } from 'lucide-react';
 import { ATTRIBUTES, SKILLS } from '../../lib/op2-rules';
 import type { AttackEntry, AttributeKey, CharacterSheet, SkillId } from '../../types';
+import { restoreAt, useUndoToast } from '../../components/UndoToast';
 import { InlineMarkdown } from './InlineMarkdown';
 import { buildAttackRollDraft, type DiceRollDraft } from './sheet-utils';
 import { PHASE_LABELS } from './sheet-front-shared';
@@ -15,6 +16,7 @@ interface SheetAttacksSectionProps {
 }
 
 export const SheetAttacksSection: React.FC<SheetAttacksSectionProps> = ({ sheet, canEditStructural, onUpdateFullSheet, onOpenRoller }) => {
+  const offerUndo = useUndoToast();
   const [addingAttack, setAddingAttack] = useState(false);
   const [newAttackName, setNewAttackName] = useState('');
   const [newAttackAttr, setNewAttackAttr] = useState<AttributeKey>('fisico');
@@ -103,12 +105,23 @@ export const SheetAttacksSection: React.FC<SheetAttacksSectionProps> = ({ sheet,
                     {canEditStructural ? (
                       <button
                         type="button"
-                        onClick={() =>
+                        onClick={() => {
+                          const index = sheet.attacks.findIndex((a) => a.id === atk.id);
                           onUpdateFullSheet((prev) => ({
                             ...prev,
                             attacks: prev.attacks.filter((a) => a.id !== atk.id),
-                          }))
-                        }
+                          }));
+                          offerUndo(
+                            <>
+                              Ataque <strong className="font-medium">{atk.name}</strong> removido.
+                            </>,
+                            () =>
+                              onUpdateFullSheet((prev) => ({
+                                ...prev,
+                                attacks: restoreAt(prev.attacks, index, atk),
+                              }))
+                          );
+                        }}
                         aria-label={`Remover ataque ${atk.name}`}
                         className="btn-ghost flex h-8 w-8 items-center justify-center rounded-[2px] text-ink-muted [@media(hover:hover)]:hover:text-crimson-text"
                       >

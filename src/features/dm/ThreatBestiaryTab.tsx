@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Check,
   CheckSquare,
@@ -69,6 +69,14 @@ export const ThreatBestiaryTab: React.FC<ThreatBestiaryTabProps> = ({
   const [roleFilter, setRoleFilter] = useState<ThreatRole | 'all'>('all');
   const [caseFilter, setCaseFilter] = useState('all');
   const [selectedId, setSelectedId] = useState<string>(threats[0]?.id ?? '');
+  // No celular a ficha fica abaixo da lista: ao escolher, rola até ela (o vazio "nada selecionado" nem aparece)
+  const detailRef = useRef<HTMLElement>(null);
+  const selectFromList = (id: string) => {
+    setSelectedId(id);
+    if (window.matchMedia('(max-width: 1023px)').matches) {
+      requestAnimationFrame(() => detailRef.current?.scrollIntoView({ block: 'start' }));
+    }
+  };
   const [addCount, setAddCount] = useState<number>(1);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [addedFlash, setAddedFlash] = useState<string | null>(null);
@@ -248,7 +256,7 @@ export const ThreatBestiaryTab: React.FC<ThreatBestiaryTabProps> = ({
                 <button
                   key={threat.id}
                   type="button"
-                  onClick={() => setSelectedId(threat.id)}
+                  onClick={() => selectFromList(threat.id)}
                   className={`flex w-full items-start gap-2.5 border-l-2 px-3 py-2.5 text-left ${
                     active
                       ? 'border-l-crimson bg-surface-hover text-ink'
@@ -287,9 +295,9 @@ export const ThreatBestiaryTab: React.FC<ThreatBestiaryTabProps> = ({
       </aside>
 
       {/* Coluna direita: Folha Editorial da Ameaça (máx. 2 níveis de superfície) */}
-      <section className="min-w-0">
+      <section ref={detailRef} className="min-w-0 scroll-mt-20">
         {!selectedThreat ? (
-          <div className="dossier-surface flex min-h-[340px] flex-col items-center justify-center p-8 text-center">
+          <div className="dossier-surface hidden min-h-[340px] flex-col items-center lg:flex justify-center p-8 text-center">
             <p className="font-display text-[22px] font-semibold text-ink">
               Nenhuma ameaça selecionada
             </p>
@@ -403,11 +411,7 @@ export const ThreatBestiaryTab: React.FC<ThreatBestiaryTabProps> = ({
 
                   <button
                     type="button"
-                    onClick={() => {
-                      if (window.confirm(`Remover "${selectedThreat.name}" do bestiário?`)) {
-                        onDeleteThreat(selectedThreat.id);
-                      }
-                    }}
+                    onClick={() => onDeleteThreat(selectedThreat.id)}
                     className="btn-ghost p-1.5 text-ink-muted hover:text-crimson-text"
                     title="Excluir criatura"
                     aria-label="Excluir criatura"

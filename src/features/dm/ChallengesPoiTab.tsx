@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   Check,
@@ -53,6 +53,14 @@ export const ChallengesPoiTab: React.FC<ChallengesPoiTabProps> = ({
   const [sceneFilter, setSceneFilter] = useState('all');
   const [stateFilter, setStateFilter] = useState('all');
   const [selectedId, setSelectedId] = useState<string>(challenges[0]?.id ?? '');
+  // No celular a ficha fica abaixo da lista: ao escolher, rola até ela (o vazio "nada selecionado" nem aparece)
+  const detailRef = useRef<HTMLElement>(null);
+  const selectFromList = (id: string) => {
+    setSelectedId(id);
+    if (window.matchMedia('(max-width: 1023px)').matches) {
+      requestAnimationFrame(() => detailRef.current?.scrollIntoView({ block: 'start' }));
+    }
+  };
   const [contextOpen, setContextOpen] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [editing, setEditing] = useState<{ poi: PointOfInterestEntry; isNew: boolean } | null>(null);
@@ -266,7 +274,7 @@ export const ChallengesPoiTab: React.FC<ChallengesPoiTabProps> = ({
                 <button
                   key={poi.id}
                   type="button"
-                  onClick={() => setSelectedId(poi.id)}
+                  onClick={() => selectFromList(poi.id)}
                   className={`w-full border-l-2 px-3 py-2.5 text-left ${
                     active
                       ? 'border-l-crimson bg-surface-hover text-ink'
@@ -303,9 +311,9 @@ export const ChallengesPoiTab: React.FC<ChallengesPoiTabProps> = ({
       </aside>
 
       {/* Coluna direita: Folha Editorial do Ponto de Interesse */}
-      <section className="min-w-0">
+      <section ref={detailRef} className="min-w-0 scroll-mt-20">
         {!selectedPoi ? (
-          <div className="dossier-surface flex min-h-[340px] flex-col items-center justify-center p-8 text-center">
+          <div className="dossier-surface hidden min-h-[340px] flex-col items-center lg:flex justify-center p-8 text-center">
             <p className="font-display text-[22px] font-semibold text-ink">
               Nenhum ponto de interesse selecionado
             </p>
@@ -411,11 +419,7 @@ export const ChallengesPoiTab: React.FC<ChallengesPoiTabProps> = ({
 
                   <button
                     type="button"
-                    onClick={() => {
-                      if (window.confirm(`Remover "${selectedPoi.name}"?`)) {
-                        onDeleteChallenge(selectedPoi.id);
-                      }
-                    }}
+                    onClick={() => onDeleteChallenge(selectedPoi.id)}
                     className="btn-ghost p-1.5 text-ink-muted hover:text-crimson-text"
                     aria-label="Excluir desafio"
                   >

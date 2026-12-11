@@ -273,7 +273,9 @@ export const SheetsPage: React.FC = () => {
               className="btn-primary inline-flex items-center gap-1.5 rounded-[2px] px-3.5 py-1.5 text-[13px] font-medium"
             >
               <Dices className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>Rolar dados</span>
+              <span>
+                Rolar<span className="sr-only min-[400px]:not-sr-only"> dados</span>
+              </span>
             </button>
 
             <button
@@ -283,7 +285,7 @@ export const SheetsPage: React.FC = () => {
               title="Abrir histórico de rolagens da mesa"
             >
               <History className="h-3.5 w-3.5 shrink-0 text-ink-muted" aria-hidden="true" />
-              <span className="hidden sm:inline">Histórico</span>
+              <span className="sr-only sm:not-sr-only">Histórico</span>
               {state.rollHistory.length > 0 ? (
                 <span className="tabular-nums text-[13px] text-ink-muted">
                   ({state.rollHistory.length})
@@ -298,7 +300,7 @@ export const SheetsPage: React.FC = () => {
               title="Abrir folha A4 pronta para imprimir ou salvar em PDF"
             >
               <Printer className="h-3.5 w-3.5 shrink-0 text-ink-muted" aria-hidden="true" />
-              <span className="hidden md:inline">PDF A4</span>
+              <span className="sr-only md:not-sr-only">PDF A4</span>
             </button>
 
             <button
@@ -308,7 +310,7 @@ export const SheetsPage: React.FC = () => {
               title="Baixar ficha em Markdown (.md) compatível com Obsidian"
             >
               <Download className="h-3.5 w-3.5 shrink-0 text-ink-muted" aria-hidden="true" />
-              <span className="hidden xl:inline">.md</span>
+              <span className="sr-only xl:not-sr-only">.md</span>
             </button>
           </div>
         </div>

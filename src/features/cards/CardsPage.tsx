@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Undo2 } from 'lucide-react';
+import React, { useCallback, useEffect, useState } from 'react';
+import { useUndoToast } from '../../components/UndoToast';
 import { useCampaign } from '../../lib/store';
 import { exportCardToMarkdown } from '../../lib/obsidian-exporter';
 import type { CardData, CardSize, CardType, ElementType } from '../../types';
@@ -96,14 +96,7 @@ export const CardsPage: React.FC = () => {
     defaultSize: CardSize;
   } | null>(null);
   const [showMarkdownImport, setShowMarkdownImport] = useState(false);
-  const [deletedUndo, setDeletedUndo] = useState<CardData | null>(null);
-  const undoTimerRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current);
-    };
-  }, []);
+  const offerUndo = useUndoToast();
 
   const handleSetCustomBack = useCallback(
     (el: ElementType, dataUrl: string | undefined) => {
@@ -187,25 +180,15 @@ export const CardsPage: React.FC = () => {
   const handleDeleteCard = useCallback(
     (card: CardData) => {
       void updateCampaign((prev) => deleteCardFromCampaign(prev, card.id));
-      if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current);
-      setDeletedUndo(card);
-      undoTimerRef.current = window.setTimeout(() => {
-        setDeletedUndo(null);
-        undoTimerRef.current = null;
-      }, 5000);
+      offerUndo(
+        <>
+          Carta <strong className="font-medium">{card.titulo}</strong> removida.
+        </>,
+        () => void updateCampaign((prev) => applyCardAssignmentToCampaign(prev, card))
+      );
     },
-    [updateCampaign]
+    [updateCampaign, offerUndo]
   );
-
-  const handleUndoDelete = useCallback(() => {
-    if (!deletedUndo) return;
-    void updateCampaign((prev) => applyCardAssignmentToCampaign(prev, deletedUndo));
-    if (undoTimerRef.current) {
-      window.clearTimeout(undoTimerRef.current);
-      undoTimerRef.current = null;
-    }
-    setDeletedUndo(null);
-  }, [deletedUndo, updateCampaign]);
 
   const handleToggleVisibility = useCallback(
     (card: CardData) => {
@@ -402,26 +385,6 @@ export const CardsPage: React.FC = () => {
         />
       ) : null}
 
-      {/* Undo Delete Toast */}
-      {deletedUndo ? (
-        <div
-          role="status"
-          aria-live="polite"
-          className="no-print fixed bottom-5 right-5 z-50 dossier-frame dossier-modal-surface animate-dossier-in px-4 py-2.5 flex items-center gap-3 text-[13px] text-ink"
-        >
-          <span>
-            Carta <strong className="font-medium">{deletedUndo.titulo}</strong> removida.
-          </span>
-          <button
-            type="button"
-            onClick={handleUndoDelete}
-            className="btn-primary inline-flex items-center gap-1.5 px-2.5 py-1 text-[13px] font-medium"
-          >
-            <Undo2 size={13} aria-hidden="true" />
-            <span>Desfazer</span>
-          </button>
-        </div>
-      ) : null}
     </div>
   );
 };

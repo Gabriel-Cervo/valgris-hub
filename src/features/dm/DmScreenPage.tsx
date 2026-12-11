@@ -19,6 +19,7 @@ import {
 import type { ParsedObsidianNote } from '../../lib/obsidian-parser';
 import { COMBAT_PHASES } from '../../lib/op2-rules';
 import { useCampaign } from '../../lib/store';
+import { restoreAt, useUndoToast } from '../../components/UndoToast';
 import type {
   EncounterState,
   NamedDescription,
@@ -90,6 +91,7 @@ export const DmScreenPage: React.FC = () => {
     setPlayerPin,
     togglePreviewAsPlayer,
   } = useCampaign();
+  const offerUndo = useUndoToast();
 
   const [activeSubTab, setActiveSubTab] = useState<DmSubTab>('threats');
   const [splitEncounterOpen, setSplitEncounterOpen] = useState<boolean>(true);
@@ -148,6 +150,9 @@ export const DmScreenPage: React.FC = () => {
   };
 
   const handleDeleteThreat = (threatId: string) => {
+    const list = state.dm?.threats ?? [];
+    const index = list.findIndex((t) => t.id === threatId);
+    const removed = list[index];
     void updateCampaign((prev) => {
       if (!prev.dm) return prev;
       return {
@@ -158,6 +163,17 @@ export const DmScreenPage: React.FC = () => {
         },
       };
     });
+    if (removed) {
+      offerUndo(
+        <>
+          <strong className="font-medium">{removed.name}</strong> saiu do bestiário.
+        </>,
+        () =>
+          void updateCampaign((prev) =>
+            prev.dm ? { ...prev, dm: { ...prev.dm, threats: restoreAt(prev.dm.threats, index, removed) } } : prev
+          )
+      );
+    }
   };
 
   const handleSaveChallenge = (poi: PointOfInterestEntry, isNew: boolean) => {
@@ -173,6 +189,9 @@ export const DmScreenPage: React.FC = () => {
   };
 
   const handleDeleteChallenge = (poiId: string) => {
+    const list = state.dm?.challenges ?? [];
+    const index = list.findIndex((c) => c.id === poiId);
+    const removed = list[index];
     void updateCampaign((prev) => {
       if (!prev.dm) return prev;
       return {
@@ -183,6 +202,19 @@ export const DmScreenPage: React.FC = () => {
         },
       };
     });
+    if (removed) {
+      offerUndo(
+        <>
+          <strong className="font-medium">{removed.name}</strong> removido.
+        </>,
+        () =>
+          void updateCampaign((prev) =>
+            prev.dm
+              ? { ...prev, dm: { ...prev.dm, challenges: restoreAt(prev.dm.challenges, index, removed) } }
+              : prev
+          )
+      );
+    }
   };
 
   const handleUpdateEncounter = (updater: (prev: EncounterState) => EncounterState) => {

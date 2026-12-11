@@ -1,5 +1,6 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { useHotkeys } from '../../lib/hotkeys';
+import { useScrollStrip } from '../../lib/useScrollStrip';
 import { FileCode2, Plus, Search, X } from 'lucide-react';
 import type {
   CardData,
@@ -142,6 +143,8 @@ export const CardsGalleryView: React.FC<CardsGalleryViewProps> = ({
     [cards]
   );
 
+  const tabStripRef = useScrollStrip<HTMLDivElement>(activeTab);
+
   return (
     <div className="no-print mx-auto max-w-[1520px] w-full px-4 py-5 space-y-5">
       {/* 2-Row Editorial Filter Bar (Zero SaaS boxes, zero pills) */}
@@ -149,9 +152,10 @@ export const CardsGalleryView: React.FC<CardsGalleryViewProps> = ({
         {/* Row 1: Category Tabs + Search + DM Primary Action */}
         <div className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-0">
           <div
+            ref={tabStripRef}
             role="tablist"
             aria-label="Filtrar cartas por categoria"
-            className="flex items-center gap-5 overflow-x-auto -mb-px"
+            className="scroll-strip flex max-w-full items-center gap-5 overflow-x-auto -mb-px"
           >
             {GALLERY_TABS.map((tab) => {
               const active = activeTab === tab.id;

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { BookOpen, Dices, Plus, Trash2 } from 'lucide-react';
+import { restoreAt, useUndoToast } from '../../components/UndoToast';
 import { ELEMENTS } from '../../lib/op2-rules';
 import type { AbilityEntry, CardData, CharacterSheet } from '../../types';
 import { InlineMarkdown } from './InlineMarkdown';
@@ -17,6 +18,7 @@ interface SheetAbilitiesSectionProps {
 }
 
 export const SheetAbilitiesSection: React.FC<SheetAbilitiesSectionProps> = ({ sheet, ritualCards, canEditOperational, canEditStructural, onUpdateFullSheet, onOpenRoller, handleSpendPd }) => {
+  const offerUndo = useUndoToast();
   const [addingAbility, setAddingAbility] = useState(false);
   const [newAbilityName, setNewAbilityName] = useState('');
   const [newAbilityCost, setNewAbilityCost] = useState('');
@@ -102,12 +104,23 @@ export const SheetAbilitiesSection: React.FC<SheetAbilitiesSectionProps> = ({ sh
                   {canEditStructural ? (
                     <button
                       type="button"
-                      onClick={() =>
+                      onClick={() => {
+                        const index = sheet.abilities.findIndex((a) => a.id === ab.id);
                         onUpdateFullSheet((prev) => ({
                           ...prev,
                           abilities: prev.abilities.filter((a) => a.id !== ab.id),
-                        }))
-                      }
+                        }));
+                        offerUndo(
+                          <>
+                            <strong className="font-medium">{ab.name}</strong> removida.
+                          </>,
+                          () =>
+                            onUpdateFullSheet((prev) => ({
+                              ...prev,
+                              abilities: restoreAt(prev.abilities, index, ab),
+                            }))
+                        );
+                      }}
                       aria-label={`Remover habilidade ${ab.name}`}
                       className="btn-ghost flex h-7 w-7 items-center justify-center rounded-[2px] text-ink-muted [@media(hover:hover)]:hover:text-crimson-text"
                     >
