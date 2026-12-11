@@ -1,7 +1,7 @@
 /** Pedido de "abrir o Improviso" vindo de outros pontos do app (gaveta Mais, Cmd+K, mapa). */
 import { requestDmSubTab } from './hotkeys';
 
-export type ImprovSectionId = 'tabelas' | 'npc' | 'lugar' | 'segredos' | 'relogios' | 'viagem';
+export type ImprovSectionId = 'tabelas' | 'npc' | 'lugar' | 'segredos' | 'relogios' | 'viagem' | 'espolio';
 
 export interface ImprovNavRequest {
   section: ImprovSectionId;

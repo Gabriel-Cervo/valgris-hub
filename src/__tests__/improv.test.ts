@@ -6,6 +6,7 @@ import { ImprovTab } from '../features/dm/improv/ImprovTab';
 import { FACTORY_TABLES, allTables } from '../lib/factory-tables';
 import { generateNpc, generatePlace, rerollNpcField } from '../lib/improv-generators';
 import { rollTable, uncoveredRolls } from '../lib/roll-tables';
+import { CASTLE_TARGET, deliverLoot, parseLoot } from '../lib/loot';
 import { appendLog } from '../lib/session-log';
 import { createInitialCampaignState } from '../lib/seed-campaign';
 import type { DmState } from '../types';
@@ -125,5 +126,33 @@ describe('Cmd+K e Improviso', () => {
     expect(html).toContain('Tabelas');
     expect(html).toContain('NPC na hora');
     expect(html).toContain('Rumores de estalagem');
+  });
+});
+
+describe('espólio em um toque (B5)', () => {
+  it('reconhece prata e item', () => {
+    expect(parseLoot('3 moedas de prata, em uma bolsa')).toMatchObject({ kind: 'silver', amount: 3 });
+    expect(parseLoot('1 moeda de prata, num sapato')).toMatchObject({ kind: 'silver', amount: 1 });
+    expect(parseLoot('Faca de caça bem afiada')).toMatchObject({ kind: 'item', title: 'Faca de caça bem afiada' });
+  });
+
+  it('entrega prata ao cofre mantendo castle.silver e resources.silver iguais, e registra', () => {
+    const state = createInitialCampaignState();
+    const before = state.castle.silver;
+    const next = deliverLoot(state, parseLoot('4 moedas de prata'), CASTLE_TARGET);
+    expect(next.castle.silver).toBe(before + 4);
+    expect(next.resources.silver).toBe(before + 4);
+    expect(next.dm?.sessionLog?.some((e) => e.kind === 'espolio')).toBe(true);
+  });
+
+  it('entrega prata e item a um PJ', () => {
+    const state = createInitialCampaignState();
+    const pc = state.sheets[0];
+    const withSilver = deliverLoot(state, parseLoot('2 moedas de prata'), pc.id);
+    expect(withSilver.sheets[0].silver).toBe((pc.silver ?? 0) + 2);
+    const withItem = deliverLoot(state, parseLoot('Corda de cânhamo (15 metros)'), pc.id);
+    const card = withItem.cards[withItem.cards.length - 1];
+    expect(card.ownerSheetId).toBe(pc.id);
+    expect(withItem.sheets[0].assignedCardIds).toContain(card.id);
   });
 });

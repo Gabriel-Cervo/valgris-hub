@@ -117,3 +117,15 @@ test('Improviso: calendário avança com descanso e a viagem sorteia clima, sem 
   expect(await axe(page)).toEqual([]);
   expect(await semRolagemHorizontal(page)).toBe(true);
 });
+
+test('Improviso: espólio entrega o achado a um PJ em um toque e passa no axe', async ({ page }) => {
+  await abrirImproviso(page);
+  await page.getByRole('navigation', { name: 'Ferramentas de improviso' }).getByRole('button', { name: /Espólio/ }).click();
+  await page.getByLabel('Achado manual').fill('5 moedas de prata');
+  await page.getByRole('button', { name: 'Usar', exact: true }).click();
+  await expect(page.getByText('Vira prata da ficha ou do cofre.')).toBeVisible();
+  expect(await axe(page)).toEqual([]);
+  await page.getByRole('button', { name: 'Cofre do Castelo' }).click();
+  await expect(page.getByText(/Entregue: 5 prata/)).toBeVisible();
+  expect(await semRolagemHorizontal(page)).toBe(true);
+});
