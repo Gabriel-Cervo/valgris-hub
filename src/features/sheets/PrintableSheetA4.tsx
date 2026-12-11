@@ -17,6 +17,8 @@ interface PrintableSkillRow {
   key: string;
   label: string;
   die: DieStep;
+  /** Dado do atributo ligado à perícia (para quem rola dados físicos) */
+  attrDie: DieStep;
 }
 
 const DREAD_STEPS: DieStep[] = ['d6', 'd8', 'd10', 'd12'];
@@ -39,12 +41,14 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
       key: def.id,
       label: def.label,
       die: sheet.skills[def.id],
+      attrDie: sheet.attributes[def.attribute],
     }));
     sheet.aptitudes.forEach((apt, idx) => {
       rows.push({
         key: `apt:${apt.name}:${idx}`,
         label: apt.name,
         die: apt.die,
+        attrDie: sheet.attributes.mente,
       });
     });
     sheet.crafts.forEach((crf, idx) => {
@@ -52,6 +56,7 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
         key: `crf:${crf.name}:${idx}`,
         label: crf.name,
         die: crf.die,
+        attrDie: sheet.attributes.mente,
       });
     });
     rows.sort((a, b) => {
@@ -60,9 +65,8 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
       return a.label.localeCompare(b.label, 'pt-BR');
     });
     return rows;
-  }, [sheet.skills, sheet.aptitudes, sheet.crafts]);
+  }, [sheet.skills, sheet.attributes, sheet.aptitudes, sheet.crafts]);
 
-  const skillRowsPerCol = Math.ceil(sortedSkills.length / 2);
   const alforgeCards = [...personalCards, ...partyCards].slice(0, 6);
   const nameFontSize = sheet.name.length > 14 ? '54px' : sheet.name.length > 9 ? '72px' : '92px';
   const pvCount = Math.max(0, Math.min(20, sheet.pv.max));
@@ -578,8 +582,6 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
               style={{
                 display: 'grid',
                 gridTemplateColumns: '1fr 1fr',
-                gridTemplateRows: `repeat(${skillRowsPerCol}, auto)`,
-                gridAutoFlow: 'column',
                 columnGap: '14px',
                 marginTop: '4px',
               }}
@@ -618,7 +620,7 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
                         lineHeight: 1.2,
                       }}
                     >
-                      {row.die}
+                      <span style={{ fontSize: '0.78em' }}>{row.attrDie} +</span> {row.die}
                     </span>
                   </div>
                 );

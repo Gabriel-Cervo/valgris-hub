@@ -812,6 +812,11 @@ textarea:focus-visible,
   transition: transform 200ms ease;
 }
 
+/* Dado do atributo ao lado do dado da perícia (ex.: d12 + d10) */
+.zine-skill-attr {
+  font-size: 0.78em;
+}
+
 /* Linha de perícia Zine */
 .zine-skill-btn {
   display: flex;

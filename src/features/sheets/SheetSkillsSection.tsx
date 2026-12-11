@@ -169,10 +169,8 @@ export const SheetSkillsSection: React.FC<SheetSkillsSectionProps> = ({
 
       {open ? (
         <div className="zine-drop">
-          <div
-            className="grid grid-flow-col grid-cols-2 gap-x-3 lg:gap-x-[18px]"
-            style={{ gridTemplateRows: `repeat(${Math.ceil(sortedRows.length / 2)}, auto)` }}
-          >
+          {/* Leitura da esquerda para a direita, em linhas (a ordem por passo segue por linha) */}
+          <div className="grid grid-cols-2 gap-x-3 lg:max-xl:grid-cols-1 lg:gap-x-[18px]">
             {sortedRows.map((row) => {
               const sides = DIE_SIDES[row.die];
               const isTrained = sides > 4;
@@ -180,8 +178,8 @@ export const SheetSkillsSection: React.FC<SheetSkillsSectionProps> = ({
               const nameColor = isTrained ? '#f2f2f2' : '#8a8a8a';
               const dieColor = isTrained ? 'var(--main)' : '#8a8a8a';
               const sizeClass = isHigh
-                ? 'text-[22px] lg:text-[18px] xl:text-[21px]'
-                : 'text-[18px] lg:text-[15px] xl:text-[17px]';
+                ? 'text-[18px] sm:text-[22px] lg:text-[18px] xl:text-[21px]'
+                : 'text-[16px] sm:text-[18px] lg:text-[15px] xl:text-[17px]';
 
               return (
                 <div key={row.key} className="flex min-w-0 items-center gap-1">
@@ -193,8 +191,13 @@ export const SheetSkillsSection: React.FC<SheetSkillsSectionProps> = ({
                     style={{ color: nameColor }}
                   >
                     <span className="truncate">{row.label}</span>
-                    <span className="zine-skill-die shrink-0" style={{ color: dieColor }}>
-                      {row.die}
+                    <span
+                      className="zine-skill-die shrink-0 whitespace-nowrap"
+                      style={{ color: dieColor }}
+                      data-testid="skill-dice"
+                    >
+                      {/* Dado do atributo + dado da perícia: quem rola dados físicos sabe o que juntar */}
+                      <span className="zine-skill-attr">{row.attrDie} +</span> {row.die}
                     </span>
                   </button>
 
