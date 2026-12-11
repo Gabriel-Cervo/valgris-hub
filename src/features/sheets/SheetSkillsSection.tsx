@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Check, Plus, Search, X } from 'lucide-react';
+import { DieGlyph } from './DieGlyph';
 import { ATTRIBUTES, DIE_STEPS, SKILLS } from '../../lib/op2-rules';
 import type { CharacterSheet, DieStep } from '../../types';
 import { buildSkillRollDraft, type DiceRollDraft } from './sheet-utils';
@@ -150,15 +151,10 @@ export const SheetSkillsSection: React.FC<SheetSkillsSectionProps> = ({
                           >
                             {def.label}
                           </span>
-                          <span className="shrink-0 text-[13px] tracking-[0.04em] text-ink-muted">
-                            {attr.short}
-                          </span>
                         </span>
 
+                        {/* Dado da perícia + dado do atributo (o que de fato se rola) */}
                         <span className="flex shrink-0 items-center gap-2">
-                          <span className="tabular-nums hidden text-[13px] text-ink-muted [@media(hover:hover)]:group-hover:inline">
-                            {sheet.attributes[def.attribute]}+{die}
-                          </span>
                           {/* Quem edita vê o dado só no seletor ao lado; o selo fica para a leitura */}
                           {canEditStructural ? null : (
                             <span
@@ -168,9 +164,14 @@ export const SheetSkillsSection: React.FC<SheetSkillsSectionProps> = ({
                                   : 'text-ink-muted'
                               }`}
                             >
+                              <DieGlyph step={die} size={14} className="mr-1 text-current opacity-70" />
                               {die}
                             </span>
                           )}
+                          <span className="tabular-nums whitespace-nowrap text-[13px] text-ink-muted">
+                            + {sheet.attributes[def.attribute]}{' '}
+                            <span className="tracking-[0.04em]">{attr.short}</span>
+                          </span>
                         </span>
                       </button>
 

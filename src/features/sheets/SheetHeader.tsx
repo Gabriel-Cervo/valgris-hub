@@ -89,8 +89,12 @@ export const SheetHeader: React.FC<SheetHeaderProps> = ({ sheet, canEditOperatio
               <span className="text-ink-faint" aria-hidden="true">·</span>
               <span>{sheet.vocation}</span>
               <span className="text-ink-faint" aria-hidden="true">·</span>
-              <span className="tabular-nums">
-                Nível {sheet.level} ({TIER_BONUS[sheet.tier]?.label ?? sheet.tier})
+              <span className="inline-flex items-center gap-1.5 tabular-nums">
+                Nível
+                <span className="font-display inline-flex h-7 w-7 items-center justify-center rounded-full border border-line-strong text-[17px] [font-variant-numeric:lining-nums] font-semibold leading-none text-ink">
+                  {sheet.level}
+                </span>
+                <span className="text-ink-muted">({TIER_BONUS[sheet.tier]?.label ?? sheet.tier})</span>
               </span>
               {sheet.playerName ? (
                 <>

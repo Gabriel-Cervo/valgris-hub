@@ -1,7 +1,7 @@
 import React from 'react';
-import { ATTRIBUTES, DIE_LEVEL_LABELS, stepDie } from '../../lib/op2-rules';
-import type { AttributeKey, CardData, CharacterSheet, DieStep, PartyResources, PlayerSheetPatch } from '../../types';
-import { DieGlyph } from './DieGlyph';
+import { DIE_LEVEL_LABELS } from '../../lib/op2-rules';
+import type { CardData, CharacterSheet, DieStep, PartyResources, PlayerSheetPatch } from '../../types';
+import { SheetAttributesBracket } from './SheetAttributesBracket';
 import { SheetEquipmentSection } from './SheetEquipmentSection';
 import { SheetAbilitiesSection } from './SheetAbilitiesSection';
 import { SheetAttacksSection } from './SheetAttacksSection';
@@ -86,168 +86,95 @@ export const SheetFront: React.FC<SheetFrontProps> = ({
         onUpdateFullSheet={onUpdateFullSheet}
       />
 
-      {/* Grade Editorial Assimétrica (3 colunas separadas por fios 1px, ZERO card dentro de card) */}
-      <div className="grid gap-8 lg:grid-cols-12">
-        {/* COLUNA 1 (Esquerda — 4 col): Atributos + Vitais + Marcas + Ataques */}
-        <div className="min-w-0 space-y-7 lg:col-span-4">
-          {/* Tríade de Atributos em grade contínua 1px */}
-          <section aria-labelledby="section-attributes">
-            <h2
-              id="section-attributes"
-              className="font-display mb-3 text-[22px] font-semibold leading-tight text-ink"
-            >
-              Atributos
-            </h2>
-            <div className="grid grid-cols-3 divide-x divide-line border-y border-line">
-              {(['fisico', 'mente', 'emocao'] as AttributeKey[]).map((key) => {
-                const meta = ATTRIBUTES[key];
-                const die = sheet.attributes[key];
-                return (
-                  <div key={key} className="flex flex-col items-center py-3.5 px-2">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        onOpenRoller({
-                          label: `Teste de ${meta.label}`,
-                          dice: [die],
-                          useDreadDie: Boolean(sheet.dreadDie),
-                        })
-                      }
-                      title={`${meta.desc} Clique para rolar ${die}`}
-                      className="group flex w-full flex-col items-center rounded-[2px] py-1 [@media(hover:hover)]:hover:bg-surface-hover"
-                    >
-                      <span className="text-[13px] font-medium text-ink-secondary">
-                        {meta.label}
-                      </span>
-                      <DieGlyph
-                        step={die}
-                        size={26}
-                        className="mt-2 text-ink-muted [@media(hover:hover)]:group-hover:text-crimson-text"
-                      />
-                      <span className="font-display tabular-nums mt-1 text-[34px] font-semibold leading-none tracking-[-0.02em] text-ink">
-                        {die}
-                      </span>
-                    </button>
-
-                    {canEditStructural ? (
-                      <div className="mt-2 flex items-center gap-1 border-t border-line-subtle pt-1.5">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            onUpdateFullSheet((prev) => ({
-                              ...prev,
-                              attributes: {
-                                ...prev.attributes,
-                                [key]: stepDie(prev.attributes[key], -1, true),
-                              },
-                            }))
-                          }
-                          aria-label={`Reduzir ${meta.label}`}
-                          className="btn-ghost flex h-7 w-7 items-center justify-center rounded-[2px] text-[14px] text-ink-muted"
-                        >
-                          −
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            onUpdateFullSheet((prev) => ({
-                              ...prev,
-                              attributes: {
-                                ...prev.attributes,
-                                [key]: stepDie(prev.attributes[key], 1, true),
-                              },
-                            }))
-                          }
-                          aria-label={`Aumentar ${meta.label}`}
-                          className="btn-ghost flex h-7 w-7 items-center justify-center rounded-[2px] text-[14px] text-ink-muted"
-                        >
-                          +
-                        </button>
-                      </div>
-                    ) : null}
-                  </div>
-                );
-              })}
-            </div>
-          </section>
-
-          {/* Medidores táteis PV / PD / PA */}
-          <section aria-labelledby="section-vitals">
-            <h2
-              id="section-vitals"
-              className="font-display text-[22px] font-semibold leading-tight text-ink"
-            >
-              Recursos vitais
-            </h2>
-
-            <div className="mt-1">
-              <VitalMeter
-                label="Pontos de Vida"
-                shortLabel="PV"
-                variant="pv"
-                current={sheet.pv.current}
-                max={sheet.pv.max}
-                nonLethal={sheet.pv.nonLethal}
-                editable={canEditOperational}
-                canEditMax={canEditOperational}
-                onChange={(pv) => onUpdateOperational({ pv })}
-                onTriggerZero={() => onOpenOp2Modal('lesion')}
-                zeroActionLabel="Rolar lesão"
-              />
-
-              <VitalMeter
-                label="Pontos de Determinação"
-                shortLabel="PD"
-                variant="pd"
-                current={sheet.pd.current}
-                max={sheet.pd.max}
-                editable={canEditOperational}
-                canEditMax={canEditOperational}
-                onChange={(pd) => onUpdateOperational({ pd })}
-                onTriggerZero={() => onOpenOp2Modal('trauma')}
-                zeroActionLabel="Rolar trauma"
-              />
-
-              <VitalMeter
-                label="Pontos de Armadura"
-                shortLabel="PA"
-                variant="pa"
-                current={sheet.pa.current}
-                max={sheet.pa.max}
-                editable={canEditOperational}
-                canEditMax={canEditOperational}
-                onChange={(pa) => onUpdateOperational({ pa })}
-              />
-            </div>
-          </section>
-
-          {/* Lesões, Traumas & Condições ativas */}
-          <SheetMarksSection
-            sheet={sheet}
-            canEditOperational={canEditOperational}
-            onUpdateOperational={onUpdateOperational}
-          />
-
-          {/* Ataques */}
-          <SheetAttacksSection
-            sheet={sheet}
-            canEditStructural={canEditStructural}
-            onUpdateFullSheet={onUpdateFullSheet}
-            onOpenRoller={onOpenRoller}
-          />
-        </div>
-
-        {/* COLUNA 2 (Centro — 4 col): Perícias Beta 1.2 como Tabela Editorial Limpa */}
-<SheetSkillsSection
+      {/* Faixa do topo (dossiê): atributos na chave ‹, PV/PD/PA em medalhões e, se houver, o retrato */}
+      <div
+        className={`grid gap-6 border-b border-line pb-6 lg:items-center ${
+          sheet.avatarUrl
+            ? 'lg:grid-cols-[minmax(0,5fr)_minmax(0,5fr)_minmax(0,3fr)]'
+            : 'lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]'
+        }`}
+      >
+        <SheetAttributesBracket
           sheet={sheet}
           canEditStructural={canEditStructural}
           onUpdateFullSheet={onUpdateFullSheet}
           onOpenRoller={onOpenRoller}
         />
 
-        {/* COLUNA 3 (Direita — 4 col): Habilidades & Rituais + Equipamento & Cartas */}
-        <div className="min-w-0 space-y-8 lg:col-span-4">
-          {/* Habilidades e rituais */}
+        <section aria-labelledby="section-vitals" className="min-w-0">
+          <h2 id="section-vitals" className="sr-only">
+            Recursos vitais
+          </h2>
+          <VitalMeter
+            layout="medallion"
+            label="Pontos de Vida"
+            shortLabel="PV"
+            variant="pv"
+            current={sheet.pv.current}
+            max={sheet.pv.max}
+            nonLethal={sheet.pv.nonLethal}
+            editable={canEditOperational}
+            canEditMax={canEditOperational}
+            onChange={(pv) => onUpdateOperational({ pv })}
+            onTriggerZero={() => onOpenOp2Modal('lesion')}
+            zeroActionLabel="Rolar lesão"
+          />
+          <VitalMeter
+            layout="medallion"
+            label="Pontos de Determinação"
+            shortLabel="PD"
+            variant="pd"
+            current={sheet.pd.current}
+            max={sheet.pd.max}
+            editable={canEditOperational}
+            canEditMax={canEditOperational}
+            onChange={(pd) => onUpdateOperational({ pd })}
+            onTriggerZero={() => onOpenOp2Modal('trauma')}
+            zeroActionLabel="Rolar trauma"
+          />
+          {sheet.pa.max > 0 || canEditOperational ? (
+            <VitalMeter
+              layout="medallion"
+              label="Pontos de Armadura"
+              shortLabel="PA"
+              variant="pa"
+              current={sheet.pa.current}
+              max={sheet.pa.max}
+              editable={canEditOperational}
+              canEditMax={canEditOperational}
+              onChange={(pa) => onUpdateOperational({ pa })}
+            />
+          ) : null}
+        </section>
+
+        {sheet.avatarUrl ? (
+          <div className="dossier-frame hidden h-[260px] overflow-hidden rounded-[2px] lg:block">
+            <img
+              src={sheet.avatarUrl}
+              alt={`Retrato de ${sheet.name}`}
+              className="h-full w-full object-cover object-top"
+            />
+          </div>
+        ) : null}
+      </div>
+
+      {/* Lesões, traumas e condições ativas (só aparece se houver) */}
+      <SheetMarksSection
+        sheet={sheet}
+        canEditOperational={canEditOperational}
+        onUpdateOperational={onUpdateOperational}
+      />
+
+      {/* Corpo: perícias à esquerda, habilidades e ataques no centro, equipamento à direita */}
+      <div className="grid gap-8 lg:grid-cols-12">
+        <SheetSkillsSection
+          sheet={sheet}
+          canEditStructural={canEditStructural}
+          onUpdateFullSheet={onUpdateFullSheet}
+          onOpenRoller={onOpenRoller}
+        />
+
+        <div className="min-w-0 space-y-8 lg:col-span-5">
           <SheetAbilitiesSection
             sheet={sheet}
             ritualCards={ritualCards}
@@ -258,7 +185,15 @@ export const SheetFront: React.FC<SheetFrontProps> = ({
             handleSpendPd={handleSpendPd}
           />
 
-          {/* Equipamento, Carga & Cartas Vinculadas */}
+          <SheetAttacksSection
+            sheet={sheet}
+            canEditStructural={canEditStructural}
+            onUpdateFullSheet={onUpdateFullSheet}
+            onOpenRoller={onOpenRoller}
+          />
+        </div>
+
+        <div className="min-w-0 lg:col-span-3">
           <SheetEquipmentSection
             sheet={sheet}
             allCards={allCards}

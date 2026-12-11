@@ -15,6 +15,8 @@ interface VitalMeterProps {
   onChange: (next: { current: number; max: number; nonLethal?: number }) => void;
   onTriggerZero?: () => void;
   zeroActionLabel?: string;
+  /** `stack` (padrão): linha com número à direita. `medallion`: medalhão redondo à esquerda (faixa do topo da ficha) */
+  layout?: 'stack' | 'medallion';
 }
 
 const VARIANT_STYLES: Record<
@@ -24,6 +26,7 @@ const VARIANT_STYLES: Record<
     pipActive: string;
     pipEmpty: string;
     accentText: string;
+    ring: string;
   }
 > = {
   pv: {
@@ -31,18 +34,21 @@ const VARIANT_STYLES: Record<
     pipActive: 'border-crimson-line bg-elem-sangue',
     pipEmpty: 'border-line bg-transparent [@media(hover:hover)]:hover:border-crimson-line',
     accentText: 'text-crimson-text',
+    ring: 'border-crimson-line',
   },
   pd: {
     fill: 'bg-valgris',
     pipActive: 'border-valgris-line bg-valgris',
     pipEmpty: 'border-line bg-transparent [@media(hover:hover)]:hover:border-valgris-line',
     accentText: 'text-valgris-bright',
+    ring: 'border-valgris-line',
   },
   pa: {
     fill: 'bg-brass',
     pipActive: 'border-brass-line bg-brass',
     pipEmpty: 'border-line bg-transparent [@media(hover:hover)]:hover:border-brass-line',
     accentText: 'text-brass',
+    ring: 'border-brass-line',
   },
 };
 
@@ -61,6 +67,7 @@ export const VitalMeter: React.FC<VitalMeterProps> = ({
   onChange,
   onTriggerZero,
   zeroActionLabel,
+  layout = 'stack',
 }) => {
   const [editingNumbers, setEditingNumbers] = useState(false);
   const [draftCurrent, setDraftCurrent] = useState(String(current));
@@ -132,33 +139,79 @@ export const VitalMeter: React.FC<VitalMeterProps> = ({
 
   const showIndividualPips = safeMax > 0 && safeMax <= 24;
 
-  return (
-    <div className="border-b border-line-subtle py-3.5 last:border-b-0 last:pb-0">
-      {/* Cabeçalho: sigla + leitura monumental + botões secos (-/+) */}
-      <div className="flex items-center justify-between gap-2">
-        <div className="min-w-0">
-          <div className="flex items-baseline gap-2">
-            <span className={`text-[13px] font-medium tracking-[0.06em] ${styles.accentText}`}>
-              {shortLabel}
-            </span>
-            <span className="truncate text-[13px] text-ink-muted">{label}</span>
+  const track = (
+    <div className="mt-2.5">
+        {showIndividualPips ? (
+          // Um controle só (slider) em vez de 18 botões: o alvo é a trilha inteira, que tem
+          // 24px de altura sem mudar o leiaute (margem negativa), e o teclado ajusta com as setas.
+          // No toque, colunas de 28px (quebra em 2 linhas se preciso). O traço segue fino.
+          <div
+            role="slider"
+            tabIndex={editable ? 0 : -1}
+            aria-label={label}
+            aria-valuemin={0}
+            aria-valuemax={safeMax}
+            aria-valuenow={safeCurrent}
+            aria-valuetext={`${safeCurrent} de ${safeMax}`}
+            aria-readonly={!editable || undefined}
+            onClick={handleTrackClick}
+            onKeyDown={handleTrackKey}
+            className={`-my-1.5 flex flex-wrap gap-1 rounded-[2px] py-1.5 [@media(pointer:coarse)]:grid [@media(pointer:coarse)]:grid-cols-[repeat(auto-fill,minmax(28px,1fr))] [@media(pointer:coarse)]:gap-y-2 ${
+              editable ? 'cursor-pointer' : 'cursor-default'
+            }`}
+          >
+            {Array.from({ length: safeMax }, (_, idx) => {
+              const pipNum = idx + 1;
+              const filled = pipNum <= safeCurrent;
+              return (
+                <span
+                  key={pipNum}
+                  data-pip={pipNum}
+                  title={editable ? `Definir ${shortLabel} em ${pipNum}/${safeMax}` : undefined}
+                  className={`block h-3 min-w-[12px] flex-1 rounded-[1px] border ${
+                    filled ? styles.pipActive : styles.pipEmpty
+                  }`}
+                />
+              );
+            })}
           </div>
-        </div>
+        ) : (
+          <div className="h-2 w-full overflow-hidden rounded-[1px] border border-line bg-input">
+            <div className={`h-full ${styles.fill}`} style={{ width: `${pct}%` }} />
+          </div>
+        )}
+      </div>
+  );
 
-        <div className="flex shrink-0 items-center gap-1.5">
-          {editable ? (
+  const zeroAlert = (
+    <>
+      {(nonLethal && nonLethal > 0) || (safeMax > 0 && safeCurrent === 0 && onTriggerZero) ? (
+        <div className="mt-2 flex items-center justify-between gap-2 text-[13px]">
+          {nonLethal && nonLethal > 0 ? (
+            <span className="tabular-nums text-brass">Não-letal: {nonLethal}</span>
+          ) : (
+            <span className="text-crimson-text">
+              {variant === 'pv' ? '0 PV — Teste de lesão' : '0 PD — Teste de trauma'}
+            </span>
+          )}
+
+          {safeMax > 0 && safeCurrent === 0 && onTriggerZero && zeroActionLabel ? (
             <button
               type="button"
-              onClick={() => commitDelta(-1)}
-              disabled={safeCurrent <= 0}
-              aria-label={`Reduzir ${label} em 1`}
-              className="btn-secondary flex h-9 w-9 items-center justify-center rounded-[2px] text-ink sm:h-7 sm:w-7"
+              onClick={onTriggerZero}
+              className="btn-secondary rounded-[2px] border-crimson-line bg-crimson-wash px-2.5 py-1 text-[13px] font-medium text-crimson-text"
             >
-              <Minus className="h-3.5 w-3.5" aria-hidden="true" />
+              {zeroActionLabel}
             </button>
           ) : null}
+        </div>
+      ) : null}
+    </>
+  );
 
-          {editingNumbers ? (
+  const numberControl = (
+    <>
+      {editingNumbers ? (
             <form onSubmit={saveInlineEdit} className="flex items-center gap-1">
               <input
                 type="number"
@@ -214,6 +267,105 @@ export const VitalMeter: React.FC<VitalMeterProps> = ({
               <span className="text-[13px] text-ink-muted"> / {safeMax}</span>
             </button>
           )}
+    </>
+  );
+
+  if (layout === 'medallion') {
+    // Faixa do topo da ficha: medalhão com o número grande à esquerda, trilha e −/+ à direita
+    return (
+      <div className="flex items-center gap-4 py-2">
+        <div
+          className={`relative flex h-[72px] w-[72px] shrink-0 flex-col items-center justify-center rounded-full border ${styles.ring}`}
+        >
+          <span className={`text-[13px] font-medium leading-none tracking-[0.08em] ${styles.accentText}`}>
+            {shortLabel}
+          </span>
+          {editingNumbers ? null : (
+            <button
+              type="button"
+              onClick={openInlineEdit}
+              disabled={!editable}
+              title={editable ? 'Clique para editar valor atual e máximo' : undefined}
+              aria-label={`${label}: ${safeCurrent} de ${safeMax}${editable ? ' (editar)' : ''}`}
+              className={`tabular-nums font-display mt-0.5 text-[30px] [font-variant-numeric:lining-nums_tabular-nums] font-semibold leading-none tracking-[-0.02em] ${
+                safeCurrent === 0 && safeMax > 0
+                  ? 'text-crimson-text'
+                  : isCriticalLow && variant === 'pv'
+                    ? 'text-brass'
+                    : 'text-ink'
+              } ${editable ? '' : 'cursor-default'}`}
+            >
+              {safeCurrent}
+            </button>
+          )}
+          <span aria-hidden="true" className="tabular-nums text-[13px] leading-none text-ink-muted">
+            /{safeMax}
+          </span>
+        </div>
+
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center justify-between gap-2">
+            <span className="truncate text-[13px] text-ink-muted">{label}</span>
+            <div className="flex shrink-0 items-center gap-1.5">
+              {editingNumbers ? numberControl : null}
+              {editable && !editingNumbers ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => commitDelta(-1)}
+                    disabled={safeCurrent <= 0}
+                    aria-label={`Reduzir ${label} em 1`}
+                    className="btn-secondary flex h-9 w-9 items-center justify-center rounded-[2px] text-ink sm:h-7 sm:w-7"
+                  >
+                    <Minus className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => commitDelta(1)}
+                    disabled={safeMax > 0 && safeCurrent >= safeMax}
+                    aria-label={`Aumentar ${label} em 1`}
+                    className="btn-secondary flex h-9 w-9 items-center justify-center rounded-[2px] text-ink sm:h-7 sm:w-7"
+                  >
+                    <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                </>
+              ) : null}
+            </div>
+          </div>
+          {track}
+          {zeroAlert}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="border-b border-line-subtle py-3.5 last:border-b-0 last:pb-0">
+      {/* Cabeçalho: sigla + leitura monumental + botões secos (-/+) */}
+      <div className="flex items-center justify-between gap-2">
+        <div className="min-w-0">
+          <div className="flex items-baseline gap-2">
+            <span className={`text-[13px] font-medium tracking-[0.06em] ${styles.accentText}`}>
+              {shortLabel}
+            </span>
+            <span className="truncate text-[13px] text-ink-muted">{label}</span>
+          </div>
+        </div>
+
+        <div className="flex shrink-0 items-center gap-1.5">
+          {editable ? (
+            <button
+              type="button"
+              onClick={() => commitDelta(-1)}
+              disabled={safeCurrent <= 0}
+              aria-label={`Reduzir ${label} em 1`}
+              className="btn-secondary flex h-9 w-9 items-center justify-center rounded-[2px] text-ink sm:h-7 sm:w-7"
+            >
+              <Minus className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          ) : null}
+
+          {numberControl}
 
           {editable ? (
             <button
@@ -241,71 +393,9 @@ export const VitalMeter: React.FC<VitalMeterProps> = ({
         </div>
       </div>
 
-      {/* Trilha tátil de entalhes (0ms instantâneo, cantos 1px sem glow) */}
-      <div className="mt-2.5">
-        {showIndividualPips ? (
-          // Um controle só (slider) em vez de 18 botões: o alvo é a trilha inteira, que tem
-          // 24px de altura sem mudar o leiaute (margem negativa), e o teclado ajusta com as setas.
-          // No toque, colunas de 28px (quebra em 2 linhas se preciso). O traço segue fino.
-          <div
-            role="slider"
-            tabIndex={editable ? 0 : -1}
-            aria-label={label}
-            aria-valuemin={0}
-            aria-valuemax={safeMax}
-            aria-valuenow={safeCurrent}
-            aria-valuetext={`${safeCurrent} de ${safeMax}`}
-            aria-readonly={!editable || undefined}
-            onClick={handleTrackClick}
-            onKeyDown={handleTrackKey}
-            className={`-my-1.5 flex flex-wrap gap-1 rounded-[2px] py-1.5 [@media(pointer:coarse)]:grid [@media(pointer:coarse)]:grid-cols-[repeat(auto-fill,minmax(28px,1fr))] [@media(pointer:coarse)]:gap-y-2 ${
-              editable ? 'cursor-pointer' : 'cursor-default'
-            }`}
-          >
-            {Array.from({ length: safeMax }, (_, idx) => {
-              const pipNum = idx + 1;
-              const filled = pipNum <= safeCurrent;
-              return (
-                <span
-                  key={pipNum}
-                  data-pip={pipNum}
-                  title={editable ? `Definir ${shortLabel} em ${pipNum}/${safeMax}` : undefined}
-                  className={`block h-3 min-w-[12px] flex-1 rounded-[1px] border ${
-                    filled ? styles.pipActive : styles.pipEmpty
-                  }`}
-                />
-              );
-            })}
-          </div>
-        ) : (
-          <div className="h-2 w-full overflow-hidden rounded-[1px] border border-line bg-input">
-            <div className={`h-full ${styles.fill}`} style={{ width: `${pct}%` }} />
-          </div>
-        )}
-      </div>
+      {track}
 
-      {/* Dano não-letal ou alerta de 0 PV / 0 PD */}
-      {(nonLethal && nonLethal > 0) || (safeMax > 0 && safeCurrent === 0 && onTriggerZero) ? (
-        <div className="mt-2 flex items-center justify-between gap-2 text-[13px]">
-          {nonLethal && nonLethal > 0 ? (
-            <span className="tabular-nums text-brass">Não-letal: {nonLethal}</span>
-          ) : (
-            <span className="text-crimson-text">
-              {variant === 'pv' ? '0 PV — Teste de lesão' : '0 PD — Teste de trauma'}
-            </span>
-          )}
-
-          {safeMax > 0 && safeCurrent === 0 && onTriggerZero && zeroActionLabel ? (
-            <button
-              type="button"
-              onClick={onTriggerZero}
-              className="btn-secondary rounded-[2px] border-crimson-line bg-crimson-wash px-2.5 py-1 text-[13px] font-medium text-crimson-text"
-            >
-              {zeroActionLabel}
-            </button>
-          ) : null}
-        </div>
-      ) : null}
+      {zeroAlert}
     </div>
   );
 };
