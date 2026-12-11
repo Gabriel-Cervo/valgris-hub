@@ -402,28 +402,30 @@ describe('painel do nó — cofre e layout estável', () => {
     isHiddenFromViewer: undefined,
   } as CastleNode;
 
-  it('mostra o saldo do cofre em nós disponíveis para jogadores, mas não para o Mestre', () => {
-    const player = renderToStaticMarkup(
+  it('mostra saldo e botão Restaurar com custo; sem permissão, só o aviso', () => {
+    const withAction = renderToStaticMarkup(
       React.createElement(CastleNodeTooltip, {
         node: projectNodeForViewer(available, false),
         isDm: false,
         pinned: true,
         partySilver: 10,
         onClose: () => undefined,
+        onRestoreNode: () => undefined,
       })
     );
-    expect(player).toContain('data-testid="castle-vault-hint"');
-    expect(player).toContain('A restauração é feita pelo Mestre');
+    expect(withAction).toContain('data-testid="castle-restore-button"');
+    expect(withAction).toContain('Restaurar (');
 
-    const dm = renderToStaticMarkup(
+    const readOnly = renderToStaticMarkup(
       React.createElement(CastleNodeTooltip, {
-        node: projectNodeForViewer(available, true),
-        isDm: true,
+        node: projectNodeForViewer(available, false),
+        isDm: false,
         pinned: true,
         partySilver: 10,
       })
     );
-    expect(dm).not.toContain('castle-vault-hint');
+    expect(readOnly).toContain('castle-vault-hint');
+    expect(readOnly).not.toContain('castle-restore-button');
   });
 
   it('reserva o lugar do botão de fechar também na prévia (sem pular ao fixar)', () => {

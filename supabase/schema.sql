@@ -1001,6 +1001,40 @@ begin
 
   v_data := jsonb_set(v_data, '{sheets}', v_updated_sheets, true);
 
+  -- Restaurar nó do castelo: o jogador ativa um nó `available` gastando o custo em prata do cofre
+  if p_patch is not null and (p_patch ? 'restoreNodeId')
+     and jsonb_typeof(p_patch->'restoreNodeId') = 'string' then
+    declare
+      v_node_id text := p_patch->>'restoreNodeId';
+      v_cost int;
+      v_silver int := coalesce((v_data->'castle'->>'silver')::numeric, 0)::int;
+    begin
+      select floor((n->>'costSilver')::numeric)::int
+      into v_cost
+      from jsonb_array_elements(coalesce(v_data->'castle'->'nodes', '[]'::jsonb)) as n
+      where n->>'id' = v_node_id
+        and n->>'status' = 'available'
+        and jsonb_typeof(n->'costSilver') = 'number'
+      limit 1;
+
+      if v_cost is not null and v_cost > 0 and v_silver >= v_cost then
+        v_data := jsonb_set(
+          v_data,
+          '{castle,nodes}',
+          (
+            select jsonb_agg(
+              case when n->>'id' = v_node_id then jsonb_set(n, '{status}', to_jsonb('active'::text)) else n end
+            )
+            from jsonb_array_elements(v_data->'castle'->'nodes') as n
+          ),
+          true
+        );
+        v_data := jsonb_set(v_data, '{castle,silver}', to_jsonb(v_silver - v_cost), true);
+        v_data := jsonb_set(v_data, '{resources,silver}', to_jsonb(v_silver - v_cost), true);
+      end if;
+    end;
+  end if;
+
   -- Cofre do castelo: o jogador pode ajustar a prata guardada no castelo (0 a 99999)
   if p_patch is not null and (p_patch ? 'partySilver')
      and jsonb_typeof(p_patch->'partySilver') = 'number'

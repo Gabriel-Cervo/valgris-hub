@@ -327,11 +327,41 @@ export function isAllowedImageUrl(value: unknown): value is string {
  */
 export function applyPartySilver(state: CampaignState, patch: PlayerSheetPatch): CampaignState {
   const clean = sanitizePlayerSheetPatch(patch);
-  if (clean.partySilver === undefined) return state;
+  let next = state;
+  if (clean.partySilver !== undefined) {
+    next = {
+      ...next,
+      resources: { ...next.resources, silver: clean.partySilver },
+      castle: { ...next.castle, silver: clean.partySilver },
+    };
+  }
+  if (clean.restoreNodeId !== undefined) {
+    next = restoreCastleNode(next, clean.restoreNodeId);
+  }
+  return next;
+}
+
+/**
+ * Restaura um nó `available` do Castelo: ativa o nó e desconta `costSilver` do cofre
+ * (`castle.silver` e `resources.silver`). Sem custo numérico, sem prata suficiente ou fora
+ * de `available`, devolve o estado como está. Espelha a RPC `update_player_sheet_state`.
+ */
+export function restoreCastleNode(state: CampaignState, nodeId: string): CampaignState {
+  const node = state.castle.nodes.find((n) => n.id === nodeId);
+  const cost = node?.costSilver;
+  if (!node || node.status !== 'available') return state;
+  if (typeof cost !== 'number' || !Number.isFinite(cost) || cost <= 0) return state;
+  const price = Math.floor(cost);
+  if (state.castle.silver < price) return state;
+  const left = state.castle.silver - price;
   return {
     ...state,
-    resources: { ...state.resources, silver: clean.partySilver },
-    castle: { ...state.castle, silver: clean.partySilver },
+    resources: { ...state.resources, silver: left },
+    castle: {
+      ...state.castle,
+      silver: left,
+      nodes: state.castle.nodes.map((n) => (n.id === nodeId ? { ...n, status: 'active' as const } : n)),
+    },
   };
 }
 
@@ -432,6 +462,14 @@ export function sanitizePlayerSheetPatch(rawPatch: unknown): PlayerSheetPatch {
 
   if (Array.isArray(source.relations)) {
     clean.relations = sanitizeRelations(source.relations);
+  }
+
+  if (
+    typeof source.restoreNodeId === 'string' &&
+    source.restoreNodeId.length > 0 &&
+    source.restoreNodeId.length <= 80
+  ) {
+    clean.restoreNodeId = source.restoreNodeId;
   }
 
   if (

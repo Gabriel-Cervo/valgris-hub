@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { EyeOff, Lock, Pencil, UserRound, X } from 'lucide-react';
 import type { CastleNodeStatus } from '../../types';
 import {
@@ -19,6 +19,8 @@ export interface CastleNodeTooltipProps {
   onClose?: () => void;
   onEditNode?: (node: DisplayCastleNode) => void;
   onQuickStatusChange?: (node: DisplayCastleNode, status: CastleNodeStatus) => void;
+  /** Restaura o nó gastando prata do cofre (Mestre e jogadores com ficha vinculada) */
+  onRestoreNode?: (node: DisplayCastleNode) => void;
 }
 
 const STATUS_ORDER: readonly CastleNodeStatus[] = ['locked', 'available', 'active'] as const;
@@ -98,6 +100,69 @@ export function renderInlineMarkdown(text: string, depth = 0): React.ReactNode {
  *   exibe EXCLUSIVAMENTE a lâmina minimalista "Necessário desbloquear".
  * - Notas secretas (`secretNotes`) só existem na renderização do Mestre.
  */
+/**
+ * Ação explícita de restaurar um nó: "Restaurar (N pratas)" → confirmação → desconta do cofre.
+ * Sem pressionar e segurar; o segundo passo é um botão "Confirmar" separado.
+ */
+const RestoreAction: React.FC<{ cost: number; vault: number; onRestore?: () => void }> = ({
+  cost,
+  vault,
+  onRestore,
+}) => {
+  const [confirming, setConfirming] = useState(false);
+  const missing = Math.max(0, cost - vault);
+  const priceLabel = `${cost} ${cost === 1 ? 'prata' : 'pratas'}`;
+
+  // Se o cofre mudar enquanto o jogador decide, cancela a confirmação
+  useEffect(() => {
+    setConfirming(false);
+  }, [vault, cost]);
+
+  return (
+    <div data-testid="castle-restore" className="mt-2.5 flex flex-col gap-2">
+      <p
+        data-testid="castle-vault-hint"
+        className="m-0 border-[2px] border-dashed border-z-rule px-2 py-1.5 text-[13px] text-z-ink2"
+      >
+        Cofre do castelo: <strong className="font-anton text-z-paper">{vault}</strong>{' '}
+        {vault === 1 ? 'prata' : 'pratas'}
+        {missing > 0 ? ` · faltam ${missing}` : ''}
+        {onRestore ? '' : '. A restauração é feita pelo Mestre.'}
+      </p>
+      {onRestore ? (
+        confirming ? (
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              data-testid="castle-restore-confirm"
+              onClick={() => {
+                setConfirming(false);
+                onRestore();
+              }}
+              className="z-btn z-btn-primary ctl-sm"
+            >
+              Confirmar: gastar {priceLabel}
+            </button>
+            <button type="button" onClick={() => setConfirming(false)} className="z-btn-ghost ctl-sm px-2">
+              Cancelar
+            </button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            data-testid="castle-restore-button"
+            disabled={missing > 0}
+            onClick={() => setConfirming(true)}
+            className="z-btn z-btn-primary ctl-sm self-start disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            Restaurar ({priceLabel})
+          </button>
+        )
+      ) : null}
+    </div>
+  );
+};
+
 export const CastleNodeTooltip: React.FC<CastleNodeTooltipProps> = ({
   node,
   isDm,
@@ -107,6 +172,7 @@ export const CastleNodeTooltip: React.FC<CastleNodeTooltipProps> = ({
   onClose,
   onEditNode,
   onQuickStatusChange,
+  onRestoreNode,
 }) => {
   if (!node) return null;
 
@@ -231,14 +297,16 @@ export const CastleNodeTooltip: React.FC<CastleNodeTooltipProps> = ({
             {node.costText ? (
               <p className="mt-1 text-z-ink2">{renderInlineMarkdown(node.costText)}</p>
             ) : null}
-            {isAvailable && !isDm && typeof partySilver === 'number' ? (
-              <p
-                data-testid="castle-vault-hint"
-                className="mt-2 border-[2px] border-dashed border-z-rule px-2 py-1.5 text-[13px] text-z-ink2"
-              >
-                Cofre do castelo: <strong className="font-anton text-z-paper">{partySilver}</strong>{' '}
-                {partySilver === 1 ? 'prata' : 'pratas'}. A restauração é feita pelo Mestre.
-              </p>
+            {isAvailable &&
+            typeof node.costSilver === 'number' &&
+            node.costSilver > 0 &&
+            typeof partySilver === 'number' ? (
+              <RestoreAction
+                key={node.id}
+                cost={Math.floor(node.costSilver)}
+                vault={partySilver}
+                onRestore={onRestoreNode ? () => onRestoreNode(node) : undefined}
+              />
             ) : null}
           </div>
         ) : null}

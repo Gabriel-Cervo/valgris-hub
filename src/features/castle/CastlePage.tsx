@@ -1,4 +1,5 @@
 import React, { useCallback, useMemo, useState } from 'react';
+import { restoreCastleNode } from '../../lib/sanitize';
 import { useCampaign } from '../../lib/store';
 import type { CastleNode, CastleNodeStatus, CastleState } from '../../types';
 import { CastleDmDrawer } from './CastleDmDrawer';
@@ -22,6 +23,8 @@ export interface CastleWorkspaceViewProps {
   onAdjustAttention?: (delta: number) => void;
   onStepSupplyDie?: (delta: -1 | 1) => void;
   onSaveNode?: (updated: CastleNode) => void;
+  /** Restaura um nó disponível gastando prata do cofre (Mestre e jogadores com ficha) */
+  onRestoreNode?: (node: DisplayCastleNode) => void;
   onAddNode?: (parentId?: string) => string | void;
   onDeleteNode?: (node: DisplayCastleNode) => void;
 }
@@ -34,6 +37,7 @@ export const CastleWorkspaceView: React.FC<CastleWorkspaceViewProps> = ({
   onAdjustAttention,
   onStepSupplyDie,
   onSaveNode,
+  onRestoreNode,
   onAddNode,
   onDeleteNode,
 }) => {
@@ -151,6 +155,7 @@ export const CastleWorkspaceView: React.FC<CastleWorkspaceViewProps> = ({
           selectedNodeId={selectedNodeId}
           onSelectNode={handleSelectNode}
           onQuickStatusChange={isDm ? handleQuickStatusChange : undefined}
+          onRestoreNode={onRestoreNode}
           onOpenDmEditor={isDm ? handleOpenDmEditor : undefined}
         />
 
@@ -174,6 +179,18 @@ export const CastlePage: React.FC = () => {
   const isDm = effectiveRole === 'dm';
   // Jogador com ficha vinculada usa a prata do castelo como cofre do grupo
   const playerSheetId = !isDm ? session.playerSheetId ?? null : null;
+
+  const handleRestoreNode = useCallback(
+    (node: DisplayCastleNode) => {
+      if (!isDm) {
+        if (!playerSheetId) return;
+        void updatePlayerSheet(playerSheetId, { restoreNodeId: node.id });
+        return;
+      }
+      void updateCampaign((prev) => restoreCastleNode(prev, node.id));
+    },
+    [isDm, playerSheetId, updatePlayerSheet, updateCampaign]
+  );
 
   const handleAdjustSilver = useCallback(
     (delta: number) => {
@@ -293,6 +310,7 @@ export const CastlePage: React.FC = () => {
       onAdjustAttention={handleAdjustAttention}
       onStepSupplyDie={handleStepSupplyDie}
       onSaveNode={handleSaveNode}
+      onRestoreNode={isDm || playerSheetId ? handleRestoreNode : undefined}
       onAddNode={handleAddNode}
       onDeleteNode={handleDeleteNode}
     />

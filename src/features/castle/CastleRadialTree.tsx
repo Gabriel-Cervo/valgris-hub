@@ -22,6 +22,7 @@ export interface CastleRadialTreeProps {
   selectedNodeId: string | null;
   onSelectNode: (node: DisplayCastleNode | null) => void;
   onQuickStatusChange?: (node: DisplayCastleNode, status: CastleNodeStatus) => void;
+  onRestoreNode?: (node: DisplayCastleNode) => void;
   onOpenDmEditor?: (node: DisplayCastleNode) => void;
 }
 
@@ -56,6 +57,7 @@ export const CastleRadialTree: React.FC<CastleRadialTreeProps> = ({
   selectedNodeId,
   onSelectNode,
   onQuickStatusChange,
+  onRestoreNode,
   onOpenDmEditor,
 }) => {
   const [hoveredId, setHoveredId] = useState<string | null>(null);
@@ -579,6 +581,7 @@ export const CastleRadialTree: React.FC<CastleRadialTreeProps> = ({
             animateEntrance={animateTooltipEntrance}
             onClose={() => onSelectNode(null)}
             onQuickStatusChange={onQuickStatusChange}
+            onRestoreNode={onRestoreNode}
             onEditNode={onOpenDmEditor}
           />
         </div>

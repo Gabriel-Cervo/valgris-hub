@@ -180,4 +180,6 @@ export interface PlayerSheetPatch {
   status?: CharacterSheet['status'];
   /** Prata guardada no castelo (cofre do grupo). Não vai para a ficha: muda `castle.silver` e `resources.silver`. */
   partySilver?: number;
+  /** Restaura (ativa) um nó disponível do Castelo, gastando o custo em prata do cofre. */
+  restoreNodeId?: string;
 }

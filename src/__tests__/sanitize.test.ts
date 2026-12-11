@@ -21,7 +21,9 @@ import {
   sanitizeWhisperForPlayer,
   MAX_PARTY_SILVER,
   MAX_RELATIONS,
+  restoreCastleNode,
 } from '../lib/sanitize';
+import { createDefaultCastleNodes, createDefaultCastleState } from '../lib/seed-campaign';
 import type {
   CampaignState,
   CardData,
@@ -977,5 +979,36 @@ describe('patch do jogador — prata pessoal da ficha', () => {
     const sheet = makeSheet();
     expect(applyPlayerSheetPatch(sheet, { silver: 4 }).silver).toBe(4);
     expect(applyPlayerSheetPatch(sheet, {}).silver).toBe(sheet.silver);
+  });
+});
+
+describe('restoreCastleNode', () => {
+  const base = () => {
+    const nodes = createDefaultCastleNodes();
+    const c = createDefaultCastleState();
+    return {
+      castle: {
+        ...c,
+        silver: 10,
+        nodes: [
+          { ...nodes[0], id: 'n1', status: 'available' as const, costSilver: 8 },
+          { ...nodes[0], id: 'n2', status: 'locked' as const, costSilver: 2 },
+        ],
+      },
+      resources: { silver: 10 },
+    } as unknown as CampaignState;
+  };
+  it('ativa o nó e desconta do cofre', () => {
+    const out = restoreCastleNode(base(), 'n1');
+    expect(out.castle.nodes[0].status).toBe('active');
+    expect(out.castle.silver).toBe(2);
+    expect(out.resources.silver).toBe(2);
+  });
+  it('não faz nada sem prata suficiente, em nó bloqueado ou inexistente', () => {
+    const poor = { ...base(), castle: { ...base().castle, silver: 5 } };
+    expect(restoreCastleNode(poor, 'n1')).toBe(poor);
+    const b = base();
+    expect(restoreCastleNode(b, 'n2')).toBe(b);
+    expect(restoreCastleNode(b, 'zzz')).toBe(b);
   });
 });
