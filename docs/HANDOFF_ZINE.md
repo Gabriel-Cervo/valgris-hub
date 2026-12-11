@@ -51,6 +51,7 @@ O que **sai** do R3: névoa cinza (`--bg-mist`), Cinzel, Barlow, IBM Plex Sans, 
 | `--z-ink-3` | `#9a9a9a` | Metadados, dicas ("clique para rolar"), botões inativos. |
 | `--z-rule` | `#2b2b2b` | Fios divisórios de `3px` e bordas de controle inativo. |
 | `--z-empty` | `#555` (borda) | Quadradinho vazio de PV/PD (só a borda; fundo transparente). |
+| `--z-app` / `--z-app-2` | `#ffe600` / `#ff2fa0` | Cores do app fora da ficha (amarelo principal, rosa secundário). |
 | `--main` | por atribuição (abaixo) | **Única cor de destaque.** Bloco do retrato, Físico, Emoção, barra de PV, armas, títulos "perícias"/"dons", dados das perícias treinadas, borda dos dons, custo em PD, alforge, "perdidos/gastos", carimbo de rolagem, foco de teclado. |
 | `--main-wash` | `color-mix(in srgb, var(--main) 10%, transparent)` | Fundo de hover/realce de linha (atributo rolado, dom em hover). |
 
@@ -66,7 +67,7 @@ O que **sai** do R3: névoa cinza (`--bg-mist`), Cinzel, Barlow, IBM Plex Sans, 
 
 Regras:
 - `--main` é definido no elemento raiz da ficha (`style={{'--main': ...}}`), derivado de `sheet.profile`. Um helper `profileAccent(profile)` em `src/features/sheets/sheet-utils.ts` (ou similar) devolve o hex.
-- **Fora da ficha** (Shell, Cartas, Castelo, Mapa, Escudo) ainda não há decisão. Proposta: um acento de app `--z-app: #f2f2f2` (branco), e a tela de Fichas usa o `--main` do PJ aberto. **Confirme com o mestre** antes de aplicar (ver §8).
+- **Fora da ficha** (Shell, Cartas, Castelo, Mapa, Escudo, telas de entrada), **decidido pelo mestre:** usar as cores do primeiro protótipo, inspiradas em *Mörk Borg*: `--z-app: #ffe600` (amarelo, cor principal) e `--z-app-2: #ff2fa0` (rosa, segunda cor). Nessas telas o amarelo faz o papel de `--main` e o rosa entra como destaque secundário (etiquetas, alertas, custo em PD, item ativo secundário). **Dentro da ficha** continua só preto, branco e a cor da atribuição. Texto sobre amarelo e rosa é sempre `#0b0b0b`.
 - **Contraste (axe AA):** o protótipo tem cinzas que reprovam. Ajuste ao implementar:
   - Perícias `d4` (nome `#6a6a6a`, dado `#555`) → use **`#8a8a8a`** no mínimo (≈5.6:1 sobre `#0b0b0b`) e diferencie por tamanho/peso, não por cor apagada.
   - Dicas `#777` → **`#9a9a9a`**.
@@ -136,11 +137,13 @@ Grade `420px | 440px | 1fr`, `gap 36px`, `padding 36px 40px`, fundo `--z-black`.
 1. Cabeçalho: botão-título **"perícias" + setinha `▾`** (gótica `52px` `--main`); clicar no título recolhe/expande e a seta gira `-90deg` (`▸`). À direita, dica "clique para rolar" (celular: "toque para rolar"). **Sem botão "esconder" separado** (rejeitado).
 2. Grade de **2 colunas**, todas as perícias de `sheet.skills` (são **20** no tipo; o protótipo mostra 18: incluir `oficio`, `pontaria`, `vigor`). Ordem: por dado desc., depois alfabética. Treinadas (`> d4`) em `--z-paper` com dado em `--main`; `≥ d8` maiores. `d4` em cinza acessível (ver §2.1). Cada linha é botão que rola (atributo + perícia conforme a regra atual do app, não só a perícia como no protótipo).
 3. Aptidões e Ofícios (`aptitudes`, `crafts`) entram como linhas extras da grade com o nome da especialização.
-4. **"dons" + setinha** (gótica `40px` `--main`), mesmo comportamento de recolher. Cada habilidade (`sheet.abilities`) é um bloco com borda esquerda `6px --main`, nome em Anton, custo `-N PD` em Special Elite `--main` à direita; clicar abre a descrição (acordeão, uma aberta por vez como no protótipo, ou manter "Expandir todas" do R3 se o mestre pedir).
+4. **"dons" + setinha** (gótica `40px` `--main`), mesmo comportamento de recolher. Cada habilidade (`sheet.abilities`) é um bloco com borda esquerda `6px --main`, nome em Anton, custo `-N PD` em Special Elite `--main` à direita; clicar abre a descrição (acordeão **igual ao protótipo**, decisão do mestre: uma aberta por vez, sem "Expandir/Recolher todas").
 5. **Estado de recolhido** de perícias e dons fica salvo **por aparelho** em `localStorage` (chave `valgris-hub:zine:collapsed:v1`).
 6. **Carimbo de rolagem** no canto inferior direito: bloco `--main` torto `-3deg`, total em Anton `58px` preto + descrição em Special Elite (`Mente 4`, `Medicina d10 + Mente d8 = 11`). Antes da primeira rolagem: `?` + "clique num dado ou perícia". Itens alinhados ao centro (`align-items:center`, corrigido a pedido do mestre). No desktop fica fixo no canto da ficha; no celular fica **fixo acima das abas inferiores**. O `DiceRollerModal`/`RollHistoryDrawer` atuais continuam acessíveis (ex.: tocar no carimbo abre o histórico).
 
-**Fora do protótipo, mas precisam existir na ficha nova** (estilizar no mesmo idioma, sem inventar layout novo demais): condições, lesões, traumas (hoje `.r3-pill` → virar etiquetas Anton no rodapé ou na coluna 2), relações, relógios, notas públicas, verso da ficha (`SheetBack`), botões de DM (editar identidade, "Tirar X do grupo"), sussurros. Mantenha todas as funções atuais: **é troca de pele, não de comportamento.**
+**Rodapé de etiquetas (decisão do mestre):** condições, lesões e traumas ficam num **rodapé de etiquetas** da ficha: cada uma é uma `.z-tag` Anton torta (condição na cor `--main`, lesão em branco, trauma só com borda), com o botão `+ Pavor` / `+ Lesão` / `+ Trauma` / `+ Condição` no fim da fileira. No celular o rodapé fica logo antes do alforge e quebra linha. Clicar numa etiqueta abre o detalhe/relógio (`LesionTraumaModal`).
+
+**Fora do protótipo, mas precisam existir na ficha nova** (estilizar no mesmo idioma, sem inventar layout novo demais): relações, relógios, notas públicas, verso da ficha (`SheetBack`), botões de DM (editar identidade, "Tirar X do grupo"), sussurros. Mantenha todas as funções atuais: **é troca de pele, não de comportamento.**
 
 ### 3.2 Celular (< 768px): uma coluna
 
@@ -191,7 +194,7 @@ Os tamanhos `ctl-sm/md/lg` (28/32/40px) e o alvo invisível de 44px em `(pointer
 - Mesmo vocabulário: títulos góticos, `.z-panel`, `.z-tag`. Custos em PD passam de `#8FB0F5` para a cor de destaque. `WelcomeGate`/`AccessGate`: tela preta, "Valgris" gótico gigante, dois blocos chapados tortos "Mestre" e "Jogador".
 
 ### 4.7 Impressão
-- `PrintableSheetA4.tsx`: decidir com o mestre se a folha A4 também vira Zine (combina com xerox) ou fica no desenho atual. **Não mexer sem pedido.**
+- **Decidido pelo mestre:** `PrintableSheetA4.tsx` vira Zine, com o mesmo visual da ficha ou adaptado ao papel. Adaptações recomendadas: fundo branco com tinta preta (economia de toner e cara de xerox), cor da atribuição só no bloco do nome/retrato e nas etiquetas, quadrados vazios de PV/PD/PA para preencher à caneta, sem animações. Prototipar a folha antes de implementar. As faces de carta (`CardFace`) e o Ateliê A4 continuam com o desenho atual.
 
 ---
 
@@ -252,12 +255,12 @@ Antes de cada passo visual grande, o mestre pediu **prototipar e mostrar antes d
 
 ---
 
-## 8. Perguntas em aberto para o mestre
+## 8. Decisões do mestre (2026-12-11)
 
-1. Cor de destaque **fora da ficha** (Shell, Cartas, Castelo, Mapa, Escudo): branco neutro, a cor do PJ do jogador logado, ou uma cor fixa do app?
-2. Folha A4 de impressão vira Zine também?
-3. Acordeão de dons: uma aberta por vez (protótipo) ou "Expandir/Recolher todas" (R3)?
-4. Onde ficam condições/lesões/traumas na ficha nova (rodapé de etiquetas ou coluna 2)?
+1. **Cor fora da ficha:** amarelo `#ffe600` + rosa `#ff2fa0` do primeiro protótipo (*Mörk Borg*). Ver §2.1.
+2. **Folha A4:** vira Zine, com o mesmo visual da ficha ou adaptado. Ver §4.7.
+3. **Dons:** acordeão igual ao protótipo (uma aberta por vez).
+4. **Condições, lesões e traumas:** rodapé de etiquetas. Ver §3.1.
 
 ---
 
