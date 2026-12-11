@@ -16,7 +16,7 @@ import {
   X,
   type LucideIcon,
 } from 'lucide-react';
-import { setUrlParam } from '../lib/hotkeys';
+import { requestSheetSelection } from '../lib/hotkeys';
 import { OP2_QUICK_RULES, type QuickRuleEntry } from '../lib/op2-quick-rules';
 import { ELEMENTS } from '../lib/op2-rules';
 import { useCampaign } from '../lib/store';
@@ -1155,7 +1155,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
     (item: CommandPaletteItem | null) => {
       if (!item?.targetTab) return;
       if (item.targetSheetId) {
-        setUrlParam('ficha', item.targetSheetId);
+        requestSheetSelection(item.targetSheetId);
       }
       onSelectTab(item.targetTab);
       onClose();

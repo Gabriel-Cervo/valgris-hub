@@ -160,7 +160,7 @@ export function HexcrawlPage() {
 
   if (!map) {
     return (
-      <div className="flex h-[calc(100dvh-3.5rem-var(--mobile-nav-h))] w-full items-center justify-center bg-void p-6">
+      <div className="flex h-[calc(100dvh-var(--app-top-h)-var(--mobile-nav-h))] w-full items-center justify-center bg-void p-6">
         <div className="dossier-frame max-w-md rounded-[3px] p-6 text-center">
           <h1 className="font-display text-[22px] font-semibold text-ink">Mapa indisponível</h1>
           <p className="mt-2 text-[14px] text-ink-secondary">
@@ -183,7 +183,7 @@ export function HexcrawlPage() {
   return (
     <section
       aria-label="Mapa 3D Hexcrawl"
-      className="relative h-[calc(100dvh-3.5rem-var(--mobile-nav-h))] w-full overflow-hidden bg-void"
+      className="relative h-[calc(100dvh-var(--app-top-h)-var(--mobile-nav-h))] w-full overflow-hidden bg-void"
     >
       <MapHudBar
         map={map}

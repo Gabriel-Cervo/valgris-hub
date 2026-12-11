@@ -78,7 +78,7 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
   handleExportJson,
   handleImportJson,
 }) => (
-  <aside className="no-print w-80 shrink-0 border-r border-line bg-void flex flex-col max-h-[calc(100dvh-11rem)] sticky top-[11rem]">
+  <aside className="no-print w-80 shrink-0 border-r border-line bg-void flex flex-col max-h-[calc(100dvh-7.5rem-var(--app-top-h))] sticky top-[calc(7.5rem+var(--app-top-h))]">
     {isDeckEditableView && activeCardType ? (
       <>
         <div className="p-3 border-b border-line space-y-2.5">

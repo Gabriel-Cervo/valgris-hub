@@ -93,6 +93,7 @@
   .app-workspace > .no-print,
   .no-print,
   header.app-topbar,
+  aside.app-sidebar,
   nav.app-nav {
     display: none !important;
   }

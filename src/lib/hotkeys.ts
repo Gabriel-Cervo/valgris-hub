@@ -71,6 +71,14 @@ export function setUrlParam(name: 'aba' | 'ficha', value: string | null): void {
   }
 }
 
+export const SELECT_SHEET_EVENT = 'valgris:select-sheet';
+
+/** Pede à aba Fichas para abrir uma ficha (funciona mesmo com a aba já aberta). */
+export function requestSheetSelection(sheetId: string): void {
+  setUrlParam('ficha', sheetId);
+  window.dispatchEvent(new CustomEvent<string>(SELECT_SHEET_EVENT, { detail: sheetId }));
+}
+
 export function setTabInUrl(tab: AppTab): void {
   setUrlParam('aba', tab === 'sheets' ? null : TAB_SLUGS[tab]);
 }

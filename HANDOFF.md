@@ -107,6 +107,13 @@ App web único unificado em **React 18 + Vite 6 + TypeScript + Tailwind 3 + Thre
 - Na barra, o botão com o nome atual reabre a tela para trocar; o Mestre tem o ícone de chave para Links e PINs (`AccessGate`).
 - **e2e local:** o `.env` local aponta para o Supabase, onde o Mestre precisa da chave real. Para rodar os testes, gere o build sem Supabase: `VITE_SUPABASE_URL= VITE_SUPABASE_ANON_KEY= npm run build && npm run e2e` (o CI já roda assim, sem `.env`). O helper `e2e/helpers.ts` entra como Mestre com `2001`.
 
+### Navegação lateral (2026-12-11)
+
+- **Desktop (≥768px):** a barra do topo saiu. `AppShell` tem um `aside.app-sidebar` fixo à esquerda (248px aberto, 72px recolhido; estado em `localStorage` `valgris-hub:sidebar-collapsed`). Contém marca, módulos (`nav.app-nav` "Módulos da campanha", classe `.side-nav-btn` com fio carmesim), lista "Grupo" (só Mestre; clica e abre a ficha via `requestSheetSelection` em `lib/hotkeys.ts`, que dispara o evento `valgris:select-sheet` ouvido pela `SheetsPage`) e, embaixo, Comandos, Sussurros, Tela acesa, Ver Jogador, Links e PINs, status de sync, quem está jogando (trocar) e Recolher.
+- **Celular (<768px):** topo enxuto só com marca e status. Abas embaixo: Fichas, Cartas, Castelo, Mapa 3D e **Mais**, que abre a gaveta "Mais opções" (Escudo DM, Comandos, tela acesa, prévia, links, trocar).
+- Alturas de tela cheia usam `--app-top-h` (0 no desktop, 3.5rem + borda no celular) em vez de `3.5rem` fixo.
+- Recolhido, os botões ganham `aria-label`; aberto, o nome visível é o nome acessível (axe `label-content-name-mismatch`).
+
 ### Sincronização (Supabase)
 
 - Mestre grava por `GmSyncQueue` (`src/lib/gm-sync.ts`): agrupa cliques (400 ms), manda `p_base_revision`; se um jogador gravou no meio, o servidor responde `conflito_de_versao` e a fila relê, reaplica as edições pendentes e tenta de novo. O mestre também ouve o Realtime.

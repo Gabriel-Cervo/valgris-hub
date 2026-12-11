@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { setUrlParam, sheetFromUrl } from '../../lib/hotkeys';
+import { SELECT_SHEET_EVENT, setUrlParam, sheetFromUrl } from '../../lib/hotkeys';
 import { Dices, Download, History, Moon, Printer } from 'lucide-react';
 import { applyPlayerSheetPatch } from '../../lib/sanitize';
 import { useCampaign } from '../../lib/store';
@@ -52,6 +52,15 @@ export const SheetsPage: React.FC = () => {
       return next;
     });
   };
+  // Seleção vinda do menu lateral ou da paleta de comandos
+  useEffect(() => {
+    const onSelect = (e: Event) => {
+      const id = (e as CustomEvent<string>).detail;
+      if (id) setSelectedSheetIdState(id);
+    };
+    window.addEventListener(SELECT_SHEET_EVENT, onSelect);
+    return () => window.removeEventListener(SELECT_SHEET_EVENT, onSelect);
+  }, []);
   const [side, setSide] = useState<SheetSide>('front');
   const [rollerOpen, setRollerOpen] = useState(false);
   const [rollDraft, setRollDraft] = useState<DiceRollDraft | null>(null);

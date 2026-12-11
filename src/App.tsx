@@ -39,7 +39,7 @@ const ModuleFallback: React.FC = () => (
 );
 
 const ThreeDFallback: React.FC = () => (
-  <div className="flex h-[calc(100dvh-3.5rem)] items-center justify-center p-6">
+  <div className="flex h-[calc(100dvh-var(--app-top-h))] items-center justify-center p-6">
     <div
       role="status"
       aria-live="polite"

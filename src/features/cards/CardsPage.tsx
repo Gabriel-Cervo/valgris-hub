@@ -246,7 +246,7 @@ export const CardsPage: React.FC = () => {
   }, []);
 
   return (
-    <div className="flex flex-col min-h-[calc(100dvh-3.5rem)]">
+    <div className="flex flex-col min-h-[calc(100dvh-var(--app-top-h))]">
       {/* Editorial Module Header & DM Mode Switcher (Hidden when printing) */}
       <div className="no-print border-b border-line-subtle bg-void/80 px-4 py-3 sm:px-6">
         <div className="mx-auto max-w-[1600px] flex flex-wrap items-center justify-between gap-3">

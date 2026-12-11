@@ -21,7 +21,12 @@ async function openTab(page: Page, name: string) {
     name: isMobile ? 'Módulos da campanha (mobile)' : 'Módulos da campanha',
     exact: true,
   });
-  await nav.getByRole('button', { name, exact: true }).click();
+  if (isMobile && name === 'Escudo DM') {
+    await nav.getByRole('button', { name: 'Mais', exact: true }).click();
+    await page.getByRole('dialog', { name: 'Mais opções' }).getByRole('button', { name }).click();
+  } else {
+    await nav.getByRole('button', { name, exact: true }).click();
+  }
   await expect(page.getByText('Carregando módulo…')).toHaveCount(0, { timeout: 20_000 });
 }
 
@@ -109,7 +114,14 @@ test('jogador troca o próprio retrato na ficha', async ({ page }) => {
 test('modal de Acesso abre fixo sobre o conteúdo na viewport', async ({ page }) => {
   await page.goto('/');
   await entrarComoMestre(page);
-  await page.getByRole('button', { name: 'Links da mesa e PINs dos jogadores' }).click();
+  await (async () => {
+    if ((page.viewportSize()?.width ?? 1280) < 768) {
+      await page.getByRole('button', { name: 'Mais', exact: true }).click();
+      await page.getByRole('dialog', { name: 'Mais opções' }).getByRole('button', { name: /Links e PINs/ }).click();
+    } else {
+      await page.getByRole('button', { name: /Links e PINs/ }).click();
+    }
+  })();
   const dialog = page.getByRole('dialog', { name: 'Acesso à mesa e chaves' });
   await expect(dialog).toBeVisible();
   const pos = await dialog.evaluate((el) => getComputedStyle(el).position);
@@ -137,7 +149,7 @@ test('ao abrir sem papel, pergunta Mestre ou Jogador', async ({ page }) => {
   await dialog.getByRole('button', { name: /^Jogador/ }).click();
   await page.getByRole('dialog').getByRole('button', { name: /^Louis/ }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  await expect(page.getByRole('button', { name: /^Louis: trocar/ })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: /Louis/ }).first()).toBeVisible();
   await expect(page.getByRole('button', { name: 'Escudo DM', exact: true })).toHaveCount(0);
 
   // Lembrado neste aparelho: recarregar não pergunta de novo
