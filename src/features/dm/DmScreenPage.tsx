@@ -254,14 +254,14 @@ export const DmScreenPage: React.FC = () => {
 
   return (
     <div className="mx-auto max-w-[1600px] space-y-5 px-4 py-4 sm:px-6">
-      {/* Faixa editorial plana do Escudo (zero caixa arredondada envolvendo tudo) */}
-      <header className="border-b border-line pb-3">
+      {/* Faixa R3 do Escudo */}
+      <header className="border-b border-line-subtle pb-3">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="min-w-0">
-            <h1 className="font-display text-[22px] font-semibold leading-tight text-ink">
+            <h1 className="r3-ribbon">
               Escudo Tático do Mestre
             </h1>
-            <p className="mt-1 text-[13px] tabular-nums text-ink-muted">
+            <p className="font-ui mt-1.5 text-[13px] font-medium tabular-nums text-ink-muted">
               Rodada {dm.encounter.round} · {currentPhaseObj.shortLabel} ·{' '}
               {pluralizePt(dm.encounter.combatants.length, 'oponente ativo', 'oponentes ativos')}
             </p>

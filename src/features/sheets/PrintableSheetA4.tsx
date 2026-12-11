@@ -103,7 +103,7 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
               <h1
                 style={{
                   margin: '1mm 0 0',
-                  fontFamily: '"Cormorant Garamond", Georgia, serif',
+                  fontFamily: '"Cinzel", Georgia, serif',
                   fontSize: '20px',
                   fontWeight: 700,
                   letterSpacing: '0.03em',
@@ -150,7 +150,7 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
             >
               <div
                 style={{
-                  fontFamily: '"Cormorant Garamond", Georgia, serif',
+                  fontFamily: '"Cinzel", Georgia, serif',
                   fontSize: '9px',
                   fontWeight: 700,
                   letterSpacing: '0.1em',
@@ -185,7 +185,7 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
                     <div
                       className="tabular-nums"
                       style={{
-                        fontFamily: '"Cormorant Garamond", Georgia, serif',
+                        fontFamily: '"Cinzel", Georgia, serif',
                         fontSize: '17px',
                         fontWeight: 700,
                         marginTop: '1mm',
@@ -275,7 +275,7 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
               <h2
                 style={{
                   margin: 0,
-                  fontFamily: '"Cormorant Garamond", Georgia, serif',
+                  fontFamily: '"Cinzel", Georgia, serif',
                   fontSize: '9.5px',
                   fontWeight: 700,
                   letterSpacing: '0.1em',
@@ -376,7 +376,7 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
               <h2
                 style={{
                   margin: '0 0 2mm',
-                  fontFamily: '"Cormorant Garamond", Georgia, serif',
+                  fontFamily: '"Cinzel", Georgia, serif',
                   fontSize: '9.5px',
                   fontWeight: 700,
                   letterSpacing: '0.1em',
@@ -425,7 +425,7 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
               <h2
                 style={{
                   margin: '0 0 2mm',
-                  fontFamily: '"Cormorant Garamond", Georgia, serif',
+                  fontFamily: '"Cinzel", Georgia, serif',
                   fontSize: '9.5px',
                   fontWeight: 700,
                   letterSpacing: '0.1em',
@@ -524,7 +524,7 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
             <h1
               style={{
                 margin: 0,
-                fontFamily: '"Cormorant Garamond", Georgia, serif',
+                fontFamily: '"Cinzel", Georgia, serif',
                 fontSize: '16px',
                 fontWeight: 700,
               }}
@@ -547,7 +547,7 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
             <h2
               style={{
                 margin: '0 0 2mm',
-                fontFamily: '"Cormorant Garamond", Georgia, serif',
+                fontFamily: '"Cinzel", Georgia, serif',
                 fontSize: '9.5px',
                 fontWeight: 700,
                 letterSpacing: '0.1em',
@@ -612,7 +612,7 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
               <h2
                 style={{
                   margin: '0 0 2mm',
-                  fontFamily: '"Cormorant Garamond", Georgia, serif',
+                  fontFamily: '"Cinzel", Georgia, serif',
                   fontSize: '9.5px',
                   fontWeight: 700,
                   letterSpacing: '0.1em',
@@ -667,7 +667,7 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
               <h2
                 style={{
                   margin: '0 0 2mm',
-                  fontFamily: '"Cormorant Garamond", Georgia, serif',
+                  fontFamily: '"Cinzel", Georgia, serif',
                   fontSize: '9.5px',
                   fontWeight: 700,
                   letterSpacing: '0.1em',
@@ -740,7 +740,7 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
             <h2
               style={{
                 margin: '0 0 2mm',
-                fontFamily: '"Cormorant Garamond", Georgia, serif',
+                fontFamily: '"Cinzel", Georgia, serif',
                 fontSize: '9.5px',
                 fontWeight: 700,
                 letterSpacing: '0.1em',

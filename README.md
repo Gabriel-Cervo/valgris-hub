@@ -4,7 +4,7 @@ Aplicação web unificada da campanha **França Medieval** (**Ordem Paranormal 2
 
 ## Módulos
 
-- **Fichas (`src/features/sheets`):** fichas interativas OP2 Beta 1.2 dos 4 PJs (Frente/Verso, rolador 2D com passos `d4..d20`, Total/RA/RB, Dado de Pavor, medidores táteis de PV/PD/PA, 20 perícias + Aptidões, Lesões/Traumas, cartas vinculadas com bolinhas de carga e folha A4 para PDF).
+- **Fichas (`src/features/sheets`):** fichas interativas OP2 Beta 1.2 dos 4 PJs no sistema visual **R3** (Frente/Verso sobre névoa cinza, rolador 2D com passos `d4..d20`, Total/RA/RB, Dado de Pavor, atributos com chave `‹` e selos alinhados, PV/PD/PA em selos duplos com marcas `16×12`, 20 perícias + Aptidões/Ofícios, habilidades em acordeão, equipamento com prévia/fixação da carta real, Lesões/Traumas/Condições e folha A4 para PDF).
 - **Cartas & Ateliê (`src/features/cards`):** galeria de cartas da mesa com flip frente/verso elemental (`/assets/card-backs/*.png`) e cargas ao vivo, além do Ateliê **Valgris Press** exclusivo do Mestre (5 módulos + motor de impressão A4 Só Frente / Gutter Fold / Duplex Espelhado).
 - **Castelo de Valgris (`src/features/castle`):** árvore radial de melhorias em filigrana azul-real sobre obsidiana, barra da base (pratas, Atenção `0/6`, Dado de Suprimento), edição DM e blindagem anti-spoiler em nós bloqueados (`"Necessário desbloquear"`).
 - **Mapa 3D (`src/features/hexcrawl`):** Hexcrawl 3D dos Vosges em Three.js / React Three Fiber (`React.lazy` em chunk dedicado), miniaturas KayKit em `/models/kaykit/`, atmosferas (Sol / Yule / Crepúsculo) e Fog of War em 4 estados.

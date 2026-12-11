@@ -34,10 +34,10 @@ export function MapHudBar({
 
   return (
     <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-start justify-between gap-2 p-3 sm:p-4">
-      {/* Placa cartográfica de título */}
-      <div className="dossier-frame pointer-events-auto min-w-0 max-w-[58vw] rounded-[2px] border-line-strong bg-void/90 px-3.5 py-2 backdrop-blur-[6px] sm:max-w-md xl:max-w-lg">
+      {/* Placa cartográfica R3 */}
+      <div className="dossier-frame pointer-events-auto min-w-0 max-w-[58vw] rounded-[4px] border-line-strong bg-canvas/90 px-3.5 py-2 backdrop-blur-[6px] sm:max-w-md xl:max-w-lg">
         <div className="flex items-baseline justify-between gap-3">
-          <h1 className="min-w-0 truncate font-display text-[18px] font-semibold leading-tight tracking-[-0.015em] text-ink sm:text-[20px]">
+          <h1 className="min-w-0 truncate font-display text-[17px] font-bold leading-tight tracking-[0.06em] text-ink sm:text-[19px]">
             {map.title}
           </h1>
           {isGmView && saving ? (
@@ -55,8 +55,8 @@ export function MapHudBar({
         </p>
       </div>
 
-      {/* Faixa contínua de controles cartográficos (sem pílulas arredondadas) */}
-      <div className="pointer-events-auto flex shrink-0 items-stretch divide-x divide-line rounded-[2px] border border-line-strong bg-void/90 backdrop-blur-[6px]">
+      {/* Faixa contínua de controles cartográficos R3 */}
+      <div className="font-ui pointer-events-auto flex shrink-0 items-stretch divide-x divide-line rounded-[4px] border border-line-strong bg-canvas/90 backdrop-blur-[6px]">
         {/* Atmosfera — somente DM fora da prévia */}
         {isGmView ? (
           <div

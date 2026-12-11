@@ -1,13 +1,17 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { Coins, Plus, X } from 'lucide-react';
-import { ELEMENTS } from '../../lib/op2-rules';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { FileText, Plus, X } from 'lucide-react';
 import type { CardData, CharacterSheet, PartyResources, PlayerSheetPatch } from '../../types';
+import { CardFace } from '../cards/CardFace';
 import { InlineMarkdown } from './InlineMarkdown';
 import { ChargePips } from './ChargePips';
 import { getCardChargesUsed, getCardMaxCharges } from './sheet-utils';
 import { pluralize } from './sheet-front-shared';
 
-/** Equipamento, carga, notas e cartas vinculadas do PJ, com o seletor de cartas do mestre e o tesouro do grupo. */
+/**
+ * Equipamento R3: fita "Equipamento" e, abaixo dela, itens como botões 36px (cantos 4px).
+ * Passar o mouse mostra o CardFace real (240×336) por cima da ficha; clicar fixa/fecha.
+ * Pratas e bálsamos em texto ao lado.
+ */
 interface SheetEquipmentSectionProps {
   sheet: CharacterSheet;
   allCards: CardData[];
@@ -21,11 +25,26 @@ interface SheetEquipmentSectionProps {
   handleToggleCardCharge: (card: CardData, pipIndex: number) => void;
 }
 
-export const SheetEquipmentSection: React.FC<SheetEquipmentSectionProps> = ({ sheet, allCards, personalCards, partyCards, resources, canEditOperational, canEditStructural, onUpdateOperational, onUpdateFullSheet, handleToggleCardCharge }) => {
+export const SheetEquipmentSection: React.FC<SheetEquipmentSectionProps> = ({
+  sheet,
+  allCards,
+  personalCards,
+  partyCards,
+  resources,
+  canEditOperational,
+  canEditStructural,
+  onUpdateOperational,
+  onUpdateFullSheet,
+  handleToggleCardCharge,
+}) => {
+  const [hoverCardId, setHoverCardId] = useState<string | null>(null);
+  const [pinnedCardId, setPinnedCardId] = useState<string | null>(null);
   const [editingEquipment, setEditingEquipment] = useState(false);
   const [equipmentDraft, setEquipmentDraft] = useState(sheet.equipmentNotes);
   const [linkingCard, setLinkingCard] = useState(false);
   const [cardLinkSearch, setCardLinkSearch] = useState('');
+  const sectionRef = useRef<HTMLElement>(null);
+
   const linkableCards = useMemo(() => {
     if (!linkingCard) return [];
     const q = cardLinkSearch.trim().toLowerCase();
@@ -34,6 +53,7 @@ export const SheetEquipmentSection: React.FC<SheetEquipmentSectionProps> = ({ sh
       .filter((c) => !q || c.titulo.toLowerCase().includes(q))
       .slice(0, 16);
   }, [linkingCard, cardLinkSearch, allCards]);
+
   const handleToggleAssignedCard = (cardId: string) => {
     if (!canEditStructural) return;
     onUpdateFullSheet((prev) => {
@@ -47,101 +67,164 @@ export const SheetEquipmentSection: React.FC<SheetEquipmentSectionProps> = ({ sh
     });
   };
 
-  // Trocar de ficha fecha formulários e descarta rascunhos
   useEffect(() => {
     setEditingEquipment(false);
     setEquipmentDraft(sheet.equipmentNotes);
     setLinkingCard(false);
-     
+    setHoverCardId(null);
+    setPinnedCardId(null);
   }, [sheet.id, sheet.equipmentNotes]);
+
+  // Esc ou clique fora fecha a carta fixada
+  useEffect(() => {
+    if (!pinnedCardId) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setPinnedCardId(null);
+    };
+    const onPointerDown = (e: PointerEvent) => {
+      if (sectionRef.current && !sectionRef.current.contains(e.target as Node)) {
+        setPinnedCardId(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('pointerdown', onPointerDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('pointerdown', onPointerDown);
+    };
+  }, [pinnedCardId]);
+
+  const activeCardId = pinnedCardId || hoverCardId;
+  const equipmentEntries = useMemo(
+    () => [
+      ...personalCards.map((card) => ({ card, isParty: false })),
+      ...partyCards.map((card) => ({ card, isParty: true })),
+    ],
+    [personalCards, partyCards]
+  );
 
   return (
     <section
+      ref={sectionRef}
       aria-labelledby="section-equipment"
+      className="flex flex-col items-start gap-4"
     >
-      <div className="flex min-h-9 items-center justify-between gap-2">
-        <h2
-          id="section-equipment"
-          className="sheet-banner"
-        >
+      <div className="flex w-full min-h-9 flex-wrap items-center justify-between gap-2">
+        <h2 id="section-equipment" className="r3-ribbon">
           Equipamento
         </h2>
-        {canEditStructural ? (
-          <button
-            type="button"
-            onClick={() => setLinkingCard((v) => !v)}
-            className="btn-ghost ctl-sm gap-1 text-ink-secondary"
-          >
-            <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Vincular carta
-          </button>
-        ) : null}
+
+        <div className="flex items-center gap-1.5">
+          {canEditOperational ? (
+            <button
+              type="button"
+              onClick={() => {
+                setEquipmentDraft(sheet.equipmentNotes);
+                setEditingEquipment((v) => !v);
+              }}
+              className="r3-tg"
+            >
+              <FileText className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
+              <span>{editingEquipment ? 'Fechar notas' : 'Notas'}</span>
+            </button>
+          ) : null}
+          {canEditStructural ? (
+            <button
+              type="button"
+              onClick={() => setLinkingCard((v) => !v)}
+              className="r3-tg"
+            >
+              <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Vincular carta
+            </button>
+          ) : null}
+        </div>
       </div>
 
-      {/* Notas de equipamento (botão semântico quando editável) */}
-      <div className="mt-3">
-        {editingEquipment ? (
-          <div className="space-y-2">
-            <textarea
-              rows={3}
-              value={equipmentDraft}
-              onChange={(e) => setEquipmentDraft(e.target.value)}
-              aria-label="Anotações de equipamento"
-              className="dossier-input w-full rounded-[2px] px-3 py-2 text-[14px]"
-              placeholder="Itens carregados, armas, mantimentos…"
-              autoFocus
-            />
-            <div className="flex justify-end gap-1.5">
+      {/* Botões R3 de item (36px, cantos 4px) com popover de CardFace real + pratas e bálsamos */}
+      <div className="flex flex-wrap items-center gap-3">
+        {equipmentEntries.map(({ card, isParty }) => {
+          const maxCharges = getCardMaxCharges(card);
+          const used = getCardChargesUsed(sheet, card);
+          const depleted = maxCharges > 0 && used >= maxCharges;
+          const isPinned = pinnedCardId === card.id;
+          const isShown = activeCardId === card.id;
+
+          return (
+            <div
+              key={card.id}
+              className="relative"
+              onMouseEnter={() => setHoverCardId(card.id)}
+              onMouseLeave={() => setHoverCardId((cur) => (cur === card.id ? null : cur))}
+            >
               <button
                 type="button"
-                onClick={() => setEditingEquipment(false)}
-                className="btn-ghost ctl-sm"
+                data-pinned={isPinned ? 'true' : 'false'}
+                aria-expanded={isShown}
+                onClick={() => setPinnedCardId((cur) => (cur === card.id ? null : card.id))}
+                className={`r3-item-btn ${depleted ? 'opacity-55 line-through' : ''}`}
               >
-                Cancelar
+                {isParty ? (
+                  <span
+                    aria-hidden="true"
+                    title="Item do grupo"
+                    className="h-1.5 w-1.5 shrink-0 rounded-full bg-brass"
+                  />
+                ) : null}
+                <span>{card.titulo}</span>
+                {maxCharges > 0 ? (
+                  <span className="tabular-nums text-[13px] text-ink-muted">
+                    {maxCharges - used}/{maxCharges}
+                  </span>
+                ) : null}
               </button>
-              <button
-                type="button"
-                onClick={() => {
-                  onUpdateOperational({ equipmentNotes: equipmentDraft });
-                  setEditingEquipment(false);
-                }}
-                className="btn-secondary ctl-sm"
-              >
-                Salvar notas
-              </button>
+
+              {isShown ? (
+                <div
+                  role="dialog"
+                  aria-label={card.titulo}
+                  className="animate-dossier-in fixed bottom-20 left-1/2 z-40 -translate-x-1/2 sm:absolute sm:bottom-[44px] sm:left-0 sm:translate-x-0"
+                >
+                  <div className="flex flex-col overflow-hidden rounded-[8px] shadow-[0_18px_40px_rgba(0,0,0,0.65),0_0_0_1px_rgba(0,0,0,0.45)]">
+                    <div className="h-[336px] w-[240px] shrink-0 overflow-hidden bg-paper">
+                      <CardFace card={card} displaySize="poker" chargesUsed={used} />
+                    </div>
+                    {isPinned && (maxCharges > 0 || isParty) ? (
+                      <div className="flex items-center justify-between gap-2 border-t border-line bg-void px-3 py-2 text-[13px]">
+                        <span className="font-ui font-medium text-ink-muted">
+                          {isParty ? 'Grupo' : 'Cargas'}
+                        </span>
+                        {maxCharges > 0 ? (
+                          <ChargePips
+                            title={card.titulo}
+                            max={maxCharges}
+                            used={used}
+                            editable={canEditOperational}
+                            onToggle={(idx) => handleToggleCardCharge(card, idx)}
+                            tone={isParty ? 'brass' : 'ink'}
+                          />
+                        ) : null}
+                      </div>
+                    ) : null}
+                  </div>
+                </div>
+              ) : null}
             </div>
-          </div>
-        ) : canEditOperational ? (
-          <button
-            type="button"
-            onClick={() => {
-              setEquipmentDraft(sheet.equipmentNotes);
-              setEditingEquipment(true);
-            }}
-            title="Clique para editar anotações de equipamento"
-            className="w-full rounded-[2px] border border-line-subtle bg-surface/60 p-3 text-left text-[14px] leading-[1.55] text-ink-secondary [@media(hover:hover)]:hover:border-line-strong"
-          >
-            {sheet.equipmentNotes ? (
-              <InlineMarkdown text={sheet.equipmentNotes} />
-            ) : (
-              <span className="italic text-ink-muted">
-                Clique para anotar equipamentos carregados…
-              </span>
-            )}
-          </button>
-        ) : (
-          <div className="border-b border-line-subtle pb-3 text-[14px] leading-[1.55] text-ink-secondary">
-            {sheet.equipmentNotes ? (
-              <InlineMarkdown text={sheet.equipmentNotes} />
-            ) : (
-              <span className="italic text-ink-muted">Sem notas de equipamento.</span>
-            )}
-          </div>
-        )}
+          );
+        })}
+
+        {equipmentEntries.length === 0 ? (
+          <span className="font-ui text-[13px] text-ink-muted">Sem cartas vinculadas</span>
+        ) : null}
+
+        <span className="font-ui tabular-nums ml-1 text-[13px] font-semibold text-ink-muted">
+          {pluralize(resources.silver, 'prata', 'pratas')} ·{' '}
+          {pluralize(resources.balms, 'bálsamo', 'bálsamos')}
+        </span>
       </div>
 
       {/* Seletor DM de vínculo de cartas */}
       {canEditStructural && linkingCard ? (
-        <div className="dossier-surface mt-3 p-3">
+        <div className="dossier-surface w-full max-w-md p-3">
           <div className="flex items-center justify-between gap-2">
             <input
               type="text"
@@ -149,14 +232,14 @@ export const SheetEquipmentSection: React.FC<SheetEquipmentSectionProps> = ({ sh
               onChange={(e) => setCardLinkSearch(e.target.value)}
               placeholder="Buscar carta de item ou ritual…"
               aria-label="Buscar carta para vincular"
-              className="dossier-input min-w-0 flex-1 rounded-[2px] px-2.5 py-1 text-[14px]"
+              className="dossier-input min-w-0 flex-1 px-2.5 py-1 text-[14px]"
               autoFocus
             />
             <button
               type="button"
               onClick={() => setLinkingCard(false)}
               aria-label="Fechar busca de cartas"
-              className="btn-ghost flex h-8 w-8 shrink-0 items-center justify-center rounded-[2px] text-ink-muted"
+              className="btn-ghost flex h-8 w-8 shrink-0 items-center justify-center text-ink-muted"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -171,8 +254,8 @@ export const SheetEquipmentSection: React.FC<SheetEquipmentSectionProps> = ({ sh
                   onClick={() => handleToggleAssignedCard(c.id)}
                   className={`flex w-full items-center justify-between gap-2 px-2 py-1.5 text-left text-[13px] ${
                     assigned
-                      ? 'bg-surface-hover font-medium text-ink'
-                      : 'text-ink-secondary [@media(hover:hover)]:hover:bg-surface-hover'
+                      ? 'bg-[rgba(233,228,218,0.08)] font-medium text-ink'
+                      : 'text-ink-secondary [@media(hover:hover)]:hover:bg-[rgba(233,228,218,0.06)]'
                   }`}
                 >
                   <span className="truncate">{c.titulo}</span>
@@ -186,102 +269,43 @@ export const SheetEquipmentSection: React.FC<SheetEquipmentSectionProps> = ({ sh
         </div>
       ) : null}
 
-      {/* Cartas atribuídas ao PJ (separadas por fio 1px, sem subcards) */}
-      <div className="mt-3 divide-y divide-line-subtle">
-        {personalCards.map((card) => {
-          const maxCharges = getCardMaxCharges(card);
-          const used = getCardChargesUsed(sheet, card);
-          const elem = ELEMENTS[card.elemento];
-          const depleted = maxCharges > 0 && used >= maxCharges;
-
-          return (
-            <div
-              key={card.id}
-              className={`border-l-2 py-3 pl-3 ${depleted ? 'opacity-60' : ''}`}
-              style={{ borderLeftColor: elem.color }}
+      {/* Notas livres de equipamento (discreto, sem poluir os botões R3) */}
+      {editingEquipment ? (
+        <div className="w-full max-w-xl space-y-2">
+          <textarea
+            rows={3}
+            value={equipmentDraft}
+            onChange={(e) => setEquipmentDraft(e.target.value)}
+            aria-label="Anotações de equipamento"
+            className="dossier-input w-full px-3 py-2 text-[14px]"
+            placeholder="Itens carregados, armas, mantimentos…"
+            autoFocus
+          />
+          <div className="flex justify-end gap-1.5">
+            <button
+              type="button"
+              onClick={() => setEditingEquipment(false)}
+              className="btn-ghost ctl-sm"
             >
-              <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-baseline gap-1.5">
-                    <span className="truncate text-[14px] font-medium text-ink">
-                      {card.titulo}
-                    </span>
-                    {card.cargas === 'unico' ? (
-                      <span className="text-[13px] text-ink-muted">(1 uso)</span>
-                    ) : null}
-                  </div>
-                  {card.custo ? (
-                    <div className="text-[13px] text-ink-muted">
-                      <InlineMarkdown text={card.custo} />
-                    </div>
-                  ) : null}
-                </div>
-
-                <ChargePips
-                  title={card.titulo}
-                  max={maxCharges}
-                  used={used}
-                  editable={canEditOperational}
-                  onToggle={(idx) => handleToggleCardCharge(card, idx)}
-                  className="pt-0.5"
-                />
-              </div>
-              <p className="mt-1 max-w-[64ch] text-[14px] leading-[1.55] text-ink-secondary">
-                <InlineMarkdown text={card.efeito} />
-              </p>
-            </div>
-          );
-        })}
-
-        {personalCards.length === 0 ? (
-          <p className="py-3 text-[14px] text-ink-muted">
-            Nenhuma carta atribuída a este personagem.
-          </p>
-        ) : null}
-      </div>
-
-      {/* Grupo e Tesouro */}
-      <div className="mt-4 border-t border-line pt-4">
-        <div className="flex flex-wrap items-center justify-between gap-2 text-[13px]">
-          <span className="font-medium text-ink">Grupo e tesouro</span>
-          <span className="tabular-nums inline-flex items-center gap-2 text-ink-secondary">
-            <Coins className="h-3.5 w-3.5 text-brass" aria-hidden="true" />
-            <span>{pluralize(resources.silver, 'prata', 'pratas')}</span>
-            <span className="text-ink-faint" aria-hidden="true">·</span>
-            <span>{pluralize(resources.balms, 'bálsamo', 'bálsamos')}</span>
-          </span>
-        </div>
-
-        {partyCards.length > 0 ? (
-          <div className="mt-2 divide-y divide-line-subtle">
-            {partyCards.map((card) => {
-              const maxCharges = getCardMaxCharges(card);
-              const used = getCardChargesUsed(sheet, card);
-              return (
-                <div
-                  key={card.id}
-                  className="flex items-center justify-between gap-3 py-2 text-[13px]"
-                >
-                  <div className="min-w-0 flex-1">
-                    <span className="font-medium text-ink">{card.titulo}</span>
-                    <p className="truncate text-[13px] text-ink-muted">
-                      <InlineMarkdown text={card.efeito} />
-                    </p>
-                  </div>
-                  <ChargePips
-                    title={card.titulo}
-                    max={maxCharges}
-                    used={used}
-                    editable={canEditOperational}
-                    onToggle={(idx) => handleToggleCardCharge(card, idx)}
-                    tone="brass"
-                  />
-                </div>
-              );
-            })}
+              Cancelar
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                onUpdateOperational({ equipmentNotes: equipmentDraft });
+                setEditingEquipment(false);
+              }}
+              className="btn-secondary ctl-sm"
+            >
+              Salvar notas
+            </button>
           </div>
-        ) : null}
-      </div>
+        </div>
+      ) : sheet.equipmentNotes ? (
+        <p className="m-0 max-w-[68ch] text-[14px] leading-[1.5] text-ink-muted">
+          <InlineMarkdown text={sheet.equipmentNotes} />
+        </p>
+      ) : null}
     </section>
   );
 };

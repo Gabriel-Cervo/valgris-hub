@@ -133,14 +133,14 @@ export const CastleDmDrawer: React.FC<CastleDmDrawerProps> = ({
     <aside
       aria-label="Painel do Mestre — Editar nó do Castelo"
       data-testid="castle-dm-drawer"
-      className="dossier-drawer-surface animate-dossier-in fixed inset-y-0 right-0 z-40 flex w-full max-w-[404px] flex-col border-l border-line-strong bg-surface lg:static lg:z-20 lg:max-h-[calc(100dvh-6.75rem)] lg:w-[396px] lg:shrink-0"
+      className="dossier-drawer-surface animate-dossier-in fixed inset-y-0 right-0 z-40 flex w-full max-w-[404px] flex-col border-l border-line-strong bg-canvas/95 lg:static lg:z-20 lg:max-h-[calc(100dvh-6.75rem)] lg:w-[396px] lg:shrink-0"
       style={{ overscrollBehavior: 'contain' }}
     >
-      {/* Cabeçalho seco */}
-      <div className="flex items-start justify-between gap-2 border-b border-line px-4 py-3">
+      {/* Cabeçalho R3 */}
+      <div className="flex items-start justify-between gap-2 border-b border-line-subtle px-4 py-3">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2 text-[13px] leading-tight">
-            <span className="font-medium text-ink-muted">Editor do Mestre</span>
+            <span className="r3-ribbon !py-1 !px-4 !text-[12px]">Editor do Mestre</span>
             {draft.status === 'locked' ? (
               <span className="inline-flex items-center gap-1 font-medium text-brass">
                 <EyeOff className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />

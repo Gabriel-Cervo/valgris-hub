@@ -2,10 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { Edit3, ExternalLink, Lock } from 'lucide-react';
 import { TIER_BONUS } from '../../lib/op2-rules';
 import type { CharacterSheet, PlayerSheetPatch, ProfileType, TierType } from '../../types';
-import { getCharacterMonogram } from './sheet-utils';
 import { PROFILES, TIERS } from './sheet-front-shared';
 
-/** Cabeçalho da ficha: retrato, nome, vocação, nível, Vantagem de Preparação e edição de identidade do mestre. */
+/** Cabeçalho R3 da ficha: nome monumental em Cinzel 900 à esquerda, perfil/vocação/nível à direita. */
 interface SheetHeaderProps {
   sheet: CharacterSheet;
   canEditOperational: boolean;
@@ -14,161 +13,132 @@ interface SheetHeaderProps {
   onUpdateFullSheet: (updater: (prev: CharacterSheet) => CharacterSheet) => void;
 }
 
-export const SheetHeader: React.FC<SheetHeaderProps> = ({ sheet, canEditOperational, canEditStructural, onUpdateOperational, onUpdateFullSheet }) => {
+export const SheetHeader: React.FC<SheetHeaderProps> = ({
+  sheet,
+  canEditOperational,
+  canEditStructural,
+  onUpdateOperational,
+  onUpdateFullSheet,
+}) => {
   const [editingHeader, setEditingHeader] = useState(false);
   const [prepDraft, setPrepDraft] = useState(sheet.prepAdvantage ?? '');
   const [editingPrep, setEditingPrep] = useState(false);
 
-  // Trocar de ficha fecha formulários e descarta rascunhos
   useEffect(() => {
     setEditingHeader(false);
     setEditingPrep(false);
     setPrepDraft(sheet.prepAdvantage ?? '');
-     
   }, [sheet.id, sheet.prepAdvantage]);
 
   return (
-    <header className="border-b border-line pb-5">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="flex min-w-0 items-start gap-4">
-          {/* Selo / Monograma ou Retrato em .dossier-frame reto */}
-          <div className="dossier-frame relative flex h-16 w-16 shrink-0 items-center lg:hidden justify-center overflow-hidden rounded-[2px] bg-surface">
-            {sheet.avatarUrl ? (
-              <img
-                src={sheet.avatarUrl}
-                alt={sheet.name}
-                width={64}
-                height={64}
-                className="h-full w-full object-cover"
-              />
-            ) : (
-              <>
-                <svg
-                  width={52}
-                  height={52}
-                  viewBox="0 0 56 56"
-                  className="pointer-events-none absolute inset-0 m-auto opacity-35"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M28 4L50 16V40L28 52L6 40V16L28 4Z"
-                    fill="none"
-                    stroke="#B5262E"
-                    strokeWidth="1.2"
-                  />
-                </svg>
-                <span className="font-display relative text-[22px] font-semibold tracking-wide text-ink">
-                  {getCharacterMonogram(sheet.name)}
-                </span>
-              </>
-            )}
-          </div>
+    <header className="space-y-2.5">
+      {/* Linha principal R3: Nome monumental à esquerda · Perfil ◆ Vocação · Nível (círculo) à direita */}
+      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-3">
+        <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
+          <h1 className="sheet-name text-ink">{sheet.name}</h1>
+          {sheet.alias ? (
+            <span className="sheet-alias text-[20px] sm:text-[24px]">{sheet.alias}</span>
+          ) : null}
+          {!canEditOperational ? (
+            <span
+              className="font-ui inline-flex items-center gap-1 text-[13px] font-medium text-ink-muted"
+              title="Modo leitura — apenas o dono da ficha ou o Mestre pode editar"
+            >
+              <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /> Somente leitura
+            </span>
+          ) : null}
+        </div>
 
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
-              <h1 className="sheet-name font-display text-[clamp(2.15rem,3.4vw,3rem)] font-semibold leading-[1.05] tracking-[-0.025em] text-ink">
-                {sheet.name}
-              </h1>
-              {sheet.alias ? (
-                <span className="sheet-alias font-display text-[22px] font-medium italic text-ink-muted">
-                  {sheet.alias}
-                </span>
-              ) : null}
-              {!canEditOperational ? (
-                <span
-                  className="inline-flex items-center gap-1 text-[13px] text-ink-muted"
-                  title="Modo leitura — apenas o dono da ficha ou o Mestre pode editar"
-                >
-                  <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /> Somente leitura
-                </span>
-              ) : null}
-            </div>
+        <div className="font-display flex flex-wrap items-center gap-x-4 gap-y-2">
+          <span className="r3-bn">{sheet.profile}</span>
+          <span className="text-[15px] font-semibold tracking-[0.14em] text-ink">
+            ◆ {sheet.vocation}
+          </span>
+          <span className="inline-flex items-center gap-2.5">
+            <span className="text-[15px] tracking-[0.14em] text-ink-muted">Nível</span>
+            <span
+              title={TIER_BONUS[sheet.tier]?.label ?? sheet.tier}
+              className="tabular-nums inline-grid h-[34px] w-[34px] place-items-center rounded-full border border-[rgba(233,228,218,0.5)] text-[20px] font-bold leading-none text-ink"
+            >
+              {sheet.level}
+            </span>
+          </span>
+        </div>
+      </div>
 
-            <div className="sheet-meta mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[14px] text-ink-secondary">
-              <span className="sheet-profile font-medium text-ink">{sheet.profile}</span>
-              <span className="hidden text-ink-faint sm:inline" aria-hidden="true">·</span>
-              <span className="sheet-vocation">{sheet.vocation}</span>
-              <span className="hidden text-ink-faint sm:inline" aria-hidden="true">·</span>
-              <span className="sheet-level inline-flex items-center gap-1.5 tabular-nums">
-                Nível
-                <span className="font-display inline-flex h-7 w-7 items-center justify-center rounded-full border border-line-strong text-[17px] [font-variant-numeric:lining-nums] font-semibold leading-none text-ink">
-                  {sheet.level}
-                </span>
-                <span className="text-ink-muted">({TIER_BONUS[sheet.tier]?.label ?? sheet.tier})</span>
-              </span>
-              {sheet.playerName ? (
-                <>
-                  <span className="hidden text-ink-faint sm:inline" aria-hidden="true">·</span>
-                  <span>Jogador: {sheet.playerName}</span>
-                </>
-              ) : null}
-              {sheet.rpgpediaUrl ? (
-                <>
-                  <span className="hidden text-ink-faint sm:inline" aria-hidden="true">·</span>
-                  <a
-                    href={sheet.rpgpediaUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1 text-crimson-text [@media(hover:hover)]:hover:underline"
-                  >
-                    RPGpedia <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                  </a>
-                </>
-              ) : null}
-            </div>
+      {/* Linha secundária discreta: Patamar, Jogador, Preparação, RPGpedia e edição DM */}
+      <div className="font-ui flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line-subtle pb-4 text-[13px] text-ink-muted">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+          <span>{TIER_BONUS[sheet.tier]?.label ?? sheet.tier}</span>
+          {sheet.playerName ? (
+            <>
+              <span aria-hidden="true" className="text-ink-faint">·</span>
+              <span>Jogador: {sheet.playerName}</span>
+            </>
+          ) : null}
+          {sheet.rpgpediaUrl ? (
+            <>
+              <span aria-hidden="true" className="text-ink-faint">·</span>
+              <a
+                href={sheet.rpgpediaUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1 text-ink-secondary [@media(hover:hover)]:hover:text-ink [@media(hover:hover)]:hover:underline"
+              >
+                RPGpedia <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            </>
+          ) : null}
 
-            {/* Vantagem de Preparação */}
-            <div className="mt-2 flex flex-wrap items-center gap-2 text-[13px]">
-              <span className="text-ink-muted">Preparação:</span>
-              {editingPrep ? (
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    onUpdateOperational({ prepAdvantage: prepDraft.trim() });
-                    setEditingPrep(false);
-                  }}
-                  className="flex flex-wrap items-center gap-1.5"
-                >
-                  <input
-                    type="text"
-                    value={prepDraft}
-                    onChange={(e) => setPrepDraft(e.target.value)}
-                    placeholder="Ex.: Ração quente da Cozinha (+1d4 PV)…"
-                    aria-label="Vantagem de preparação"
-                    className="dossier-input w-full max-w-[18rem] rounded-[2px] px-2.5 py-1 text-[13px]"
-                    autoFocus
-                  />
-                  <button
-                    type="submit"
-                    className="btn-secondary ctl-sm"
-                  >
-                    Salvar
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setEditingPrep(false)}
-                    className="btn-ghost ctl-sm"
-                  >
-                    Cancelar
-                  </button>
-                </form>
-              ) : (
+          <span aria-hidden="true" className="text-ink-faint">·</span>
+
+          <div className="inline-flex flex-wrap items-center gap-1.5">
+            <span>Preparação:</span>
+            {editingPrep ? (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  onUpdateOperational({ prepAdvantage: prepDraft.trim() });
+                  setEditingPrep(false);
+                }}
+                className="inline-flex flex-wrap items-center gap-1.5"
+              >
+                <input
+                  type="text"
+                  value={prepDraft}
+                  onChange={(e) => setPrepDraft(e.target.value)}
+                  placeholder="Ex.: Ração quente da Cozinha (+1d4 PV)…"
+                  aria-label="Vantagem de preparação"
+                  className="dossier-input w-full max-w-[18rem] px-2.5 py-1 text-[13px]"
+                  autoFocus
+                />
+                <button type="submit" className="r3-tg">
+                  Salvar
+                </button>
                 <button
                   type="button"
-                  disabled={!canEditOperational}
-                  onClick={() => {
-                    setPrepDraft(sheet.prepAdvantage ?? '');
-                    setEditingPrep(true);
-                  }}
-                  className={`rounded-[2px] px-1.5 py-0.5 text-left ${
-                    sheet.prepAdvantage ? 'text-ink' : 'italic text-ink-muted'
-                  } ${canEditOperational ? '[@media(hover:hover)]:hover:bg-surface-hover' : 'cursor-default'}`}
+                  onClick={() => setEditingPrep(false)}
+                  className="btn-ghost ctl-sm"
                 >
-                  {sheet.prepAdvantage ||
-                    (canEditOperational ? 'Definir vantagem de preparação…' : 'Nenhuma')}
+                  Cancelar
                 </button>
-              )}
-            </div>
+              </form>
+            ) : (
+              <button
+                type="button"
+                disabled={!canEditOperational}
+                onClick={() => {
+                  setPrepDraft(sheet.prepAdvantage ?? '');
+                  setEditingPrep(true);
+                }}
+                className={`rounded-[4px] px-1.5 py-0.5 text-left font-sans ${
+                  sheet.prepAdvantage ? 'text-ink-secondary' : 'italic text-ink-muted'
+                } ${canEditOperational ? '[@media(hover:hover)]:hover:bg-[rgba(233,228,218,0.06)] [@media(hover:hover)]:hover:text-ink' : 'cursor-default'}`}
+              >
+                {sheet.prepAdvantage ||
+                  (canEditOperational ? 'Definir vantagem de preparação…' : 'Nenhuma')}
+              </button>
+            )}
           </div>
         </div>
 
@@ -176,17 +146,17 @@ export const SheetHeader: React.FC<SheetHeaderProps> = ({ sheet, canEditOperatio
           <button
             type="button"
             onClick={() => setEditingHeader((v) => !v)}
-            className="btn-ghost ctl-md shrink-0 gap-1.5"
+            className="r3-tg shrink-0"
           >
             <Edit3 className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
-            <span>{editingHeader ? 'Concluir edição' : 'Editar identidade'}</span>
+            <span>{editingHeader ? 'Concluir' : 'Editar identidade'}</span>
           </button>
         ) : null}
       </div>
 
       {/* Edição inline de identidade (somente DM) */}
       {canEditStructural && editingHeader ? (
-        <div className="mt-4 grid gap-3 border-t border-line pt-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="dossier-surface grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-4">
           <label className="text-[13px] text-ink-secondary">
             Nome
             <input
@@ -195,7 +165,7 @@ export const SheetHeader: React.FC<SheetHeaderProps> = ({ sheet, canEditOperatio
               onChange={(e) =>
                 onUpdateFullSheet((prev) => ({ ...prev, name: e.target.value }))
               }
-              className="dossier-input mt-1 w-full rounded-[2px] px-2.5 py-1.5 text-[14px]"
+              className="dossier-input mt-1 w-full px-2.5 py-1.5 text-[14px]"
             />
           </label>
           <label className="text-[13px] text-ink-secondary">
@@ -209,7 +179,7 @@ export const SheetHeader: React.FC<SheetHeaderProps> = ({ sheet, canEditOperatio
                   alias: e.target.value || undefined,
                 }))
               }
-              className="dossier-input mt-1 w-full rounded-[2px] px-2.5 py-1.5 text-[14px]"
+              className="dossier-input mt-1 w-full px-2.5 py-1.5 text-[14px]"
             />
           </label>
           <label className="text-[13px] text-ink-secondary">
@@ -223,7 +193,7 @@ export const SheetHeader: React.FC<SheetHeaderProps> = ({ sheet, canEditOperatio
                   playerName: e.target.value || undefined,
                 }))
               }
-              className="dossier-input mt-1 w-full rounded-[2px] px-2.5 py-1.5 text-[14px]"
+              className="dossier-input mt-1 w-full px-2.5 py-1.5 text-[14px]"
             />
           </label>
           <label className="text-[13px] text-ink-secondary">
@@ -236,7 +206,7 @@ export const SheetHeader: React.FC<SheetHeaderProps> = ({ sheet, canEditOperatio
                   profile: e.target.value as ProfileType,
                 }))
               }
-              className="dossier-input mt-1 w-full rounded-[2px] px-2.5 py-1.5 text-[14px]"
+              className="dossier-input mt-1 w-full px-2.5 py-1.5 text-[14px]"
             >
               {PROFILES.map((p) => (
                 <option key={p} value={p}>
@@ -253,7 +223,7 @@ export const SheetHeader: React.FC<SheetHeaderProps> = ({ sheet, canEditOperatio
               onChange={(e) =>
                 onUpdateFullSheet((prev) => ({ ...prev, vocation: e.target.value }))
               }
-              className="dossier-input mt-1 w-full rounded-[2px] px-2.5 py-1.5 text-[14px]"
+              className="dossier-input mt-1 w-full px-2.5 py-1.5 text-[14px]"
             />
           </label>
           <label className="text-[13px] text-ink-secondary">
@@ -270,7 +240,7 @@ export const SheetHeader: React.FC<SheetHeaderProps> = ({ sheet, canEditOperatio
                   level: Math.max(1, Number.parseInt(e.target.value, 10) || 1),
                 }))
               }
-              className="dossier-input tabular-nums mt-1 w-full rounded-[2px] px-2.5 py-1.5 text-[14px]"
+              className="dossier-input tabular-nums mt-1 w-full px-2.5 py-1.5 text-[14px]"
             />
           </label>
           <label className="text-[13px] text-ink-secondary">
@@ -280,7 +250,7 @@ export const SheetHeader: React.FC<SheetHeaderProps> = ({ sheet, canEditOperatio
               onChange={(e) =>
                 onUpdateFullSheet((prev) => ({ ...prev, tier: e.target.value as TierType }))
               }
-              className="dossier-input mt-1 w-full rounded-[2px] px-2.5 py-1.5 text-[14px]"
+              className="dossier-input mt-1 w-full px-2.5 py-1.5 text-[14px]"
             >
               {TIERS.map((t) => (
                 <option key={t} value={t}>

@@ -211,15 +211,15 @@ export function GmDrawer({
   return (
     <aside
       aria-label="Editor do hexágono"
-      className="dossier-frame dossier-drawer-surface animate-dossier-in absolute bottom-3 right-3 top-[4.5rem] z-20 flex w-[calc(100%-1.5rem)] max-w-sm flex-col overflow-hidden rounded-[3px] border-line-strong bg-surface"
+      className="dossier-frame dossier-drawer-surface animate-dossier-in absolute bottom-3 right-3 top-[4.5rem] z-20 flex w-[calc(100%-1.5rem)] max-w-sm flex-col overflow-hidden rounded-[4px] border-line-strong bg-canvas/95 backdrop-blur-[6px]"
     >
-      {/* Cabeçalho */}
+      {/* Cabeçalho R3 */}
       <div className="flex items-start justify-between gap-3 px-4 pb-3 pt-4">
         <div className="min-w-0">
-          <h2 className="truncate font-display text-[22px] font-semibold leading-tight tracking-[-0.015em] text-ink">
+          <h2 className="truncate font-display text-[20px] font-bold leading-tight tracking-[0.04em] text-ink">
             {draft.title || `Hex (${hex.q}, ${hex.r})`}
           </h2>
-          <p className="mt-0.5 text-[13px] tabular-nums text-ink-muted">
+          <p className="font-ui mt-0.5 text-[13px] font-medium tabular-nums text-ink-muted">
             ({hex.q}, {hex.r}) · {hex.elevationMeters} m de altitude
           </p>
         </div>

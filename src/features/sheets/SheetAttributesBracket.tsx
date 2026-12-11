@@ -13,7 +13,7 @@ interface SheetAttributesBracketProps {
 
 const ORDER: AttributeKey[] = ['fisico', 'mente', 'emocao'];
 
-/** Atributos na faixa do topo: rótulo, chave "‹" e os três atributos empilhados (clique rola o dado). */
+/** Atributos R3: fita "Atributos" + chave ‹ SVG (preserveAspectRatio=none) + grade alinhada (nome · selo). */
 export const SheetAttributesBracket: React.FC<SheetAttributesBracketProps> = ({
   sheet,
   canEditStructural,
@@ -27,62 +27,81 @@ export const SheetAttributesBracket: React.FC<SheetAttributesBracketProps> = ({
     }));
 
   return (
-    <section aria-labelledby="section-attributes" className="min-w-0">
-      <div className="flex min-h-9 items-center">
-        <h2 id="section-attributes" className="sheet-banner">
-          Atributos
-        </h2>
-      </div>
+    <section
+      aria-labelledby="section-attributes"
+      className="flex shrink-0 flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-6"
+    >
+      <h2 id="section-attributes" className="r3-ribbon shrink-0">
+        Atributos
+      </h2>
 
-      <div className="mt-4 flex items-stretch gap-3">
-      {/* Chave ‹ em fio claro, ligando os três atributos */}
-      <svg width="16" viewBox="0 0 16 150" preserveAspectRatio="none" aria-hidden="true" className="shrink-0 text-line-strong">
-        <path d="M15 2 Q 7 60 1.5 75 Q 7 90 15 148" fill="none" stroke="currentColor" strokeWidth="1.4" vectorEffect="non-scaling-stroke" />
-      </svg>
+      <div className="flex items-stretch gap-3.5">
+        {/* Chave ‹ exata do R3: vai do topo do 1º ao pé do 3º atributo */}
+        <svg
+          aria-hidden="true"
+          width="16"
+          viewBox="0 0 16 100"
+          preserveAspectRatio="none"
+          className="h-auto shrink-0 self-stretch"
+        >
+          <polyline
+            points="15,2 1,50 15,98"
+            fill="none"
+            stroke="rgba(233,228,218,0.55)"
+            strokeWidth="1.5"
+            vectorEffect="non-scaling-stroke"
+          />
+        </svg>
 
-      <ul className="min-w-0 flex-1 space-y-1">
-        {ORDER.map((key) => {
-          const meta = ATTRIBUTES[key];
-          const die = sheet.attributes[key];
-          return (
-            <li key={key} className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() =>
-                  onOpenRoller({ label: `Teste de ${meta.label}`, dice: [die], useDreadDie: Boolean(sheet.dreadDie) })
-                }
-                title={`${meta.desc} Clique para rolar ${die}`}
-                className="group grid h-12 w-full max-w-[15rem] grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-[2px] px-2 text-left [@media(hover:hover)]:hover:bg-surface-hover"
-              >
-                <span className="sheet-caps truncate text-[24px] leading-none text-ink sm:text-[28px]">{meta.label}</span>
-                <DieSeal step={die} size={32} />
-                <span className="sr-only">{die}</span>
-              </button>
+        <ul className="m-0 list-none space-y-1 p-0">
+          {ORDER.map((key) => {
+            const meta = ATTRIBUTES[key];
+            const die = sheet.attributes[key];
+            return (
+              <li key={key} className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() =>
+                    onOpenRoller({
+                      label: `Teste de ${meta.label}`,
+                      dice: [die],
+                      useDreadDie: Boolean(sheet.dreadDie),
+                    })
+                  }
+                  title={`${meta.desc} Clique para rolar ${die}`}
+                  className="grid grid-cols-[7.75rem_22px] items-center gap-x-3 rounded-[4px] px-1 py-0.5 text-left transition-colors duration-[120ms] [@media(hover:hover)]:hover:bg-[rgba(233,228,218,0.06)]"
+                >
+                  <span className="font-display text-[26px] font-semibold leading-[34px] text-ink sm:text-[28px] sm:leading-[36px]">
+                    {meta.label}
+                  </span>
+                  <DieSeal step={die} size={22} />
+                  <span className="sr-only">{die}</span>
+                </button>
 
-              {canEditStructural ? (
-                <span className="flex shrink-0 items-center">
-                  <button
-                    type="button"
-                    onClick={() => changeDie(key, -1)}
-                    aria-label={`Reduzir ${meta.label}`}
-                    className="btn-ghost flex h-7 w-7 items-center justify-center rounded-[2px] text-[14px] text-ink-muted"
-                  >
-                    −
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => changeDie(key, 1)}
-                    aria-label={`Aumentar ${meta.label}`}
-                    className="btn-ghost flex h-7 w-7 items-center justify-center rounded-[2px] text-[14px] text-ink-muted"
-                  >
-                    +
-                  </button>
-                </span>
-              ) : null}
-            </li>
-          );
-        })}
-      </ul>
+                {canEditStructural ? (
+                  <span className="flex shrink-0 items-center gap-0.5">
+                    <button
+                      type="button"
+                      onClick={() => changeDie(key, -1)}
+                      aria-label={`Reduzir ${meta.label}`}
+                      className="btn-ghost flex h-7 w-7 items-center justify-center text-[14px] text-ink-muted"
+                    >
+                      −
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => changeDie(key, 1)}
+                      aria-label={`Aumentar ${meta.label}`}
+                      className="btn-ghost flex h-7 w-7 items-center justify-center text-[14px] text-ink-muted"
+                    >
+                      +
+                    </button>
+                  </span>
+                ) : null}
+              </li>
+            );
+          })}
+        </ul>
       </div>
     </section>
   );

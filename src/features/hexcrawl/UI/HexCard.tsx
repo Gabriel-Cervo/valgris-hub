@@ -43,20 +43,20 @@ export function HexCard({ hex, partyHex, hexScaleKm, onClose }: HexCardProps) {
   return (
     <aside
       key={`${hex.q},${hex.r}`}
-      className={`dossier-frame animate-dossier-in absolute bottom-4 left-4 right-4 z-20 mx-auto max-w-md rounded-[3px] border-line-strong bg-void/95 p-4 backdrop-blur-[6px] sm:left-4 sm:right-auto sm:mx-0 sm:p-5 ${
+      className={`dossier-frame animate-dossier-in absolute bottom-4 left-4 right-4 z-20 mx-auto max-w-md rounded-[4px] border-line-strong bg-canvas/95 p-4 backdrop-blur-[6px] sm:left-4 sm:right-auto sm:mx-0 sm:p-5 ${
         isRumored ? 'border-t-2 border-t-brass' : 'border-t-2 border-t-line-strong'
       }`}
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h2
-            className={`font-display text-[22px] font-semibold leading-tight tracking-[-0.015em] ${
+            className={`font-display text-[20px] font-bold leading-tight tracking-[0.04em] ${
               isRumored ? 'text-brass' : 'text-ink'
             }`}
           >
             {isRumored ? `? ${heading}` : heading}
           </h2>
-          <p className="mt-1 text-[13px] tabular-nums text-ink-muted">
+          <p className="font-ui mt-1 text-[13px] font-medium tabular-nums text-ink-muted">
             {metaParts.join(' · ')}
           </p>
         </div>

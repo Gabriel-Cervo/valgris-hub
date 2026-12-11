@@ -98,7 +98,7 @@ export const AppShell: React.FC<AppShellProps> = ({ activeTab, onSelectTab, chil
 
       {/* Barra superior editorial seca e imóvel (sem backdrop-blur, sem pílulas) */}
       <header
-        className="app-topbar no-print sticky top-0 z-40 border-b border-line bg-void"
+        className="app-topbar no-print sticky top-0 z-40 border-b border-line-subtle bg-void/95 backdrop-blur-[6px]"
         style={{ paddingTop: 'env(safe-area-inset-top)' }}
       >
         <div className="mx-auto flex h-14 max-w-[1600px] items-center justify-between gap-4 px-4">
@@ -119,7 +119,7 @@ export const AppShell: React.FC<AppShellProps> = ({ activeTab, onSelectTab, chil
               />
               <path
                 d="M11 11.2L16 22L21 11.2"
-                stroke="#ECE6DA"
+                stroke="#E9E4DA"
                 strokeWidth="1.9"
                 strokeLinecap="square"
                 strokeLinejoin="miter"
@@ -304,7 +304,7 @@ export const AppShell: React.FC<AppShellProps> = ({ activeTab, onSelectTab, chil
       {/* Celular: barra de abas embaixo, ao alcance do polegar (até 5 itens, ícone + rótulo, fio 2px carmesim no topo) */}
       <nav
         aria-label="Módulos da campanha (mobile)"
-        className="app-bottom-nav no-print fixed inset-x-0 bottom-0 z-40 grid border-t border-line bg-void md:hidden"
+        className="app-bottom-nav no-print fixed inset-x-0 bottom-0 z-40 grid border-t border-line-subtle bg-void/95 backdrop-blur-[6px] md:hidden"
         style={{
           gridTemplateColumns: `repeat(${visibleNavItems.length}, minmax(0, 1fr))`,
           paddingBottom: 'env(safe-area-inset-bottom)',

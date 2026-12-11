@@ -116,7 +116,7 @@ export const CastleNodeTooltip: React.FC<CastleNodeTooltipProps> = ({
         role="tooltip"
         data-testid="castle-node-tooltip-locked"
         style={{ transformOrigin: 'bottom left' }}
-        className={`${entranceClass} dossier-frame pointer-events-auto inline-flex items-center gap-2.5 border-line-strong bg-[#100F13]/95 px-4 py-2.5 shadow-[0_20px_40px_-16px_rgba(0,0,0,0.85)]`}
+        className={`${entranceClass} dossier-frame pointer-events-auto inline-flex items-center gap-2.5 border-line-strong bg-canvas/95 px-4 py-2.5 shadow-[0_20px_40px_-16px_rgba(0,0,0,0.85)]`}
       >
         <Lock className="h-4 w-4 shrink-0 text-ink-muted" aria-hidden="true" />
         <span className="text-[13px] font-medium text-ink-secondary">
@@ -163,7 +163,7 @@ export const CastleNodeTooltip: React.FC<CastleNodeTooltipProps> = ({
       aria-label={`Detalhes de ${node.title}`}
       data-testid="castle-node-tooltip"
       style={{ transformOrigin: 'bottom left' }}
-      className={`${entranceClass} dossier-frame ${topRuleClass} pointer-events-auto w-[min(92vw,352px)] border-line-strong bg-[#100F13]/95 shadow-[0_24px_48px_-20px_rgba(0,0,0,0.88)]`}
+      className={`${entranceClass} dossier-frame ${topRuleClass} pointer-events-auto w-[min(92vw,352px)] border-line-strong bg-canvas/95 shadow-[0_24px_48px_-20px_rgba(0,0,0,0.88)]`}
     >
       {/* Cabeçalho editorial seco (sem pílulas) */}
       <div className="flex items-start justify-between gap-3 px-4 pb-3 pt-3.5">

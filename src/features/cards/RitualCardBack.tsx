@@ -279,7 +279,7 @@ export const RitualCardBack: React.FC<RitualCardBackProps> = ({
             fillOpacity="0.9"
             fontSize={caption.length > 14 ? '12.5' : '14'}
             letterSpacing={caption.length > 14 ? '3.4' : '4.6'}
-            fontFamily="Cormorant Garamond, Georgia, serif"
+            fontFamily="Cinzel, Georgia, serif"
             fontWeight="700"
           >
             {`◆  ${caption}  ◆`}

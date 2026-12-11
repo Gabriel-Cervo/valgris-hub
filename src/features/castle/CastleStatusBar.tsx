@@ -44,12 +44,12 @@ export const CastleStatusBar: React.FC<CastleStatusBarProps> = ({
   return (
     <section
       aria-label="Estado da Base"
-      className="castle-status-bar relative z-20 border-b border-line bg-void"
+      className="castle-status-bar relative z-20 border-b border-line-subtle bg-void/90"
     >
       <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-x-6 gap-y-2.5 px-4 py-3 sm:px-6">
-        {/* Identidade editorial + contagem seca sem pílulas */}
-        <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-          <h1 className="font-display text-[22px] font-semibold leading-none tracking-[-0.015em] text-ink">
+        {/* Identidade R3 + contagem seca */}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+          <h1 className="r3-ribbon">
             {castleName}
           </h1>
 

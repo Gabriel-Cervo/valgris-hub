@@ -154,7 +154,7 @@ export const ThreatBestiaryTab: React.FC<ThreatBestiaryTabProps> = ({
       {/* Coluna esquerda: Índice seco de Ameaças */}
       <aside className="flex flex-col lg:max-h-[calc(100dvh-12rem)]">
         <div className="flex items-center justify-between gap-2 pb-3">
-          <h2 className="font-display text-[20px] font-semibold text-ink">
+          <h2 className="r3-ribbon">
             Bestiário ({filteredThreats.length})
           </h2>
           <button

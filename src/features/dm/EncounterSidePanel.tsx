@@ -26,16 +26,16 @@ export const EncounterSidePanel: React.FC<EncounterSidePanelProps> = ({
 
   return (
     <aside className="dossier-frame flex flex-col divide-y divide-line xl:sticky xl:top-20 xl:max-h-[calc(100dvh-6.5rem)] xl:overflow-y-auto">
-      {/* Cabeçalho */}
+      {/* Cabeçalho R3 */}
       <div className="flex items-center justify-between gap-2 px-4 py-3">
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 min-w-0">
           <Swords className="h-4 w-4 shrink-0 text-crimson-text" aria-hidden="true" />
-          <h2 className="whitespace-nowrap font-display text-[16px] font-semibold text-ink">Encontro ao vivo</h2>
+          <h2 className="r3-ribbon !py-1 !px-3.5">Encontro</h2>
         </div>
         <button
           type="button"
           onClick={onOpenFullEncounter}
-          className="btn-ghost ctl-sm text-ink-secondary"
+          className="r3-tg"
         >
           Expandir
         </button>

@@ -167,19 +167,16 @@ export const SheetBack: React.FC<SheetBackProps> = ({
     <div className="sheet-dossier grid gap-8 lg:grid-cols-12">
       {/* Esquerda (7 col): História, Resumo & Notas Pessoais + Notas do Mestre */}
       <div className="min-w-0 space-y-8 lg:col-span-7">
-        <section aria-labelledby="section-lore" className="border-t border-line-strong pt-5">
-          <div className="flex items-baseline justify-between gap-2">
-            <h2
-              id="section-lore"
-              className="font-display text-[24px] font-semibold leading-tight text-ink"
-            >
-              História, resumo e notas pessoais
+        <section aria-labelledby="section-lore">
+          <div className="flex min-h-9 flex-wrap items-center justify-between gap-2">
+            <h2 id="section-lore" className="r3-ribbon">
+              História e notas
             </h2>
             {canEditOperational && notesDirty ? (
               <button
                 type="button"
                 onClick={handleSavePublicNotes}
-                className="btn-secondary ctl-sm"
+                className="r3-tg"
               >
                 Salvar notas
               </button>
@@ -305,12 +302,9 @@ export const SheetBack: React.FC<SheetBackProps> = ({
 
       {/* Direita (5 col): Relações (3 pontos + Invocar + Reset) & Relógios Pessoais */}
       <div className="min-w-0 space-y-8 lg:col-span-5 lg:border-l lg:border-line-subtle lg:pl-6">
-        <section aria-labelledby="section-relations" className="border-t border-line-strong pt-5">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2
-              id="section-relations"
-              className="font-display text-[24px] font-semibold leading-tight text-ink"
-            >
+        <section aria-labelledby="section-relations">
+          <div className="flex min-h-9 flex-wrap items-center justify-between gap-2">
+            <h2 id="section-relations" className="r3-ribbon">
               Relações e vínculos
             </h2>
 
@@ -320,7 +314,7 @@ export const SheetBack: React.FC<SheetBackProps> = ({
                   type="button"
                   onClick={handleResetMissionBonds}
                   title="Restaurar 3/3 pontos em todas as relações para nova missão"
-                  className="btn-ghost ctl-sm gap-1"
+                  className="r3-tg"
                 >
                   <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Resetar missão</span>
@@ -330,7 +324,7 @@ export const SheetBack: React.FC<SheetBackProps> = ({
                 <button
                   type="button"
                   onClick={() => setAddingRelation((v) => !v)}
-                  className="btn-ghost ctl-sm gap-1 text-ink-secondary"
+                  className="r3-tg"
                 >
                   <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Novo
                 </button>
@@ -492,19 +486,16 @@ export const SheetBack: React.FC<SheetBackProps> = ({
         </section>
 
         {/* Relógios pessoais */}
-        <section aria-labelledby="section-clocks" className="border-t border-line-strong pt-6">
-          <div className="flex items-baseline justify-between gap-2">
-            <h2
-              id="section-clocks"
-              className="font-display text-[22px] font-semibold leading-tight text-ink"
-            >
+        <section aria-labelledby="section-clocks" className="border-t border-line-subtle pt-6">
+          <div className="flex min-h-9 items-center justify-between gap-2">
+            <h2 id="section-clocks" className="r3-ribbon">
               Relógios pessoais
             </h2>
             {canEditOperational ? (
               <button
                 type="button"
                 onClick={() => setAddingClock((v) => !v)}
-                className="btn-ghost ctl-sm gap-1 text-ink-secondary"
+                className="r3-tg"
               >
                 <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Novo relógio
               </button>

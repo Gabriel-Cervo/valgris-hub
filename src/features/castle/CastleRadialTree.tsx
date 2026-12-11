@@ -24,7 +24,7 @@ export interface CastleRadialTreeProps {
   onOpenDmEditor?: (node: DisplayCastleNode) => void;
 }
 
-/** Quebra rótulos longos em até 2 linhas equilibradas em sentence case para Cormorant Garamond */
+/** Quebra rótulos longos em até 2 linhas equilibradas para títulos em Cinzel */
 function splitLabelLines(title: string, maxChars = 20): string[] {
   const clean = title.trim();
   if (clean.length <= maxChars) return [clean];
@@ -590,7 +590,7 @@ export const CastleRadialTree: React.FC<CastleRadialTreeProps> = ({
               const iconSize = isRoot ? 60 : 46;
               const labelOffset = isRoot ? 46 : node.isResidentNode ? 42 : 40;
 
-              // Sentence case em Cormorant Garamond (NUNCA vaza título de nó bloqueado para jogadores)
+              // Títulos em Cinzel (NUNCA vaza título de nó bloqueado para jogadores)
               const labelLines = isHiddenLocked
                 ? []
                 : splitLabelLines(node.title, isRoot ? 24 : 20);
@@ -743,7 +743,7 @@ export const CastleRadialTree: React.FC<CastleRadialTreeProps> = ({
                     ) : null}
                   </g>
 
-                  {/* Rótulo em Cormorant Garamond sentence case (ausente em nós bloqueados para jogadores) */}
+                  {/* Rótulo em Cinzel (ausente em nós bloqueados para jogadores) */}
                   {labelLines.length > 0 ? (
                     <g transform={`translate(0, ${labelOffset})`}>
                       {labelLines.map((line, idx) => (
@@ -873,7 +873,7 @@ export const CastleRadialTree: React.FC<CastleRadialTreeProps> = ({
       {showListOverlay ? (
         <div
           aria-label="Lista de alas e moradores do Castelo"
-          className="animate-dossier-in dossier-frame absolute right-4 top-4 z-30 max-h-[70dvh] w-[min(92vw,336px)] overflow-y-auto bg-[#100F13]/95 shadow-[0_24px_48px_-20px_rgba(0,0,0,0.88)]"
+          className="animate-dossier-in dossier-frame absolute right-4 top-4 z-30 max-h-[70dvh] w-[min(92vw,336px)] overflow-y-auto bg-canvas/95 shadow-[0_24px_48px_-20px_rgba(0,0,0,0.88)]"
           style={{ overscrollBehavior: 'contain', transformOrigin: 'top right' }}
         >
           <div className="flex items-center justify-between border-b border-line px-3.5 py-2.5">

@@ -174,8 +174,8 @@ export const ChallengesPoiTab: React.FC<ChallengesPoiTabProps> = ({
       {/* Coluna esquerda: Índice de Desafios e Pontos de Interesse */}
       <aside className="flex flex-col lg:max-h-[calc(100dvh-12rem)]">
         <div className="flex items-center justify-between gap-2 pb-3">
-          <h2 className="font-display text-[20px] font-semibold text-ink">
-            Desafios e Pontos ({filteredChallenges.length})
+          <h2 className="r3-ribbon">
+            Desafios ({filteredChallenges.length})
           </h2>
           <button
             type="button"

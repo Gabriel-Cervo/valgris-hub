@@ -75,7 +75,7 @@ export interface TreeViewBox {
 
 /**
  * Normaliza coordenadas brutas de `CastleNode.position` para a tela widescreen 16:9
- * com folga generosa para gravuras e títulos em Cormorant Garamond sem sobreposição.
+ * com folga generosa para gravuras e títulos em Cinzel sem sobreposição.
  */
 export function toCanvasPosition(pos: { x: number; y: number }): { x: number; y: number } {
   return {

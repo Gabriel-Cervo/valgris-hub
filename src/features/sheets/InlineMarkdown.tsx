@@ -72,7 +72,7 @@ function renderTokens(
         return (
           <strong
             key={key}
-            className={variant === 'screen' ? 'font-medium text-ink' : undefined}
+            className={variant === 'screen' ? 'font-semibold text-ink' : undefined}
             style={variant === 'print' ? { fontWeight: 700, color: '#09090B' } : undefined}
           >
             {renderTokens(token.children, variant, key)}

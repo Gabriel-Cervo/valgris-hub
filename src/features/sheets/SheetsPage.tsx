@@ -1,15 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { setUrlParam, sheetFromUrl } from '../../lib/hotkeys';
-import {
-  Activity,
-  Brain,
-  Dices,
-  Download,
-  Flame,
-  History,
-  Printer,
-  Skull,
-} from 'lucide-react';
+import { Dices, Download, History, Printer } from 'lucide-react';
 import { useCampaign } from '../../lib/store';
 import type { CharacterSheet, DieStep, PlayerSheetPatch, RollResult } from '../../types';
 import { DiceRollerModal } from './DiceRollerModal';
@@ -72,13 +63,11 @@ export const SheetsPage: React.FC = () => {
   const [op2ModalMode, setOp2ModalMode] = useState<Op2ModalMode | null>(null);
   const [printPreviewOpen, setPrintPreviewOpen] = useState(false);
 
-  // Sincroniza a seleção inicial quando o jogador muda de vínculo ou a lista carrega
   useEffect(() => {
     const playerSheetId = session.playerSheetId;
     setSelectedSheetIdState((prev) => resolveInitialSheetId(state.sheets, { playerSheetId }, prev));
   }, [state.sheets, session.playerSheetId]);
 
-  // Se o usuário entrar como um PJ específico, foca imediatamente no seu personagem
   useEffect(() => {
     if (session.playerSheetId && state.sheets.some((s) => s.id === session.playerSheetId)) {
       setSelectedSheetId(session.playerSheetId);
@@ -105,7 +94,7 @@ export const SheetsPage: React.FC = () => {
     return (
       <div className="mx-auto max-w-[1600px] px-4 py-12">
         <div className="border-y border-line py-8 text-center">
-          <h1 className="font-display text-[26px] font-semibold text-ink">
+          <h1 className="font-display text-[24px] font-bold text-ink">
             Nenhuma ficha carregada
           </h1>
           <p className="mt-2 text-[14px] text-ink-muted">
@@ -145,12 +134,6 @@ export const SheetsPage: React.FC = () => {
     handleUpdateOperational({ dreadDie: next });
   };
 
-  const handleQuickPdDelta = (delta: number) => {
-    if (!canEditOperational) return;
-    const next = Math.max(0, Math.min(activeSheet.pd.max, activeSheet.pd.current + delta));
-    handleUpdateOperational({ pd: { ...activeSheet.pd, current: next } });
-  };
-
   const handleExportMarkdown = () => {
     downloadSheetAsMarkdown(activeSheet, [...personalCards, ...ritualCards]);
   };
@@ -163,9 +146,8 @@ export const SheetsPage: React.FC = () => {
   return (
     <>
       <div className="no-print mx-auto max-w-[1600px] px-4 pb-10 pt-3 sm:px-6">
-        {/* Faixa 1: Seletor de PJs em barra editorial de dossiê (fios 1px) + Ações */}
-        <div className="flex flex-wrap items-stretch justify-between gap-3 border-b border-line">
-          {/* Seletor de Personagens (abas de dossiê divididas por 1px, troca 0ms) */}
+        {/* Barra única e enxuta acima da ficha: seletor de PJ + Frente/Verso + Estado + Rolar */}
+        <div className="mb-4 flex flex-wrap items-stretch justify-between gap-3 border-b border-line-subtle">
           <div
             className="flex flex-wrap items-stretch divide-x divide-line-subtle overflow-x-auto"
             role="tablist"
@@ -186,8 +168,8 @@ export const SheetsPage: React.FC = () => {
                   onClick={() => setSelectedSheetId(sheet.id)}
                   className={`relative flex min-h-[48px] flex-col justify-center px-3.5 py-2 text-left ${
                     selected
-                      ? 'bg-surface text-ink'
-                      : 'text-ink-muted [@media(hover:hover)]:hover:bg-surface-hover [@media(hover:hover)]:hover:text-ink'
+                      ? 'bg-[rgba(233,228,218,0.06)] text-ink'
+                      : 'text-ink-muted [@media(hover:hover)]:hover:bg-[rgba(233,228,218,0.04)] [@media(hover:hover)]:hover:text-ink'
                   }`}
                 >
                   <span className="flex items-center gap-2">
@@ -195,14 +177,16 @@ export const SheetsPage: React.FC = () => {
                       className={`h-1.5 w-1.5 shrink-0 rounded-full ${STATUS_DOT[sheet.status]}`}
                       title={STATUS_LABELS[sheet.status]}
                     />
-                    <span className="font-display whitespace-nowrap text-[17px] font-semibold leading-none">
+                    <span className="font-display whitespace-nowrap text-[15px] font-bold tracking-[0.04em] leading-none">
                       {shortLabel}
                     </span>
                     {isOwnSheet && !isDmView ? (
-                      <span className="text-[13px] font-medium text-crimson-text">· Seu PJ</span>
+                      <span className="font-ui text-[13px] font-semibold text-crimson-text">
+                        · Seu PJ
+                      </span>
                     ) : null}
                   </span>
-                  <span className="tabular-nums mt-1 whitespace-nowrap pl-3.5 text-[13px] leading-none text-ink-muted">
+                  <span className="font-ui tabular-nums mt-1 whitespace-nowrap pl-3.5 text-[13px] leading-none text-ink-muted">
                     PV {sheet.pv.current}/{sheet.pv.max} · PD {sheet.pd.current}/{sheet.pd.max}
                   </span>
                   {selected ? (
@@ -216,10 +200,9 @@ export const SheetsPage: React.FC = () => {
             })}
           </div>
 
-          {/* Alternador Frente / Verso + Ações (exatamente 1 botão .btn-primary carmesim) */}
           <div className="flex flex-wrap items-center gap-2 py-2">
             <div
-              className="inline-flex divide-x divide-line rounded-[2px] border border-line text-[13px]"
+              className="inline-flex divide-x divide-line rounded-[4px] border border-line font-ui text-[13px]"
               role="tablist"
               aria-label="Lado da ficha"
             >
@@ -228,10 +211,10 @@ export const SheetsPage: React.FC = () => {
                 role="tab"
                 aria-selected={side === 'front'}
                 onClick={() => setSide('front')}
-                className={`relative px-3 py-1.5 font-medium ${
+                className={`relative h-8 px-3 font-semibold ${
                   side === 'front'
-                    ? 'bg-surface text-ink'
-                    : 'bg-canvas text-ink-muted [@media(hover:hover)]:hover:text-ink'
+                    ? 'bg-[rgba(233,228,218,0.08)] text-ink'
+                    : 'bg-transparent text-ink-muted [@media(hover:hover)]:hover:text-ink'
                 }`}
               >
                 <span className="nav-tab-stable" data-text="Frente">
@@ -249,10 +232,10 @@ export const SheetsPage: React.FC = () => {
                 role="tab"
                 aria-selected={side === 'back'}
                 onClick={() => setSide('back')}
-                className={`relative px-3 py-1.5 font-medium ${
+                className={`relative h-8 px-3 font-semibold ${
                   side === 'back'
-                    ? 'bg-surface text-ink'
-                    : 'bg-canvas text-ink-muted [@media(hover:hover)]:hover:text-ink'
+                    ? 'bg-[rgba(233,228,218,0.08)] text-ink'
+                    : 'bg-transparent text-ink-muted [@media(hover:hover)]:hover:text-ink'
                 }`}
               >
                 <span className="nav-tab-stable" data-text="Verso">
@@ -266,6 +249,23 @@ export const SheetsPage: React.FC = () => {
                 ) : null}
               </button>
             </div>
+
+            <select
+              id="sheet-status-select"
+              aria-label="Estado do personagem"
+              value={activeSheet.status}
+              disabled={!canEditOperational}
+              onChange={(e) =>
+                handleUpdateOperational({ status: e.target.value as CharacterSheet['status'] })
+              }
+              className="dossier-input font-ui h-8 px-2.5 text-[13px] font-semibold disabled:opacity-60"
+            >
+              {(Object.keys(STATUS_LABELS) as CharacterSheet['status'][]).map((st) => (
+                <option key={st} value={st}>
+                  {STATUS_LABELS[st]}
+                </option>
+              ))}
+            </select>
 
             <button
               type="button"
@@ -315,122 +315,6 @@ export const SheetsPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Faixa 2: Barra Operacional OP2 delimitada por fio 1px (sem caixa arredondada) */}
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-line py-2.5 text-[13px]">
-          <div className="flex flex-wrap items-center gap-2">
-            {/* Dado de Pavor */}
-            <button
-              type="button"
-              disabled={!canEditOperational}
-              onClick={handleCycleDread}
-              title={
-                canEditOperational
-                  ? 'Alternar Dado de Pavor (desligado → d6 → d8 → d10 → d12)'
-                  : 'Dado de Pavor atual'
-              }
-              className={`tabular-nums inline-flex items-center gap-1.5 rounded-[2px] border px-2.5 py-1 font-medium ${
-                activeSheet.dreadDie
-                  ? 'border-brass-line bg-brass-wash text-brass'
-                  : 'border-line bg-transparent text-ink-secondary [@media(hover:hover)]:hover:border-line-strong [@media(hover:hover)]:hover:text-ink'
-              } disabled:cursor-default`}
-            >
-              <Skull className="h-3.5 w-3.5 shrink-0 text-brass" aria-hidden="true" />
-              <span>{activeSheet.dreadDie ? `Pavor: ${activeSheet.dreadDie}` : '+ Pavor'}</span>
-            </button>
-
-            {/* Atalhos rápidos de PD (0ms) */}
-            {canEditOperational ? (
-              <div className="inline-flex divide-x divide-line rounded-[2px] border border-line">
-                <button
-                  type="button"
-                  disabled={activeSheet.pd.current <= 0}
-                  onClick={() => handleQuickPdDelta(-1)}
-                  className="tabular-nums px-2.5 py-1 text-[13px] text-ink-secondary [@media(hover:hover)]:hover:bg-surface-hover [@media(hover:hover)]:hover:text-ink disabled:opacity-40"
-                  title="Gastar ou perder 1 PD"
-                >
-                  −1 PD
-                </button>
-                <button
-                  type="button"
-                  disabled={activeSheet.pd.current <= 0}
-                  onClick={() => handleQuickPdDelta(-5)}
-                  className="tabular-nums px-2.5 py-1 text-[13px] text-ink-secondary [@media(hover:hover)]:hover:bg-surface-hover [@media(hover:hover)]:hover:text-ink disabled:opacity-40"
-                  title="Perder 5 PD (ex.: Presença Perturbadora)"
-                >
-                  −5 PD
-                </button>
-              </div>
-            ) : null}
-
-            <span className="hidden h-4 w-px bg-line sm:inline-block" aria-hidden="true" />
-
-            {/* Modais OP2: Lesões, Traumas e Condições */}
-            <button
-              type="button"
-              onClick={() => setOp2ModalMode('lesion')}
-              className="btn-ghost ctl-sm gap-1.5 text-ink-secondary"
-            >
-              <Activity className="h-3.5 w-3.5 shrink-0 text-crimson-text" aria-hidden="true" />
-              <span>Lesões</span>
-              {activeSheet.lesions.length > 0 ? (
-                <span className="tabular-nums text-crimson-text">
-                  ({activeSheet.lesions.length})
-                </span>
-              ) : null}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setOp2ModalMode('trauma')}
-              className="btn-ghost ctl-sm gap-1.5 text-ink-secondary"
-            >
-              <Brain className="h-3.5 w-3.5 shrink-0 text-valgris-bright" aria-hidden="true" />
-              <span>Traumas</span>
-              {activeSheet.traumas.length > 0 ? (
-                <span className="tabular-nums text-valgris-bright">
-                  ({activeSheet.traumas.length})
-                </span>
-              ) : null}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setOp2ModalMode('condition')}
-              className="btn-ghost ctl-sm gap-1.5 text-ink-secondary"
-            >
-              <Flame className="h-3.5 w-3.5 shrink-0 text-brass" aria-hidden="true" />
-              <span>Condições</span>
-              {activeSheet.conditions.length > 0 ? (
-                <span className="tabular-nums text-brass">
-                  ({activeSheet.conditions.length})
-                </span>
-              ) : null}
-            </button>
-          </div>
-
-          {/* Estado do personagem */}
-          <div className="flex items-center gap-2">
-            <label htmlFor="sheet-status-select" className="text-ink-muted">
-              Estado
-            </label>
-            <select
-              id="sheet-status-select"
-              value={activeSheet.status}
-              disabled={!canEditOperational}
-              onChange={(e) =>
-                handleUpdateOperational({ status: e.target.value as CharacterSheet['status'] })
-              }
-              className="dossier-input rounded-[2px] px-2.5 py-1 text-[13px] disabled:opacity-60"
-            >
-              {(Object.keys(STATUS_LABELS) as CharacterSheet['status'][]).map((st) => (
-                <option key={st} value={st}>
-                  {STATUS_LABELS[st]}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
-
         {/* Conteúdo Frente ou Verso */}
         {side === 'front' ? (
           <SheetFront
@@ -446,6 +330,7 @@ export const SheetsPage: React.FC = () => {
             onUpdateFullSheet={handleUpdateFullSheet}
             onOpenRoller={handleOpenRoller}
             onOpenOp2Modal={(mode) => setOp2ModalMode(mode)}
+            onCycleDread={handleCycleDread}
           />
         ) : (
           <SheetBack
@@ -500,7 +385,6 @@ export const SheetsPage: React.FC = () => {
         onClose={() => setPrintPreviewOpen(false)}
       />
 
-      {/* Folha A4 oculta na tela para Cmd+P / Ctrl+P direto (evita duplicidade quando a prévia está aberta) */}
       {!printPreviewOpen ? (
         <div className="hidden print:block print-only-container">
           <PrintableSheetA4

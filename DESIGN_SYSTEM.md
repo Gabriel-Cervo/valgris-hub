@@ -1,115 +1,115 @@
-# Valgris Hub — Sistema de Design `v3` · "Dossiê Gravado"
+# Valgris Hub — Sistema de Design `v4` · "R3"
 
-> [!IMPORTANT]
-> Em 2026-12-11 o usuário aprovou a direção **"R3"** (`docs/prototypes/ficha-r3.dc.html`), que vai substituir esta v3. Leia a seção 0 do `HANDOFF.md` antes de mexer na UI.
+Fonte única de regras visuais do app. Vale para **todas** as telas (Fichas, Cartas, Castelo, Mapa 3D, Escudo do Mestre) em desktop `1440px` / `1280px`, celular `390px` e impressão A4.
 
-Fonte única de regras visuais do app. Vale para **todas** as telas (Fichas, Cartas, Castelo, Mapa 3D, Escudo do Mestre) em desktop `1440px`, celular `390px` e impressão A4. A versão anterior está em `docs/design-system-v2.md` (só histórico). As leis de gosto que embasam este documento estão em `docs/skills-taste-digest.md` (taste-skill, emilkowalski, vercel-labs e make-interfaces-feel-better).
+- **Fonte da verdade visual:** [`docs/prototypes/ficha-r3.dc.html`](./docs/prototypes/ficha-r3.dc.html) (direção **R3 · Referência mais leve**, aprovada em 2026-12-11).
+- **Referência de UX/gosto:** [`docs/skills-taste-digest.md`](./docs/skills-taste-digest.md).
 
-> **Regra de ouro:** antes de inventar um valor, use um token daqui. Se nenhum serve, o token muda aqui primeiro e depois no app inteiro.
+> **Regra de ouro:** antes de inventar um valor, use um token daqui (`src/styles/theme.css` e `tailwind.config.js`). Se nenhum serve, o token muda aqui primeiro e depois no app inteiro.
 
 ---
 
 ## 1. Direção
 
-- **Dossiê gravado em ferro e osso:** preto-tinta quente, osso (`--ink`), fios de `1px`, um único acento (Lacre carmesim). Névoa fria e grão discretos no fundo do app.
-- **Moderno por contenção:** poucos tamanhos, poucas alturas, alinhamento rigoroso. A ornamentação (faixas, chave `‹`, selos de dado, cantos em L) é **só** da ficha do personagem, que é um documento.
-- **O conteúdo manda:** cor forte vem do conteúdo (PV/PD, elementos, cartas, mapa), não da moldura.
+- **Referência leve sobre névoa cinza:** sem painéis pesados nem caixas tipo SaaS — conteúdo flutua diretamente sobre névoa cinza neutra (`--bg-mist`) com fios de `1px` em osso translúcido (`rgba(233, 228, 218, .12–.35)`).
+- **Moldura limpa:** a ficha traz moldura simples `1px rgba(233, 228, 218, .35)` a `24px` da borda, **sem** ornamentos nos cantos. Modais e painéis flutuantes usam `.dossier-frame` translúcido (`rgba(18, 19, 20, .9)`) com fio `1px` limpo.
+- **Contenção cromática:** tinta osso (`#E9E4DA`), texto corrido `#D6D0C5`, apagado `#9E988D`. Custo em PD em azul claro `#8FB0F5`. Lacre carmesim (`#B5262E`) reservado exclusivamente à ação principal (`btn-primary`), aba ativa e alertas críticos.
 
-## 2. Grade e espaçamento
+---
 
-| Token | Valor | Uso |
+## 2. Espaçamento e grade
+
+| Token / Regra | Valor | Uso |
 | --- | --- | --- |
-| Escala | `4 · 8 · 12 · 16 · 24 · 32 · 48` | Todo `gap`, `padding` e `margin`. `6px` só entre ícone e rótulo. Proibidos `10px`, `14px`, `20px` em layout novo. |
-| Margem de página | `16px` celular · `24px` a partir de `sm` (`px-4 sm:px-6`) | Cabeçalho de módulo, barras de ferramentas e corpo da página **sempre** com a mesma margem. |
-| Largura máxima | `1600px` (`mx-auto max-w-[1600px]`) | Todas as páginas de conteúdo. Castelo e Mapa ocupam a tela inteira. |
-| Recuo de painel | `16px` celular · `24px` desktop | Moldura da ficha (`.sheet-dossier`), modais e painéis grandes. |
-| Linha de cabeçalho de seção | `min-h-9` (`36px`), `items-center`, `justify-between` | Toda seção começa com título à esquerda e ações à direita na mesma linha. Colunas vizinhas começam na mesma altura. |
+| Escala base | `4 · 8 · 12 · 16 · 24 · 32 · 48 · 56` | `gap`, `padding` e `margin`. `6px` só entre ícone e rótulo. |
+| Margem de página | `16px` celular · `24px` a partir de `sm` (`px-4 sm:px-6`) | Cabeçalho de módulo, barras e corpo da página sempre com a mesma margem. |
+| Largura máxima | `1600px` (`mx-auto max-w-[1600px]`) | Páginas de conteúdo. Castelo e Mapa 3D ocupam a tela inteira. |
+| Espaçamento interno da ficha (R3) | Página `40px 64px` (dentro da moldura a `24px`) · blocos `32px` · colunas `56px` · atributos/recursos `56px` | Aprovado após ajuste de respiro; no celular compacta mantendo `0px` de rolagem horizontal. |
+| Alinhamento de cabeçalhos | `min-h-9` (`36px`), `items-center`, `justify-between` | Títulos de seção (fitas `.r3-ribbon`) à esquerda e controles à direita na mesma linha. |
 
-**Alinhamento:** todo bloco começa na borda do contêiner ou no início de uma coluna da grade. Nada de `position: absolute` para posicionar texto de layout. Texto é alinhado à esquerda (números à direita em tabelas).
+---
 
-## 3. Tipografia
+## 3. Tipografia (100% local via `@fontsource`)
 
-Três famílias, cada uma com um papel fechado:
+Cinco famílias servidas localmente (sem Google Fonts), cada uma com papel fechado:
 
 | Família | Pesos | Papel |
 | --- | --- | --- |
-| **Cinzel** | 600 · 700 | Marca, abas do app, títulos de página (`h1`) e de seção (`h2`), nome do PJ, atributos, siglas PV/PD/PA e faixas da ficha. Fonte de capitulares: as minúsculas viram versaletes. |
-| **IBM Plex Sans** | 400 · 500 · 600 pontual | Todo o resto: corpo, rótulos, botões, campos, números. |
-| **Cormorant Garamond** | 500 · 600 | Só dentro das **faces de carta**, citações em itálico e folhas A4 (conteúdo impresso). |
+| **Cinzel** (`font-display`) | `600 · 700 · 900` | Marca, abas do app, fitas de seção (`.r3-ribbon` `13px/700`, `.2em`), nome do PJ (`58px/900`), atributos (`28px/600`), títulos de habilidade/ataque (`15px/700`, `.12em`), siglas `PV/PD/PA` (`22px/700`) e rótulo de atributo nas perícias (`12px` apagado — exceção aprovada do R3). |
+| **Barlow Condensed** (`font-condensed`) | `600 · 700` | Nomes de perícia em caixa alta (`14px/700`, `letter-spacing: .04em`, alinhados à direita). |
+| **Barlow** (`font-ui`) | `500 · 600 · 700` | Botões (`ctl-*`, `.r3-tg`, `.r3-pill`, `.r3-item-btn`), selos de dado, rótulos, custos (`#8FB0F5`) e contadores (`13px/600`). |
+| **IBM Plex Sans** (`font-sans`) | `400 · 500 · 600` | Texto corrido de habilidades, ataques, descrições e campos (`15px / 1.55`, termos de regra em **negrito** `#E9E4DA`). |
+| **EB Garamond** (`font-serif`) | `400 · 400i · 500 · 600` | Exclusiva para **dentro das faces de carta** (`CardFace`), citações em itálico e folhas A4. |
 
-| Papel | Tamanho | Regras |
-| --- | --- | --- |
-| Título de página (`h1`) | `22px` Cinzel 700 | Um por módulo, no cabeçalho do módulo. |
-| Título de seção (`h2`) | `16–18px` Cinzel 700 | Na ficha vira faixa (`.sheet-banner`, caixa alta `16px`, `0.14em`). Fora da ficha: título normal, sem caixa alta forçada. |
-| Nome do PJ | `clamp(2.2rem, 4vw, 3.4rem)` Cinzel | Único texto gigante do app. |
-| Subtítulo de item (`h3`) | `15px` Plex 500 | Habilidades, ataques, itens. |
-| Corpo | `14–15px` Plex 400, `line-height 1.5–1.6` | `text-wrap: pretty` em parágrafos. |
-| Rótulo, meta, botão | `13px` Plex 500 | **Piso do app: nada abaixo de `13px`** (exceto faces impressas). |
+- **Piso da UI:** `13px` em todo controle, rótulo e metadado (exceções: faces de carta impressas/popover e o rótulo de atributo nas perícias em `12px` conforme protótipo R3).
+- `tabular-nums` em todo número dinâmico (`PV`, `PD`, pratas, contadores, rolagens) e `lining-nums` nos números em Cinzel.
+- `text-wrap: balance` em `h1–h3`; `text-wrap: pretty` em parágrafos.
 
-- `text-wrap: balance` em `h1–h3` (global).
-- `tabular-nums` em todo número que muda (PV, PD, pratas, contadores, rolagens). Algarismos alinhados (`lining-nums`) nos números grandes em Cinzel.
-- Caixa alta só onde a Cinzel faz o papel de letra gravada (abas, faixas, nome, perícias da ficha). Em Plex, caixa alta só em rótulos curtos da ficha (perícia, atributo), nunca em parágrafo.
+---
 
-## 4. Controles
+## 4. Controles e primitivos R3
 
-**Só três alturas de controle** (`src/styles/theme.css`, `@layer components`):
-
-| Classe | Altura | Padding | Fonte | Uso |
+| Classe | Altura | Raio | Fonte | Uso |
 | --- | --- | --- | --- | --- |
-| `ctl-sm` | `28px` | `0 10px` | `13px` 500 | Dentro de linhas, listas e cards (Rolar, Nova, Remover). |
-| `ctl-md` | `32px` | `0 12px` | `13px` 500 | Barras de ferramentas e formulários (padrão). |
-| `ctl-lg` | `40px` | `0 16px` | `14px` 500 | Ação principal de uma tela ou diálogo. |
+| `ctl-sm` | `28px` | `4px` | Barlow `600` `13px` | Ações em linhas, listas e cards (`Rolar`, `Nova`, `Remover`). |
+| `ctl-md` | `32px` | `4px` | Barlow `600` `13px` | Barras de ferramentas e formulários (padrão). |
+| `ctl-lg` | `40px` | `4px` | Barlow `600` `14px` | Ação principal de tela ou diálogo. |
+| `.r3-tg` | `28px` | `4px` | Barlow `600` `13px` | Alternância discreta transparente (`Expandir todas`, filtros compactos). |
+| `.r3-item-btn` | `36px` | `4px` | Barlow `600` `13px` | Botões de equipamento na ficha (hover pré-visualiza carta; clique fixa). |
+| `.r3-pill` | `36px` | `16px` | Barlow `600` `13px` | Ações flutuantes no canto inferior direito da ficha (`+ Pavor`, `Lesões`, `Traumas`, `Condições`). |
+| `.r3-ribbon` | auto (`6px 22px`) | losango (`clip-path`) | Cinzel `700` `13px` `.2em` | Títulos de seção em fitas com fios superior/inferior `rgba(233,228,218,.6)` e fundo `rgba(233,228,218,.06)`. |
 
-- Combine **sempre** um estilo (`btn-primary` · `btn-secondary` · `btn-ghost`) com um tamanho (`ctl-*`). Não escreva `px-*`/`py-*`/`text-*` em botão de texto.
-- Botões só de ícone: quadrados `h-7 w-7` (28) ou `h-8 w-8` (32), ícone `14–16px`.
-- **Um** `btn-primary` por visão. O resto é secundário ou fantasma.
-- Toque: em ponteiro grosso todo botão ganha alvo invisível de `44px` (`::before`); controles densos usam `.no-hit` e trazem o próprio alvo de `24px`.
-- Pressão: `scale(0.96)` no `:active` (nunca menor que `0.95`), só `transform`, `160ms var(--ease-out)`.
-- Campos (`.dossier-input`): altura igual ao `ctl` vizinho; `16px` de fonte em ponteiro grosso (evita zoom no iOS).
-- Segmentados (Frente/Verso, Todas/Treinadas): altura `28px` ou `32px`, igual aos botões da mesma linha.
+- Combine sempre um estilo (`btn-primary` · `btn-secondary` · `btn-ghost`) com um tamanho (`ctl-*`).
+- **No máximo um** `btn-primary` carmesim por visão.
+- **Toque:** em `(pointer: coarse)` todo botão ganha alvo invisível de `44px` (`::before`), exceto controles densos com `.no-hit`; inputs mantêm `≥ 16px` para evitar zoom automático no iOS.
+- **Pressão:** `scale(0.96)` no `:active`, `160ms var(--ease-out)`.
 
-## 5. Superfícies, raios e imagens
+---
 
-- **Dois níveis no máximo:** fundo → superfície (`.dossier-surface`, `.dossier-frame`). Nunca card dentro de card.
-- Superfícies levemente translúcidas (`86%`) para a névoa aparecer; borda `1px` `--line-default`.
-- **Raio único:** `2px` (`--radius-xs`) em controles e superfícies; `9999px` só em pontos, anéis e selos redondos. Raios aninhados seguem `externo = interno + recuo` (com `2px` e recuo ≥ `8px`, o interno fica `0–2px`).
-- Divisórias: fio `1px` (`border-line`), nunca sombra.
-- **Imagens** (retratos, ameaças): classe `.img-outline` (contorno branco `10%`, `outline-offset: -1px`). Retrato grande da ficha é recortado, sem moldura, dissolvendo embaixo (`.sheet-portrait`).
-- `object-fit: cover` em miniaturas, `contain` no retrato grande; `shrink-0` em todo avatar.
+## 5. Cor e superfícies
 
-## 6. Cor
+| Token | Valor | Uso |
+| --- | --- | --- |
+| `--bg-mist` | `radial-gradient(ellipse 60% 70% at 70% 35%, #2b2c2f 0%, #17181a 60%, #0f1011 100%)` | Fundo fixo do app (`.dossier-backdrop`) e da ficha (`.sheet-dossier`). |
+| `--bg-void` / `--bg-canvas` / `--bg-surface` | `#0f1011` / `#121314` / `#17181a` | Barras estruturais, canvas e superfícies translúcidas (`rgba(18,19,20,.85)`). |
+| `--ink` / `--ink-secondary` / `--ink-muted` | `#E9E4DA` / `#D6D0C5` / `#9E988D` | Tinta principal, texto corrido e metadados (contraste ≥ `4.8:1` mesmo sobre `#2b2c2f`). |
+| `--line-subtle` / `--line-default` / `--line-strong` | `rgba(233,228,218, .12 / .25 / .35)` | Divisórias internas, bordas de controle e moldura da ficha. |
+| `--pd-cost` / `--valgris-blue-bright` | `#8FB0F5` | Custos em PD nas habilidades/rituais e destaques do Castelo / Energia. |
+| `--accent` (`#B5262E`) | Lacre carmesim | Ação primária, indicador de aba ativa e alertas críticos (`0 PV`, falha crítica). |
+| `--brass` (`#C49B48`) | Latão | Conhecimento, Prata, avisos e indicadores `Só DM`. |
 
-Tokens em `src/styles/theme.css` (`:root`): `--bg-void/canvas/surface/input`, `--ink`, `--ink-secondary`, `--ink-muted` (mín. 4.5:1), `--line-*`, `--accent*` (Lacre), `--valgris-blue*` (Castelo, PD, Energia), `--brass*` (alerta, Conhecimento), `--elem-*`.
+- **Imagens:** `.img-outline` em retratos/miniaturas emolduradas; o retrato principal da ficha é recortado, sem moldura, dissolvendo embaixo (`.sheet-portrait`).
 
-- Acento carmesim em < 3% da tela: ação primária, aba ativa, foco, alerta.
-- Texto de leitura sempre `--ink` ou `--ink-secondary`; `--ink-faint` só em separadores decorativos (`·`).
-- Na ficha, marcas de PV/PD acesas são osso (`--ink`); a identidade de cor de PV (sangue) e PD (azul) fica no anel do selo.
+---
 
-## 7. Movimento
+## 6. Movimento
 
-- Troca de aba, filtros, ± de PV/PD: **zero animação**.
-- Hover: só cor/fundo/borda, `≤ 150ms`. Nunca `transition: all` (há teste que barra).
-- Modais e gavetas `200–300ms` `var(--ease-out)`; saída mais rápida que entrada.
+- Ações de alta frequência (`PV`/`PD`, abas, filtros, cargas): **zero animação**.
+- Hover: só cor/fundo/borda (`≤ 150ms`). Proibido `transition: all`.
+- Modais e gavetas: `180–240ms var(--ease-out)` / `var(--ease-drawer)`.
 - `prefers-reduced-motion` zera transições e o `scale` de pressão.
 
-## 8. Padrões por módulo
+---
 
-| Módulo | Cabeçalho | Regras próprias |
-| --- | --- | --- |
-| Todos | Faixa `bg-void` + `border-b`, `px-4 sm:px-6 py-3`, `h1` `22px` à esquerda, contagem/estado em `13px` muted, ações `ctl-md` à direita | — |
-| **Fichas** | Seletor de PJ + barra Frente/Verso/Rolar (`ctl-md`) | Frente e verso dentro de `.sheet-dossier` (moldura com cantos em L, névoa, grão). Faixa do topo: Atributos (chave `‹` + selos) · Recursos (PV/PD/PA em faixa com selo) · Retrato. Corpo em 12 colunas: perícias `4` · habilidades e ataques `5` · equipamento `3`. Todas as seções começam com a linha de cabeçalho `min-h-9`. Perícia: nome · selo da perícia · `+` · selo do atributo · atributo (este último some no celular). Selos de dado: `DieSeal` (triângulo d4, quadrado d6, losango d8, pipa d10, pentágono d12, hexágono d20). |
-| **Cartas** | Galeria/Ateliê como segmentado à direita | Faces de carta mantêm Cormorant e o desenho impresso. |
-| **Castelo** | Barra de estado com Prata/Atenção/Suprimento | Rótulos do mapa ≥ `13px` em zoom 100%. |
-| **Mapa 3D** | HUD em `dossier-frame` sobre a cena | Botões do HUD `ctl-md`, alvo `40px` no celular. |
-| **Escudo** | Abas Ameaças/Desafios/Encontro | Lista à esquerda, detalhe no centro, encontro à direita; imagem da ameaça `96×112` com `.img-outline`. |
+## 7. Padrões por módulo
 
-## 9. Checklist binário (antes de cada commit visual)
+| Módulo | Aplicação do R3 |
+| --- | --- |
+| **Shell (`AppShell`)** | Topo seco `#0f1011`/translúcido, marca e abas em Cinzel com fio carmesim `2px`, controles em Barlow. Fundo global em `--bg-mist`. |
+| **Fichas (`src/features/sheets/*`)** | Moldura limpa `1px` a `24px` sem cantoneiras. Nome `58px/900` Cinzel + perfil sublinhado `.r3-bn` + `◆ Vocação` + círculo de nível `34px`. Faixa de **Atributos** (fita + chave `‹` SVG + grade alinhada `auto 22px` com `DieSeal` cheio `#E9E4DA`) ao lado de **PV/PD/PA** (sigla em caixa + selo redondo `56px` borda dupla + marcas retangulares `16×12`, 8 por linha). Corpo em 2 colunas (`Perícias` com nome condensado à direita · selo · `+` · selo · atributo; `Habilidades` em **acordeão** com 1ª aberta, `Expandir/Recolher todas` e custo `#8FB0F5` + `Ataques` logo abaixo). **Equipamento** com fita e botões `36px` (hover mostra `CardFace` real `240×336`; clique fixa) + pratas e bálsamos ao lado. **Retrato** grande à direita sem moldura dissolvendo embaixo. Pílulas `.r3-pill` (`+ Pavor`, `Lesões`, `Traumas`, `Condições`) no canto inferior direito. |
+| **Cartas (`src/features/cards/*`)** | Cabeçalho sobre névoa, filtros e botões em Barlow `4px`, tiles translúcidos com fio `1px` sem excesso de molduras. `CardFace` e folhas A4 preservam o desenho impresso usando **EB Garamond** no corpo. |
+| **Castelo (`src/features/castle/*`)** | Barra de estado limpa sobre `#0f1011`, rótulos em Barlow/Cinzel, tooltips e gaveta DM com `.r3-ribbon` e superfícies translúcidas `1px`. A árvore radial SVG preserva sua filigrana azul-real em `#060608`. |
+| **Mapa 3D (`src/features/hexcrawl/*`)** | HUD superior, `HexCard` e `GmDrawer` em superfícies translúcidas R3 (`rgba(18,19,20,.9)` + `1px rgba(233,228,218,.35)`), títulos em Cinzel / `.r3-ribbon`, controles em Barlow com alvo `40px` no celular. |
+| **Escudo DM (`src/features/dm/*`)** | Cabeçalho limpo sem caixas SaaS, seções principais com `.r3-ribbon`, painéis translúcidos `1px` sem cantoneiras, PD em `#8FB0F5`, botões em Barlow. |
 
-- [ ] Nenhum valor fora da escala `4/8/12/16/24/32/48` em layout novo.
-- [ ] Todo botão de texto usa `btn-*` + `ctl-*`, sem `px/py/text` soltos.
-- [ ] Cabeçalhos de seção vizinhos começam na mesma altura (`min-h-9`).
-- [ ] Margem da página igual entre cabeçalho, barra e corpo (`px-4 sm:px-6`).
-- [ ] Nada abaixo de `13px` fora das faces impressas.
+---
+
+## 8. Checklist binário (antes de cada entrega visual)
+
+- [ ] Fundo em névoa cinza `--bg-mist` e moldura da ficha `1px` sem cantoneiras.
+- [ ] Fontes servidas 100% localmente via `@fontsource` (Cinzel, Barlow, Barlow Condensed, IBM Plex Sans, EB Garamond).
+- [ ] Todo botão de texto usa `btn-*` + `ctl-*` ou primitivos `.r3-tg` / `.r3-pill` / `.r3-item-btn`.
+- [ ] Piso de `13px` na UI (exceções: faces de carta e rótulo de atributo das perícias em `12px`).
 - [ ] Números dinâmicos com `tabular-nums`.
-- [ ] Imagens com `.img-outline` (exceto retrato recortado).
-- [ ] `npm run lint`, `npm test`, `npm run build` e `npx playwright test` (axe WCAG 2.2 AA, sem rolagem horizontal) verdes.
+- [ ] Hover/clique em equipamento mostra o `CardFace` real (não desenho duplicado).
+- [ ] `npm run lint`, `npm test`, `npm run build` e `npm run e2e` (axe WCAG 2.2 AA e sem rolagem horizontal em 1280px e Pixel 7) verdes.

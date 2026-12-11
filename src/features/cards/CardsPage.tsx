@@ -248,13 +248,13 @@ export const CardsPage: React.FC = () => {
   return (
     <div className="flex flex-col min-h-[calc(100dvh-3.5rem)]">
       {/* Editorial Module Header & DM Mode Switcher (Hidden when printing) */}
-      <div className="no-print border-b border-line bg-void px-4 py-3 sm:px-6">
+      <div className="no-print border-b border-line-subtle bg-void/80 px-4 py-3 sm:px-6">
         <div className="mx-auto max-w-[1600px] flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-baseline gap-3 min-w-0">
-            <h1 className="font-display font-semibold text-[22px] leading-[1.15] tracking-[-0.015em] text-ink">
+          <div className="flex items-center gap-3 min-w-0">
+            <h1 className="r3-ribbon">
               {isDmView ? 'Cartas e Ateliê' : 'Cartas da Mesa'}
             </h1>
-            <span className="text-[13px] text-ink-muted tabular-nums">
+            <span className="font-ui text-[13px] font-semibold text-ink-muted tabular-nums">
               {formatCardCount(state.cards.length)}
             </span>
           </div>
@@ -263,7 +263,7 @@ export const CardsPage: React.FC = () => {
             <div
               role="tablist"
               aria-label="Modo do módulo Cartas"
-              className="inline-flex rounded-[2px] border border-line divide-x divide-line bg-canvas"
+              className="inline-flex rounded-[4px] border border-line divide-x divide-line bg-canvas/85 font-ui"
             >
               <button
                 type="button"

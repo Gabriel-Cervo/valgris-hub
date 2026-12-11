@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { BookOpen, Dices, Plus, Trash2 } from 'lucide-react';
 import { restoreAt, useUndoToast } from '../../components/UndoToast';
 import { ELEMENTS } from '../../lib/op2-rules';
@@ -6,7 +6,7 @@ import type { AbilityEntry, CardData, CharacterSheet } from '../../types';
 import { InlineMarkdown } from './InlineMarkdown';
 import { parseAbilityRollHint, type DiceRollDraft } from './sheet-utils';
 
-/** Habilidades do PJ (com custo em PD) e rituais vinculados por carta. */
+/** Habilidades e rituais R3 em acordeão (só a 1ª começa aberta, "Expandir/Recolher todas", custo em #8FB0F5). */
 interface SheetAbilitiesSectionProps {
   sheet: CharacterSheet;
   ritualCards: CardData[];
@@ -17,12 +17,60 @@ interface SheetAbilitiesSectionProps {
   handleSpendPd: (cost: number) => void;
 }
 
-export const SheetAbilitiesSection: React.FC<SheetAbilitiesSectionProps> = ({ sheet, ritualCards, canEditOperational, canEditStructural, onUpdateFullSheet, onOpenRoller, handleSpendPd }) => {
+export const SheetAbilitiesSection: React.FC<SheetAbilitiesSectionProps> = ({
+  sheet,
+  ritualCards,
+  canEditOperational,
+  canEditStructural,
+  onUpdateFullSheet,
+  onOpenRoller,
+  handleSpendPd,
+}) => {
   const offerUndo = useUndoToast();
   const [addingAbility, setAddingAbility] = useState(false);
   const [newAbilityName, setNewAbilityName] = useState('');
   const [newAbilityCost, setNewAbilityCost] = useState('');
   const [newAbilityDesc, setNewAbilityDesc] = useState('');
+
+  const allItemIds = useMemo(
+    () => [
+      ...sheet.abilities.map((a) => `ab:${a.id}`),
+      ...ritualCards.map((c) => `rit:${c.id}`),
+    ],
+    [sheet.abilities, ritualCards]
+  );
+
+  // Só a primeira habilidade começa aberta (R3)
+  const [openMap, setOpenMap] = useState<Record<string, boolean>>(() =>
+    allItemIds[0] ? { [allItemIds[0]]: true } : {}
+  );
+
+  useEffect(() => {
+    setAddingAbility(false);
+    const firstId = sheet.abilities[0]
+      ? `ab:${sheet.abilities[0].id}`
+      : ritualCards[0]
+        ? `rit:${ritualCards[0].id}`
+        : null;
+    setOpenMap(firstId ? { [firstId]: true } : {});
+  }, [sheet.id, sheet.abilities, ritualCards]);
+
+  const allOpen = allItemIds.length > 0 && allItemIds.every((id) => openMap[id]);
+
+  const handleToggleAll = () => {
+    if (allOpen) {
+      setOpenMap({});
+    } else {
+      const next: Record<string, boolean> = {};
+      for (const id of allItemIds) next[id] = true;
+      setOpenMap(next);
+    }
+  };
+
+  const handleToggleOne = (id: string) => {
+    setOpenMap((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
+
   const handleAddAbility = (e: React.FormEvent) => {
     e.preventDefault();
     if (!canEditStructural || !newAbilityName.trim()) return;
@@ -39,160 +87,222 @@ export const SheetAbilitiesSection: React.FC<SheetAbilitiesSectionProps> = ({ sh
     setNewAbilityCost('');
     setNewAbilityDesc('');
     setAddingAbility(false);
+    setOpenMap((prev) => ({ ...prev, [`ab:${entry.id}`]: true }));
   };
 
-  // Trocar de ficha fecha formulários e descarta rascunhos
-  useEffect(() => {
-    setAddingAbility(false);
-     
-  }, [sheet.id]);
-
   return (
-    <section aria-labelledby="section-abilities">
-      <div className="flex min-h-9 items-center justify-between gap-2">
-        <h2
-          id="section-abilities"
-          className="sheet-banner"
-        >
-          Habilidades e rituais
+    <section aria-labelledby="section-abilities" className="min-w-0 flex flex-col gap-2">
+      <div className="mb-2 flex min-h-9 flex-wrap items-center justify-between gap-2">
+        <h2 id="section-abilities" className="r3-ribbon">
+          {ritualCards.length > 0 ? 'Habilidades e rituais' : 'Habilidades'}
         </h2>
-        {canEditStructural ? (
-          <button
-            type="button"
-            onClick={() => setAddingAbility((v) => !v)}
-            className="btn-ghost ctl-sm gap-1 text-ink-secondary"
-          >
-            <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Nova
-          </button>
-        ) : null}
+
+        <div className="flex items-center gap-1.5">
+          {allItemIds.length > 1 ? (
+            <button type="button" onClick={handleToggleAll} className="r3-tg">
+              {allOpen ? 'Recolher todas' : 'Expandir todas'}
+            </button>
+          ) : null}
+          {canEditStructural ? (
+            <button
+              type="button"
+              onClick={() => setAddingAbility((v) => !v)}
+              className="r3-tg"
+            >
+              <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Nova
+            </button>
+          ) : null}
+        </div>
       </div>
 
-      <div className="mt-2 divide-y divide-line-subtle">
+      <div>
         {sheet.abilities.map((ab) => {
+          const itemKey = `ab:${ab.id}`;
+          const isOpen = Boolean(openMap[itemKey]);
           const rollHint = parseAbilityRollHint(sheet, ab);
+
           return (
-            <article key={ab.id} className="py-3.5">
-              <div className="flex items-start justify-between gap-2">
-                <h3 className="text-[15px] font-medium text-ink">{ab.name}</h3>
-                <div className="flex shrink-0 items-center gap-1.5">
-                  {ab.costPd !== undefined && ab.costPd > 0 ? (
-                    <button
-                      type="button"
-                      disabled={!canEditOperational || sheet.pd.current < ab.costPd}
-                      onClick={() => handleSpendPd(ab.costPd!)}
-                      title={
-                        canEditOperational
-                          ? `Gastar ${ab.costPd} PD agora`
-                          : `Custo: ${ab.costPd} PD`
-                      }
-                      className="tabular-nums rounded-[2px] border border-valgris-line bg-valgris-wash px-2 py-0.5 text-[13px] font-medium text-valgris-bright disabled:cursor-default disabled:opacity-45"
-                    >
-                      −{ab.costPd} PD
-                    </button>
+            <article key={ab.id} className="border-b border-line-subtle">
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleToggleOne(itemKey)}
+                  aria-expanded={isOpen}
+                  className="r3-ah flex-1"
+                >
+                  <span className="r3-bn r3-bn--plain">{ab.name}</span>
+                  {!canEditOperational && ab.costPd && ab.costPd > 0 ? (
+                    <span className="r3-cost ml-auto shrink-0">−{ab.costPd} PD</span>
                   ) : null}
-                  {rollHint ? (
-                    <button
-                      type="button"
-                      onClick={() => onOpenRoller(rollHint)}
-                      title={`Rolar ${rollHint.dice.join(' + ')}`}
-                      className="btn-secondary ctl-sm gap-1"
-                    >
-                      <Dices className="h-3.5 w-3.5 text-crimson-text" aria-hidden="true" />
-                      <span>Rolar</span>
-                    </button>
-                  ) : null}
-                  {canEditStructural ? (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const index = sheet.abilities.findIndex((a) => a.id === ab.id);
-                        onUpdateFullSheet((prev) => ({
-                          ...prev,
-                          abilities: prev.abilities.filter((a) => a.id !== ab.id),
-                        }));
-                        offerUndo(
-                          <>
-                            <strong className="font-medium">{ab.name}</strong> removida.
-                          </>,
-                          () =>
+                </button>
+
+                {canEditOperational && ab.costPd !== undefined && ab.costPd > 0 ? (
+                  <button
+                    type="button"
+                    disabled={sheet.pd.current < ab.costPd}
+                    onClick={() => handleSpendPd(ab.costPd!)}
+                    title={`Gastar ${ab.costPd} PD agora`}
+                    className="r3-cost shrink-0 rounded-[4px] px-2 py-1 transition-colors duration-[120ms] [@media(hover:hover)]:hover:bg-[rgba(143,176,245,0.12)] disabled:cursor-default disabled:opacity-45"
+                  >
+                    −{ab.costPd} PD
+                  </button>
+                ) : null}
+
+                <span
+                  aria-hidden="true"
+                  onClick={() => handleToggleOne(itemKey)}
+                  className="flex h-7 w-6 shrink-0 cursor-pointer items-center justify-center text-ink-muted"
+                >
+                  <span
+                    className="inline-block transition-transform duration-150"
+                    style={{ transform: isOpen ? 'rotate(90deg)' : 'none' }}
+                  >
+                    ▸
+                  </span>
+                </span>
+              </div>
+
+              {isOpen ? (
+                <div className="pb-4 pt-1">
+                  <p className="m-0 max-w-[64ch] text-[15px] leading-[1.55] text-ink-secondary">
+                    <InlineMarkdown text={ab.desc} />
+                  </p>
+                  {rollHint || canEditStructural ? (
+                    <div className="mt-3 flex flex-wrap items-center gap-2">
+                      {rollHint ? (
+                        <button
+                          type="button"
+                          onClick={() => onOpenRoller(rollHint)}
+                          title={`Rolar ${rollHint.dice.join(' + ')}`}
+                          className="r3-tg"
+                        >
+                          <Dices className="h-3.5 w-3.5 text-crimson-text" aria-hidden="true" />
+                          <span>Rolar</span>
+                        </button>
+                      ) : null}
+                      {canEditStructural ? (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const index = sheet.abilities.findIndex((a) => a.id === ab.id);
                             onUpdateFullSheet((prev) => ({
                               ...prev,
-                              abilities: restoreAt(prev.abilities, index, ab),
-                            }))
-                        );
-                      }}
-                      aria-label={`Remover habilidade ${ab.name}`}
-                      className="btn-ghost flex h-7 w-7 items-center justify-center rounded-[2px] text-ink-muted [@media(hover:hover)]:hover:text-crimson-text"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    </button>
+                              abilities: prev.abilities.filter((a) => a.id !== ab.id),
+                            }));
+                            offerUndo(
+                              <>
+                                <strong className="font-medium">{ab.name}</strong> removida.
+                              </>,
+                              () =>
+                                onUpdateFullSheet((prev) => ({
+                                  ...prev,
+                                  abilities: restoreAt(prev.abilities, index, ab),
+                                }))
+                            );
+                          }}
+                          aria-label={`Remover habilidade ${ab.name}`}
+                          className="btn-ghost ctl-sm gap-1 text-ink-muted [@media(hover:hover)]:hover:text-crimson-text"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Remover</span>
+                        </button>
+                      ) : null}
+                    </div>
                   ) : null}
                 </div>
-              </div>
-              <p className="mt-1.5 max-w-[64ch] text-[14px] leading-[1.55] text-ink-secondary">
-                <InlineMarkdown text={ab.desc} />
-              </p>
+              ) : null}
             </article>
           );
         })}
 
-        {/* Rituais vinculados (via Cartas) */}
+        {/* Rituais vinculados (via Cartas) no mesmo acordeão R3 */}
         {ritualCards.map((card) => {
+          const itemKey = `rit:${card.id}`;
+          const isOpen = Boolean(openMap[itemKey]);
           const elem = ELEMENTS[card.elemento];
           const dtMatch = card.dt?.match(/\d+/);
           const costMatch = card.custo?.match(/(\d+)\s*PD/i);
           const pdCost = costMatch ? Number(costMatch[1]) : 0;
+
           return (
-            <article
-              key={card.id}
-              className="border-l-2 py-3.5 pl-3"
-              style={{ borderLeftColor: elem.color }}
-            >
-              <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <div className="flex items-center gap-1.5">
+            <article key={card.id} className="border-b border-line-subtle">
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleToggleOne(itemKey)}
+                  aria-expanded={isOpen}
+                  className="r3-ah flex-1"
+                >
+                  <span className="inline-flex min-w-0 items-center gap-2">
+                    <span
+                      aria-hidden="true"
+                      className="h-2 w-2 shrink-0 rounded-full"
+                      style={{ backgroundColor: elem.color }}
+                    />
                     <BookOpen className="h-3.5 w-3.5 shrink-0 text-ink-muted" aria-hidden="true" />
-                    <h3 className="text-[15px] font-medium text-ink">{card.titulo}</h3>
-                  </div>
-                  <div className="mt-0.5 text-[13px] text-ink-muted">
+                    <span className="r3-bn r3-bn--plain truncate">{card.titulo}</span>
+                  </span>
+                  {!canEditOperational && pdCost > 0 ? (
+                    <span className="r3-cost ml-auto shrink-0">−{pdCost} PD</span>
+                  ) : null}
+                </button>
+
+                {canEditOperational && pdCost > 0 ? (
+                  <button
+                    type="button"
+                    disabled={sheet.pd.current < pdCost}
+                    onClick={() => handleSpendPd(pdCost)}
+                    title={`Gastar ${pdCost} PD agora`}
+                    className="r3-cost shrink-0 rounded-[4px] px-2 py-1 transition-colors duration-[120ms] [@media(hover:hover)]:hover:bg-[rgba(143,176,245,0.12)] disabled:cursor-default disabled:opacity-45"
+                  >
+                    −{pdCost} PD
+                  </button>
+                ) : null}
+
+                <span
+                  aria-hidden="true"
+                  onClick={() => handleToggleOne(itemKey)}
+                  className="flex h-7 w-6 shrink-0 cursor-pointer items-center justify-center text-ink-muted"
+                >
+                  <span
+                    className="inline-block transition-transform duration-150"
+                    style={{ transform: isOpen ? 'rotate(90deg)' : 'none' }}
+                  >
+                    ▸
+                  </span>
+                </span>
+              </div>
+
+              {isOpen ? (
+                <div className="pb-4 pt-1">
+                  <div className="font-ui mb-2 text-[13px] font-medium text-ink-muted">
                     {elem.label}
                     {card.circulo ? ` · ${card.circulo}` : ''}
                     {card.execucao ? ` · ${card.execucao}` : ''}
                     {card.alcance ? ` · ${card.alcance}` : ''}
                   </div>
-                </div>
-
-                <div className="flex shrink-0 items-center gap-1.5">
-                  {pdCost > 0 ? (
+                  <p className="m-0 max-w-[64ch] text-[15px] leading-[1.55] text-ink-secondary">
+                    <InlineMarkdown text={card.efeito} />
+                  </p>
+                  <div className="mt-3">
                     <button
                       type="button"
-                      disabled={!canEditOperational || sheet.pd.current < pdCost}
-                      onClick={() => handleSpendPd(pdCost)}
-                      className="tabular-nums rounded-[2px] border border-valgris-line bg-valgris-wash px-2 py-0.5 text-[13px] font-medium text-valgris-bright disabled:opacity-45"
+                      onClick={() =>
+                        onOpenRoller({
+                          label: `Ritual: ${card.titulo} (Mente + Bruxaria)`,
+                          dice: [sheet.attributes.mente, sheet.skills.bruxaria],
+                          dt: dtMatch ? Number(dtMatch[0]) : 7,
+                          useDreadDie: Boolean(sheet.dreadDie),
+                        })
+                      }
+                      className="r3-tg"
                     >
-                      −{pdCost} PD
+                      <Dices className="h-3.5 w-3.5 text-crimson-text" aria-hidden="true" />
+                      <span>Conjurar</span>
                     </button>
-                  ) : null}
-                  <button
-                    type="button"
-                    onClick={() =>
-                      onOpenRoller({
-                        label: `Ritual: ${card.titulo} (Mente + Bruxaria)`,
-                        dice: [sheet.attributes.mente, sheet.skills.bruxaria],
-                        dt: dtMatch ? Number(dtMatch[0]) : 7,
-                        useDreadDie: Boolean(sheet.dreadDie),
-                      })
-                    }
-                    className="btn-secondary ctl-sm gap-1"
-                  >
-                    <Dices className="h-3.5 w-3.5 text-crimson-text" aria-hidden="true" />
-                    <span>Conjurar</span>
-                  </button>
+                  </div>
                 </div>
-              </div>
-              <p className="mt-1.5 max-w-[64ch] text-[14px] leading-[1.55] text-ink-secondary">
-                <InlineMarkdown text={card.efeito} />
-              </p>
+              ) : null}
             </article>
           );
         })}
@@ -203,10 +313,7 @@ export const SheetAbilitiesSection: React.FC<SheetAbilitiesSectionProps> = ({ sh
       </div>
 
       {canEditStructural && addingAbility ? (
-        <form
-          onSubmit={handleAddAbility}
-          className="dossier-surface mt-3 space-y-2.5 p-3.5"
-        >
+        <form onSubmit={handleAddAbility} className="dossier-surface mt-2 space-y-2.5 p-3.5">
           <div className="grid grid-cols-3 gap-2">
             <input
               type="text"
@@ -214,7 +321,7 @@ export const SheetAbilitiesSection: React.FC<SheetAbilitiesSectionProps> = ({ sh
               onChange={(e) => setNewAbilityName(e.target.value)}
               placeholder="Nome da habilidade…"
               aria-label="Nome da habilidade"
-              className="dossier-input col-span-2 rounded-[2px] px-2.5 py-1.5 text-[14px]"
+              className="dossier-input col-span-2 px-2.5 py-1.5 text-[14px]"
               required
             />
             <input
@@ -226,7 +333,7 @@ export const SheetAbilitiesSection: React.FC<SheetAbilitiesSectionProps> = ({ sh
               onChange={(e) => setNewAbilityCost(e.target.value)}
               placeholder="PD"
               aria-label="Custo em PD"
-              className="dossier-input tabular-nums rounded-[2px] px-2.5 py-1.5 text-[14px]"
+              className="dossier-input tabular-nums px-2.5 py-1.5 text-[14px]"
             />
           </div>
           <textarea
@@ -235,7 +342,7 @@ export const SheetAbilitiesSection: React.FC<SheetAbilitiesSectionProps> = ({ sh
             onChange={(e) => setNewAbilityDesc(e.target.value)}
             placeholder="Descrição mecânica…"
             aria-label="Descrição da habilidade"
-            className="dossier-input w-full rounded-[2px] px-2.5 py-1.5 text-[14px]"
+            className="dossier-input w-full px-2.5 py-1.5 text-[14px]"
           />
           <div className="flex justify-end gap-1.5">
             <button
@@ -245,10 +352,7 @@ export const SheetAbilitiesSection: React.FC<SheetAbilitiesSectionProps> = ({ sh
             >
               Cancelar
             </button>
-            <button
-              type="submit"
-              className="btn-secondary ctl-sm"
-            >
+            <button type="submit" className="btn-secondary ctl-sm">
               Adicionar habilidade
             </button>
           </div>

@@ -9,11 +9,11 @@
 
 ---
 
-## 0. PRÓXIMA TAREFA: aplicar o design system "R3" no app inteiro (aprovado em 2026-12-11)
+## 0. Design System v4 "R3" aplicado (2026-12-11)
 
-O usuário revisou protótipos e **aprovou a direção "R3 · Referência mais leve"**, derivada do dossiê de referência `https://dossie.cildum.workers.dev/` (ficha da Rhiona). Ela **substitui a v3 "Dossiê Gravado"** que está no ar hoje (commit `7338319`). A tarefa é reescrever `DESIGN_SYSTEM.md` como **v4 "R3"** e aplicar em **todas** as telas (Fichas, Cartas, Castelo, Mapa 3D, Escudo).
+O usuário revisou protótipos e **aprovou a direção "R3 · Referência mais leve"**, derivada do dossiê de referência `https://dossie.cildum.workers.dev/` (ficha da Rhiona). Ela **substituiu a v3 "Dossiê Gravado"**: `DESIGN_SYSTEM.md` foi reescrito como **v4 "R3"** e o sistema foi aplicado em **todas** as telas (Fichas, Cartas, Castelo, Mapa 3D, Escudo) com fontes `@fontsource` locais (`Cinzel 600/700/900`, `Barlow 500/600/700`, `Barlow Condensed 600/700`, `IBM Plex Sans 400/500/600`, `EB Garamond 400/400i/500/600`).
 
-- **Fonte da verdade visual:** [`docs/prototypes/ficha-r3.dc.html`](./docs/prototypes/ficha-r3.dc.html) (código do protótipo aprovado; HTML + uma classe JS com os dados de exemplo do Louis). Canvas com todas as rodadas (privado do usuário): https://claude.ai/artifact/4wL7MiVpMM29pDe8pCUk47 — linha de baixo, artboard R3. As rodadas A/B/C e R1/R2 foram **descartadas**.
+- **Fonte da verdade visual:** [`docs/prototypes/ficha-r3.dc.html`](./docs/prototypes/ficha-r3.dc.html) (código do protótipo aprovado; HTML + uma classe JS com os dados de exemplo do Louis). As rodadas anteriores (v2/v3, A/B/C e R1/R2) foram substituídas e seus arquivos mortos removidos.
 - **O que o usuário NÃO quer:** as direções "moderno genérico" (blocos arredondados tipo SaaS) e "ferramenta tática". Ele quer algo **derivado do print do dossiê**, porém mais limpo.
 
 ### Linguagem do R3 (extraída do protótipo)
@@ -34,12 +34,12 @@ O usuário revisou protótipos e **aprovou a direção "R3 · Referência mais l
 | Ações flutuantes | `+ Pavor`, `Lesões (n)`, `Traumas (n)` em pílulas no canto inferior direito. |
 | Espaçamento (aprovado após pedido de "aumentar um pouco") | Página `40px 64px`; blocos `32px`; colunas `56px`; atributos/recursos `56px`; botões de item `36px`. |
 
-### Como aplicar (sugestão)
-1. Reescrever `DESIGN_SYSTEM.md` como v4 com a tabela acima, mantendo as regras ainda válidas da v3 (3 alturas de controle `ctl-*`, margem de página única, `tabular-nums`, piso de 13px na UI — o rótulo de atributo nas perícias a 12px é exceção a decidir com o usuário).
-2. Adicionar as fontes Barlow / Barlow Condensed / EB Garamond via `@fontsource` (o app não baixa fontes do Google).
-3. Reescrever a Ficha (`src/features/sheets/*`) primeiro; depois levar fitas, névoa e botões para Cartas, Castelo, Escudo e HUD do Mapa.
-4. As cartas de item já existem no app (cartas vinculadas ao equipamento): o popover deve usar o componente de face de carta real (`InteractiveCardTile`/face de `CardsPage`), não um desenho novo.
-5. Rodar `npm run lint`, `npm test`, `npm run build`, `npx playwright test` (axe WCAG 2.2 AA e sem rolagem horizontal em 1280px e no Pixel 7) antes de subir. Comparação visual de como a v3 ficou: `docs/prototypes/v3-antes-depois.png`.
+### Status da aplicação (concluída)
+- `DESIGN_SYSTEM.md` reescrito como **v4 · "R3"**.
+- Fontes servidas 100% localmente via `@fontsource` (`Cinzel`, `Barlow`, `Barlow Condensed`, `IBM Plex Sans`, `EB Garamond`); `@fontsource/cormorant-garamond`, `docs/design-system-v2.md` e `docs/prototypes/v3-antes-de-pois.png` removidos.
+- Ficha (`src/features/sheets/*`) reescrita no layout R3 (névoa cinza, moldura `1px` sem cantoneiras, atributos com chave `‹` e selos alinhados, PV/PD/PA em selos duplos + marcas `16×12`, perícias condensadas, acordeão de habilidades com custo `#8FB0F5`, equipamento com popover de `CardFace` real, retrato recortado à direita e pílulas no rodapé).
+- Linguagem R3 (névoa cinza, fitas `.r3-ribbon`, botões Barlow `4px` e superfícies translúcidas `1px`) aplicada também em `AppShell`, Cartas, Castelo, Mapa 3D e Escudo DM.
+- Validado com `npm run lint`, `npm test` (110 testes), `npm run build` (`check:dist` verde) e `npm run e2e` (axe WCAG 2.2 AA e sem rolagem horizontal em desktop e Pixel 7).
 
 **Pendência fora do app:** o usuário precisa rodar o `supabase/schema.sql` de novo no Supabase (o retrato do PJ entrou na RPC `apply_player_sheet_patch`).
 
@@ -52,12 +52,9 @@ App web único unificado em **React 18 + Vite 6 + TypeScript + Tailwind 3 + Thre
 1. **Arquitetura unificada:** absorve e adapta `hexcrawl-3d` e `valgris-press` como páginas nativas dentro de `valgris-hub`, compartilhando estado, autenticação/papéis e tema.
 2. **Persistência, Sync e Anti-Spoiler:** **Supabase Realtime** com acesso zero-cadastro por **Link/PIN por Jogador** + **Chave Secreta do DM**, mais **Modo Local** (`localStorage` + `BroadcastChannel`) de fallback automático. Proteção anti-spoiler real no banco via **RLS + RPCs `security definer`** (`supabase/schema.sql`) espelhada no cliente em `src/lib/sanitize.ts`.
 3. **Fichas de Personagens (OP2 Beta 1.2 + Homebrews):** inspirada funcionalmente em `dossie.cildum.workers.dev`, focada 100% em OP2 Beta 1.2 (`Físico / Mente / Emoção` em `d4–d20`, `PV / PD / PA`, 20 Perícias + Aptidões, Habilidades, Rituais, Equipamento + Cartas vinculadas com cargas interativas, Relações, Rolador 2D com `RA / RB` + Histórico ao vivo, Dado de Pavor, Lesões/Traumas, edição inline e **exportação PDF A4** limpa em 2 páginas).
-4. **Identidade Visual — *Dossiê de Ferro e Lacre (`v2.0`)*:**
-   - Após feedback do usuário de que a v1 tinha "cara de IA", foi feito redesign completo baseado em:
-     - Skills estudadas em [`docs/skills-taste-digest.md`](./docs/skills-taste-digest.md) (`Leonxlnx/taste-skill`, `emilkowalski/skills`, `vercel-labs/agent-skills`).
-     - Identidades visuais de **Ordem Paranormal 2**, **A Vigília** e **Hexatombe** + a foto de referência da árvore radial de upgrades (obsidiana + filigrana azul-real + ícones gravados em branco).
-     - Especificação completa em [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md) (v3 "Dossiê Gravado"; v2 arquivada em `docs/design-system-v2.md`) (**leitura obrigatória** antes de alterar qualquer UI).
-   - **Regras invioláveis da UI:** 90–95% preto-tinta obsidiana quente (`#09080A` / `#0E0D10` / `#151418`, proibido azul-slate SaaS), marfim-osso (`#ECE6DA`), fios `1px` e cantos secos `0–3px` (proibido `rounded-xl`/`rounded-2xl`, cards aninhados, pílulas decorativas e glows em repouso), **Lacre Carmesim (`#B5262E`)** como único acento global plano (no máx. 1 CTA primário por tela), **Azul-Real (`#2864E6`)** reservado à Árvore do Castelo / `PD` / *Energia*, **Latão (`#C49B48`)** para *Conhecimento* / Prata / selos DM, tipografia exclusiva **`Cormorant Garamond`** (*sentence case*) + **`IBM Plex Sans`** (`tabular-nums`, mínimo `13px`), e `0ms` nas ações de alta frequência (`PV/PD`, abas, fases).
+4. **Identidade Visual — *Sistema R3 (`v4`)*:**
+   - Especificação completa em [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md) (**leitura obrigatória** antes de alterar qualquer UI), derivada do protótipo [`docs/prototypes/ficha-r3.dc.html`](./docs/prototypes/ficha-r3.dc.html) e das referências de UX em [`docs/skills-taste-digest.md`](./docs/skills-taste-digest.md).
+   - **Regras invioláveis da UI:** névoa cinza (`radial-gradient` `#2b2c2f → #17181a → #0f1011`), tinta osso (`#E9E4DA`), texto `#D6D0C5`, apagado `#9E988D`, fios `1px` sem cantoneiras nem caixas SaaS, **Lacre Carmesim (`#B5262E`)** só na ação principal e aba ativa, **Azul claro (`#8FB0F5`)** nos custos de PD e destaques do Castelo / *Energia*, **Latão (`#C49B48`)** para *Conhecimento* / Prata / `Só DM`, tipografia local **`Cinzel` + `Barlow` + `Barlow Condensed` + `IBM Plex Sans` + `EB Garamond`** (esta última exclusiva das cartas), `tabular-nums` e `0ms` nas ações de alta frequência (`PV/PD`, abas, fases).
 5. **Obsidian Sync Híbrido:** CLI `npm run sync:vault` (`scripts/sync-vault.ts` → `src/data/vault-snapshot.json`) + importação/exportação de arquivos `.md` e blocos `statblock`/`card` direto na tela do DM (`src/lib/obsidian-parser.ts`, `src/lib/obsidian-exporter.ts`).
 6. **Castelo de Valgris (Árvore Radial):** diagrama radial SVG de filigrana azul-real em 2 camadas barrocas sobre `#060608` com **3 estados (`locked / available / active`)** + barra plana da Base (Pratas, Atenção `0/6`, Dado de Suprimento) + drawer de edição do DM. Na visão de Jogador, nós `locked` mostram **exclusivamente `"Necessário desbloquear"`** (sanitizado também no servidor).
 7. **Cartas & Ateliê (`Valgris Press`):** Jogadores veem galeria filtrável (*Minhas Cartas*, *Grupo*, *Itens*, *Condições*, *Rituais*, *Boatos e Alas*) com flip de versos reais (`/assets/card-backs/*.png`) e cargas `○ ○ ○` sincronizadas com a ficha; DM alterna para o **Ateliê & Impressão A4** completo (5 módulos, 30 ícones, atribuição a PJ/Grupo, visibilidade `public`/`dm_only`, colar/copiar ```` ```card ```` e impressão A4 `Só Frente / Gutter Fold / Duplex`).
@@ -70,7 +67,7 @@ App web único unificado em **React 18 + Vite 6 + TypeScript + Tailwind 3 + Thre
 
 | Caminho | Responsabilidade |
 |---|---|
-| `DESIGN_SYSTEM.md` | Sistema de design v3 *Dossiê Gravado* (no ar; **será substituído pela v4 "R3"**, ver seção 0) |
+| `DESIGN_SYSTEM.md` | Sistema de design v4 *"R3"* (fonte única de regras visuais) |
 | `docs/prototypes/ficha-r3.dc.html` | Protótipo aprovado da ficha (fonte da verdade visual da v4) |
 | `docs/skills-taste-digest.md` | Digest de `taste-skill`, `emilkowalski/skills` e `vercel-labs/agent-skills` |
 | `README.md` | Guia de setup local, `sync:vault`, `.env` e deploy Supabase + Vercel |
@@ -79,7 +76,7 @@ App web único unificado em **React 18 + Vite 6 + TypeScript + Tailwind 3 + Thre
 | `src/data/vault-snapshot.json` | Snapshot real do vault (4 PJs, 7 criaturas, 16 POIs, 87 cards, 12 nós do Castelo, 22 Arcanos) |
 | `src/types/` | Tipos canônicos (`campaign`, `sheet`, `cards`, `castle`, `hexcrawl`, `dm`) |
 | `src/lib/` | `store.ts`, `supabase.ts`, `auth.ts`, `sanitize.ts`, `op2-rules.ts`, `obsidian-parser.ts` (barril de `obsidian/`), `obsidian-exporter.ts`, `seed-campaign.ts` (dev/testes), `seed-public.ts` (build publicado), `gm-sync.ts`, `hotkeys.ts`, `module-loaders.ts`, `useWakeLock.ts` |
-| `src/styles/` | `theme.css` (tokens v2.0 + `.dossier-*`) e `print.css` (isolamento A4 para Ficha 2pp e Ateliê 4pp) |
+| `src/styles/` | `theme.css` (tokens R3 / v4 + `.r3-*` + `.dossier-*`) e `print.css` (isolamento A4 para Ficha 2pp e Ateliê 4pp) |
 | `src/components/` | `AppShell.tsx`, `AccessGate.tsx`, `SyncStatusBadge.tsx`, `ShortcutsDialog.tsx` |
 | `src/features/sheets/` | `SheetsPage`, `SheetFront`, `SheetBack`, `VitalMeter`, `DiceRollerModal`, `LesionTraumaModal`, `RollHistoryDrawer`, `PrintableSheetA4`, `InlineMarkdown` |
 | `src/features/castle/` | `CastlePage`, `CastleRadialTree`, `CastleIcons`, `CastleNodeTooltip`, `CastleStatusBar`, `CastleDmDrawer` |
@@ -95,13 +92,13 @@ App web único unificado em **React 18 + Vite 6 + TypeScript + Tailwind 3 + Thre
 ## 3. Estado Atual e Validação (100% Verde, dez/2026)
 
 - `npm run lint` (ESLint + react-hooks): **0 erros, 0 avisos**. `npx tsc --noEmit`: **0 erros**.
-- `npm test`: **10 suites, 109 testes**. Inclui `schema-sql.test.ts`, que roda o `supabase/schema.sql` de verdade num Postgres em memória (PGlite) e testa PIN com bloqueio, conflito de versão, `append_roll_log` com PIN e `create_campaign` com `creation_key`.
+- `npm test`: **10 suites, 110 testes**. Inclui `schema-sql.test.ts`, que roda o `supabase/schema.sql` de verdade num Postgres em memória (PGlite) e testa PIN com bloqueio, conflito de versão, `append_roll_log` com PIN e `create_campaign` com `creation_key`.
 - `npm run build` = semente pública + tsc + `vite build --mode public` + `check:dist`. **O pacote publicado não leva nada do mestre**: usa `src/data/public-seed.json` (gerado por `npm run seed:public`) no lugar do snapshot completo, e o `check:dist` falha se algum dos 340 trechos só do mestre aparecer em `dist/`. `npm run build:full` gera o build com o snapshot inteiro, só para uso local.
 - `npm run e2e` (Playwright): abre as 5 abas como mestre e como jogador, desktop e celular, sem erro de console. Rodar depois de `npm run build`.
 - CI no GitHub Actions (`.github/workflows/main.yml`): lint, testes, build e e2e a cada push. Resultados: https://github.com/Gabriel-Cervo/valgris-hub/actions
 - **Carregamento:** cada aba é um chunk `React.lazy` (`src/lib/module-loaders.ts`), pré-carregado no hover/foco do botão; o mestre recebe o Mapa 3D no ocioso. A abertura baixa só `index` + `react-vendor` + `icons`.
 - **PWA:** `vite-plugin-pwa` (manifest, ícones em `public/icons/`, cache offline do app, fontes e versos; modelos 3D entram no cache na primeira abertura do mapa). Tela acesa (Wake Lock) na ficha e no escudo, com botão na barra.
-- **Assets:** fontes servidas pelo app (`@fontsource`, Cormorant 500/600 e Plex 400/500); versos de carta em WebP com PNG de reserva (`npm run optimize:images`); modelos KayKit comprimidos com Meshopt, 11,9 MB → 4,4 MB, mesmos caminhos (`npm run optimize:models`, idempotente).
+- **Assets:** fontes servidas localmente pelo app (`@fontsource`: Cinzel 600/700/900, Barlow 500/600/700, Barlow Condensed 600/700, IBM Plex Sans 400/500/600 e EB Garamond 400/400i/500/600); versos de carta em WebP com PNG de reserva (`npm run optimize:images`); modelos KayKit comprimidos com Meshopt, 11,9 MB → 4,4 MB, mesmos caminhos (`npm run optimize:models`, idempotente).
 
 ### Sincronização (Supabase)
 
@@ -144,7 +141,7 @@ cd /Users/gabrielcervo/Documents/Projetos/valgris-hub
 npm run sync:vault   # re-sincroniza PJs, criaturas, POIs, cards e Castelo do Obsidian
 npm run dev          # abre localmente (Vite)
 npm run lint         # ESLint (typescript-eslint + react-hooks)
-npm test             # 109 testes (10 suites Vitest, inclui o schema SQL no PGlite)
+npm test             # 110 testes (10 suites Vitest, inclui o schema SQL no PGlite)
 npm run build        # semente pública + tsc + build publicado + check:dist (nada do mestre no pacote)
 npm run e2e          # Playwright: 5 abas, mestre e jogador, desktop e celular (depois do build)
 npm run build:full   # build com o snapshot completo, só para uso local

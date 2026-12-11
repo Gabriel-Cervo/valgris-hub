@@ -71,7 +71,7 @@ export const InteractiveCardTile: React.FC<InteractiveCardTileProps> = ({
 
   return (
     <article
-      className={`relative flex flex-col rounded-[3px] border bg-surface overflow-hidden transition-[border-color,box-shadow] duration-150 ease ${
+      className={`relative flex flex-col rounded-[4px] border bg-canvas/85 overflow-hidden transition-[border-color,box-shadow] duration-150 ease ${
         isHidden ? 'border-brass-line' : 'border-line'
       } [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-[0_12px_24px_-10px_rgba(0,0,0,0.6)]`}
     >
@@ -281,9 +281,9 @@ export const InteractiveCardTile: React.FC<InteractiveCardTileProps> = ({
             )}
           </div>
 
-          {/* Flavor Quote */}
+          {/* Flavor Quote (EB Garamond nas cartas) */}
           {card.flavor ? (
-            <p className="font-display italic text-[15px] leading-[1.35] text-ink-muted border-t border-line-subtle pt-2.5 line-clamp-2">
+            <p className="font-serif italic text-[15px] leading-[1.35] text-ink-muted border-t border-line-subtle pt-2.5 line-clamp-2">
               “{card.flavor}”
             </p>
           ) : null}

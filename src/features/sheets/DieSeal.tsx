@@ -7,24 +7,31 @@ interface DieSealProps {
   className?: string;
 }
 
-/** Contorno de cada dado (viewBox 40×40). */
+/** Contorno geométrico R3 de cada dado (viewBox 40×40). */
 const SHAPES: Record<DieStep, string> = {
-  d4: 'M20 3 L37.5 36 H2.5 Z',
-  d6: 'M4 4 H36 V36 H4 Z',
-  d8: 'M20 1.5 L38.5 20 L20 38.5 L1.5 20 Z',
-  d10: 'M20 1.5 L37 15 L33 33 L20 38.5 L7 33 L3 15 Z',
-  d12: 'M20 1.5 L38 14.5 L31 37 H9 L2 14.5 Z',
-  d20: 'M20 1.5 L36 10.75 V29.25 L20 38.5 L4 29.25 V10.75 Z',
+  d4: 'M20 2 L38 38 H2 Z',
+  d6: 'M2 2 H38 V38 H2 Z',
+  d8: 'M20 1 L39 20 L20 39 L1 20 Z',
+  d10: 'M20 1 L39 15.2 L32.8 39 H7.2 L1 15.2 Z',
+  d12: 'M20 1 L36.5 10.5 V29.5 L20 39 L3.5 29.5 V10.5 Z',
+  d20: 'M12 2 H28 L38 12 V28 L28 38 H12 L2 28 V12 Z',
 };
 
-/** Onde o número fica mais centrado dentro de cada forma. */
-const TEXT_Y: Record<DieStep, number> = { d4: 26.5, d6: 21, d8: 21, d10: 21, d12: 23, d20: 21 };
+/** Posição vertical óptica do algarismo em cada forma. */
+const TEXT_Y: Record<DieStep, number> = {
+  d4: 28,
+  d6: 21,
+  d8: 21,
+  d10: 23,
+  d12: 21,
+  d20: 21,
+};
 
 /**
- * Selo de dado da ficha em layout de dossiê: forma cheia na cor da tinta, com o número do dado
- * vazado na cor do fundo (d4 → triângulo "4", d6 → quadrado "6"…).
+ * Selo de dado R3: forma geométrica cheia em tinta osso (#E9E4DA) com número escuro (#121314)
+ * em Barlow 700 (d4 triângulo, d6 quadrado, d8 losango, d10 pentágono, d12 hexágono, d20 octógono).
  */
-export const DieSeal: React.FC<DieSealProps> = ({ step, size = 28, className = '' }) => {
+export const DieSeal: React.FC<DieSealProps> = ({ step, size = 22, className = '' }) => {
   const faces = step.slice(1);
   return (
     <svg
@@ -34,16 +41,16 @@ export const DieSeal: React.FC<DieSealProps> = ({ step, size = 28, className = '
       aria-hidden="true"
       className={`die-seal shrink-0 ${className}`}
     >
-      <path d={SHAPES[step]} fill="var(--ink)" strokeLinejoin="round" />
+      <path d={SHAPES[step]} fill="var(--ink)" strokeLinejoin="miter" />
       <text
         x="20"
         y={TEXT_Y[step]}
         textAnchor="middle"
         dominantBaseline="central"
         fill="var(--bg-canvas)"
-        fontFamily="var(--font-sans)"
-        fontWeight="600"
-        fontSize={faces.length > 1 ? 15 : step === 'd4' ? 16 : 19}
+        fontFamily="var(--font-ui)"
+        fontWeight="700"
+        fontSize={faces.length > 1 ? 18 : step === 'd4' ? 18 : 22}
       >
         {faces}
       </text>
