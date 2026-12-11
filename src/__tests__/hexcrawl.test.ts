@@ -143,7 +143,13 @@ describe('Sanitização Anti-Spoiler (4 estados de Fog of War + secretNotes)', (
     const byKey = new Map(playerMap.hexes.map((h) => [hexKey(h.q, h.r), h]));
 
     expect(byKey.get('0,0')?.title).toBe('Castelo de Valgris');
+    expect(byKey.get('0,0')?.secretNotes).toBeUndefined();
     expect(byKey.get('-1,1')?.title).toBe('Bosque do Gautier');
+    expect(byKey.get('-1,1')?.secretNotes).toBeUndefined();
+    expect(byKey.get('0,1')?.visibility).toBe('terrain');
+    expect(byKey.get('0,1')?.title).toBe('');
+    expect(byKey.get('0,1')?.poiModel).toBeNull();
+    expect(byKey.get('0,1')?.secretNotes).toBeUndefined();
     expect(byKey.get('1,-2')?.title).toBe('');
     expect(byKey.get('1,-2')?.poiModel).toBeNull();
     expect(byKey.get('-2,0')?.title).toBe('');
@@ -222,10 +228,11 @@ describe('Integridade do Mapa dos Vosges (src/data/vosges-map.json)', () => {
     }
   });
 
-  it('possui os 11 locais da campanha nos setores corretos', () => {
+  it('possui os 12 locais da campanha (11 POIs + Encruzilhada) nos setores corretos', () => {
     const byKey = new Map(vosgesMap.hexes.map((h) => [hexKey(h.q, h.r), h]));
     expect(byKey.get('0,0')?.title).toBe('Castelo de Valgris');
     expect(byKey.get('-1,1')?.title).toBe('Bosque do Gautier');
+    expect(byKey.get('0,1')?.title).toBe('Encruzilhada de Acesso');
     expect(byKey.get('1,-2')?.title).toBe('Cachoeira e Lago');
     expect(byKey.get('-2,0')?.title).toBe('Bosque do Visco');
     expect(byKey.get('2,0')?.title).toBe('Pomar Velho e Colmeias');

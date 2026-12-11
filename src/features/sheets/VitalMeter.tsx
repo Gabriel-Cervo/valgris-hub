@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Minus, Plus, RotateCcw } from 'lucide-react';
 
 export type VitalVariant = 'pv' | 'pd' | 'pa';
@@ -27,6 +27,9 @@ const VARIANT_STYLES: Record<
     pipEmpty: string;
     accentText: string;
     sealBorder: string;
+    damageClass: string;
+    drainPulse: string;
+    lossColor: string;
   }
 > = {
   pv: {
@@ -35,6 +38,9 @@ const VARIANT_STYLES: Record<
     pipEmpty: 'border-line bg-transparent [@media(hover:hover)]:hover:border-crimson-line',
     accentText: 'text-crimson-text',
     sealBorder: 'border-[rgba(233,228,218,0.6)]',
+    damageClass: 'r3-seal-damage-pv',
+    drainPulse: 'drain-pv',
+    lossColor: 'text-crimson-text',
   },
   pd: {
     fill: 'bg-valgris',
@@ -42,6 +48,9 @@ const VARIANT_STYLES: Record<
     pipEmpty: 'border-line bg-transparent [@media(hover:hover)]:hover:border-valgris-line',
     accentText: 'text-valgris-bright',
     sealBorder: 'border-[rgba(233,228,218,0.6)]',
+    damageClass: 'r3-seal-damage-pd',
+    drainPulse: 'drain-pd',
+    lossColor: 'text-valgris-bright',
   },
   pa: {
     fill: 'bg-brass',
@@ -49,11 +58,21 @@ const VARIANT_STYLES: Record<
     pipEmpty: 'border-line bg-transparent [@media(hover:hover)]:hover:border-brass-line',
     accentText: 'text-brass',
     sealBorder: 'border-brass-line',
+    damageClass: 'r3-seal-damage-pa',
+    drainPulse: 'drain-pa',
+    lossColor: 'text-brass',
   },
 };
 
+interface VitalChangePulse {
+  seq: number;
+  delta: number;
+  from: number;
+  to: number;
+}
+
 /**
- * Medidor tátil seco (0ms em ações de alta frequência, layout R3 em `medallion`).
+ * Medidor tátil R3 com feedback animado (selo, delta flutuante e cascata nos pips).
  */
 export const VitalMeter: React.FC<VitalMeterProps> = ({
   label,
@@ -72,12 +91,29 @@ export const VitalMeter: React.FC<VitalMeterProps> = ({
   const [editingNumbers, setEditingNumbers] = useState(false);
   const [draftCurrent, setDraftCurrent] = useState(String(current));
   const [draftMax, setDraftMax] = useState(String(max));
+  const [pulse, setPulse] = useState<VitalChangePulse | null>(null);
 
   const styles = VARIANT_STYLES[variant];
   const safeMax = Math.max(0, max);
   const safeCurrent = Math.max(0, Math.min(safeMax > 0 ? safeMax + 20 : 20, current));
   const pct = safeMax > 0 ? Math.min(100, Math.max(0, (safeCurrent / safeMax) * 100)) : 0;
   const isCriticalLow = safeMax > 0 && safeCurrent <= Math.floor(safeMax / 2);
+
+  // Detecta variação de valor para animar selo, delta flutuante e pips alterados
+  const prevRef = useRef<{ current: number; max: number }>({ current: safeCurrent, max: safeMax });
+  useEffect(() => {
+    const prev = prevRef.current;
+    prevRef.current = { current: safeCurrent, max: safeMax };
+    // Se max mudou junto (ex.: trocou de personagem), não dispara animação falsa
+    if (prev.max !== safeMax || prev.current === safeCurrent) return;
+    const delta = safeCurrent - prev.current;
+    const nextSeq = Date.now();
+    setPulse({ seq: nextSeq, delta, from: prev.current, to: safeCurrent });
+    const timer = window.setTimeout(() => {
+      setPulse((cur) => (cur?.seq === nextSeq ? null : cur));
+    }, 680);
+    return () => window.clearTimeout(timer);
+  }, [safeCurrent, safeMax]);
 
   const commitDelta = (delta: number) => {
     if (!editable) return;
@@ -212,12 +248,20 @@ export const VitalMeter: React.FC<VitalMeterProps> = ({
 
   /* ── Layout R3 (medallion): sigla em caixa + selo redondo 56px borda dupla + marcas 16×12 (8/linha) ── */
   if (layout === 'medallion') {
-    const sealBorderClass =
-      safeCurrent === 0 && safeMax > 0
-        ? 'border-crimson-line'
-        : isCriticalLow && variant === 'pv'
-          ? 'border-brass-line'
-          : styles.sealBorder;
+    const isZero = safeCurrent === 0 && safeMax > 0;
+    const sealBorderClass = isZero
+      ? 'border-crimson-line'
+      : isCriticalLow && variant === 'pv'
+        ? 'border-brass-line'
+        : styles.sealBorder;
+
+    const sealAnimClass = pulse
+      ? pulse.delta < 0
+        ? styles.damageClass
+        : 'r3-seal-heal'
+      : isZero
+        ? 'r3-seal-zero'
+        : '';
 
     return (
       <div>
@@ -230,27 +274,44 @@ export const VitalMeter: React.FC<VitalMeterProps> = ({
             {shortLabel}
           </span>
 
-          {/* Selo redondo 56px com borda dupla */}
-          <button
-            type="button"
-            onClick={openInlineEdit}
-            disabled={!editable}
-            title={
-              editable
-                ? `${label}: ${safeCurrent}/${safeMax} — clique para editar`
-                : `${label}: ${safeCurrent}/${safeMax}`
-            }
-            aria-label={`${label}: ${safeCurrent} de ${safeMax}${editable ? ' (editar)' : ''}`}
-            className={`font-display tabular-nums grid h-[56px] w-[56px] shrink-0 place-items-center rounded-full border-[3px] border-double ${sealBorderClass} text-[28px] font-bold leading-none ${
-              safeCurrent === 0 && safeMax > 0
-                ? 'text-crimson-text'
-                : isCriticalLow && variant === 'pv'
-                  ? 'text-brass'
-                  : 'text-ink'
-            } ${editable ? 'cursor-pointer [@media(hover:hover)]:hover:bg-[rgba(233,228,218,0.08)]' : 'cursor-default'}`}
-          >
-            {safeCurrent}
-          </button>
+          {/* Selo redondo 56px com borda dupla + delta flutuante */}
+          <div className="relative shrink-0">
+            <button
+              key={pulse ? `seal-${pulse.seq}` : 'seal-idle'}
+              type="button"
+              onClick={openInlineEdit}
+              disabled={!editable}
+              title={
+                editable
+                  ? `${label}: ${safeCurrent}/${safeMax} — clique para editar`
+                  : `${label}: ${safeCurrent}/${safeMax}`
+              }
+              aria-label={`${label}: ${safeCurrent} de ${safeMax}${editable ? ' (editar)' : ''}`}
+              className={`font-display tabular-nums grid h-[56px] w-[56px] place-items-center rounded-full border-[3px] border-double transition-[border-color,color,box-shadow] duration-200 ${sealBorderClass} ${sealAnimClass} text-[28px] font-bold leading-none ${
+                isZero
+                  ? 'text-crimson-text'
+                  : isCriticalLow && variant === 'pv'
+                    ? 'text-brass'
+                    : 'text-ink'
+              } ${editable ? 'cursor-pointer [@media(hover:hover)]:hover:bg-[rgba(233,228,218,0.08)]' : 'cursor-default'}`}
+            >
+              <span key={pulse ? `num-${pulse.seq}` : 'num-idle'} className={pulse ? 'r3-num-tick' : ''}>
+                {safeCurrent}
+              </span>
+            </button>
+
+            {pulse ? (
+              <span
+                key={`delta-${pulse.seq}`}
+                aria-hidden="true"
+                className={`r3-delta-float tabular-nums ${
+                  pulse.delta < 0 ? styles.lossColor : 'text-[#7FD39F]'
+                }`}
+              >
+                {pulse.delta > 0 ? `+${pulse.delta}` : `−${Math.abs(pulse.delta)}`}
+              </span>
+            ) : null}
+          </div>
 
           {/* Marcas retangulares 16×12 (8 por linha) ou edição inline */}
           {editingNumbers ? (
@@ -274,12 +335,27 @@ export const VitalMeter: React.FC<VitalMeterProps> = ({
                   {Array.from({ length: safeMax }, (_, idx) => {
                     const pipNum = idx + 1;
                     const filled = pipNum <= safeCurrent;
+                    let pipPulse: string | undefined;
+                    let delayMs = 0;
+
+                    if (pulse) {
+                      if (pulse.delta > 0 && pipNum > pulse.from && pipNum <= pulse.to) {
+                        pipPulse = 'fill';
+                        delayMs = Math.min(140, (pipNum - pulse.from - 1) * 22);
+                      } else if (pulse.delta < 0 && pipNum > pulse.to && pipNum <= pulse.from) {
+                        pipPulse = styles.drainPulse;
+                        delayMs = Math.min(140, (pulse.from - pipNum) * 22);
+                      }
+                    }
+
                     return (
                       <span
-                        key={pipNum}
+                        key={pipPulse ? `${pipNum}-${pulse?.seq}` : pipNum}
                         data-pip={pipNum}
                         title={editable ? `Definir ${shortLabel} em ${pipNum}/${safeMax}` : undefined}
                         data-filled={filled ? 'true' : 'false'}
+                        data-pulse={pipPulse}
+                        style={delayMs > 0 ? { animationDelay: `${delayMs}ms` } : undefined}
                         className="r3-pip"
                       />
                     );
@@ -287,7 +363,10 @@ export const VitalMeter: React.FC<VitalMeterProps> = ({
                 </div>
               ) : (
                 <div className="h-2.5 w-36 overflow-hidden rounded-[1px] border border-line bg-input">
-                  <div className={`h-full ${styles.fill}`} style={{ width: `${pct}%` }} />
+                  <div
+                    className={`h-full transition-[width] duration-200 ${styles.fill}`}
+                    style={{ width: `${pct}%` }}
+                  />
                 </div>
               )}
 
@@ -349,7 +428,7 @@ export const VitalMeter: React.FC<VitalMeterProps> = ({
                 data-pip={pipNum}
                 title={editable ? `Definir ${shortLabel} em ${pipNum}/${safeMax}` : undefined}
                 data-filled={filled ? 'true' : 'false'}
-                className={`vital-pip block h-3 min-w-[12px] flex-1 rounded-[1px] border ${
+                className={`vital-pip block h-3 min-w-[12px] flex-1 rounded-[1px] border transition-[background-color,border-color] duration-150 ${
                   filled ? styles.pipActive : styles.pipEmpty
                 }`}
               />
@@ -358,7 +437,10 @@ export const VitalMeter: React.FC<VitalMeterProps> = ({
         </div>
       ) : (
         <div className="h-2 w-full overflow-hidden rounded-[1px] border border-line bg-input">
-          <div className={`h-full ${styles.fill}`} style={{ width: `${pct}%` }} />
+          <div
+            className={`h-full transition-[width] duration-200 ${styles.fill}`}
+            style={{ width: `${pct}%` }}
+          />
         </div>
       )}
     </div>

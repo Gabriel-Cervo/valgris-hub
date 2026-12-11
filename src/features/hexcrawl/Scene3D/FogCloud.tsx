@@ -76,6 +76,7 @@ export function FogCloud({ q, r, visibility, isGmView, topY }: FogCloudProps) {
         tint={tint}
         castShadow={false}
         receiveShadow={false}
+        ignoreRaycast={isGmView}
       />
       {!isGmView && visibility === 'hidden' && (
         <>

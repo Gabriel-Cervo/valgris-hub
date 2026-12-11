@@ -12,6 +12,8 @@ interface GltfModelProps {
   tint?: string;
   castShadow?: boolean;
   receiveShadow?: boolean;
+  /** Quando true, as malhas do modelo não interceptam cliques 3D (ex.: nuvens de Fog na visão DM). */
+  ignoreRaycast?: boolean;
 }
 
 export function GltfModel({
@@ -23,6 +25,7 @@ export function GltfModel({
   tint,
   castShadow = true,
   receiveShadow = true,
+  ignoreRaycast = false,
 }: GltfModelProps) {
   const { scene } = useGLTF(path);
 
@@ -36,6 +39,9 @@ export function GltfModel({
         const mesh = child as THREE.Mesh;
         mesh.castShadow = castShadow && opacity >= 0.5;
         mesh.receiveShadow = receiveShadow;
+        if (ignoreRaycast) {
+          mesh.raycast = () => undefined;
+        }
 
         if (needsCustomMaterial && mesh.material) {
           const applyMat = (orig: THREE.Material) => {
@@ -60,7 +66,7 @@ export function GltfModel({
     });
 
     return { cloned: clone, clonedMaterials: mats };
-  }, [scene, opacity, tint, castShadow, receiveShadow]);
+  }, [scene, opacity, tint, castShadow, receiveShadow, ignoreRaycast]);
 
   useEffect(() => {
     return () => {

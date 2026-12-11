@@ -93,16 +93,16 @@ export const DmScreenPage: React.FC = () => {
   } = useCampaign();
   const offerUndo = useUndoToast();
 
-  const [activeSubTab, setActiveSubTab] = useState<DmSubTab>('threats');
-  const [splitEncounterOpen, setSplitEncounterOpen] = useState<boolean>(true);
+  const [activeSubTab, setActiveSubTab] = useState<DmSubTab>('encounter');
+  const [splitEncounterOpen, setSplitEncounterOpen] = useState<boolean>(false);
   const [obsidianOpen, setObsidianOpen] = useState<boolean>(false);
   const [pinsOpen, setPinsOpen] = useState<boolean>(false);
   const [lastRoll, setLastRoll] = useState<RollResult | null>(null);
   const [summaryCopied, setSummaryCopied] = useState(false);
   useHotkeys({
-    '1': () => setActiveSubTab('threats'),
-    '2': () => setActiveSubTab('challenges'),
-    '3': () => setActiveSubTab('encounter'),
+    '1': () => setActiveSubTab('encounter'),
+    '2': () => setActiveSubTab('threats'),
+    '3': () => setActiveSubTab('challenges'),
   });
 
   // Guarda estrita de papel: nunca expõe dados do DM para jogadores ou em modo prévia
@@ -267,13 +267,19 @@ export const DmScreenPage: React.FC = () => {
             </p>
           </div>
 
-          {/* 3 Sub-abas limpas com fio inferior 2px carmesim (0ms) */}
+          {/* 3 Sub-abas limpas com Encontro ao Vivo em 1º lugar */}
           <nav
             aria-label="Seções do Escudo DM"
-            className="-mb-[13px] flex flex-wrap items-center gap-5"
+            className="-mb-[13px] flex flex-wrap items-center gap-6 font-ui"
           >
             {(
               [
+                {
+                  id: 'encounter',
+                  label: 'Encontro ao Vivo',
+                  count: dm.encounter.combatants.length,
+                  icon: Swords,
+                },
                 {
                   id: 'threats',
                   label: 'Ameaças',
@@ -285,12 +291,6 @@ export const DmScreenPage: React.FC = () => {
                   label: 'Desafios e Pontos',
                   count: dm.challenges.length,
                   icon: Compass,
-                },
-                {
-                  id: 'encounter',
-                  label: 'Encontro ao Vivo',
-                  count: dm.encounter.combatants.length,
-                  icon: Swords,
                 },
               ] as const
             ).map((tab) => {
@@ -342,22 +342,22 @@ export const DmScreenPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setObsidianOpen(true)}
-              className="btn-secondary ctl-md gap-1.5"
+              className="r3-tg"
             >
-              <FileCode2 className="h-4 w-4 shrink-0 text-brass" aria-hidden="true" />
-              Obsidian (.md)
+              <FileCode2 className="h-3.5 w-3.5 shrink-0 text-brass" aria-hidden="true" />
+              Obsidian
             </button>
 
             <button
               type="button"
               onClick={() => void handleExportSummary()}
-              className="btn-secondary ctl-md gap-1.5"
+              className="r3-tg"
               title="Copia PV/PD dos PJs, recursos, encontro e rolagens de hoje em Markdown, para colar em ## 2. Ao Vivo, e baixa o .md"
             >
               {summaryCopied ? (
-                <Check className="h-4 w-4 shrink-0 text-[#4E9F6E]" aria-hidden="true" />
+                <Check className="h-3.5 w-3.5 shrink-0 text-[#4E9F6E]" aria-hidden="true" />
               ) : (
-                <ClipboardCopy className="h-4 w-4 shrink-0 text-brass" aria-hidden="true" />
+                <ClipboardCopy className="h-3.5 w-3.5 shrink-0 text-brass" aria-hidden="true" />
               )}
               <span className="btn-swap-label">
                 <span className={summaryCopied ? 'invisible' : ''}>Resumo da sessão</span>
@@ -368,10 +368,10 @@ export const DmScreenPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setPinsOpen(true)}
-              className="btn-secondary ctl-md gap-1.5"
+              className="r3-tg"
               title="Gerenciar PINs e links dos jogadores"
             >
-              <KeyRound className="h-4 w-4 shrink-0 text-brass" aria-hidden="true" />
+              <KeyRound className="h-3.5 w-3.5 shrink-0 text-brass" aria-hidden="true" />
               PINs
             </button>
           </div>

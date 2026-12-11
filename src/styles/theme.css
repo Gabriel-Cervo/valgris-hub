@@ -265,17 +265,18 @@ textarea:focus-visible,
   z-index: 1;
 }
 
-.dossier-surface {
-  background-color: var(--bg-surface-translucent);
-  border: 1px solid var(--line-default);
-  border-radius: var(--radius-sm);
-}
+@layer components {
+  .dossier-surface {
+    background-color: var(--bg-surface-translucent);
+    border: 1px solid var(--line-default);
+    border-radius: var(--radius-sm);
+  }
 
-.dossier-frame {
-  position: relative;
-  background-color: rgba(18, 19, 20, 0.9);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-sm);
+  .dossier-frame {
+    background-color: rgba(18, 19, 20, 0.92);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+  }
 }
 
 .dossier-rule {
@@ -753,8 +754,182 @@ textarea:focus-visible,
   animation: dossierSurfaceReveal 180ms var(--ease-out) both;
 }
 
+/* ── Animações táteis R3 (PV / PD / PA, pips em cascata e acordeão) ── */
+@keyframes r3SealDamage {
+  0% {
+    transform: translateX(0) scale(1);
+  }
+  20% {
+    transform: translateX(-3px) scale(0.95);
+  }
+  45% {
+    transform: translateX(3px) scale(0.97);
+  }
+  70% {
+    transform: translateX(-1.5px) scale(0.99);
+  }
+  100% {
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes r3SealHeal {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes r3NumTick {
+  0% {
+    opacity: 0.45;
+    transform: translateY(-3px) scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes r3DeltaFloat {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 4px) scale(0.85);
+  }
+  22% {
+    opacity: 1;
+    transform: translate(-50%, -4px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -20px) scale(0.96);
+  }
+}
+
+@keyframes r3PipFill {
+  0% {
+    transform: scale(0.65);
+    box-shadow: 0 0 0 0 rgba(233, 228, 218, 0.55);
+  }
+  55% {
+    transform: scale(1.16);
+    box-shadow: 0 0 10px 1px rgba(233, 228, 218, 0.45);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(233, 228, 218, 0);
+  }
+}
+
+@keyframes r3PipDrainPv {
+  0% {
+    background-color: var(--elem-sangue);
+    border-color: var(--accent-text);
+    transform: scale(0.84);
+  }
+  100% {
+    background-color: rgba(233, 228, 218, 0.07);
+    border-color: rgba(233, 228, 218, 0.28);
+    transform: scale(1);
+  }
+}
+
+@keyframes r3PipDrainPd {
+  0% {
+    background-color: var(--pd-cost);
+    border-color: var(--pd-cost);
+    transform: scale(0.84);
+  }
+  100% {
+    background-color: rgba(233, 228, 218, 0.07);
+    border-color: rgba(233, 228, 218, 0.28);
+    transform: scale(1);
+  }
+}
+
+@keyframes r3ZeroPulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(201, 42, 51, 0.15);
+  }
+  50% {
+    box-shadow: 0 0 14px 2px rgba(201, 42, 51, 0.38);
+  }
+}
+
+@keyframes r3AccordionReveal {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.r3-seal-damage-pv {
+  animation: r3SealDamage 340ms var(--ease-out);
+  box-shadow: 0 0 14px rgba(201, 42, 51, 0.45);
+}
+
+.r3-seal-damage-pd {
+  animation: r3SealDamage 340ms var(--ease-out);
+  box-shadow: 0 0 14px rgba(143, 176, 245, 0.42);
+}
+
+.r3-seal-damage-pa {
+  animation: r3SealDamage 340ms var(--ease-out);
+  box-shadow: 0 0 14px rgba(196, 155, 72, 0.42);
+}
+
+.r3-seal-heal {
+  animation: r3SealHeal 380ms var(--ease-out);
+  box-shadow: 0 0 14px rgba(233, 228, 218, 0.34);
+}
+
+.r3-seal-zero {
+  animation: r3ZeroPulse 2.2s ease-in-out infinite;
+}
+
+.r3-num-tick {
+  display: inline-block;
+  animation: r3NumTick 220ms var(--ease-out);
+}
+
+.r3-delta-float {
+  position: absolute;
+  left: 50%;
+  top: -8px;
+  pointer-events: none;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  animation: r3DeltaFloat 650ms var(--ease-out) forwards;
+}
+
+.r3-accordion-body {
+  animation: r3AccordionReveal 180ms var(--ease-out) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .animate-dossier-in {
+  .animate-dossier-in,
+  .r3-seal-damage-pv,
+  .r3-seal-damage-pd,
+  .r3-seal-damage-pa,
+  .r3-seal-heal,
+  .r3-seal-zero,
+  .r3-num-tick,
+  .r3-delta-float,
+  .r3-accordion-body,
+  .r3-pip[data-pulse] {
     animation: none;
   }
 
@@ -924,11 +1099,28 @@ textarea:focus-visible,
   border-radius: 1px;
   border: 1px solid rgba(233, 228, 218, 0.28);
   background: rgba(233, 228, 218, 0.07);
+  transition:
+    background-color 180ms var(--ease-out),
+    border-color 180ms var(--ease-out),
+    transform 180ms var(--ease-out);
 }
 
 .r3-pip[data-filled='true'] {
   background: var(--ink);
   border-color: var(--ink);
+}
+
+.r3-pip[data-pulse='fill'] {
+  animation: r3PipFill 340ms var(--ease-out) both;
+}
+
+.r3-pip[data-pulse='drain-pv'] {
+  animation: r3PipDrainPv 360ms var(--ease-out) both;
+}
+
+.r3-pip[data-pulse='drain-pd'],
+.r3-pip[data-pulse='drain-pa'] {
+  animation: r3PipDrainPd 360ms var(--ease-out) both;
 }
 
 /* Retrato recortado, sem moldura, dissolvendo embaixo */

@@ -175,34 +175,36 @@ export const SheetSkillsSection: React.FC<SheetSkillsSectionProps> = ({
                     <span className="sr-only">
                       {die} + {attrDie} {attr.label}
                     </span>
-                    <span aria-hidden="true" className="r3-skill-attr hidden truncate min-[480px]:inline">
+                    <span aria-hidden="true" className="r3-skill-attr hidden truncate text-left min-[480px]:inline">
                       {attr.label}
                     </span>
                   </button>
 
                   {canEditStructural ? (
-                    <select
-                      value={die}
-                      onChange={(e) =>
-                        onUpdateFullSheet((prev) => ({
-                          ...prev,
-                          skills: {
-                            ...prev.skills,
-                            [def.id]: e.target.value as DieStep,
-                          },
-                        }))
-                      }
-                      aria-label={`Editar dado de ${def.label}`}
-                      className={`dossier-input tabular-nums shrink-0 px-1.5 py-0.5 text-[13px] ${
-                        isTrained ? '!border-line-strong font-medium text-ink' : 'text-ink-muted'
-                      }`}
-                    >
-                      {DIE_STEPS.map((s) => (
-                        <option key={s} value={s}>
-                          {s}
-                        </option>
-                      ))}
-                    </select>
+                    <div className="flex w-[62px] shrink-0 items-center justify-end">
+                      <select
+                        value={die}
+                        onChange={(e) =>
+                          onUpdateFullSheet((prev) => ({
+                            ...prev,
+                            skills: {
+                              ...prev.skills,
+                              [def.id]: e.target.value as DieStep,
+                            },
+                          }))
+                        }
+                        aria-label={`Editar dado de ${def.label}`}
+                        className={`dossier-input tabular-nums w-full px-1.5 py-0.5 text-[13px] ${
+                          isTrained ? '!border-line-strong font-medium text-ink' : 'text-ink-muted'
+                        }`}
+                      >
+                        {DIE_STEPS.map((s) => (
+                          <option key={s} value={s}>
+                            {s}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
                   ) : null}
                 </li>
               ) : null}
@@ -235,32 +237,34 @@ export const SheetSkillsSection: React.FC<SheetSkillsSectionProps> = ({
                     <span className="sr-only">
                       {spec.die} + {sheet.attributes.mente} Mente
                     </span>
-                    <span aria-hidden="true" className="r3-skill-attr hidden truncate min-[480px]:inline">
+                    <span aria-hidden="true" className="r3-skill-attr hidden truncate text-left min-[480px]:inline">
                       Mente
                     </span>
                   </button>
 
                   {canEditStructural ? (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        onUpdateFullSheet((prev) =>
-                          def.id === 'aptidao'
-                            ? {
-                                ...prev,
-                                aptitudes: prev.aptitudes.filter((_, i) => i !== idx),
-                              }
-                            : {
-                                ...prev,
-                                crafts: prev.crafts.filter((_, i) => i !== idx),
-                              }
-                        )
-                      }
-                      aria-label={`Remover ${spec.name}`}
-                      className="btn-ghost flex h-7 w-7 shrink-0 items-center justify-center text-ink-muted [@media(hover:hover)]:hover:text-crimson-text"
-                    >
-                      <X className="h-3.5 w-3.5" aria-hidden="true" />
-                    </button>
+                    <div className="flex w-[62px] shrink-0 items-center justify-end">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onUpdateFullSheet((prev) =>
+                            def.id === 'aptidao'
+                              ? {
+                                  ...prev,
+                                  aptitudes: prev.aptitudes.filter((_, i) => i !== idx),
+                                }
+                              : {
+                                  ...prev,
+                                  crafts: prev.crafts.filter((_, i) => i !== idx),
+                                }
+                          )
+                        }
+                        aria-label={`Remover ${spec.name}`}
+                        className="btn-ghost flex h-7 w-7 shrink-0 items-center justify-center text-ink-muted [@media(hover:hover)]:hover:text-crimson-text"
+                      >
+                        <X className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                    </div>
                   ) : null}
                 </li>
               ))}

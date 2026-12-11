@@ -163,7 +163,7 @@ export const SheetAbilitiesSection: React.FC<SheetAbilitiesSectionProps> = ({
               </div>
 
               {isOpen ? (
-                <div className="pb-4 pt-1">
+                <div className="r3-accordion-body pb-4 pt-1">
                   <p className="m-0 max-w-[64ch] text-[15px] leading-[1.55] text-ink-secondary">
                     <InlineMarkdown text={ab.desc} />
                   </p>
@@ -274,7 +274,7 @@ export const SheetAbilitiesSection: React.FC<SheetAbilitiesSectionProps> = ({
               </div>
 
               {isOpen ? (
-                <div className="pb-4 pt-1">
+                <div className="r3-accordion-body pb-4 pt-1">
                   <div className="font-ui mb-2 text-[13px] font-medium text-ink-muted">
                     {elem.label}
                     {card.circulo ? ` · ${card.circulo}` : ''}

@@ -9,8 +9,8 @@ import { pluralize } from './sheet-front-shared';
 
 /**
  * Equipamento R3: fita "Equipamento" e, abaixo dela, itens como botões 36px (cantos 4px).
- * Passar o mouse mostra o CardFace real (240×336) por cima da ficha; clicar fixa/fecha.
- * Pratas e bálsamos em texto ao lado.
+ * Passar o mouse mostra prévia do CardFace real acima do botão; clicar abre a carta em tamanho
+ * ampliado (372×521px no desktop) para leitura confortável + controle de cargas.
  */
 interface SheetEquipmentSectionProps {
   sheet: CharacterSheet;
@@ -24,6 +24,33 @@ interface SheetEquipmentSectionProps {
   onUpdateFullSheet: (updater: (prev: CharacterSheet) => CharacterSheet) => void;
   handleToggleCardCharge: (card: CardData, pipIndex: number) => void;
 }
+
+/** Renderiza CardFace real (240×336 base) ampliado com nitidez vetorial via CSS transform. */
+const ScaledCardFace: React.FC<{
+  card: CardData;
+  chargesUsed: number;
+  scale: number;
+}> = ({ card, chargesUsed, scale }) => {
+  const baseW = 240;
+  const baseH = 336;
+  return (
+    <div
+      className="relative shrink-0 overflow-hidden bg-paper"
+      style={{ width: Math.round(baseW * scale), height: Math.round(baseH * scale) }}
+    >
+      <div
+        style={{
+          width: baseW,
+          height: baseH,
+          transform: `scale(${scale})`,
+          transformOrigin: 'top left',
+        }}
+      >
+        <CardFace card={card} displaySize="poker" chargesUsed={chargesUsed} />
+      </div>
+    </div>
+  );
+};
 
 export const SheetEquipmentSection: React.FC<SheetEquipmentSectionProps> = ({
   sheet,
@@ -75,32 +102,27 @@ export const SheetEquipmentSection: React.FC<SheetEquipmentSectionProps> = ({
     setPinnedCardId(null);
   }, [sheet.id, sheet.equipmentNotes]);
 
-  // Esc ou clique fora fecha a carta fixada
+  // Esc fecha a carta ampliada
   useEffect(() => {
     if (!pinnedCardId) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setPinnedCardId(null);
     };
-    const onPointerDown = (e: PointerEvent) => {
-      if (sectionRef.current && !sectionRef.current.contains(e.target as Node)) {
-        setPinnedCardId(null);
-      }
-    };
     window.addEventListener('keydown', onKeyDown);
-    window.addEventListener('pointerdown', onPointerDown);
-    return () => {
-      window.removeEventListener('keydown', onKeyDown);
-      window.removeEventListener('pointerdown', onPointerDown);
-    };
+    return () => window.removeEventListener('keydown', onKeyDown);
   }, [pinnedCardId]);
 
-  const activeCardId = pinnedCardId || hoverCardId;
   const equipmentEntries = useMemo(
     () => [
       ...personalCards.map((card) => ({ card, isParty: false })),
       ...partyCards.map((card) => ({ card, isParty: true })),
     ],
     [personalCards, partyCards]
+  );
+
+  const pinnedEntry = useMemo(
+    () => (pinnedCardId ? equipmentEntries.find((e) => e.card.id === pinnedCardId) ?? null : null),
+    [equipmentEntries, pinnedCardId]
   );
 
   return (
@@ -140,14 +162,14 @@ export const SheetEquipmentSection: React.FC<SheetEquipmentSectionProps> = ({
         </div>
       </div>
 
-      {/* Botões R3 de item (36px, cantos 4px) com popover de CardFace real + pratas e bálsamos */}
+      {/* Botões R3 de item (36px, cantos 4px) com prévia no hover + pratas e bálsamos */}
       <div className="flex flex-wrap items-center gap-3">
         {equipmentEntries.map(({ card, isParty }) => {
           const maxCharges = getCardMaxCharges(card);
           const used = getCardChargesUsed(sheet, card);
           const depleted = maxCharges > 0 && used >= maxCharges;
           const isPinned = pinnedCardId === card.id;
-          const isShown = activeCardId === card.id;
+          const showHoverPreview = !pinnedCardId && hoverCardId === card.id;
 
           return (
             <div
@@ -159,7 +181,7 @@ export const SheetEquipmentSection: React.FC<SheetEquipmentSectionProps> = ({
               <button
                 type="button"
                 data-pinned={isPinned ? 'true' : 'false'}
-                aria-expanded={isShown}
+                aria-expanded={isPinned}
                 onClick={() => setPinnedCardId((cur) => (cur === card.id ? null : card.id))}
                 className={`r3-item-btn ${depleted ? 'opacity-55 line-through' : ''}`}
               >
@@ -178,33 +200,14 @@ export const SheetEquipmentSection: React.FC<SheetEquipmentSectionProps> = ({
                 ) : null}
               </button>
 
-              {isShown ? (
+              {/* Prévia flutuante ao passar o mouse (desktop) */}
+              {showHoverPreview ? (
                 <div
-                  role="dialog"
-                  aria-label={card.titulo}
-                  className="animate-dossier-in fixed bottom-20 left-1/2 z-40 -translate-x-1/2 sm:absolute sm:bottom-[44px] sm:left-0 sm:translate-x-0"
+                  aria-hidden="true"
+                  className="pointer-events-none absolute bottom-[44px] left-0 z-40 hidden sm:block"
                 >
-                  <div className="flex flex-col overflow-hidden rounded-[8px] shadow-[0_18px_40px_rgba(0,0,0,0.65),0_0_0_1px_rgba(0,0,0,0.45)]">
-                    <div className="h-[336px] w-[240px] shrink-0 overflow-hidden bg-paper">
-                      <CardFace card={card} displaySize="poker" chargesUsed={used} />
-                    </div>
-                    {isPinned && (maxCharges > 0 || isParty) ? (
-                      <div className="flex items-center justify-between gap-2 border-t border-line bg-void px-3 py-2 text-[13px]">
-                        <span className="font-ui font-medium text-ink-muted">
-                          {isParty ? 'Grupo' : 'Cargas'}
-                        </span>
-                        {maxCharges > 0 ? (
-                          <ChargePips
-                            title={card.titulo}
-                            max={maxCharges}
-                            used={used}
-                            editable={canEditOperational}
-                            onToggle={(idx) => handleToggleCardCharge(card, idx)}
-                            tone={isParty ? 'brass' : 'ink'}
-                          />
-                        ) : null}
-                      </div>
-                    ) : null}
+                  <div className="animate-dossier-in overflow-hidden rounded-[8px] shadow-[0_22px_48px_rgba(0,0,0,0.72),0_0_0_1px_rgba(0,0,0,0.5)]">
+                    <ScaledCardFace card={card} chargesUsed={used} scale={1.2} />
                   </div>
                 </div>
               ) : null}
@@ -221,6 +224,73 @@ export const SheetEquipmentSection: React.FC<SheetEquipmentSectionProps> = ({
           {pluralize(resources.balms, 'bálsamo', 'bálsamos')}
         </span>
       </div>
+
+      {/* Visualizador ampliado ao clicar numa carta (fácil de ler + cargas clicáveis) */}
+      {pinnedEntry ? (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Carta: ${pinnedEntry.card.titulo}`}
+          onClick={() => setPinnedCardId(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-void/75 p-4 backdrop-blur-[3px]"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="animate-dossier-in flex flex-col items-center gap-3"
+          >
+            <div className="overflow-hidden rounded-[10px] shadow-[0_28px_70px_rgba(0,0,0,0.85),0_0_0_1px_rgba(233,228,218,0.22)]">
+              {/* Desktop: 372×521 (scale 1.55) · Celular: 312×437 (scale 1.3) */}
+              <div className="hidden sm:block">
+                <ScaledCardFace
+                  card={pinnedEntry.card}
+                  chargesUsed={getCardChargesUsed(sheet, pinnedEntry.card)}
+                  scale={1.55}
+                />
+              </div>
+              <div className="block sm:hidden">
+                <ScaledCardFace
+                  card={pinnedEntry.card}
+                  chargesUsed={getCardChargesUsed(sheet, pinnedEntry.card)}
+                  scale={1.3}
+                />
+              </div>
+            </div>
+
+            <div className="dossier-frame flex w-full items-center justify-between gap-4 px-4 py-2.5 text-[13px]">
+              <div className="flex items-center gap-3">
+                {getCardMaxCharges(pinnedEntry.card) > 0 ? (
+                  <>
+                    <span className="font-ui font-semibold text-ink-muted">
+                      {pinnedEntry.isParty ? 'Cargas (Grupo)' : 'Cargas'}
+                    </span>
+                    <ChargePips
+                      title={pinnedEntry.card.titulo}
+                      max={getCardMaxCharges(pinnedEntry.card)}
+                      used={getCardChargesUsed(sheet, pinnedEntry.card)}
+                      editable={canEditOperational}
+                      onToggle={(idx) => handleToggleCardCharge(pinnedEntry.card, idx)}
+                      tone={pinnedEntry.isParty ? 'brass' : 'ink'}
+                    />
+                  </>
+                ) : (
+                  <span className="font-ui font-medium text-ink-muted">
+                    {pinnedEntry.isParty ? 'Item do grupo' : 'Equipamento do personagem'}
+                  </span>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setPinnedCardId(null)}
+                className="r3-tg"
+              >
+                <X className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Fechar</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
 
       {/* Seletor DM de vínculo de cartas */}
       {canEditStructural && linkingCard ? (
@@ -269,7 +339,7 @@ export const SheetEquipmentSection: React.FC<SheetEquipmentSectionProps> = ({
         </div>
       ) : null}
 
-      {/* Notas livres de equipamento (discreto, sem poluir os botões R3) */}
+      {/* Notas livres de equipamento */}
       {editingEquipment ? (
         <div className="w-full max-w-xl space-y-2">
           <textarea

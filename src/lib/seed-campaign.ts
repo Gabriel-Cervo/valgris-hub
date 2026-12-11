@@ -251,13 +251,6 @@ export function createDefaultCastleState(): CastleState {
         status: 'contato',
         notes: 'Fornece lenha, carvão, escambo e boatos dos bosques.',
       },
-      {
-        id: 'contato-odile',
-        name: 'Odile',
-        role: 'Vidente em Wissembach',
-        status: 'contato',
-        notes: 'Sinais antigos, abrigo na Alsácia e bênçãos.',
-      },
     ],
     tarotArcana: [...TAROT_ARCANA],
     tarotLog: [],

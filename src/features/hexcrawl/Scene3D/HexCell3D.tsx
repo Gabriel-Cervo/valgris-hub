@@ -128,6 +128,7 @@ export function HexCell3D({
 
   const handleClick = (e: ThreeEvent<MouseEvent>) => {
     e.stopPropagation();
+    if (e.delta > 8) return;
     if (isPlayerHidden) return;
     onSelect(hex);
   };
@@ -226,6 +227,14 @@ export function HexCell3D({
           topY={topY}
         />
       </Suspense>
+
+      {/* Superfície hexagonal invisível para garantir clique preciso em toda a área do hex */}
+      {!isPlayerHidden ? (
+        <mesh position={[0, topY + 0.05, 0]} rotation={[-Math.PI / 2, 0, Math.PI / 6]}>
+          <circleGeometry args={[HEX_OUTER_RADIUS * 0.96, 6]} />
+          <meshBasicMaterial transparent opacity={0} depthWrite={false} side={THREE.DoubleSide} />
+        </mesh>
+      ) : null}
 
       {/* Indicador discreto de estado de Fog na visão do Mestre */}
       {isGmView && (

@@ -6,8 +6,8 @@
     "subtitle": "Ordem Paranormal 2 · Playtest Beta 1.2 + Homebrews",
     "system": "OP2 Beta 1.2",
     "sessionCount": 2,
-    "updatedAt": "2026-12-10T19:46:06.486Z",
-    "vaultSyncedAt": "2026-12-10T19:46:06.486Z"
+    "updatedAt": "2026-12-11T02:05:44.944Z",
+    "vaultSyncedAt": "2026-12-11T02:05:44.944Z"
   },
   "resources": {
     "silver": 10,
@@ -1799,13 +1799,6 @@
         "role": "Contato local",
         "status": "contato",
         "notes": "Encontrado nos bosques abaixo do castelo; fizeram escambo e ouviram o boato de Valgris"
-      },
-      {
-        "id": "contact-vidente-odile",
-        "name": "Vidente Odile",
-        "role": "Aliada / guia",
-        "status": "contato",
-        "notes": "Escolheu o grupo na praça"
       }
     ],
     "tarotArcana": [
@@ -2332,7 +2325,7 @@
         "poiRotation": 1,
         "visibility": "populated",
         "title": "Bosque do Gautier",
-        "description": "Clareira de carvoaria entre faias e pinheiros abaixo do castelo. Escambo de lenha, carvão, cogumelos secos, fitas vermelhas e boatos das estradas com Gautier.",
+        "description": "Clareira de carvoaria entre faias e pinheiros abaixo do castelo, com telheiro de palha abrigando vacas e ovelhas. Escambo com Gautier de açúcar bruto, barbante cru, lenha, carvão, leite fresco e notícias das estradas.",
         "lat": 49.02116,
         "lon": 7.75144,
         "poiScale": 0.86
@@ -2455,7 +2448,7 @@
         "poiRotation": 0,
         "visibility": "populated",
         "title": "Castelo de Valgris",
-        "description": "Refúgio de arenito vermelho-acinzentado no alto da colina dos Vosges. Cozinha arrumada, Salão em recuperação e a Torre Pequena da Biblioteca Infinita.",
+        "description": "Refúgio de arenito vermelho-acinzentado no alto da colina dos Vosges. Cozinha acesa e arrumada, Salão pronto para as guirlandas e o banquete de Yule, e a Torre Pequena da Biblioteca Infinita.",
         "lat": 49.0445,
         "lon": 7.772,
         "poiScale": 0.74
@@ -2638,9 +2631,9 @@
         "poiRotation": 0,
         "visibility": "rumored",
         "title": "Ruínas de Monet (Boato)",
-        "description": "Gautier comentou sobre um povoado saqueado há décadas bem mais a sudeste — rico em sucata, adegas e ferramentas, mas ninguém volta de lá vivo.",
+        "description": "Todos nos bosques baixam a voz ao falar do povoado incendiado há quarenta anos a sudeste, sem dobre de finados — ninguém volta de lá vivo.",
         "rumorTitle": "Ruínas de Monet (Boato)",
-        "rumorDescription": "Gautier comentou sobre um povoado saqueado há décadas bem mais a sudeste — rico em sucata, adegas e ferramentas, mas ninguém volta de lá vivo."
+        "rumorDescription": "Todos nos bosques baixam a voz ao falar do povoado incendiado há quarenta anos a sudeste, sem dobre de finados — ninguém volta de lá vivo."
       },
       {
         "q": 2,

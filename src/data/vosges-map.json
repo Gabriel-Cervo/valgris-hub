@@ -101,12 +101,13 @@
       "poiRotation": 1,
       "visibility": "hidden",
       "title": "Saint-Benoît-des-Bois",
-      "description": "Vilarejo vivo no vale a sudoeste, com moinho, taverna e fazendas. Lugar de comércio e escambo de farinha, leite, fitas vermelhas, frutas trazidas por mascates e notícias da região.",
+      "description": "Vilarejo vivo no vale a sudoeste, com moinho d’água, taverna e fazendas. Ponto de comércio futuro de farinha, pão assado, leite, cerveja quente e rumores da região.",
       "lat": 48.95114,
       "lon": 7.68977,
       "poiScale": 0.86,
       "rumorTitle": "Vilarejo no Vale?",
-      "rumorDescription": "Fumaça de chaminés e o ritmo de um moinho vêm de um vale habitado bem a sudoeste."
+      "rumorDescription": "Fumaça de chaminés e o ritmo de um moinho vêm de um vale habitado bem a sudoeste.",
+      "secretNotes": "Horizonte futuro (12 km · 2 Blocos a pé / 1 a cavalo — sem itens obrigatórios de Yule). Mère Colette (moleira): comércio (1–2 pratas ou Persuasão/Nobreza DT 7). Desconfia da fumaça em Valgris (telegrafa Atenção futura)."
     },
     {
       "q": -3,
@@ -257,12 +258,13 @@
       "poiRotation": 2,
       "visibility": "hidden",
       "title": "Bosque do Visco",
-      "description": "Mata antiga de carvalhos e pinheiros carregados de visco, azevinho, musgos, pinhas e cipós. No centro, um grande tronco partido por raio marca o bosque.",
+      "description": "Mata silenciosa de carvalhos antigos e pinheiros carregados de visco, azevinho, musgo, cipós e frutinhas vermelhas. No centro, um grande tronco partido por raio coberto de geada marca o bosque.",
       "lat": 49.0445,
       "lon": 7.68977,
       "poiScale": 1.05,
       "rumorTitle": "Mata Fechada a Oeste?",
-      "rumorDescription": "Lenhadores evitam cortar árvores nas colinas antigas a oeste do castelo."
+      "rumorDescription": "Lenhadores evitam cortar árvores nas colinas antigas a oeste do castelo.",
+      "secretNotes": "Yule (6 km · 1 Bloco): cipós (guirlanda 3D), matinho/visco, frutinhas vermelhas (guirlanda ou tingir barbante) e Tronco de Yule. Colher visco sem tocar o chão: Acrobacia/Pontaria DT 7. Carregar Tronco: Atletismo DT 7 com ajuda ou cavalo. Leve arrepio de Membrana fina."
     },
     {
       "q": -2,
@@ -311,12 +313,13 @@
       "poiRotation": 4,
       "visibility": "hidden",
       "title": "Fazenda Queimada",
-      "description": "Estância incendiada nos campos ao sul-sudoeste, ao longo da antiga trilha que descia para Monet. Paredes enegrecidas guardam vestígios de alguém que investigava a região recentemente.",
+      "description": "Estância incendiada nos campos ao sul-sudoeste, com vigas negras despontando da neve ao longo da antiga trilha para Monet. Guarda vestígios de alguém que investigou o vale recentemente.",
       "lat": 48.97448,
       "lon": 7.75144,
       "poiScale": 0.9,
       "rumorTitle": "Fazenda em Ruínas?",
-      "rumorDescription": "Restos carbonizados de uma fazenda marcam o caminho antigo entre o vale e Monet."
+      "rumorDescription": "Restos carbonizados de uma fazenda marcam o caminho antigo entre o vale e Monet.",
+      "secretNotes": "Horizonte futuro (9 km · arco de Monet — sem itens de Yule). Inspecionar/Percepção DT 7 acha o cântaro sob a viga com o Diário da Fazenda Queimada (pista inicial do Enigma de Medo de Monet). Sem combate obrigatório."
     },
     {
       "q": -2,
@@ -348,12 +351,13 @@
       "poiRotation": 2,
       "visibility": "hidden",
       "title": "Mina Velha de Ferro",
-      "description": "Antiga mina encravada nas serras a noroeste, hoje ocupada e vigiada por bandidos armados. Área de alto risco — retomar o local garantiria ferro e minérios para o castelo.",
+      "description": "Antiga mina encravada entre rochedos avermelhados a noroeste, com fumaça escura subindo da mata e vigias armados. Área de alto risco — retomar o local abasteceria a futura Forja de Valgris.",
       "lat": 49.11452,
       "lon": 7.66921,
       "poiScale": 0.88,
       "rumorTitle": "Mina nas Serras?",
-      "rumorDescription": "Corre o boato de que salteadores tomaram uma antiga mina de ferro nas encostas a noroeste."
+      "rumorDescription": "Corre o boato de que homens armados tomaram uma antiga mina de ferro nas encostas a noroeste.",
+      "secretNotes": "Horizonte futuro (12 km · arco da Forja — sem itens de Yule). 5 Bandidos da Mina (12 PV, 1 PA, d6+d6 RA+1, corneta de alarme; recuam se 2 caírem). Espiar e mapear: Furtividade DT 7."
     },
     {
       "q": -1,
@@ -419,10 +423,11 @@
       "poiRotation": 1,
       "visibility": "populated",
       "title": "Bosque do Gautier",
-      "description": "Clareira de carvoaria entre faias e pinheiros abaixo do castelo. Escambo de lenha, carvão, cogumelos secos, fitas vermelhas e boatos das estradas com Gautier.",
+      "description": "Clareira de carvoaria entre faias e pinheiros abaixo do castelo, com telheiro de palha abrigando vacas e ovelhas. Escambo com Gautier de açúcar bruto, barbante cru, lenha, carvão, leite fresco e notícias das estradas.",
       "lat": 49.02116,
       "lon": 7.75144,
-      "poiScale": 0.86
+      "poiScale": 0.86,
+      "secretNotes": "Yule (3 km · 1 Bloco): escambo (Persuasão DT 7) de pão de açúcar, barbante cru e lenha. Ordenha das vacas/ovelhas (leite): Animais DT 7 + Ofício/Sobrevivência DT 7. Gautier ouviu carroça atolada na Encruzilhada (0,1) e alerta sobre Mina (-1,-3) e Monet (1,3)."
     },
     {
       "q": -1,
@@ -437,12 +442,13 @@
       "poiRotation": 0,
       "visibility": "hidden",
       "title": "Trilha da Caçada",
-      "description": "Picada marcada por rastros fundos na neve e troncos arranhados. Território de caça de inverno, peles grossas e grandes javalis dos Vosges.",
+      "description": "Picada marcada por neve revirada, cascas arrancadas de pinheiros e vapor grosso atrás dos barrancos. Território de caça de inverno, carne fresca, couro grosso e grandes javalis dos Vosges.",
       "lat": 48.99782,
       "lon": 7.772,
       "poiScale": 0.84,
       "rumorTitle": "Trilha de Caça?",
-      "rumorDescription": "Rastros pesados cruzam a mata ao sul em busca de bolotas sob a neve."
+      "rumorDescription": "Rastros pesados cruzam a mata ao sul em busca de bolotas sob a neve.",
+      "secretNotes": "Yule (6 km · 1 Bloco): Javali de Yule (22 PV / dupla 16 PV, RD 1, Investida d8+d8 RA+2 derruba DT 7) ou acalmar com Animais DT 10. Rende carne (Suprimento d6), couro grosso e sangue de caça (opção dramática para tingir o barbante de vermelho)."
     },
     {
       "q": -1,
@@ -559,10 +565,11 @@
       "poiRotation": 0,
       "visibility": "populated",
       "title": "Castelo de Valgris",
-      "description": "Refúgio de arenito vermelho-acinzentado no alto da colina dos Vosges. Cozinha arrumada, Salão em recuperação e a Torre Pequena da Biblioteca Infinita.",
+      "description": "Refúgio de arenito vermelho-acinzentado no alto da colina dos Vosges. Cozinha acesa e arrumada, Salão pronto para as guirlandas e o banquete de Yule, e a Torre Pequena da Biblioteca Infinita.",
       "lat": 49.0445,
       "lon": 7.772,
-      "poiScale": 0.74
+      "poiScale": 0.74,
+      "secretNotes": "Base segura + Torre Pequena (Conhecimento: Tarot Push Your Luck limitado por Bruxaria; entrega Página da Biblioteca Infinita). Cozinha da Pierre: rapadura de mel, amendoim doce e chá de laranja e mel. Salão: tingir barbante (frutinhas ou sangue), guirlandas 3D e incenso de canela."
     },
     {
       "q": 0,
@@ -573,13 +580,17 @@
       "baseRotation": 0,
       "terrainFeature": "trees_a_small",
       "terrainRotation": 5,
-      "poiModel": null,
-      "poiRotation": 0,
+      "poiModel": "tent_camp",
+      "poiRotation": 2,
       "visibility": "terrain",
-      "title": "",
-      "description": "",
+      "title": "Encruzilhada de Acesso",
+      "description": "Entroncamento nevado que liga Valgris, o bosque de Gautier e a trilha ao sul. Uma carroça de lona torta está atolada na neve funda, espalhando cheiro cítrico de laranjas e canela pelo ar frio.",
       "lat": 49.02116,
-      "lon": 7.79256
+      "lon": 7.79256,
+      "poiScale": 1.3,
+      "rumorTitle": "Carroça na Encruzilhada?",
+      "rumorDescription": "Gautier ouviu rodas rangendo e pragas vindo do entroncamento ao sul do castelo logo cedo.",
+      "secretNotes": "Yule (3 km · 1 Bloco): Mascate Benoît atolou na neve com laranjas, incenso de canela e barbante. Desatolar: Atletismo DT 7; negociar: Persuasão/Nobreza DT 7 (Céline brilha). Sobrevivência DT 7 lê rastros do Javali de Yule seguindo ao sul (-1,2)."
     },
     {
       "q": 0,
@@ -679,12 +690,13 @@
       "poiRotation": 0,
       "visibility": "hidden",
       "title": "Cachoeira e Lago",
-      "description": "Lago gelado cercado de cipós flexíveis, salgueiros e cogumelos úmidos aos pés de uma queda d’água dos Vosges. Água do solstício, pesca no gelo e uma passagem oculta na rocha.",
+      "description": "Queda d’água que não congela em meio ao gelo, envolta em névoa morna, salgueiros curvados e arbustos de frutinhas vermelhas. Fonte da Água do Solstício, cipós, matinho verde e de um nicho seco atrás da cortina d’água.",
       "lat": 49.09118,
       "lon": 7.772,
       "poiScale": 0.82,
       "rumorTitle": "Águas ao Norte?",
-      "rumorDescription": "O som constante de água caindo ecoa pelos vales ao norte do castelo."
+      "rumorDescription": "O som constante de água caindo ecoa pelos vales ao norte do castelo.",
+      "secretNotes": "Yule (6 km · 1 Bloco): Água do Solstício (bônus no chá), frutinhas vermelhas, matinho/cipós e incenso de canela no nicho de eremita atrás da água (Amor pela Descoberta de Céline). Gelo fino: Acrobacia/Atletismo DT 7 (falha = 1d4 frio). Aparição do Cervo Branco olhando Espectro."
     },
     {
       "q": 1,
@@ -767,12 +779,13 @@
       "poiRotation": 1,
       "visibility": "rumored",
       "title": "Ruínas de Monet",
-      "description": "Antigo povoado arruinado e silencioso além das colinas a sudeste. Guarda adegas antigas, especiarias seladas, ferramentas de forja e perigos sob a neve.",
+      "description": "Povoado saqueado e incendiado há cerca de quarenta anos além das colinas a sudeste. A neve derrete em manchas escuras sobre os muros derrubados, e um cheiro doce-metálico corta o frio.",
       "lat": 48.97448,
       "lon": 7.87479,
       "poiScale": 0.96,
       "rumorTitle": "Ruínas de Monet (Boato)",
-      "rumorDescription": "Gautier comentou sobre um povoado saqueado há décadas bem mais a sudeste — rico em sucata, adegas e ferramentas, mas ninguém volta de lá vivo."
+      "rumorDescription": "Todos nos bosques baixam a voz ao falar do povoado incendiado há quarenta anos a sudeste, sem dobre de finados — ninguém volta de lá vivo.",
+      "secretNotes": "Arco futuro principal (12 km · Sangue — sem itens de Yule). Zumbis de Sangue (15 PV, RD 2, Presença 2d4 PD, oprimidos por Morte) e Abominação Principal sob a casa senhorial. Enigma aberto: cinza fria/Morte + rito dos finados. Furtividade DT 7 nas bordas."
     },
     {
       "q": 2,
@@ -855,12 +868,13 @@
       "poiRotation": 4,
       "visibility": "hidden",
       "title": "Pomar Velho e Colmeias",
-      "description": "Antigo pomar de macieiras, nogueiras e colmeias de palha ainda de pé. Fonte de mel de inverno, cera de abelha, maçãs tardias e nozes.",
+      "description": "Antigo pomar de macieiras sob a neve, com cortiços de palha zumbindo junto a um muro quente, canteiros cobertos de palha e um pequeno estábulo de madeira abrigando vacas e ovelhas. Fonte de mel de inverno, amendoins, leite fresco e cera de abelha.",
       "lat": 49.0445,
       "lon": 7.85423,
       "poiScale": 0.88,
       "rumorTitle": "Pomar Abandonado?",
-      "rumorDescription": "Restos de um antigo pomar senhorial resistem num vale abrigado a leste."
+      "rumorDescription": "Restos de um antigo pomar senhorial resistem num vale abrigado a leste.",
+      "secretNotes": "Yule (6 km · 1 Bloco): mel (Contar às Abelhas: Animais DT 7; forçar = 1d4 PV), amendoins sob a palha no muro quente (Sobrevivência/Percepção DT 7) e leite ordenhando vacas/ovelhas (Animais DT 7 + Ofício/Sobrevivência DT 7). Animais ficam calmos perto de Espectro."
     },
     {
       "q": 2,
@@ -1011,12 +1025,13 @@
       "poiRotation": 3,
       "visibility": "hidden",
       "title": "Priorado de Saint-Laurent",
-      "description": "Pequeno priorado de pedra nas colinas ao nordeste. Os monges produzem velas e ervas medicinais, guardam especiarias raras (canela e cravo) e preservam manuscritos antigos.",
+      "description": "Pequeno priorado de pedra nas colinas a nordeste, onde um sino fino marca as horas. Os monges produzem velas de cera e ervas medicinais e preservam arquivos antigos sobre os Vosges.",
       "lat": 49.13786,
       "lon": 7.85423,
       "poiScale": 0.86,
       "rumorTitle": "Sino nas Colinas?",
-      "rumorDescription": "Nos dias claros, o toque distante de um sino ecoa das colinas a nordeste."
+      "rumorDescription": "Nos dias claros, o toque distante de um sino ecoa das colinas a nordeste.",
+      "secretNotes": "Horizonte futuro (12 km · 2 Blocos a pé / 1 a cavalo — sem itens obrigatórios de Yule). Prior Étienne: Religião/Erudição/Nobreza DT 7 para favores, ervas futuras e consultar o relato do padre que fugiu de Monet há 40 anos."
     },
     {
       "q": 4,

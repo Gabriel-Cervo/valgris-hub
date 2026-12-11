@@ -760,7 +760,10 @@ function parseAlasAndCastle(vaultPath: string): {
     const name = cleanWikiLinks(row[0]);
     const role = cleanWikiLinks(row[1]);
     const notes = cleanWikiLinks(row[2]);
+    const lowerName = stripAccents(name.toLowerCase());
     const lowerRole = stripAccents(role.toLowerCase());
+    // Odile fica em Wissembach e não entra na árvore do Castelo
+    if (lowerName.includes('odile')) continue;
     if (lowerRole.includes('contato') || lowerRole.includes('aliad')) {
       residents.push({
         id: `contact-${slugify(name)}`,

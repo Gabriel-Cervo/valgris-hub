@@ -238,10 +238,14 @@ function buildExtremityResidentNodes(
   const hortaNode = findNodeByKeywords(baseNodes, ['horta', 'cozinha']);
   const forjaNode = findNodeByKeywords(baseNodes, ['forja']);
   const enfermariaNode = findNodeByKeywords(baseNodes, ['enfermaria', 'botic']);
-  const capelaNode = findNodeByKeywords(baseNodes, ['capela', 'salao', 'salão']);
 
   castle.residents.forEach((resident: CastleResident, idx: number) => {
     const nodeId = `morador-${resident.id}`;
+    const lower = `${resident.name} ${resident.role}`.toLowerCase();
+    // Odile é aliada externa em Wissembach — não entra como nó do Castelo
+    if (lower.includes('odile') || resident.id.toLowerCase().includes('odile')) {
+      return;
+    }
     if (
       existingIds.has(nodeId) ||
       existingIds.has(resident.id) ||
@@ -251,18 +255,15 @@ function buildExtremityResidentNodes(
       return;
     }
 
-    const lower = `${resident.name} ${resident.role}`.toLowerCase();
     let parent =
       (resident.wingId ? baseNodes.find((n) => n.id === resident.wingId) : undefined) ??
       (lower.includes('gautier') || lower.includes('carvo')
         ? hortaNode
-        : lower.includes('odile') || lower.includes('vidente')
-          ? capelaNode
-          : lower.includes('ferreir') || lower.includes('raoul')
-            ? forjaNode
-            : lower.includes('erveir') || lower.includes('curandeir')
-              ? enfermariaNode
-              : rootNode);
+        : lower.includes('ferreir') || lower.includes('raoul')
+          ? forjaNode
+          : lower.includes('erveir') || lower.includes('curandeir')
+            ? enfermariaNode
+            : rootNode);
 
     if (!parent) parent = rootNode;
 
