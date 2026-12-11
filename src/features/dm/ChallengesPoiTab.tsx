@@ -39,7 +39,7 @@ interface ChallengesPoiTabProps {
 const STATE_TEXT_CLASS: Record<string, string> = {
   Intacto: 'text-z-ink2',
   Investigado: 'text-z-app',
-  Esgotado: 'text-[#35e06a]',
+  Esgotado: 'text-[#6bbd7a]',
 };
 
 export const ChallengesPoiTab: React.FC<ChallengesPoiTabProps> = ({
@@ -255,7 +255,7 @@ export const ChallengesPoiTab: React.FC<ChallengesPoiTabProps> = ({
         </div>
 
         {/* Lista de POIs */}
-        <div className="flex-1 divide-y divide-z-rule overflow-y-auto border-y-2 border-z-paper bg-[#111111]">
+        <div className="flex-1 divide-y divide-z-rule overflow-y-auto border-y-2 border-z-paper bg-[#1d1915]">
           {filteredChallenges.length === 0 ? (
             <div className="p-5 text-center font-typewriter text-[13px] text-z-ink3">
               Nenhum ponto de interesse encontrado.
@@ -381,7 +381,7 @@ export const ChallengesPoiTab: React.FC<ChallengesPoiTabProps> = ({
                     className="z-btn ctl-md gap-1.5"
                   >
                     {copiedId === selectedPoi.id ? (
-                      <Check className="h-3.5 w-3.5 shrink-0 text-[#35e06a]" aria-hidden="true" />
+                      <Check className="h-3.5 w-3.5 shrink-0 text-[#6bbd7a]" aria-hidden="true" />
                     ) : (
                       <Copy className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     )}
@@ -510,11 +510,11 @@ export const ChallengesPoiTab: React.FC<ChallengesPoiTabProps> = ({
                                 key={index}
                                 type="button"
                                 onClick={() => toggleInfoRevealed(selectedPoi, index)}
-                                className="flex w-full items-start gap-3 py-2.5 text-left hover:bg-[#141414]"
+                                className="flex w-full items-start gap-3 py-2.5 text-left hover:bg-[#14110f]"
                               >
                                 {revealed ? (
                                   <CheckSquare
-                                    className="mt-0.5 h-4 w-4 shrink-0 text-[#35e06a]"
+                                    className="mt-0.5 h-4 w-4 shrink-0 text-[#6bbd7a]"
                                     aria-hidden="true"
                                   />
                                 ) : (
@@ -539,7 +539,7 @@ export const ChallengesPoiTab: React.FC<ChallengesPoiTabProps> = ({
                                 </div>
                                 <span
                                   className={`shrink-0 font-anton text-[12px] uppercase tracking-[0.04em] ${
-                                    revealed ? 'text-[#35e06a]' : 'text-z-ink3'
+                                    revealed ? 'text-[#6bbd7a]' : 'text-z-ink3'
                                   }`}
                                 >
                                   {revealed ? 'Entregue' : 'Oculta'}
@@ -568,12 +568,12 @@ export const ChallengesPoiTab: React.FC<ChallengesPoiTabProps> = ({
                           key={idx}
                           type="button"
                           onClick={() => toggleAccessChallenge(selectedPoi.id, idx)}
-                          className="flex w-full items-start justify-between gap-3 py-2.5 text-left hover:bg-[#141414]"
+                          className="flex w-full items-start justify-between gap-3 py-2.5 text-left hover:bg-[#14110f]"
                         >
                           <div className="flex min-w-0 items-start gap-3">
                             {solved ? (
                               <Unlock
-                                className="mt-0.5 h-4 w-4 shrink-0 text-[#35e06a]"
+                                className="mt-0.5 h-4 w-4 shrink-0 text-[#6bbd7a]"
                                 aria-hidden="true"
                               />
                             ) : (
@@ -597,7 +597,7 @@ export const ChallengesPoiTab: React.FC<ChallengesPoiTabProps> = ({
                           </div>
                           <span
                             className={`shrink-0 font-anton text-[12px] uppercase tracking-[0.04em] ${
-                              solved ? 'text-[#35e06a]' : 'text-z-app'
+                              solved ? 'text-[#6bbd7a]' : 'text-z-app'
                             }`}
                           >
                             {solved ? 'Resolvido' : 'Bloqueado'}
@@ -641,11 +641,11 @@ export const ChallengesPoiTab: React.FC<ChallengesPoiTabProps> = ({
                               key={idx}
                               type="button"
                               onClick={() => toggleResourceTaken(selectedPoi, idx)}
-                              className="flex w-full items-start gap-2.5 py-2.5 text-left text-[14px] hover:bg-[#141414]"
+                              className="flex w-full items-start gap-2.5 py-2.5 text-left text-[14px] hover:bg-[#14110f]"
                             >
                               {taken ? (
                                 <CheckSquare
-                                  className="mt-0.5 h-4 w-4 shrink-0 text-[#35e06a]"
+                                  className="mt-0.5 h-4 w-4 shrink-0 text-[#6bbd7a]"
                                   aria-hidden="true"
                                 />
                               ) : (

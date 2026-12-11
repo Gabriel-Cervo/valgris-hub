@@ -204,8 +204,8 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
                 key={card.id}
                 className={`px-3 py-2 flex items-start gap-2 ${
                   checked
-                    ? 'bg-[#111111]'
-                    : '[@media(hover:hover)_and_(pointer:fine)]:hover:bg-[#1a1a1a]'
+                    ? 'bg-[#1d1915]'
+                    : '[@media(hover:hover)_and_(pointer:fine)]:hover:bg-[#26211b]'
                 }`}
               >
                 <button

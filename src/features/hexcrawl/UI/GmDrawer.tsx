@@ -211,7 +211,7 @@ export function GmDrawer({
   return (
     <aside
       aria-label="Editor do hexágono"
-      className="zine-drop z-panel absolute bottom-3 right-3 top-[4.75rem] z-20 flex w-[calc(100%-1.5rem)] max-w-sm flex-col overflow-hidden border-z-paper bg-z-black shadow-[-6px_6px_0_#ffe600]"
+      className="zine-drop z-panel absolute bottom-3 right-3 top-[4.75rem] z-20 flex w-[calc(100%-1.5rem)] max-w-sm flex-col overflow-hidden border-z-paper bg-z-black shadow-[-6px_6px_0_#e8b83c]"
     >
       {/* Cabeçalho Zine */}
       <div className="flex items-start justify-between gap-3 border-b-[3px] border-z-rule px-4 pb-3 pt-4">
@@ -394,7 +394,7 @@ export function GmDrawer({
               </div>
             </div>
 
-            <div className="space-y-1.5 border-[2px] border-dashed border-z-app2 bg-[#111111] p-3">
+            <div className="space-y-1.5 border-[2px] border-dashed border-z-app2 bg-[#1d1915] p-3">
               <label
                 htmlFor={`${baseId}-secret`}
                 className="flex items-center gap-1.5 font-anton text-[14px] text-z-app2"
@@ -432,7 +432,7 @@ export function GmDrawer({
                 step={1}
                 value={hex.heightLevel}
                 onChange={(e) => patchImmediate({ heightLevel: Number(e.target.value) })}
-                className="w-full accent-[#ffe600]"
+                className="w-full accent-[#e8b83c]"
               />
             </div>
 
@@ -488,7 +488,7 @@ export function GmDrawer({
                   step={0.05}
                   value={hex.poiScale ?? 0.85}
                   onChange={(e) => patchImmediate({ poiScale: Number(e.target.value) })}
-                  className="w-full accent-[#ffe600]"
+                  className="w-full accent-[#e8b83c]"
                 />
               </div>
             ) : null}

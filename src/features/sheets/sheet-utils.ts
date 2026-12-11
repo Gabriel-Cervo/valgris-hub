@@ -37,9 +37,9 @@ export const MAX_BOND_POINTS = 3;
 
 /** Cor única de destaque (`--main`) por atribuição no design Zine do Fim (v5). */
 export const PROFILE_ACCENTS: Record<ProfileType, string> = {
-  Vigilante: '#35e06a',
-  Executor: '#ff2fa0',
-  Analista: '#3ba3ff',
+  Vigilante: '#6bbd7a',
+  Executor: '#d65a6e',
+  Analista: '#5a9ec4',
 };
 
 export function profileAccent(profile: ProfileType | string | undefined): string {

@@ -214,13 +214,13 @@ export const SheetBack: React.FC<SheetBackProps> = ({
         {isDm ? (
           <section
             aria-labelledby="section-dm-notes"
-            className="border-[3px] border-dashed border-z-app2 bg-[#111111]"
+            className="border-[3px] border-dashed border-z-app2 bg-[#1d1915]"
           >
             <button
               type="button"
               onClick={() => setDmNotesOpen((v) => !v)}
               aria-expanded={dmNotesOpen}
-              className="flex w-full items-center justify-between px-4 py-3.5 text-left [@media(hover:hover)]:hover:bg-[#1a1a1a]"
+              className="flex w-full items-center justify-between px-4 py-3.5 text-left [@media(hover:hover)]:hover:bg-[#26211b]"
             >
               <div className="flex flex-wrap items-center gap-2.5">
                 <ShieldAlert className="h-4 w-4 shrink-0 text-z-app2" aria-hidden="true" />
@@ -242,7 +242,7 @@ export const SheetBack: React.FC<SheetBackProps> = ({
             </button>
 
             {dmNotesOpen ? (
-              <div className="space-y-4 border-t-[3px] border-z-rule bg-[#111111] p-4">
+              <div className="space-y-4 border-t-[3px] border-z-rule bg-[#1d1915] p-4">
                 <div>
                   <label
                     htmlFor="sheet-secret-notes"
@@ -396,7 +396,7 @@ export const SheetBack: React.FC<SheetBackProps> = ({
                                 style={
                                   available
                                     ? { borderColor: 'var(--main)', backgroundColor: 'var(--main)' }
-                                    : { borderColor: '#555555', backgroundColor: 'transparent' }
+                                    : { borderColor: '#5c5246', backgroundColor: 'transparent' }
                                 }
                               />
                             </button>
@@ -542,7 +542,7 @@ export const SheetBack: React.FC<SheetBackProps> = ({
                           style={
                             filled
                               ? { borderColor: 'var(--main)', backgroundColor: 'var(--main)' }
-                              : { borderColor: '#555555', backgroundColor: 'transparent' }
+                              : { borderColor: '#5c5246', backgroundColor: 'transparent' }
                           }
                         />
                       );

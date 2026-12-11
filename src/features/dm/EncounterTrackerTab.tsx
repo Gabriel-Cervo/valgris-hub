@@ -79,7 +79,7 @@ function SquarePipBar({
             key={i}
             className="h-3 w-3 border-2"
             style={{
-              backgroundColor: filled ? fillColor : '#0b0b0b',
+              backgroundColor: filled ? fillColor : '#14110f',
               borderColor: filled ? fillColor : '#444444',
             }}
           />
@@ -357,7 +357,7 @@ export const EncounterTrackerTab: React.FC<EncounterTrackerTabProps> = ({
                       <SquarePipBar
                         current={sheet.pv.current}
                         max={sheet.pv.max}
-                        fillColor="#ff2fa0"
+                        fillColor="#d65a6e"
                       />
                       <div className="grid grid-cols-4 divide-x-2 divide-z-rule border-2 border-z-rule bg-z-black">
                         {[-5, -1, +1, +5].map((d) => (
@@ -389,7 +389,7 @@ export const EncounterTrackerTab: React.FC<EncounterTrackerTabProps> = ({
                       <SquarePipBar
                         current={sheet.pd.current}
                         max={sheet.pd.max}
-                        fillColor="#f2f2f2"
+                        fillColor="#eee4d2"
                       />
                       <div className="grid grid-cols-4 divide-x-2 divide-z-rule border-2 border-z-rule bg-z-black">
                         {[-2, -1, +1, +2].map((d) => (
@@ -513,7 +513,7 @@ export const EncounterTrackerTab: React.FC<EncounterTrackerTabProps> = ({
                 return (
                   <div
                     key={cmb.id}
-                    className={`border-y-2 border-r-2 border-l-[6px] border-z-rule border-l-z-app2 bg-[#111111] p-4 ${
+                    className={`border-y-2 border-r-2 border-l-[6px] border-z-rule border-l-z-app2 bg-[#1d1915] p-4 ${
                       defeated ? 'opacity-50' : ''
                     }`}
                   >
@@ -537,7 +537,7 @@ export const EncounterTrackerTab: React.FC<EncounterTrackerTabProps> = ({
                           className="flex h-6 w-6 shrink-0 items-center justify-center text-z-ink3 hover:text-z-paper"
                         >
                           {cmb.actedThisRound ? (
-                            <CheckSquare className="h-4 w-4 text-[#35e06a]" aria-hidden="true" />
+                            <CheckSquare className="h-4 w-4 text-[#6bbd7a]" aria-hidden="true" />
                           ) : (
                             <Square className="h-4 w-4" aria-hidden="true" />
                           )}
@@ -597,7 +597,7 @@ export const EncounterTrackerTab: React.FC<EncounterTrackerTabProps> = ({
                         <SquarePipBar
                           current={cmb.pvCurrent}
                           max={cmb.pvMax}
-                          fillColor="#ff2fa0"
+                          fillColor="#d65a6e"
                         />
                       </div>
 
@@ -958,7 +958,7 @@ export const EncounterTrackerTab: React.FC<EncounterTrackerTabProps> = ({
                         <span
                           className={
                             roll.isCritSuccess
-                              ? 'text-[#35e06a]'
+                              ? 'text-[#6bbd7a]'
                               : roll.isCritFailure
                                 ? 'text-z-app2'
                                 : 'text-z-paper'

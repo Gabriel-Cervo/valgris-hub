@@ -88,7 +88,7 @@ function renderTokens(
         return variant === 'screen' ? (
           <code
             key={key}
-            className="tabular-nums border border-z-rule bg-[#161616] px-1 py-0.5 font-typewriter text-[0.94em] text-z-paper"
+            className="tabular-nums border border-z-rule bg-[#1a1713] px-1 py-0.5 font-typewriter text-[0.94em] text-z-paper"
           >
             {token.value}
           </code>
@@ -98,9 +98,9 @@ function renderTokens(
             className="tabular-nums"
             style={{
               fontFamily: 'var(--font-typewriter)',
-              color: '#f2f2f2',
-              backgroundColor: '#1a1a1a',
-              border: '1px solid #3a3a3a',
+              color: '#eee4d2',
+              backgroundColor: '#26211b',
+              border: '1px solid #3f372e',
               padding: '0 3px',
               fontSize: '0.92em',
             }}

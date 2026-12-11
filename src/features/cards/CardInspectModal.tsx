@@ -105,7 +105,7 @@ export const CardInspectModal: React.FC<CardInspectModalProps> = ({
                   style={{
                     backgroundColor: palette.uiAccent,
                     borderColor: palette.uiAccent,
-                    color: '#0b0b0b',
+                    color: '#14110f',
                   }}
                 >
                   {palette.label}
@@ -194,8 +194,8 @@ export const CardInspectModal: React.FC<CardInspectModalProps> = ({
                   </span>
                   <RichText
                     text={card.custo}
-                    codeBg="rgba(255, 230, 0, 0.14)"
-                    codeColor="#ffe600"
+                    codeBg="rgba(232, 184, 60, 0.14)"
+                    codeColor="#e8b83c"
                     codeScale="1em"
                   />
                 </div>
@@ -204,8 +204,8 @@ export const CardInspectModal: React.FC<CardInspectModalProps> = ({
               <div className="text-[15px] leading-[1.6] text-z-paper">
                 <RichText
                   text={card.tipo === 'ala' ? card.beneficio || card.efeito : card.efeito}
-                  codeBg="rgba(255, 230, 0, 0.14)"
-                  codeColor="#ffe600"
+                  codeBg="rgba(232, 184, 60, 0.14)"
+                  codeColor="#e8b83c"
                   codeScale="1em"
                 />
               </div>
@@ -217,8 +217,8 @@ export const CardInspectModal: React.FC<CardInspectModalProps> = ({
                   </div>
                   <RichText
                     text={card.preparo}
-                    codeBg="rgba(255, 230, 0, 0.14)"
-                    codeColor="#ffe600"
+                    codeBg="rgba(232, 184, 60, 0.14)"
+                    codeColor="#e8b83c"
                     codeScale="1em"
                   />
                 </div>

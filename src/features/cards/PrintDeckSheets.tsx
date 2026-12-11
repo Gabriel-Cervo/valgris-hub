@@ -303,7 +303,7 @@ export const PrintDeckSheets: React.FC<PrintDeckSheetsProps> = ({
   return (
     <div className="a4-preview-wrapper">
       {showMiniBleedWarning && (
-        <div className="no-print max-w-[760px] w-full border-2 border-z-app bg-[#141414] px-3.5 py-2.5 text-[13px] flex items-center gap-2.5 text-z-paper">
+        <div className="no-print max-w-[760px] w-full border-2 border-z-app bg-[#14110f] px-3.5 py-2.5 text-[13px] flex items-center gap-2.5 text-z-paper">
           <AlertTriangle size={15} aria-hidden="true" className="shrink-0 text-z-app" />
           <span>
             <strong className="font-anton uppercase tracking-[0.04em] text-z-app">Preflight A4:</strong> Mini Euro 4×4 com sangria (+3 mm) ocupa{' '}

@@ -21,7 +21,7 @@ export interface PartyVitalsBarProps {
 }
 
 const STATUS_DOT: Record<CharacterSheet['status'], string> = {
-  ativo: 'bg-[#35e06a]',
+  ativo: 'bg-[#6bbd7a]',
   ferido: 'bg-z-app',
   moribundo: 'bg-z-app2',
   inativo: 'bg-z-empty',
@@ -108,7 +108,7 @@ export const PartyVitalsBar: React.FC<PartyVitalsBarProps> = ({
           onClick={() => handlePick(sheet.id)}
           title={title}
           className={`relative mx-auto flex h-10 w-10 items-center justify-center overflow-hidden border-2 bg-z-black transition-colors duration-150 ${
-            selected ? 'bg-[#161616]' : 'border-z-rule hover:border-z-paper'
+            selected ? 'bg-[#1a1713]' : 'border-z-rule hover:border-z-paper'
           } disabled:cursor-default`}
           style={selected ? { borderColor: pcColor } : undefined}
         >
@@ -134,7 +134,7 @@ export const PartyVitalsBar: React.FC<PartyVitalsBarProps> = ({
                 x="16"
                 y="21"
                 textAnchor="middle"
-                fill="#f2f2f2"
+                fill="#eee4d2"
                 fontFamily="var(--font-anton)"
                 fontSize="14"
               >
@@ -166,14 +166,14 @@ export const PartyVitalsBar: React.FC<PartyVitalsBarProps> = ({
         title={title}
         className={`relative flex w-full min-w-0 items-center gap-2.5 border-2 border-l-4 px-2.5 py-2 text-left transition-colors duration-150 ${
           selected
-            ? 'border-z-rule bg-[#161616] text-z-paper'
-            : 'border-transparent bg-z-black text-z-ink3 hover:border-z-rule hover:bg-[#111111] hover:text-z-paper'
+            ? 'border-z-rule bg-[#1a1713] text-z-paper'
+            : 'border-transparent bg-z-black text-z-ink3 hover:border-z-rule hover:bg-[#1d1915] hover:text-z-paper'
         } disabled:cursor-default`}
-        style={{ borderLeftColor: selected ? pcColor : '#2b2b2b' }}
+        style={{ borderLeftColor: selected ? pcColor : '#342d26' }}
       >
         {/* Miniatura / monograma quadrado Zine */}
         <span
-          className={`relative flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden border-2 border-z-rule bg-[#111111] ${
+          className={`relative flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden border-2 border-z-rule bg-[#1d1915] ${
             vitalState === 'morrendo' ? 'opacity-60' : ''
           }`}
           style={selected ? { borderColor: pcColor } : undefined}
@@ -298,7 +298,7 @@ export const PartyVitalsBar: React.FC<PartyVitalsBarProps> = ({
         <div className="flex items-center justify-between gap-2 px-1 py-2">
           <div className="flex min-w-0 items-center gap-2.5">
             <span
-              className={`relative flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden border-2 bg-[#111111] ${
+              className={`relative flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden border-2 bg-[#1d1915] ${
                 activeVital === 'morrendo' ? 'opacity-60' : ''
               }`}
               style={{ borderColor: activeColor }}

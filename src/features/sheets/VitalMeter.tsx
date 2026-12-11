@@ -47,8 +47,8 @@ const ZINE_META: Record<
     desktopTag: 'determinação',
     mobileTag: 'determinação',
     tagClass: 'z-tag z-tag--paper',
-    fillColor: '#f2f2f2',
-    numColor: '#f2f2f2',
+    fillColor: '#eee4d2',
+    numColor: '#eee4d2',
     lostWord: 'gastos',
   },
   pa: {
@@ -288,9 +288,9 @@ export const VitalMeter: React.FC<VitalMeterProps> = ({
                         borderStyle: isNonLethal ? 'dashed' : 'solid',
                         borderColor: isFilled
                           ? isNonLethal
-                            ? '#0b0b0b'
+                            ? '#14110f'
                             : meta.fillColor
-                          : '#555555',
+                          : '#5c5246',
                       }}
                     />
                   );

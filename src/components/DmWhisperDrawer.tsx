@@ -257,10 +257,10 @@ export const DmWhisperDrawer: React.FC<DmWhisperDrawerProps> = ({
                     key={`${w.id}-die-${idx}`}
                     className={`inline-flex items-center gap-1 border-[2px] px-2 py-0.5 font-anton text-[13px] tabular-nums ${
                       isDread
-                        ? 'border-z-app2 bg-[#111111] text-z-app2'
+                        ? 'border-z-app2 bg-[#1d1915] text-z-app2'
                         : muted
                           ? 'border-z-rule bg-z-black text-z-ink3 line-through'
-                          : 'border-z-rule bg-[#111111] text-z-paper'
+                          : 'border-z-rule bg-[#1d1915] text-z-paper'
                     }`}
                   >
                     <span>{isDread ? `Pavor d${die.sides}` : `d${die.sides}`}</span>

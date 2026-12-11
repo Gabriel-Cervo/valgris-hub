@@ -534,10 +534,10 @@ describe('Lembrete de condições no rolador e conjuração de rituais', () => {
   });
 
   it('mapeia cor única (--main) por atribuição e nível romano no padrão Zine do Fim', () => {
-    expect(profileAccent('Vigilante')).toBe('#35e06a');
-    expect(profileAccent('Executor')).toBe('#ff2fa0');
-    expect(profileAccent('Analista')).toBe('#3ba3ff');
-    expect(profileAccent(undefined)).toBe('#35e06a');
+    expect(profileAccent('Vigilante')).toBe('#6bbd7a');
+    expect(profileAccent('Executor')).toBe('#d65a6e');
+    expect(profileAccent('Analista')).toBe('#5a9ec4');
+    expect(profileAccent(undefined)).toBe('#6bbd7a');
 
     expect(toRoman(1)).toBe('i');
     expect(toRoman(3)).toBe('iii');

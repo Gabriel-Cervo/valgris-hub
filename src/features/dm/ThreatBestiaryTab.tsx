@@ -199,7 +199,7 @@ export const ThreatBestiaryTab: React.FC<ThreatBestiaryTabProps> = ({
                 {dotColor ? (
                   <span
                     className="h-2 w-2 shrink-0"
-                    style={{ backgroundColor: active ? '#0b0b0b' : dotColor }}
+                    style={{ backgroundColor: active ? '#14110f' : dotColor }}
                     aria-hidden="true"
                   />
                 ) : null}
@@ -239,7 +239,7 @@ export const ThreatBestiaryTab: React.FC<ThreatBestiaryTabProps> = ({
         </div>
 
         {/* Lista de Ameaças */}
-        <div className="flex-1 divide-y divide-z-rule overflow-y-auto border-y-2 border-z-paper bg-[#111111]">
+        <div className="flex-1 divide-y divide-z-rule overflow-y-auto border-y-2 border-z-paper bg-[#1d1915]">
           {filteredThreats.length === 0 ? (
             <div className="p-5 text-center font-typewriter text-[13px] text-z-ink3">
               Nenhuma ameaça corresponde aos filtros.
@@ -383,7 +383,7 @@ export const ThreatBestiaryTab: React.FC<ThreatBestiaryTabProps> = ({
                     title="Copiar Markdown no formato Template - Criatura.md"
                   >
                     {copiedId === selectedThreat.id ? (
-                      <Check className="h-3.5 w-3.5 shrink-0 text-[#35e06a]" aria-hidden="true" />
+                      <Check className="h-3.5 w-3.5 shrink-0 text-[#6bbd7a]" aria-hidden="true" />
                     ) : (
                       <Copy className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     )}
@@ -425,7 +425,7 @@ export const ThreatBestiaryTab: React.FC<ThreatBestiaryTabProps> = ({
               </div>
 
               {addedFlash ? (
-                <p role="status" aria-live="polite" className="mt-2.5 font-typewriter text-[13px] text-[#35e06a]">
+                <p role="status" aria-live="polite" className="mt-2.5 font-typewriter text-[13px] text-[#6bbd7a]">
                   {addedFlash}
                 </p>
               ) : null}
@@ -618,11 +618,11 @@ export const ThreatBestiaryTab: React.FC<ThreatBestiaryTabProps> = ({
                             key={idx}
                             type="button"
                             onClick={() => toggleAnchor(selectedThreat.id, idx)}
-                            className="flex w-full items-start gap-3 py-2.5 text-left hover:bg-[#141414]"
+                            className="flex w-full items-start gap-3 py-2.5 text-left hover:bg-[#14110f]"
                           >
                             {checked ? (
                               <CheckSquare
-                                className="mt-0.5 h-4 w-4 shrink-0 text-[#35e06a]"
+                                className="mt-0.5 h-4 w-4 shrink-0 text-[#6bbd7a]"
                                 aria-hidden="true"
                               />
                             ) : (
@@ -642,7 +642,7 @@ export const ThreatBestiaryTab: React.FC<ThreatBestiaryTabProps> = ({
                                 </span>
                                 <span
                                   className={`font-anton text-[12px] uppercase tracking-[0.05em] ${
-                                    checked ? 'text-[#35e06a]' : 'text-z-app'
+                                    checked ? 'text-[#6bbd7a]' : 'text-z-app'
                                   }`}
                                 >
                                   {checked ? 'Destruída' : 'Ativa'}

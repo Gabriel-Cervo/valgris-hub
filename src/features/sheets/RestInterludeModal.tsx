@@ -299,7 +299,7 @@ export const RestInterludeModal: React.FC<RestInterludeModalProps> = ({
                   className={`flex w-full items-start justify-between gap-3 py-3 text-left transition-colors duration-[120ms] ${
                     selected
                       ? 'border-l-[4px] border-l-z-app bg-z-black pl-3 pr-2'
-                      : 'pl-1 pr-2 [@media(hover:hover)]:hover:bg-[#1a1a1a]'
+                      : 'pl-1 pr-2 [@media(hover:hover)]:hover:bg-[#26211b]'
                   }`}
                 >
                   <div className="flex min-w-0 items-start gap-2.5">

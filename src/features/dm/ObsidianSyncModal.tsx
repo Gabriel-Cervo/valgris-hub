@@ -239,7 +239,7 @@ export const ObsidianSyncModal: React.FC<ObsidianSyncModalProps> = ({
                 <div
                   role="status"
                   aria-live="polite"
-                  className="border-l-2 border-l-[#4E9F6E] bg-[#111111] px-4 py-2.5 text-[13px] font-medium text-[#35e06a]"
+                  className="border-l-2 border-l-[#4E9F6E] bg-[#1d1915] px-4 py-2.5 text-[13px] font-medium text-[#6bbd7a]"
                 >
                   {importMessage}
                 </div>
@@ -256,7 +256,7 @@ export const ObsidianSyncModal: React.FC<ObsidianSyncModalProps> = ({
                 className={`border-2 border-dashed p-5 text-center ${
                   dragActive
                     ? 'border-z-app bg-z-black'
-                    : 'border-z-rule bg-[#111111] hover:border-z-paper'
+                    : 'border-z-rule bg-[#1d1915] hover:border-z-paper'
                 }`}
               >
                 <Upload className="mx-auto mb-2 h-5 w-5 text-z-app" aria-hidden="true" />
@@ -324,7 +324,7 @@ export const ObsidianSyncModal: React.FC<ObsidianSyncModalProps> = ({
                     </button>
                   </div>
 
-                  <div className="divide-y divide-z-rule border-y border-z-rule bg-[#111111]">
+                  <div className="divide-y divide-z-rule border-y border-z-rule bg-[#1d1915]">
                     {allPending.map((item) => {
                       const p = item.parsed;
                       if (p.kind === 'unknown') {
@@ -357,7 +357,7 @@ export const ObsidianSyncModal: React.FC<ObsidianSyncModalProps> = ({
                             </div>
                             <span
                               className={`shrink-0 font-medium ${
-                                isUpdate ? 'text-z-app' : 'text-[#35e06a]'
+                                isUpdate ? 'text-z-app' : 'text-[#6bbd7a]'
                               }`}
                             >
                               {isUpdate ? 'Atualizará existente' : 'Nova ameaça'}
@@ -384,7 +384,7 @@ export const ObsidianSyncModal: React.FC<ObsidianSyncModalProps> = ({
                             </div>
                             <span
                               className={`shrink-0 font-medium ${
-                                isUpdate ? 'text-z-app' : 'text-[#35e06a]'
+                                isUpdate ? 'text-z-app' : 'text-[#6bbd7a]'
                               }`}
                             >
                               {isUpdate ? 'Atualizará existente' : 'Novo desafio'}
@@ -415,7 +415,7 @@ export const ObsidianSyncModal: React.FC<ObsidianSyncModalProps> = ({
                             </div>
                             <span
                               className={`shrink-0 font-medium ${
-                                isUpdate ? 'text-z-app' : 'text-[#35e06a]'
+                                isUpdate ? 'text-z-app' : 'text-[#6bbd7a]'
                               }`}
                             >
                               {isUpdate ? 'Atualizará ficha' : 'Nova ficha'}
@@ -439,7 +439,7 @@ export const ObsidianSyncModal: React.FC<ObsidianSyncModalProps> = ({
                               {p.cards.length > 3 ? '…' : ''})
                             </span>
                           </div>
-                          <span className="shrink-0 font-medium text-[#35e06a]">Baralho</span>
+                          <span className="shrink-0 font-medium text-[#6bbd7a]">Baralho</span>
                         </div>
                       );
                     })}
@@ -505,7 +505,7 @@ export const ObsidianSyncModal: React.FC<ObsidianSyncModalProps> = ({
 
               <div className="grid gap-4 lg:grid-cols-2">
                 {/* Lista de exportação */}
-                <div className="max-h-[400px] divide-y divide-z-rule overflow-y-auto border-y border-z-rule bg-[#111111]">
+                <div className="max-h-[400px] divide-y divide-z-rule overflow-y-auto border-y border-z-rule bg-[#1d1915]">
                   {exportSection === 'threats' &&
                     threats.map((t) => {
                       const md = exportThreatToMarkdown(t);
@@ -535,7 +535,7 @@ export const ObsidianSyncModal: React.FC<ObsidianSyncModalProps> = ({
                               aria-label={`Copiar ${t.name}`}
                             >
                               {copiedKey === t.id ? (
-                                <Check className="h-3.5 w-3.5 text-[#35e06a]" aria-hidden="true" />
+                                <Check className="h-3.5 w-3.5 text-[#6bbd7a]" aria-hidden="true" />
                               ) : (
                                 <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                               )}
@@ -582,7 +582,7 @@ export const ObsidianSyncModal: React.FC<ObsidianSyncModalProps> = ({
                               aria-label={`Copiar ${poi.name}`}
                             >
                               {copiedKey === poi.id ? (
-                                <Check className="h-3.5 w-3.5 text-[#35e06a]" aria-hidden="true" />
+                                <Check className="h-3.5 w-3.5 text-[#6bbd7a]" aria-hidden="true" />
                               ) : (
                                 <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                               )}
@@ -636,7 +636,7 @@ export const ObsidianSyncModal: React.FC<ObsidianSyncModalProps> = ({
                               aria-label={`Copiar ${sheet.name}`}
                             >
                               {copiedKey === sheet.id ? (
-                                <Check className="h-3.5 w-3.5 text-[#35e06a]" aria-hidden="true" />
+                                <Check className="h-3.5 w-3.5 text-[#6bbd7a]" aria-hidden="true" />
                               ) : (
                                 <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                               )}
@@ -682,7 +682,7 @@ export const ObsidianSyncModal: React.FC<ObsidianSyncModalProps> = ({
                               aria-label="Copiar Castelo de Valgris"
                             >
                               {copiedKey === 'castle' ? (
-                                <Check className="h-3.5 w-3.5 text-[#35e06a]" aria-hidden="true" />
+                                <Check className="h-3.5 w-3.5 text-[#6bbd7a]" aria-hidden="true" />
                               ) : (
                                 <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                               )}
@@ -704,7 +704,7 @@ export const ObsidianSyncModal: React.FC<ObsidianSyncModalProps> = ({
                 </div>
 
                 {/* Prévia do Markdown */}
-                <div className="flex flex-col border border-z-rule bg-[#111111] p-3">
+                <div className="flex flex-col border border-z-rule bg-[#1d1915] p-3">
                   <div className="mb-2 flex items-center justify-between gap-2 text-[13px]">
                     <span className="truncate font-medium text-ink">
                       {previewTitle || 'Prévia do Markdown Obsidian'}
@@ -716,7 +716,7 @@ export const ObsidianSyncModal: React.FC<ObsidianSyncModalProps> = ({
                         className="z-btn-ghost ctl-sm shrink-0 gap-1"
                       >
                         {copiedKey === 'preview' ? (
-                          <Check className="h-3.5 w-3.5 text-[#35e06a]" aria-hidden="true" />
+                          <Check className="h-3.5 w-3.5 text-[#6bbd7a]" aria-hidden="true" />
                         ) : (
                           <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                         )}

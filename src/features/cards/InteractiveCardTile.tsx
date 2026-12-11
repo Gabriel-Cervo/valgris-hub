@@ -71,9 +71,9 @@ export const InteractiveCardTile: React.FC<InteractiveCardTileProps> = ({
 
   return (
     <article
-      className={`relative flex flex-col border-[3px] bg-[#111111] overflow-hidden transition-[border-color,box-shadow] duration-150 ${
+      className={`relative flex flex-col border-[3px] bg-[#1d1915] overflow-hidden transition-[border-color,box-shadow] duration-150 ${
         isHidden ? 'border-z-app2' : 'border-z-rule'
-      } [@media(hover:hover)_and_(pointer:fine)]:hover:border-z-app [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-[4px_4px_0_#ffe600]`}
+      } [@media(hover:hover)_and_(pointer:fine)]:hover:border-z-app [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-[4px_4px_0_#e8b83c]`}
     >
       {/* Card Face or Real Elemental Back */}
       {flipped ? (
@@ -120,7 +120,7 @@ export const InteractiveCardTile: React.FC<InteractiveCardTileProps> = ({
                     style={{
                       backgroundColor: palette.uiAccent,
                       borderColor: palette.uiAccent,
-                      color: '#0b0b0b',
+                      color: '#14110f',
                     }}
                   >
                     {palette.label}
@@ -221,8 +221,8 @@ export const InteractiveCardTile: React.FC<InteractiveCardTileProps> = ({
               <div className="mt-3 border-y-[2px] border-z-rule py-2 text-[13px] text-z-ink2 leading-[1.4]">
                 <RichText
                   text={card.custo}
-                  codeBg="rgba(255, 230, 0, 0.14)"
-                  codeColor="#ffe600"
+                  codeBg="rgba(232, 184, 60, 0.14)"
+                  codeColor="#e8b83c"
                   codeScale="1em"
                 />
               </div>
@@ -240,8 +240,8 @@ export const InteractiveCardTile: React.FC<InteractiveCardTileProps> = ({
                   <p className="line-clamp-3">
                     <RichText
                       text={card.beneficio || card.efeito}
-                      codeBg="rgba(255, 230, 0, 0.14)"
-                      codeColor="#ffe600"
+                      codeBg="rgba(232, 184, 60, 0.14)"
+                      codeColor="#e8b83c"
                       codeScale="1em"
                     />
                   </p>
@@ -254,8 +254,8 @@ export const InteractiveCardTile: React.FC<InteractiveCardTileProps> = ({
                     <p className="line-clamp-2 text-[14px] text-z-ink2">
                       <RichText
                         text={card.preparo}
-                        codeBg="rgba(255, 230, 0, 0.14)"
-                        codeColor="#ffe600"
+                        codeBg="rgba(232, 184, 60, 0.14)"
+                        codeColor="#e8b83c"
                         codeScale="1em"
                       />
                     </p>
@@ -266,8 +266,8 @@ export const InteractiveCardTile: React.FC<InteractiveCardTileProps> = ({
               <p className="line-clamp-5">
                 <RichText
                   text={card.efeito}
-                  codeBg="rgba(255, 230, 0, 0.14)"
-                  codeColor="#ffe600"
+                  codeBg="rgba(232, 184, 60, 0.14)"
+                  codeColor="#e8b83c"
                   codeScale="1em"
                 />
               </p>

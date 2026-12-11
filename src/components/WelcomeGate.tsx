@@ -206,7 +206,7 @@ export const WelcomeGate: React.FC<WelcomeGateProps> = ({ open, dismissible, onC
                   ) : (
                     <span
                       aria-hidden="true"
-                      className="grid h-11 w-11 shrink-0 place-items-center border-2 border-z-rule bg-[#161616] font-anton text-[18px] text-z-paper"
+                      className="grid h-11 w-11 shrink-0 place-items-center border-2 border-z-rule bg-[#1a1713] font-anton text-[18px] text-z-paper"
                     >
                       {sheet.name.slice(0, 2)}
                     </span>

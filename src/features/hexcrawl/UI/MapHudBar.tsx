@@ -35,7 +35,7 @@ export function MapHudBar({
   return (
     <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-start justify-between gap-2 p-3 sm:p-4">
       {/* Placa cartográfica Zine: bloco amarelo torto */}
-      <div className="pointer-events-auto min-w-0 max-w-[58vw] -rotate-[1.5deg] bg-z-app px-3.5 py-2 text-z-black shadow-[5px_5px_0_#0b0b0b] sm:max-w-md xl:max-w-lg">
+      <div className="pointer-events-auto min-w-0 max-w-[58vw] -rotate-[1.5deg] bg-z-app px-3.5 py-2 text-z-black shadow-[5px_5px_0_#14110f] sm:max-w-md xl:max-w-lg">
         <div className="flex items-baseline justify-between gap-3">
           <h1 className="min-w-0 truncate font-gothic text-[24px] leading-none text-z-black sm:text-[30px]">
             {map.title.toLowerCase()}

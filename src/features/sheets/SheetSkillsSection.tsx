@@ -175,8 +175,8 @@ export const SheetSkillsSection: React.FC<SheetSkillsSectionProps> = ({
               const sides = DIE_SIDES[row.die];
               const isTrained = sides > 4;
               const isHigh = sides >= 8;
-              const nameColor = isTrained ? '#f2f2f2' : '#8a8a8a';
-              const dieColor = isTrained ? 'var(--main)' : '#8a8a8a';
+              const nameColor = isTrained ? '#eee4d2' : '#8a7f6c';
+              const dieColor = isTrained ? 'var(--main)' : '#8a7f6c';
               const sizeClass = isHigh
                 ? 'text-[18px] sm:text-[22px] lg:text-[18px] xl:text-[21px]'
                 : 'text-[16px] sm:text-[18px] lg:text-[15px] xl:text-[17px]';

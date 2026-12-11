@@ -24,7 +24,7 @@ interface PrintableSkillRow {
 const DREAD_STEPS: DieStep[] = ['d6', 'd8', 'd10', 'd12'];
 
 /**
- * Folha A4 paisagem Zine do Fim (297mm × 210mm, fundo #0b0b0b, 3 colunas).
+ * Folha A4 paisagem Zine do Fim (297mm × 210mm, fundo #14110f, 3 colunas).
  * Campos preenchíveis à mão usam apenas linha sublinhada ou quadrados vazados (zero caixas brancas).
  * NUNCA inclui `dmNotes` nem `secretNotes` para evitar vazamento na mesa física.
  */
@@ -116,11 +116,11 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
                 margin: '12px 0 0 12px',
                 width: '222px',
                 height: '260px',
-                border: '5px solid #0b0b0b',
-                backgroundColor: '#1b1b1b',
+                border: '5px solid #14110f',
+                backgroundColor: '#1d1915',
                 overflow: 'hidden',
                 transform: 'rotate(-4deg)',
-                boxShadow: '6px 6px 0 #0b0b0b',
+                boxShadow: '6px 6px 0 #14110f',
               }}
             >
               {sheet.avatarUrl ? (
@@ -141,7 +141,7 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
                     position: 'absolute',
                     inset: 0,
                     background:
-                      'radial-gradient(ellipse 45% 38% at 50% 38%, #cfcfcf 0%, #8a8a8a 45%, transparent 70%), radial-gradient(ellipse 70% 40% at 50% 100%, #9a9a9a 0%, #3a3a3a 60%, transparent 75%), #1b1b1b',
+                      'radial-gradient(ellipse 45% 38% at 50% 38%, #cfcfcf 0%, #8a7f6c 45%, transparent 70%), radial-gradient(ellipse 70% 40% at 50% 100%, #9b8f7b 0%, #3f372e 60%, transparent 75%), #1d1915',
                     filter: 'contrast(1.4) grayscale(1)',
                   }}
                 />
@@ -156,7 +156,7 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
                 top: '2px',
                 width: '74px',
                 height: '20px',
-                backgroundColor: 'rgba(242, 242, 242, 0.78)',
+                backgroundColor: 'rgba(238, 228, 210, 0.78)',
                 transform: 'rotate(14deg)',
               }}
             />
@@ -170,7 +170,7 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
                   fontSize: nameFontSize,
                   fontWeight: 700,
                   lineHeight: 0.88,
-                  color: '#0b0b0b',
+                  color: '#14110f',
                   wordBreak: 'break-word',
                 }}
               >
@@ -182,7 +182,7 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
                     fontFamily: 'var(--font-anton)',
                     fontSize: '15px',
                     textTransform: 'uppercase',
-                    color: '#0b0b0b',
+                    color: '#14110f',
                     marginTop: '4px',
                     opacity: 0.85,
                   }}
@@ -195,7 +195,7 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
                   fontFamily: 'var(--font-anton)',
                   fontSize: '17px',
                   textTransform: 'uppercase',
-                  color: '#0b0b0b',
+                  color: '#14110f',
                   marginTop: '6px',
                   lineHeight: 1.2,
                 }}
@@ -206,7 +206,7 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
                 style={{
                   fontFamily: 'var(--font-typewriter)',
                   fontSize: '12px',
-                  color: '#0b0b0b',
+                  color: '#14110f',
                   marginTop: '10px',
                 }}
               >
@@ -216,10 +216,10 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
                 style={{
                   minHeight: '22px',
                   width: '246px',
-                  borderBottom: '2px solid #0b0b0b',
+                  borderBottom: '2px solid #14110f',
                   fontFamily: 'var(--font-typewriter)',
                   fontSize: '14px',
-                  color: '#0b0b0b',
+                  color: '#14110f',
                   paddingTop: '2px',
                 }}
               >
@@ -234,7 +234,7 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
             <div>
               {(['fisico', 'mente', 'emocao'] as AttributeKey[]).map((key) => {
                 const isNeutral = key === 'mente';
-                const colColor = isNeutral ? '#f2f2f2' : accent;
+                const colColor = isNeutral ? '#eee4d2' : accent;
                 return (
                   <div
                     key={key}
@@ -243,7 +243,7 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
                       alignItems: 'center',
                       gap: '10px',
                       padding: '2px 0',
-                      borderBottom: '3px solid #2b2b2b',
+                      borderBottom: '3px solid #342d26',
                     }}
                   >
                     <DieSeal step={sheet.attributes[key]} size={42} fillColor={colColor} />
@@ -271,7 +271,7 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
                     display: 'inline-block',
                     padding: '2px 9px',
                     backgroundColor: accent,
-                    color: '#0b0b0b',
+                    color: '#14110f',
                     fontFamily: 'var(--font-anton)',
                     fontSize: '15px',
                     textTransform: 'uppercase',
@@ -290,7 +290,7 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
                   }}
                 >
                   __
-                  <span style={{ fontSize: '14px', color: '#8a8a8a' }}>/{sheet.pv.max}</span>
+                  <span style={{ fontSize: '14px', color: '#8a7f6c' }}>/{sheet.pv.max}</span>
                 </span>
               </div>
               <div style={{ marginTop: '6px', display: 'flex', flexWrap: 'wrap', gap: '3px' }}>
@@ -316,8 +316,8 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
                   style={{
                     display: 'inline-block',
                     padding: '2px 9px',
-                    backgroundColor: '#f2f2f2',
-                    color: '#0b0b0b',
+                    backgroundColor: '#eee4d2',
+                    color: '#14110f',
                     fontFamily: 'var(--font-anton)',
                     fontSize: '15px',
                     textTransform: 'uppercase',
@@ -331,12 +331,12 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
                   style={{
                     fontFamily: 'var(--font-anton)',
                     fontSize: '24px',
-                    color: '#f2f2f2',
+                    color: '#eee4d2',
                     lineHeight: 1,
                   }}
                 >
                   __
-                  <span style={{ fontSize: '14px', color: '#8a8a8a' }}>/{sheet.pd.max}</span>
+                  <span style={{ fontSize: '14px', color: '#8a7f6c' }}>/{sheet.pd.max}</span>
                 </span>
               </div>
               <div style={{ marginTop: '6px', display: 'flex', flexWrap: 'wrap', gap: '3px' }}>
@@ -363,7 +363,7 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
                     fontFamily: 'var(--font-anton)',
                     fontSize: '14px',
                     textTransform: 'uppercase',
-                    color: '#f2f2f2',
+                    color: '#eee4d2',
                   }}
                 >
                   pa
@@ -377,7 +377,7 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
                         width: '14px',
                         height: '14px',
                         backgroundColor: 'transparent',
-                        border: '2px solid #f2f2f2',
+                        border: '2px solid #eee4d2',
                       }}
                     />
                   ))}
@@ -386,7 +386,7 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
             ) : null}
 
             {/* Ataques + Pavor/DT */}
-            <div style={{ borderTop: '3px solid #2b2b2b', paddingTop: '5px' }}>
+            <div style={{ borderTop: '3px solid #342d26', paddingTop: '5px' }}>
               {sheet.attacks.slice(0, 3).map((atk) => (
                 <div key={atk.id} style={{ marginTop: '4px', lineHeight: 1.25 }}>
                   <span
@@ -402,7 +402,7 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
                   <span
                     style={{
                       fontSize: '10.5px',
-                      color: '#bdbdbd',
+                      color: '#bfb3a0',
                       display: '-webkit-box',
                       WebkitLineClamp: 3,
                       WebkitBoxOrient: 'vertical',
@@ -421,7 +421,7 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
                     fontFamily: 'var(--font-anton)',
                     fontSize: '15px',
                     textTransform: 'uppercase',
-                    color: '#f2f2f2',
+                    color: '#eee4d2',
                   }}
                 >
                   pavor
@@ -431,7 +431,7 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
                     key={step}
                     style={{
                       fontSize: '12px',
-                      color: '#f2f2f2',
+                      color: '#eee4d2',
                       display: 'inline-flex',
                       alignItems: 'center',
                       gap: '3px',
@@ -453,7 +453,7 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
                     fontFamily: 'var(--font-anton)',
                     fontSize: '15px',
                     textTransform: 'uppercase',
-                    color: '#f2f2f2',
+                    color: '#eee4d2',
                     marginLeft: '4px',
                   }}
                 >
@@ -463,7 +463,7 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
                   style={{
                     width: '36px',
                     height: '16px',
-                    borderBottom: '2px solid #9a9a9a',
+                    borderBottom: '2px solid #9b8f7b',
                     display: 'inline-block',
                   }}
                 />
@@ -471,13 +471,13 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
             </div>
 
             {/* Alforge (pratas e itens com caixinhas de carga vazadas; bálsamos entram como cartas de item) */}
-            <div style={{ borderTop: '3px solid #2b2b2b', paddingTop: '7px' }}>
+            <div style={{ borderTop: '3px solid #342d26', paddingTop: '7px' }}>
               <span
                 style={{
                   display: 'inline-block',
                   padding: '2px 9px',
                   backgroundColor: accent,
-                  color: '#0b0b0b',
+                  color: '#14110f',
                   fontFamily: 'var(--font-anton)',
                   fontSize: '15px',
                   textTransform: 'uppercase',
@@ -490,7 +490,7 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
               <div
                 style={{
                   fontSize: '12px',
-                  color: '#bdbdbd',
+                  color: '#bfb3a0',
                   marginTop: '6px',
                   display: 'flex',
                   gap: '8px',
@@ -502,7 +502,7 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
                   style={{
                     width: '48px',
                     height: '14px',
-                    borderBottom: '2px solid #9a9a9a',
+                    borderBottom: '2px solid #9b8f7b',
                     display: 'inline-block',
                   }}
                 />
@@ -515,7 +515,7 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
                     key={card.id}
                     style={{
                       fontSize: '12px',
-                      color: '#bdbdbd',
+                      color: '#bfb3a0',
                       display: 'flex',
                       justifyContent: 'space-between',
                       alignItems: 'center',
@@ -549,7 +549,7 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
                 );
               })}
 
-              <div style={{ height: '16px', borderBottom: '2px solid #9a9a9a', marginTop: '3px' }} />
+              <div style={{ height: '16px', borderBottom: '2px solid #9b8f7b', marginTop: '3px' }} />
             </div>
           </div>
 
@@ -594,7 +594,7 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
                         fontFamily: 'var(--font-anton)',
                         fontSize,
                         textTransform: 'uppercase',
-                        color: isD4 ? '#8a8a8a' : '#f2f2f2',
+                        color: isD4 ? '#8a7f6c' : '#eee4d2',
                         lineHeight: 1.2,
                       }}
                     >
@@ -605,7 +605,7 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
                         fontFamily: 'var(--font-anton)',
                         fontSize,
                         textTransform: 'uppercase',
-                        color: isD4 ? '#8a8a8a' : accent,
+                        color: isD4 ? '#8a7f6c' : accent,
                         lineHeight: 1.2,
                       }}
                     >
@@ -644,7 +644,7 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
                       fontFamily: 'var(--font-anton)',
                       fontSize: '15px',
                       textTransform: 'uppercase',
-                      color: '#f2f2f2',
+                      color: '#eee4d2',
                     }}
                   >
                     {ab.name}
@@ -653,7 +653,7 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
                     <span style={{ fontSize: '11.5px', color: accent }}>−{ab.costPd} PD</span>
                   ) : null}
                 </div>
-                <div style={{ fontSize: '10.5px', lineHeight: 1.32, color: '#bdbdbd' }}>
+                <div style={{ fontSize: '10.5px', lineHeight: 1.32, color: '#bfb3a0' }}>
                   <InlineMarkdown text={ab.desc} variant="screen" />
                 </div>
               </div>
@@ -674,7 +674,7 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
                       fontFamily: 'var(--font-anton)',
                       fontSize: '15px',
                       textTransform: 'uppercase',
-                      color: '#f2f2f2',
+                      color: '#eee4d2',
                     }}
                   >
                     {rit.titulo} ({ELEMENTS[rit.elemento].label})
@@ -683,7 +683,7 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
                     <span style={{ fontSize: '11.5px', color: accent }}>{rit.custo}</span>
                   ) : null}
                 </div>
-                <div style={{ fontSize: '10.5px', lineHeight: 1.32, color: '#bdbdbd' }}>
+                <div style={{ fontSize: '10.5px', lineHeight: 1.32, color: '#bfb3a0' }}>
                   <InlineMarkdown text={rit.efeito} variant="screen" />
                 </div>
               </div>
@@ -700,8 +700,8 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
               display: 'flex',
               gap: '18px',
               paddingTop: '8px',
-              borderTop: '3px solid #2b2b2b',
-              backgroundColor: '#0b0b0b',
+              borderTop: '3px solid #342d26',
+              backgroundColor: '#14110f',
             }}
           >
             <div style={{ flex: 1, minWidth: 0 }}>
@@ -710,7 +710,7 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
                   display: 'inline-block',
                   padding: '2px 9px',
                   backgroundColor: accent,
-                  color: '#0b0b0b',
+                  color: '#14110f',
                   fontFamily: 'var(--font-anton)',
                   fontSize: '15px',
                   textTransform: 'uppercase',
@@ -723,10 +723,10 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
               <div
                 style={{
                   minHeight: '19px',
-                  borderBottom: '2px solid #9a9a9a',
+                  borderBottom: '2px solid #9b8f7b',
                   marginTop: '2px',
                   fontSize: '11px',
-                  color: '#f2f2f2',
+                  color: '#eee4d2',
                 }}
               >
                 {sheet.conditions[0]?.name ?? ''}
@@ -734,10 +734,10 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
               <div
                 style={{
                   minHeight: '19px',
-                  borderBottom: '2px solid #9a9a9a',
+                  borderBottom: '2px solid #9b8f7b',
                   marginTop: '2px',
                   fontSize: '11px',
-                  color: '#f2f2f2',
+                  color: '#eee4d2',
                 }}
               >
                 {sheet.conditions[1]?.name ?? ''}
@@ -749,8 +749,8 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
                 style={{
                   display: 'inline-block',
                   padding: '2px 9px',
-                  backgroundColor: '#f2f2f2',
-                  color: '#0b0b0b',
+                  backgroundColor: '#eee4d2',
+                  color: '#14110f',
                   fontFamily: 'var(--font-anton)',
                   fontSize: '15px',
                   textTransform: 'uppercase',
@@ -763,10 +763,10 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
               <div
                 style={{
                   minHeight: '19px',
-                  borderBottom: '2px solid #9a9a9a',
+                  borderBottom: '2px solid #9b8f7b',
                   marginTop: '2px',
                   fontSize: '11px',
-                  color: '#f2f2f2',
+                  color: '#eee4d2',
                 }}
               >
                 {sheet.lesions[0]?.name ?? ''}
@@ -774,10 +774,10 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
               <div
                 style={{
                   minHeight: '19px',
-                  borderBottom: '2px solid #9a9a9a',
+                  borderBottom: '2px solid #9b8f7b',
                   marginTop: '2px',
                   fontSize: '11px',
-                  color: '#f2f2f2',
+                  color: '#eee4d2',
                 }}
               >
                 {sheet.lesions[1]?.name ?? ''}
@@ -789,8 +789,8 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
                 style={{
                   display: 'inline-block',
                   padding: '1px 9px',
-                  border: '2px solid #f2f2f2',
-                  color: '#f2f2f2',
+                  border: '2px solid #eee4d2',
+                  color: '#eee4d2',
                   fontFamily: 'var(--font-anton)',
                   fontSize: '15px',
                   textTransform: 'uppercase',
@@ -802,10 +802,10 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
               <div
                 style={{
                   minHeight: '19px',
-                  borderBottom: '2px solid #9a9a9a',
+                  borderBottom: '2px solid #9b8f7b',
                   marginTop: '2px',
                   fontSize: '11px',
-                  color: '#f2f2f2',
+                  color: '#eee4d2',
                 }}
               >
                 {sheet.traumas[0]?.name ?? ''}
@@ -813,10 +813,10 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
               <div
                 style={{
                   minHeight: '19px',
-                  borderBottom: '2px solid #9a9a9a',
+                  borderBottom: '2px solid #9b8f7b',
                   marginTop: '2px',
                   fontSize: '11px',
-                  color: '#f2f2f2',
+                  color: '#eee4d2',
                 }}
               >
                 {sheet.traumas[1]?.name ?? ''}

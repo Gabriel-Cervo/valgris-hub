@@ -5,9 +5,9 @@
 /* ==========================================================================
    SISTEMA DE DESIGN "ZINE DO FIM" (v5) — Valgris Hub
    Ordem Paranormal 2 (Beta 1.2) · França Medieval
-   Fanzine punk de terror impresso em xerox: fundo #0b0b0b chapado, tinta #f2f2f2,
+   Fanzine punk de terror impresso em xerox: fundo #14110f chapado, tinta #eee4d2,
    uma única cor de destaque (--main) na ficha (Vigilante verde, Executor rosa,
-   Analista azul), amarelo #ffe600 + rosa #ff2fa0 fora da ficha, UnifrakturCook +
+   Analista azul), amarelo #e8b83c + rosa #d65a6e fora da ficha, UnifrakturCook +
    Anton + Special Elite (EB Garamond preservada só nas cartas e A4), raio 0,
    sombras duras e blocos levemente tortos como papel colado.
    ========================================================================== */
@@ -16,29 +16,29 @@
   color-scheme: dark;
 
   /* ── Tokens canônicos Zine do Fim (v5) ── */
-  --z-black: #0b0b0b;
-  --z-paper: #f2f2f2;
-  --z-ink-2: #bdbdbd;
-  --z-ink-3: #9a9a9a;
-  --z-muted-skill: #8a8a8a;
-  --z-rule: #2b2b2b;
-  --z-empty: #555555;
-  --z-app: #ffe600;
-  --z-app-2: #ff2fa0;
+  --z-black: #14110f;
+  --z-paper: #eee4d2;
+  --z-ink-2: #bfb3a0;
+  --z-ink-3: #9b8f7b;
+  --z-muted-skill: #8a7f6c;
+  --z-rule: #342d26;
+  --z-empty: #5c5246;
+  --z-app: #e8b83c;
+  --z-app-2: #d65a6e;
   --main: var(--z-app);
   --main-wash: color-mix(in srgb, var(--main) 10%, transparent);
 
   /* ── Superfícies (mapeadas para preto chapado / painel #111) ── */
-  --bg-void: #0b0b0b;
-  --bg-canvas: #0b0b0b;
-  --bg-surface: #111111;
-  --bg-surface-hover: #1a1a1a;
-  --bg-surface-translucent: #111111;
-  --bg-input: #0b0b0b;
+  --bg-void: #14110f;
+  --bg-canvas: #14110f;
+  --bg-surface: #1d1915;
+  --bg-surface-hover: #26211b;
+  --bg-surface-translucent: #1d1915;
+  --bg-input: #14110f;
   --bg-paper: #E6DFD0;
   --ink-paper: #1B1A1C;
 
-  /* ── Tinta & Contraste (WCAG 2.2 AA sobre #0b0b0b) ── */
+  /* ── Tinta & Contraste (WCAG 2.2 AA sobre #14110f) ── */
   --ink: var(--z-paper);
   --ink-secondary: var(--z-ink-2);
   --ink-muted: var(--z-ink-3);
@@ -46,35 +46,35 @@
 
   /* ── Fios & Bordas duras ── */
   --line-subtle: var(--z-rule);
-  --line-default: #3a3a3a;
+  --line-default: #3f372e;
   --line-strong: var(--z-empty);
-  --line-top-highlight: rgba(242, 242, 242, 0.08);
+  --line-top-highlight: rgba(238, 228, 210, 0.08);
 
   /* ── Acento principal fora da ficha (--z-app amarelo + --z-app-2 rosa) ── */
   --accent: var(--main);
-  --accent-hover: #fff04d;
-  --accent-ink: #0b0b0b;
+  --accent-hover: #f0c862;
+  --accent-ink: #14110f;
   --accent-text: var(--z-app-2);
-  --accent-wash: rgba(255, 47, 160, 0.14);
+  --accent-wash: rgba(214, 90, 110, 0.14);
   --accent-line: var(--z-app-2);
 
   /* ── Custo em PD & Destaques ── */
   --pd-cost: var(--main);
 
   /* ── Elementos OP2 (etiquetas de carta) ── */
-  --elem-mundano: #9a9a9a;
-  --elem-sangue: #ff2fa0;
-  --elem-morte: #bdbdbd;
-  --elem-conhecimento: #ffe600;
-  --elem-energia: #3ba3ff;
-  --elem-medo: #f2f2f2;
+  --elem-mundano: #9b8f7b;
+  --elem-sangue: #d65a6e;
+  --elem-morte: #bfb3a0;
+  --elem-conhecimento: #e8b83c;
+  --elem-energia: #5a9ec4;
+  --elem-medo: #eee4d2;
 
-  --status-ok: #35e06a;
-  --status-ok-wash: rgba(53, 224, 106, 0.14);
-  --status-warn: #ffe600;
-  --status-warn-wash: rgba(255, 230, 0, 0.14);
-  --status-danger: #ff2fa0;
-  --status-danger-wash: rgba(255, 47, 160, 0.15);
+  --status-ok: #6bbd7a;
+  --status-ok-wash: rgba(107, 189, 122, 0.14);
+  --status-warn: #e8b83c;
+  --status-warn-wash: rgba(232, 184, 60, 0.14);
+  --status-danger: #d65a6e;
+  --status-danger-wash: rgba(214, 90, 110, 0.15);
 
   /* ── Raio 0 em tudo ── */
   --radius-none: 0px;
@@ -269,7 +269,7 @@ textarea:focus-visible,
 
 @layer components {
   .z-panel {
-    background-color: #111111;
+    background-color: #1d1915;
     border: 3px solid var(--z-rule);
     border-radius: 0px;
   }
@@ -709,7 +709,7 @@ textarea:focus-visible,
 .zine-portrait-frame {
   position: relative;
   border: 6px solid var(--z-black);
-  background-color: #1b1b1b;
+  background-color: #1d1915;
   overflow: hidden;
   box-shadow: 8px 8px 0 var(--z-black);
 }
@@ -726,9 +726,9 @@ textarea:focus-visible,
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse 45% 38% at 50% 38%, #cfcfcf 0%, #8a8a8a 45%, transparent 70%),
-    radial-gradient(ellipse 70% 40% at 50% 100%, #9a9a9a 0%, #3a3a3a 60%, transparent 75%),
-    #1b1b1b;
+    radial-gradient(ellipse 45% 38% at 50% 38%, #cfcfcf 0%, #8a7f6c 45%, transparent 70%),
+    radial-gradient(ellipse 70% 40% at 50% 100%, #9b8f7b 0%, #3f372e 60%, transparent 75%),
+    #1d1915;
   filter: contrast(1.4) grayscale(1);
 }
 
@@ -736,14 +736,14 @@ textarea:focus-visible,
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background-image: radial-gradient(#0b0b0b 1.1px, transparent 1.3px);
+  background-image: radial-gradient(#14110f 1.1px, transparent 1.3px);
   background-size: 5px 5px;
   opacity: 0.55;
 }
 
 .zine-tape {
   position: absolute;
-  background-color: rgba(242, 242, 242, 0.75);
+  background-color: rgba(238, 228, 210, 0.75);
   transform: rotate(14deg);
   pointer-events: none;
 }
@@ -1131,7 +1131,7 @@ textarea:focus-visible,
 }
 
 .welcome-pc:hover:not(:disabled) {
-  background-color: #161616;
+  background-color: #1a1713;
   border-color: var(--z-app);
 }
 

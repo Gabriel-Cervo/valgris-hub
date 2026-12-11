@@ -451,7 +451,7 @@ export const DiceRollerModal: React.FC<DiceRollerModalProps> = ({
                   type="checkbox"
                   checked={useDreadDie}
                   onChange={(e) => setUseDreadDie(e.target.checked)}
-                  className="h-4 w-4 accent-[#ff2fa0]"
+                  className="h-4 w-4 accent-[#d65a6e]"
                 />
                 <Skull className="h-3.5 w-3.5 text-z-app2" aria-hidden="true" />
                 <span>Dado de Pavor</span>
@@ -477,7 +477,7 @@ export const DiceRollerModal: React.FC<DiceRollerModalProps> = ({
                   type="checkbox"
                   checked={critThreshold === 5}
                   onChange={(e) => setCritThreshold(e.target.checked ? 5 : 6)}
-                  className="h-4 w-4 accent-[#ffe600]"
+                  className="h-4 w-4 accent-[#e8b83c]"
                 />
                 <span>Crítico 5+</span>
               </label>
@@ -487,7 +487,7 @@ export const DiceRollerModal: React.FC<DiceRollerModalProps> = ({
                   type="checkbox"
                   checked={allowParanormal}
                   onChange={(e) => setAllowParanormal(e.target.checked)}
-                  className="h-4 w-4 accent-[#ffe600]"
+                  className="h-4 w-4 accent-[#e8b83c]"
                 />
                 <span>Limiar d20</span>
               </label>
@@ -498,7 +498,7 @@ export const DiceRollerModal: React.FC<DiceRollerModalProps> = ({
                     type="checkbox"
                     checked={secretRoll}
                     onChange={(e) => setSecretRoll(e.target.checked)}
-                    className="h-4 w-4 accent-[#ff2fa0]"
+                    className="h-4 w-4 accent-[#d65a6e]"
                   />
                   <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Secreta (DM)</span>
@@ -553,17 +553,17 @@ export const DiceRollerModal: React.FC<DiceRollerModalProps> = ({
                     const isMax = die.value === die.sides && die.kind !== 'dread';
                     const step = sidesToStep(die.sides);
 
-                    let boxClass = 'border-z-rule bg-[#111111] text-z-paper';
+                    let boxClass = 'border-z-rule bg-[#1d1915] text-z-paper';
                     if (die.kind === 'dread') {
-                      boxClass = 'border-z-app2 bg-[#111111] text-z-app2';
+                      boxClass = 'border-z-app2 bg-[#1d1915] text-z-app2';
                     } else if (die.cancelled) {
                       boxClass = 'border-z-app2 bg-z-black text-z-ink3 line-through';
                     } else if (die.dropped) {
                       boxClass = 'border-z-rule bg-z-black text-z-ink3 line-through';
                     } else if (isOne) {
-                      boxClass = 'border-z-app2 bg-[#111111] text-z-app2';
+                      boxClass = 'border-z-app2 bg-[#1d1915] text-z-app2';
                     } else if (isMax) {
-                      boxClass = 'border-z-main bg-[#111111] text-z-main';
+                      boxClass = 'border-z-main bg-[#1d1915] text-z-main';
                     }
 
                     return (

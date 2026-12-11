@@ -131,7 +131,7 @@ export const DmPinsPanel: React.FC<DmPinsPanelProps> = ({
                   className="z-btn ctl-md gap-1.5"
                 >
                   {copiedKey === pl.sheetId ? (
-                    <Check className="h-3.5 w-3.5 shrink-0 text-[#35e06a]" aria-hidden="true" />
+                    <Check className="h-3.5 w-3.5 shrink-0 text-[#6bbd7a]" aria-hidden="true" />
                   ) : (
                     <Copy className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   )}
@@ -161,7 +161,7 @@ export const DmPinsPanel: React.FC<DmPinsPanelProps> = ({
             className="z-btn-ghost ctl-md gap-1.5"
           >
             {copiedKey === 'public' ? (
-              <Check className="h-3.5 w-3.5 shrink-0 text-[#35e06a]" aria-hidden="true" />
+              <Check className="h-3.5 w-3.5 shrink-0 text-[#6bbd7a]" aria-hidden="true" />
             ) : (
               <Copy className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             )}

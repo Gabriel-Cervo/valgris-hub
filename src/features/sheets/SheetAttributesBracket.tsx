@@ -18,7 +18,7 @@ const ORDER: AttributeKey[] = ['fisico', 'mente', 'emocao'];
 
 const ATTR_COLOR: Record<AttributeKey, string> = {
   fisico: 'var(--main)',
-  mente: '#f2f2f2',
+  mente: '#eee4d2',
   emocao: 'var(--main)',
 };
 

@@ -44,7 +44,7 @@ export function HexCard({ hex, partyHex, hexScaleKm, onClose }: HexCardProps) {
     <aside
       key={`${hex.q},${hex.r}`}
       className={`zine-drop z-panel absolute bottom-4 left-4 right-4 z-20 mx-auto max-w-md border-z-paper bg-z-black p-4 sm:left-4 sm:right-auto sm:mx-0 sm:p-5 ${
-        isRumored ? 'shadow-[6px_6px_0_#ff2fa0]' : 'shadow-[6px_6px_0_#ffe600]'
+        isRumored ? 'shadow-[6px_6px_0_#d65a6e]' : 'shadow-[6px_6px_0_#e8b83c]'
       }`}
     >
       <div className="flex items-start justify-between gap-3">

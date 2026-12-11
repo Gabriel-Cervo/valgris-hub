@@ -1358,7 +1358,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
                         }
                       }}
                       className={`relative flex w-full items-center gap-3 px-3 py-2.5 text-left transition-colors duration-100 ${
-                        active ? 'bg-z-app text-z-black' : 'text-z-ink2 hover:bg-[#1a1a1a]'
+                        active ? 'bg-z-app text-z-black' : 'text-z-ink2 hover:bg-[#26211b]'
                       }`}
                     >
                       <Icon
@@ -1455,19 +1455,19 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-2 border-t-[3px] border-z-rule bg-z-black px-4 py-2 text-[13px] text-z-ink3 sm:px-5">
           <div className="flex flex-wrap items-center gap-3">
             <span>
-              <kbd className="border-[2px] border-z-rule bg-[#111111] px-1.5 py-0.5 font-anton text-[13px] text-z-paper">
+              <kbd className="border-[2px] border-z-rule bg-[#1d1915] px-1.5 py-0.5 font-anton text-[13px] text-z-paper">
                 ↑↓
               </kbd>{' '}
               navegar
             </span>
             <span>
-              <kbd className="border-[2px] border-z-rule bg-[#111111] px-1.5 py-0.5 font-anton text-[13px] text-z-paper">
+              <kbd className="border-[2px] border-z-rule bg-[#1d1915] px-1.5 py-0.5 font-anton text-[13px] text-z-paper">
                 Enter
               </kbd>{' '}
               abrir aba
             </span>
             <span>
-              <kbd className="border-[2px] border-z-rule bg-[#111111] px-1.5 py-0.5 font-anton text-[13px] text-z-paper">
+              <kbd className="border-[2px] border-z-rule bg-[#1d1915] px-1.5 py-0.5 font-anton text-[13px] text-z-paper">
                 Esc
               </kbd>{' '}
               fechar

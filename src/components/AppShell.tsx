@@ -167,10 +167,10 @@ export const AppShell: React.FC<AppShellProps> = ({
 
   const brandMark = (size: number) => (
     <svg width={size} height={size} viewBox="0 0 32 32" fill="none" aria-hidden="true" className="shrink-0">
-      <rect x="2" y="2" width="28" height="28" stroke="#ffe600" strokeWidth="2.5" />
+      <rect x="2" y="2" width="28" height="28" stroke="#e8b83c" strokeWidth="2.5" />
       <path
         d="M10 10L16 23L22 10"
-        stroke="#f2f2f2"
+        stroke="#eee4d2"
         strokeWidth="2.6"
         strokeLinecap="square"
         strokeLinejoin="miter"
@@ -482,7 +482,7 @@ export const AppShell: React.FC<AppShellProps> = ({
           <div
             role="dialog"
             aria-label="Mais opções"
-            className="more-sheet absolute inset-x-0 flex flex-col gap-0.5 border-t-[3px] border-[var(--main)] bg-[#111111] px-2 pb-3 pt-3"
+            className="more-sheet absolute inset-x-0 flex flex-col gap-0.5 border-t-[3px] border-[var(--main)] bg-[#1d1915] px-2 pb-3 pt-3"
             style={{ bottom: 'var(--mobile-nav-h)' }}
             onClick={(e) => e.stopPropagation()}
           >

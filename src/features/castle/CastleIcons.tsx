@@ -36,14 +36,14 @@ interface WoodcutPalette {
   royal: string;
   /** Realce fino azul luminoso */
   bright: string;
-  /** Entalhe / corte preto-tinta profundo (#060608) */
+  /** Entalhe / corte preto-tinta profundo (#0d0b09) */
   ink: string;
 }
 
 /**
  * Emblemas autorais em estilo gravura / xilogravura de alto contraste:
  * formas silhuetadas em marfim-branco chapado (#F2ECE1) com cortes internos
- * em preto-obsidiana (#060608) e planos secundários em azul-real (#2864E6),
+ * em preto-obsidiana (#0d0b09) e planos secundários em azul-real (#2864E6),
  * fiéis à estética artesanal da árvore de referência.
  */
 export const CastleEngravedIcon: React.FC<EngravedIconProps> = ({
@@ -59,27 +59,27 @@ export const CastleEngravedIcon: React.FC<EngravedIconProps> = ({
         ivory: '#3D3B44',
         royal: '#1E2028',
         bright: '#4E4C56',
-        ink: '#060608',
+        ink: '#0d0b09',
       }
     : status === 'active'
       ? {
           ivory: '#F2ECE1',
           royal: '#2864E6',
           bright: '#6096FF',
-          ink: '#060608',
+          ink: '#0d0b09',
         }
       : status === 'available'
         ? {
             ivory: '#D2CCC0',
             royal: '#2E4F8E',
             bright: '#7BA6F0',
-            ink: '#060608',
+            ink: '#0d0b09',
           }
         : {
             ivory: '#6E685F',
             royal: '#1F2F54',
             bright: '#4E638C',
-            ink: '#060608',
+            ink: '#0d0b09',
           };
 
   const normalized = isHiddenLocked ? 'lock' : icon.toLowerCase();
