@@ -194,7 +194,8 @@ Os tamanhos `ctl-sm/md/lg` (28/32/40px) e o alvo invisível de 44px em `(pointer
 - Mesmo vocabulário: títulos góticos, `.z-panel`, `.z-tag`. Custos em PD passam de `#8FB0F5` para a cor de destaque. `WelcomeGate`/`AccessGate`: tela preta, "Valgris" gótico gigante, dois blocos chapados tortos "Mestre" e "Jogador".
 
 ### 4.7 Impressão
-- **Decidido pelo mestre:** `PrintableSheetA4.tsx` vira Zine, com o mesmo visual da ficha ou adaptado ao papel. Adaptações recomendadas: fundo branco com tinta preta (economia de toner e cara de xerox), cor da atribuição só no bloco do nome/retrato e nas etiquetas, quadrados vazios de PV/PD/PA para preencher à caneta, sem animações. Prototipar a folha antes de implementar. As faces de carta (`CardFace`) e o Ateliê A4 continuam com o desenho atual.
+- **Atualizado (2026-12-11):** o mestre preferiu a folha A4 como um *print* da ficha digital (fundo preto, mesmo layout), com campos brancos só onde se escreve. Ver `HANDOFF_ZINE_FASE2.md` §4 e `docs/prototypes/zine/fase2/folha-a4.dc.html`. A proposta abaixo (folha branca) foi **descartada**.
+- ~~Decidido pelo mestre:~~ `PrintableSheetA4.tsx` vira Zine, com o mesmo visual da ficha ou adaptado ao papel. Adaptações recomendadas: fundo branco com tinta preta (economia de toner e cara de xerox), cor da atribuição só no bloco do nome/retrato e nas etiquetas, quadrados vazios de PV/PD/PA para preencher à caneta, sem animações. Prototipar a folha antes de implementar. As faces de carta (`CardFace`) e o Ateliê A4 continuam com o desenho atual.
 
 ---
 

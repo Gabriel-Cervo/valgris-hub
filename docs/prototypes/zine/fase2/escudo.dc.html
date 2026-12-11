@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Escudo do Mestre · Zine do Fim</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=UnifrakturCook:wght@700&family=Anton&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0b0b0b}
+*{box-sizing:border-box}
+.uf{font-family:'UnifrakturCook',cursive;font-weight:700}
+.an{font-family:'Anton',sans-serif;text-transform:uppercase;font-weight:400}
+.se{font-family:'Special Elite',monospace}
+.tag{display:inline-block;white-space:nowrap;padding:2px 10px;font:400 18px 'Anton',sans-serif;text-transform:uppercase;line-height:1.25}
+.zb{all:unset;cursor:pointer;box-sizing:border-box;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 12px;font:400 15px 'Anton',sans-serif;text-transform:uppercase;letter-spacing:.02em;border:2px solid #333;color:#bdbdbd;transition:color .12s ease,border-color .12s ease,background-color .12s ease}
+.zb:hover{color:#f2f2f2;border-color:#f2f2f2}
+.zb.on{background:#ffe600;border-color:#ffe600;color:#0b0b0b}
+.zb.pk{border-color:#ff2fa0;color:#ff2fa0}
+.zb.pk.on{background:#ff2fa0;color:#0b0b0b}
+.zp{all:unset;cursor:pointer;box-sizing:border-box;white-space:nowrap;display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 16px;font:400 17px 'Anton',sans-serif;text-transform:uppercase;background:#ffe600;color:#0b0b0b;box-shadow:4px 4px 0 #f2f2f2;transition:transform .1s ease,box-shadow .1s ease}
+.zp:active{transform:translate(4px,4px);box-shadow:0 0 0 #f2f2f2}
+.zb:focus-visible,.zp:focus-visible,.nd:focus-visible,.sq:focus-visible{outline:3px solid #ff2fa0;outline-offset:2px}
+.grp{display:inline-flex}
+.grp .zb + .zb{margin-left:-2px}
+.panel{background:#111;border:3px solid #2b2b2b}
+.inp{display:block;width:100%;background:#0b0b0b;border:2px solid #333;color:#f2f2f2;font:400 16px 'Special Elite',monospace;padding:8px 10px;min-height:40px}
+.lbl{font:400 14px 'Special Elite',monospace;color:#9a9a9a;margin:14px 0 6px}
+.rule{border-top:3px solid #2b2b2b}
+@keyframes zSlam{0%{transform:translateY(-30px) rotate(-4deg) scale(1.05)}70%{transform:translateY(3px) rotate(1deg)}100%{transform:none}}
+@keyframes zDrop{from{transform:translateY(-6px)}to{transform:none}}
+@keyframes zPopA{0%{transform:scale(1)}40%{transform:scale(1.3)}100%{transform:scale(1)}}
+@keyframes zPopB{0%{transform:scale(1)}40%{transform:scale(1.3)}100%{transform:scale(1)}}
+.slam{animation:zSlam .55s cubic-bezier(.2,.8,.2,1) both}
+.drop{animation:zDrop .25s ease both}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="width:1440px;height:900px;position:relative;overflow:hidden;background:#0b0b0b;color:#f2f2f2">
+<aside style="position:absolute;left:0;top:0;bottom:0;width:72px;background:#0b0b0b;border-right:3px solid #2b2b2b;display:flex;flex-direction:column;align-items:center;padding-top:14px;gap:6px;z-index:5"><div class="uf" style="font-size:40px;line-height:1;color:#ffe600;margin-bottom:14px">V</div><div title="fichas" style="width:46px;height:42px;display:grid;place-items:center;font-size:22px;color:#9a9a9a">☰</div><div title="cartas" style="width:46px;height:42px;display:grid;place-items:center;font-size:22px;color:#9a9a9a">▦</div><div title="castelo" style="width:46px;height:42px;display:grid;place-items:center;font-size:22px;color:#9a9a9a">♜</div><div title="mapa" style="width:46px;height:42px;display:grid;place-items:center;font-size:22px;color:#9a9a9a">◎</div><div title="escudo" style="width:46px;height:42px;display:grid;place-items:center;font-size:22px;background:#ffe600;color:#0b0b0b">⛨</div><div style="margin-top:auto;margin-bottom:16px;width:24px;height:24px;background:#ffe600;color:#0b0b0b;display:grid;place-items:center" class="an">m</div></aside>
+<main style="position:absolute;left:72px;right:0;top:0;bottom:0;padding:18px 28px 0">
+ <header style="display:flex;align-items:center;gap:22px">
+  <span class="uf" style="font-size:42px;color:#ffe600;line-height:1;white-space:nowrap">escudo do mestre</span>
+  <nav class="grp" style="margin-left:10px"><sc-for list="{{tabs}}" as="t" hint-placeholder-count="3"><button class="zb {{t.cls}}" onClick="{{t.pick}}" aria-pressed="{{t.on}}" style="height:36px;font-size:16px">{{t.n}} <span class="se" style="font-size:13px;opacity:.8">{{t.c}}</span></button></sc-for></nav>
+  <div style="margin-left:auto;display:flex;gap:8px"><button class="zb">obsidian</button><button class="zb">resumo da sessão</button><button class="zb">pins</button></div>
+ </header>
+ <section style="margin-top:16px;display:flex;align-items:center;gap:18px;border-top:3px solid #2b2b2b;border-bottom:3px solid #2b2b2b;padding:12px 0">
+  <span class="uf" style="font-size:32px;line-height:1">cena atual</span>
+  <div style="display:flex;align-items:center;gap:8px"><span class="se" style="font-size:14px;color:#9a9a9a">rodada</span><button class="zb" style="width:32px;padding:0" onClick="{{rDown}}" aria-label="Rodada anterior">−</button><span class="an" style="font-size:40px;line-height:1;color:#ffe600;min-width:36px;text-align:center;animation:{{rAnim}};display:inline-block">{{round}}</span><button class="zb" style="width:32px;padding:0" onClick="{{rUp}}" aria-label="Próxima rodada">+</button></div>
+  <div class="grp"><sc-for list="{{phases}}" as="f" hint-placeholder-count="3"><button class="zb {{f.cls}}" onClick="{{f.pick}}" aria-pressed="{{f.on}}">{{f.n}}</button></sc-for></div>
+  <button class="zp" onClick="{{advance}}">avançar fase →</button>
+  <span class="se" style="font-size:14px;color:#bdbdbd;flex:1;min-width:0">{{phaseDesc}}</span>
+  <button class="zb" style="border-color:transparent;color:#9a9a9a">limpar</button>
+ </section>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:36px;margin-top:16px">
+  <section>
+   <div style="display:flex;align-items:center;justify-content:space-between"><span class="tag" style="background:#ffe600;color:#0b0b0b;transform:rotate(-2deg);font-size:20px">grupo (4)</span><span class="se" style="font-size:13px;color:#9a9a9a">ao vivo com as fichas</span></div>
+   <sc-for list="{{party}}" as="p" hint-placeholder-count="4">
+    <div style="padding:12px 0 10px;border-bottom:3px solid #2b2b2b">
+     <div style="display:flex;align-items:baseline;gap:10px">
+      <span style="width:14px;height:14px;background:{{p.c}};display:inline-block;transform:rotate(45deg);align-self:center"></span>
+      <span class="an" style="font-size:26px;line-height:1">{{p.n}}</span>
+      <span class="se" style="font-size:14px;color:#9a9a9a">{{p.v}}</span>
+      <span style="margin-left:auto;display:flex;gap:6px;align-items:center"><sc-if value="{{p.hasDread}}" hint-placeholder-val="{{false}}"><span class="tag" style="background:#ff2fa0;color:#0b0b0b;font-size:15px;transform:rotate(2deg)">pavor {{p.dread}}</span></sc-if><sc-if value="{{p.hasPa}}" hint-placeholder-val="{{false}}"><span class="se" style="font-size:13px;color:#9a9a9a">ação</span><sc-for list="{{p.pa}}" as="q" hint-placeholder-count="3"><span style="width:12px;height:20px;display:inline-block;border:2px solid #f2f2f2;background:{{q.bg}}"></span></sc-for></sc-if></span>
+     </div>
+     <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:8px">
+      <div>
+       <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="an" style="font-size:15px;color:#ff2fa0">vida</span><span class="an" style="font-size:22px;line-height:1">{{p.pvc}}<span style="font-size:14px;color:#777">/{{p.pvm}}</span></span></div>
+       <div style="display:flex;gap:2px;margin-top:4px"><sc-for list="{{p.pvs}}" as="q" hint-placeholder-count="18"><span style="flex:1;height:18px;box-sizing:border-box;border:2px solid {{q.bd}};background:{{q.bg}};transition:background-color .25s ease"></span></sc-for></div>
+       <div class="grp" style="margin-top:6px;width:100%"><sc-for list="{{p.pvBtns}}" as="b" hint-placeholder-count="4"><button class="zb" onClick="{{b.go}}" style="flex:1;height:28px;font-size:14px;color:{{b.c}}">{{b.n}}</button></sc-for></div>
+      </div>
+      <div>
+       <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="an" style="font-size:15px;color:#f2f2f2">determinação</span><span class="an" style="font-size:22px;line-height:1">{{p.pdc}}<span style="font-size:14px;color:#777">/{{p.pdm}}</span></span></div>
+       <div style="display:flex;gap:2px;margin-top:4px"><sc-for list="{{p.pds}}" as="q" hint-placeholder-count="18"><span style="flex:1;height:18px;box-sizing:border-box;border:2px solid {{q.bd}};background:{{q.bg}};transition:background-color .25s ease"></span></sc-for></div>
+       <div class="grp" style="margin-top:6px;width:100%"><sc-for list="{{p.pdBtns}}" as="b" hint-placeholder-count="4"><button class="zb" onClick="{{b.go}}" style="flex:1;height:28px;font-size:14px;color:{{b.c}}">{{b.n}}</button></sc-for></div>
+      </div>
+     </div>
+    </div>
+   </sc-for>
+  </section>
+  <section>
+   <div style="display:flex;align-items:center;justify-content:space-between"><span class="tag" style="background:#ff2fa0;color:#0b0b0b;transform:rotate(1.5deg);font-size:20px">oponentes ({{nOpp}})</span><button class="zb pk {{secCls}}" onClick="{{secToggle}}" aria-pressed="{{secOn}}">rolagens secretas</button></div>
+   <div style="display:flex;gap:8px;margin-top:12px"><div class="inp" style="flex:1;color:#9a9a9a">escolher ameaça do bestiário…</div><div class="inp" style="width:70px">×1</div><button class="zb" style="height:40px" onClick="{{addOpp}}">+ adicionar</button></div>
+   <sc-if value="{{noOpp}}" hint-placeholder-val="{{true}}">
+    <div style="margin-top:28px;padding:34px 20px;border:3px dashed #2b2b2b;text-align:center">
+     <div class="uf" style="font-size:40px;color:#3a3a3a;line-height:1">ninguém em cena.</div>
+     <p class="se" style="font-size:15px;color:#9a9a9a;margin:12px 0 0">escolha uma ameaça acima ou cadastre na aba ameaças.<br>no protótipo, "+ adicionar" põe um oponente de exemplo.</p>
+    </div>
+   </sc-if>
+   <sc-for list="{{opps}}" as="o" hint-placeholder-count="0">
+    <div class="drop" style="margin-top:14px;border-left:6px solid #ff2fa0;background:#111;padding:12px 14px">
+     <div style="display:flex;align-items:baseline;gap:10px"><span class="an" style="font-size:24px">{{o.n}}</span><span class="tag" style="border:2px solid #ff2fa0;color:#ff2fa0;font-size:14px;padding:0 6px">sangue</span><span class="se" style="font-size:13px;color:#9a9a9a;margin-left:auto">ficha da ameaça aqui</span></div>
+     <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:8px"><span class="an" style="font-size:15px;color:#ff2fa0">vida</span><span class="an" style="font-size:22px">{{o.pv}}<span style="font-size:14px;color:#777">/20</span></span></div>
+     <div style="display:flex;gap:2px;margin-top:4px"><sc-for list="{{o.sq}}" as="q" hint-placeholder-count="20"><span style="flex:1;height:16px;box-sizing:border-box;border:2px solid {{q.bd}};background:{{q.bg}}"></span></sc-for></div>
+     <div style="display:flex;gap:6px;margin-top:8px"><button class="zb" onClick="{{o.hit}}" style="height:28px">−5</button><button class="zb" onClick="{{o.hit1}}" style="height:28px">−1</button><button class="zb" style="height:28px;margin-left:auto">rolar ataque</button><button class="zb" onClick="{{o.rm}}" style="height:28px;color:#9a9a9a">tirar</button></div>
+    </div>
+   </sc-for>
+  </section>
+ </div>
+ <footer style="position:absolute;left:28px;right:28px;bottom:0;height:118px;border-top:3px solid #2b2b2b;display:grid;grid-template-columns:1.25fr 1fr;gap:36px;padding-top:14px;background:#0b0b0b">
+  <div>
+   <div style="display:flex;align-items:center;gap:14px"><span class="uf" style="font-size:30px;line-height:1">membrana</span><span class="se" style="font-size:14px;color:#bdbdbd">{{memDesc}}</span></div>
+   <div style="display:flex;gap:6px;margin-top:12px"><sc-for list="{{mem}}" as="m" hint-placeholder-count="5"><button class="zb {{m.cls}}" onClick="{{m.pick}}" aria-pressed="{{m.on}}" style="flex:1;height:38px;font-size:15px;transform:rotate({{m.rot}})">{{m.n}}</button></sc-for></div>
+  </div>
+  <div>
+   <div style="display:flex;align-items:center;gap:14px"><span class="uf" style="font-size:30px;line-height:1">contagem</span><span class="se" style="font-size:14px;color:#bdbdbd">regressiva da cena</span><span class="an" style="font-size:30px;margin-left:auto;color:#ff2fa0;line-height:1">{{cd}}/5</span></div>
+   <div style="display:flex;gap:6px;margin-top:12px"><sc-for list="{{cdSq}}" as="q" hint-placeholder-count="5"><button class="sq" onClick="{{q.go}}" aria-label="{{q.label}}" style="all:unset;cursor:pointer;flex:1;height:38px;box-sizing:border-box;border:3px solid {{q.bd}};background:{{q.bg}};animation:{{q.anim}}"></button></sc-for></div>
+  </div>
+ </footer>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { tab: 0, round: 1, phase: 0, pv: {}, pd: {}, opps: [], sec: false, mem: 1, cd: 0, n: 0, hit: '' }; }
+  renderVals() {
+    const S = this.state;
+    const PJ = [{"n": "Céline", "v": "Princesa", "c": "#35e06a", "pr": "Vigilante", "pv": 18, "pd": 14, "pa": 0, "dread": ""}, {"n": "Louis", "v": "Feiticeiro", "c": "#35e06a", "pr": "Vigilante", "pv": 16, "pd": 16, "pa": 0, "dread": ""}, {"n": "Menino", "v": "Guri da mata", "c": "#ff2fa0", "pr": "Executor", "pv": 14, "pd": 18, "pa": 0, "dread": "d6"}, {"n": "Vivienne (Pierre)", "v": "Ex-nobre e senhor de armas", "c": "#35e06a", "pr": "Vigilante", "pv": 17, "pd": 15, "pa": 3, "dread": ""}];
+    const PH = [['geral', 'Qualquer ação exceto ataques: Defender-se, Fintar, Mirar, Atrapalhar, Preparar, habilidades, itens ou mudar de zona.'], ['distância', 'Disparos e arremessos (Físico + Pontaria vs DT 7; alcance longo +3 DT). Acontecem simultaneamente dentro da fase.'], ['corpo a corpo', 'Golpes (Físico + Luta vs DT 7 ou teste oposto) e manobras: Agarrar, Derrubar, Desarmar, Empurrar, Quebrar.']];
+    const MEM = [['1. intacta', 'Zero paranormal. Nenhum ritual ou poder funciona.'], ['2. estável', 'Sem manifestação espontânea. Apenas rituais de 1º círculo (sem Medo).'], ['3. danificada', 'Regras padrão. Todos os círculos funcionam; criaturas surgem do medo local.'], ['4. arruinada', 'Rituais do elemento +1 passo, mas 1 dispara Contrafluxo. Disciplina –1 passo.'], ['5. rompida', 'Leis físicas falham. Entrar exige Emoção + Disciplina DT 10 ou Dado de Pavor.']];
+    const sq = (cur, max, fill) => Array.from({ length: max }, (_, i) => ({ bg: i < cur ? fill : 'transparent', bd: i < cur ? fill : '#444' }));
+    const setV = (k, n, v) => this.setState({ [k]: Object.assign({}, S[k], { [n]: v }) });
+    return {
+      tabs: [['encontro ao vivo', 0], ['ameaças', 0], ['desafios e pontos', 0]].map(([n, c], i) => ({ n, c, cls: S.tab === i ? 'on' : '', on: S.tab === i ? 'true' : 'false', pick: () => this.setState({ tab: i }) })),
+      round: S.round, rAnim: S.hit === 'r' ? ((S.n % 2 ? 'zPopA' : 'zPopB') + ' .3s ease') : 'none',
+      rUp: () => this.setState({ round: S.round + 1, hit: 'r', n: S.n + 1 }), rDown: () => this.setState({ round: Math.max(1, S.round - 1), hit: 'r', n: S.n + 1 }),
+      phases: PH.map(([n], i) => ({ n, cls: S.phase === i ? 'on' : '', on: S.phase === i ? 'true' : 'false', pick: () => this.setState({ phase: i }) })),
+      advance: () => S.phase === 2 ? this.setState({ phase: 0, round: S.round + 1, hit: 'r', n: S.n + 1 }) : this.setState({ phase: S.phase + 1 }), phaseDesc: PH[S.phase][1],
+      party: PJ.map(p => { const pv = S.pv[p.n] ?? p.pv, pd = S.pd[p.n] ?? p.pd; const clamp = (v, m) => Math.max(0, Math.min(m, v));
+        return { n: p.n, v: p.v, c: p.c, hasDread: !!p.dread, dread: p.dread, hasPa: p.pa > 0, pa: sq(p.pa, p.pa, '#f2f2f2'),
+          pvc: pv, pvm: p.pv, pdc: pd, pdm: p.pd, pvs: sq(pv, p.pv, '#ff2fa0'), pds: sq(pd, p.pd, '#f2f2f2'),
+          pvBtns: [-5, -1, 1, 5].map(d => ({ n: (d > 0 ? '+' : '−') + Math.abs(d), c: d < 0 ? '#ff2fa0' : '#f2f2f2', go: () => setV('pv', p.n, clamp(pv + d, p.pv)) })),
+          pdBtns: [-2, -1, 1, 2].map(d => ({ n: (d > 0 ? '+' : '−') + Math.abs(d), c: d < 0 ? '#ffe600' : '#f2f2f2', go: () => setV('pd', p.n, clamp(pd + d, p.pd)) })) }; }),
+      nOpp: S.opps.length, noOpp: S.opps.length === 0, secOn: S.sec ? 'true' : 'false', secCls: S.sec ? 'on' : '', secToggle: () => this.setState({ sec: !S.sec }),
+      addOpp: () => this.setState({ opps: S.opps.concat([20]) }),
+      opps: S.opps.map((pv, i) => ({ n: 'oponente de exemplo ' + (i + 1), pv, sq: sq(pv, 20, '#ff2fa0'), hit: () => this.setState({ opps: S.opps.map((v, j) => j === i ? Math.max(0, v - 5) : v) }), hit1: () => this.setState({ opps: S.opps.map((v, j) => j === i ? Math.max(0, v - 1) : v) }), rm: () => this.setState({ opps: S.opps.filter((_, j) => j !== i) }) })),
+      mem: MEM.map(([n], i) => ({ n, cls: S.mem === i ? 'on' : '', on: S.mem === i ? 'true' : 'false', rot: S.mem === i ? '-2deg' : '0deg', pick: () => this.setState({ mem: i }) })), memDesc: MEM[S.mem][1],
+      cd: S.cd, cdSq: Array.from({ length: 5 }, (_, i) => ({ bg: i < S.cd ? '#ff2fa0' : 'transparent', bd: i < S.cd ? '#ff2fa0' : '#444', label: 'Marco ' + (i + 1), anim: S.hit === 'c' + i ? ((S.n % 2 ? 'zPopA' : 'zPopB') + ' .3s ease') : 'none', go: () => this.setState({ cd: i < S.cd ? i : i + 1, hit: 'c' + i, n: S.n + 1 }) }))
+    };
+  }
+}
+</script>
+</body>
+</html>

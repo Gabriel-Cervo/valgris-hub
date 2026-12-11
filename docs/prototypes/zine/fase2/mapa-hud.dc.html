@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Mapa 3D · Zine do Fim</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=UnifrakturCook:wght@700&family=Anton&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0b0b0b}
+*{box-sizing:border-box}
+.uf{font-family:'UnifrakturCook',cursive;font-weight:700}
+.an{font-family:'Anton',sans-serif;text-transform:uppercase;font-weight:400}
+.se{font-family:'Special Elite',monospace}
+.tag{display:inline-block;white-space:nowrap;padding:2px 10px;font:400 18px 'Anton',sans-serif;text-transform:uppercase;line-height:1.25}
+.zb{all:unset;cursor:pointer;box-sizing:border-box;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 12px;font:400 15px 'Anton',sans-serif;text-transform:uppercase;letter-spacing:.02em;border:2px solid #333;color:#bdbdbd;transition:color .12s ease,border-color .12s ease,background-color .12s ease}
+.zb:hover{color:#f2f2f2;border-color:#f2f2f2}
+.zb.on{background:#ffe600;border-color:#ffe600;color:#0b0b0b}
+.zb.pk{border-color:#ff2fa0;color:#ff2fa0}
+.zb.pk.on{background:#ff2fa0;color:#0b0b0b}
+.zp{all:unset;cursor:pointer;box-sizing:border-box;white-space:nowrap;display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 16px;font:400 17px 'Anton',sans-serif;text-transform:uppercase;background:#ffe600;color:#0b0b0b;box-shadow:4px 4px 0 #f2f2f2;transition:transform .1s ease,box-shadow .1s ease}
+.zp:active{transform:translate(4px,4px);box-shadow:0 0 0 #f2f2f2}
+.zb:focus-visible,.zp:focus-visible,.nd:focus-visible,.sq:focus-visible{outline:3px solid #ff2fa0;outline-offset:2px}
+.grp{display:inline-flex}
+.grp .zb + .zb{margin-left:-2px}
+.panel{background:#111;border:3px solid #2b2b2b}
+.inp{display:block;width:100%;background:#0b0b0b;border:2px solid #333;color:#f2f2f2;font:400 16px 'Special Elite',monospace;padding:8px 10px;min-height:40px}
+.lbl{font:400 14px 'Special Elite',monospace;color:#9a9a9a;margin:14px 0 6px}
+.rule{border-top:3px solid #2b2b2b}
+@keyframes zSlam{0%{transform:translateY(-30px) rotate(-4deg) scale(1.05)}70%{transform:translateY(3px) rotate(1deg)}100%{transform:none}}
+@keyframes zDrop{from{transform:translateY(-6px)}to{transform:none}}
+@keyframes zPopA{0%{transform:scale(1)}40%{transform:scale(1.3)}100%{transform:scale(1)}}
+@keyframes zPopB{0%{transform:scale(1)}40%{transform:scale(1.3)}100%{transform:scale(1)}}
+.slam{animation:zSlam .55s cubic-bezier(.2,.8,.2,1) both}
+.drop{animation:zDrop .25s ease both}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="width:1440px;height:900px;position:relative;overflow:hidden;background:#0b0b0b url(./mapa-cena.png) 0 0/1440px 900px no-repeat;color:#f2f2f2">
+ <div class="slam" style="position:absolute;left:84px;top:10px;width:392px;height:84px;background:#ffe600;color:#0b0b0b;transform:rotate(-1.5deg);box-shadow:5px 5px 0 #0b0b0b;padding:8px 16px">
+  <div class="uf" style="font-size:30px;line-height:1">vosges do norte</div>
+  <div class="se" style="font-size:14px;margin-top:6px">arredores de Valgris · séc. XIII · 3 km/hex</div>
+ </div>
+ <div style="position:absolute;left:640px;top:222px;min-width:216px;text-align:center;background:#0b0b0b;border:2px solid #f2f2f2;padding:2px 10px;transform:rotate(-1deg)" class="an"><span style="font-size:18px">castelo de valgris</span></div>
+ <div style="position:absolute;left:575px;top:346px;min-width:210px;text-align:center;background:#0b0b0b;border:2px solid #f2f2f2;padding:2px 10px;transform:rotate(1.5deg)" class="an"><span style="font-size:18px">bosque do gautier</span></div>
+ <div style="position:absolute;left:990px;top:622px;width:40px;height:40px;background:#ff2fa0;color:#0b0b0b;display:grid;place-items:center;transform:rotate(6deg);box-shadow:3px 3px 0 #0b0b0b" class="an"><span style="font-size:26px">?</span></div>
+ <div style="position:absolute;right:12px;top:10px;min-width:488px;justify-content:flex-end;display:flex;gap:10px;background:#0b0b0b;padding:6px;border:3px solid #2b2b2b">
+  <div class="grp"><sc-for list="{{light}}" as="l" hint-placeholder-count="3"><button class="zb {{l.cls}}" onClick="{{l.pick}}" aria-pressed="{{l.on}}">{{l.n}}</button></sc-for></div>
+  <button class="zb {{namesCls}}" onClick="{{namesToggle}}" aria-pressed="{{namesOn}}">nomes</button>
+  <button class="zb">mapas e json</button>
+ </div>
+ <aside class="panel" style="position:absolute;right:12px;top:70px;bottom:12px;width:396px;background:#0b0b0b;border-color:#f2f2f2;box-shadow:-6px 6px 0 #ffe600;padding:16px 18px;overflow:hidden">
+  <div style="display:flex;align-items:flex-start;justify-content:space-between"><div><div class="uf" style="font-size:36px;line-height:1">castelo de valgris</div><div class="se" style="font-size:14px;color:#9a9a9a;margin-top:4px">hex (0, 0) · 351 m de altitude</div></div><button class="zb" style="width:32px;padding:0;font-family:Arial,sans-serif;font-size:20px" aria-label="Fechar">×</button></div>
+  <div class="lbl" style="margin-top:16px">o que os jogadores veem</div>
+  <div class="grp" style="width:100%"><sc-for list="{{vis}}" as="v" hint-placeholder-count="4"><button class="zb {{v.cls}}" onClick="{{v.pick}}" aria-pressed="{{v.on}}" style="flex:1;height:36px">{{v.n}}</button></sc-for></div>
+  <div style="display:flex;gap:10px;margin-top:14px"><button class="zp" style="flex:1;justify-content:center">revelar vizinhos</button><button class="zb pk" style="flex:1;height:36px">grupo está aqui</button></div>
+  <div style="display:flex;margin-top:18px;border-bottom:3px solid #2b2b2b"><sc-for list="{{tabs}}" as="t" hint-placeholder-count="2"><button class="zb" onClick="{{t.pick}}" aria-pressed="{{t.on}}" style="flex:1;border:none;border-bottom:4px solid {{t.bd}};color:{{t.c}};height:36px">{{t.n}}</button></sc-for></div>
+  <div class="lbl">nome do local (público quando populado)</div>
+  <div class="inp">Castelo de Valgris</div>
+  <div class="lbl">descrição pública</div>
+  <div class="inp" style="height:84px;line-height:1.45;font-size:15px;overflow:hidden">Refúgio de arenito vermelho-acinzentado no alto da colina dos Vosges. Cozinha acesa e arrumada…</div>
+  <div style="margin-top:16px;padding-top:12px;border-top:3px solid #2b2b2b"><span class="tag" style="background:#ff2fa0;color:#0b0b0b;transform:rotate(-1.5deg);font-size:16px">quando for rumor</span></div>
+  <div class="lbl">título do rumor</div>
+  <div class="inp" style="color:#9a9a9a">Ruínas ao sudeste?…</div>
+  <div style="margin-top:16px;border:2px dashed #ff2fa0;padding:10px 12px"><div class="an" style="font-size:16px;color:#ff2fa0">só o mestre vê · notas secretas</div><div class="se" style="font-size:14px;color:#bdbdbd;margin-top:6px">o que só você sabe sobre este hex…</div></div>
+ </aside>
+ <div style="position:absolute;left:84px;bottom:12px;display:flex;gap:10px;align-items:center;background:#0b0b0b;border:3px solid #2b2b2b;padding:6px">
+  <button class="zb">◎ n↑ centralizar</button>
+  <span class="tag" style="background:#ffe600;color:#0b0b0b;font-size:16px">3 de 61 revelados</span>
+  <span class="tag" style="border:2px solid #ff2fa0;color:#ff2fa0;font-size:16px;padding:0 8px">1 rumor</span>
+ </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { light: 1, names: true, vis: 3, tab: 0 }; }
+  renderVals() {
+    const S = this.state;
+    return {
+      light: ['sol', 'yule', 'crepúsculo'].map((n, i) => ({ n, cls: S.light === i ? 'on' : '', on: S.light === i ? 'true' : 'false', pick: () => this.setState({ light: i }) })),
+      namesCls: S.names ? 'on' : '', namesOn: S.names ? 'true' : 'false', namesToggle: () => this.setState({ names: !S.names }),
+      vis: ['oculto', 'rumor', 'terreno', 'populado'].map((n, i) => ({ n, cls: S.vis === i ? 'on' : '', on: S.vis === i ? 'true' : 'false', pick: () => this.setState({ vis: i }) })),
+      tabs: ['texto e notas', 'peças 3d'].map((n, i) => ({ n, on: S.tab === i ? 'true' : 'false', bd: S.tab === i ? '#ffe600' : 'transparent', c: S.tab === i ? '#f2f2f2' : '#9a9a9a', pick: () => this.setState({ tab: i }) }))
+    };
+  }
+}
+</script>
+</body>
+</html>
