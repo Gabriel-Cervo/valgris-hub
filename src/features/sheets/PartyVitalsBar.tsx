@@ -293,7 +293,7 @@ export const PartyVitalsBar: React.FC<PartyVitalsBarProps> = ({
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-expanded={mobileOpen}
             aria-controls="party-vitals-mobile-list"
-            className="r3-tg shrink-0"
+            className="z-btn ctl-sm shrink-0"
           >
             <span className="tabular-nums">Grupo ({sheets.length})</span>
             {mobileOpen ? (

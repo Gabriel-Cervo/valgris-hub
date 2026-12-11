@@ -147,7 +147,7 @@ export function HexMapScene({
   if (!webglSupported || contextLost) {
     return (
       <div className="flex h-full w-full items-center justify-center bg-void p-6">
-        <div className="dossier-frame max-w-md rounded-[3px] p-6 text-center">
+        <div className="z-panel max-w-md p-6 text-center">
           <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-[2px] border border-crimson-line bg-crimson-wash text-crimson-text">
             <AlertTriangle className="h-5 w-5" aria-hidden="true" />
           </div>
@@ -162,7 +162,7 @@ export function HexMapScene({
           <button
             type="button"
             onClick={handleRetry}
-            className="btn-primary ctl-lg mt-5 gap-2"
+            className="z-btn-primary ctl-lg mt-5 gap-2"
           >
             <RotateCw className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             Recarregar cena 3D

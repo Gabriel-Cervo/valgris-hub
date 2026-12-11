@@ -31,7 +31,7 @@ const ModuleFallback: React.FC = () => (
     <div
       role="status"
       aria-live="polite"
-      className="dossier-surface px-6 py-4 text-[14px] text-ink-muted"
+      className="z-panel px-6 py-4 text-[14px] text-z-ink3"
     >
       Carregando módulo…
     </div>
@@ -43,7 +43,7 @@ const ThreeDFallback: React.FC = () => (
     <div
       role="status"
       aria-live="polite"
-      className="dossier-frame flex items-center gap-3 px-6 py-4 text-[14px] text-ink-secondary"
+      className="z-panel flex items-center gap-3 px-6 py-4 text-[14px] text-z-ink2"
     >
       <span
         aria-hidden="true"
@@ -144,7 +144,7 @@ const ValgrisWorkspace: React.FC = () => {
           <div
             role="status"
             aria-live="polite"
-            className="dossier-surface px-6 py-4 text-[14px] text-ink-muted"
+            className="z-panel px-6 py-4 text-[14px] text-z-ink3"
           >
             Carregando dossiê da campanha…
           </div>

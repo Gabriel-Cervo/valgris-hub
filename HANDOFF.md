@@ -9,14 +9,22 @@
 
 ---
 
-## 0. Design System v5 "Zine do Fim" — Fase 1 aplicada (2026-12-11)
+## 0. Design System v5 "Zine do Fim" — Fase 1 e Fase 2 concluídas (2026-12-11)
 
-Em **2026-12-11**, o mestre aprovou a nova direção visual **Zine do Fim (v5)** (fanzine punk de terror em xerox: fundo `#0b0b0b` chapado, tinta `#f2f2f2`, cor única `--main` por atribuição na ficha — `Vigilante #35e06a`, `Executor #ff2fa0`, `Analista #3ba3ff` — e amarelo `#ffe600` + rosa `#ff2fa0` fora da ficha, fontes locais `UnifrakturCook` + `Anton` + `Special Elite`, mantendo `EB Garamond` nas cartas/Ateliê, raio `0` e sombras duras).
+Em **2026-12-11**, a direção visual **Zine do Fim (v5)** (fanzine punk de terror em xerox: fundo `#0b0b0b` chapado, tinta `#f2f2f2`, cor única `--main` por atribuição na ficha — `Vigilante #35e06a`, `Executor #ff2fa0`, `Analista #3ba3ff` — e amarelo `#ffe600` + rosa `#ff2fa0` fora da ficha, fontes locais `UnifrakturCook` + `Anton` + `Special Elite`, mantendo `EB Garamond` nas cartas/Ateliê, raio `0` e sombras duras) foi **100% implementada em todo o app**:
 
-- **Especificação completa e protótipos:** [`docs/HANDOFF_ZINE.md`](./docs/HANDOFF_ZINE.md) e [`docs/prototypes/zine/`](./docs/prototypes/zine/).
-- **Handoff da Fase 2 (próximo passo):** [`docs/HANDOFF_ZINE_FASE2.md`](./docs/HANDOFF_ZINE_FASE2.md) — atualizar `DESIGN_SYSTEM.md` para **v5 · Zine** (arquivando o v4 R3), migrar todas as páginas/modais restantes (Verso, Cartas, Castelo, Mapa 3D HUD, Escudo DM, Folha A4 Zine) e remover classes/fontes legadas do R3.
-- **Já implementado e validado na Fase 1:** tokens `--z-*`, fontes `@fontsource/unifrakturcook`, `anton` e `special-elite`, primitivos globais `.z-*` (com remapeamento temporário das classes R3), **Ficha completa** (desktop 3 colunas + celular 1 coluna, retrato em retícula, dados poligonais, PV/PD/PA em quadrados, 20 perícias e dons recolhíveis com persistência local, alforge com `CardFace`, carimbo de rolagem e rodapé de etiquetas), **AppShell**, **SyncStatusBadge** e **WelcomeGate**.
-- **Validação:** `npm run lint` (0 erros), `npm test` (**137 testes**, 12 suites), `VITE_SUPABASE_URL= VITE_SUPABASE_ANON_KEY= npm run build` (`check:dist` verde, 0 vazamentos) e `npx playwright test --trace off` (**27 passando**, 0 falhas, axe WCAG 2.2 AA verde em desktop e celular).
+- **Especificação completa e protótipos aprovados:** [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md) (**v5 · Zine do Fim**, v4 R3 arquivado em [`docs/archive/DESIGN_SYSTEM-v4-R3.md`](./docs/archive/DESIGN_SYSTEM-v4-R3.md)), [`docs/HANDOFF_ZINE.md`](./docs/HANDOFF_ZINE.md), [`docs/HANDOFF_ZINE_FASE2.md`](./docs/HANDOFF_ZINE_FASE2.md) e [`docs/prototypes/zine/fase2/`](./docs/prototypes/zine/fase2/).
+- **Fase 1 concluída:** tokens `--z-*`, fontes locais `@fontsource/unifrakturcook`, `anton` e `special-elite`, primitivos globais `.z-*`, **Ficha completa** (desktop 3 colunas + celular 1 coluna, retrato em retícula, dados poligonais, PV/PD/PA em quadrados, 20 perícias em fluxo vertical por coluna + dons recolhíveis com persistência local, alforge com `CardFace`, carimbo de rolagem e rodapé de etiquetas), **AppShell**, **SyncStatusBadge** e **WelcomeGate**.
+- **Fase 2 concluída (Passos 1–8):**
+  1. `DESIGN_SYSTEM.md` reescrito como v5 (v4 R3 arquivado) + grade de perícias em 2 colunas fluindo por coluna (`grid-flow-col`).
+  2. Verso da ficha (`SheetBack`) e todos os modais/drawers globais migrados para `.z-panel`, `.z-btn*`, `.z-tag*`, `.z-title`, `.z-input`.
+  3. **Cartas & Ateliê** migrados para Zine v5 (preservando `CardFace.tsx`, `PrintDeckSheets.tsx` e o isolamento A4 retrato de `src/styles/print.css`).
+  4. **Castelo de Valgris** migrado para blocos de papel colado no SVG radial (`castelo.dc.html`), marca d'água gótica por ramo, barra de Atenção 6 quadrados rosa e tooltip/drawer `.z-panel`.
+  5. **Mapa 3D HUD** migrado (`mapa-hud.dc.html`: título gótico amarelo inclinado, `.z-btn`, painel do hex com sombra amarela dura, notas DM tracejadas rosa; cena Three.js preservada).
+  6. **Escudo do Mestre** migrado (`escudo.dc.html`: encontro ao vivo com rodada em Anton amarelo, pips quadrados rosa/branco, losangos de atribuição do grupo, Membrana e Contagem quadrada, Bestiário, Desafios/POIs, Obsidian Sync e PINs).
+  7. **Folha A4 Zine** (`PrintableSheetA4.tsx`) refatorada para A4 paisagem escura em 3 colunas (`folha-a4.dc.html`, `.a4-sheet-zine` isolada em `src/styles/print.css`, campos preenchíveis apenas sublinhados e quadrados vazados).
+  8. **Limpeza final:** removidos 100% dos seletores/tokens R3 legados (`.r3-*`, `.dossier-*`, `.btn-*`, `--bg-mist`, `--valgris-blue-*`, `--brass-*`, `--line-ribbon`) de `src/styles/theme.css` e desinstalados os 4 pacotes `@fontsource` obsoletos (`cinzel`, `barlow`, `barlow-condensed`, `ibm-plex-sans`), mantendo `eb-garamond`.
+- **Validação final:** `npm run lint` (0 erros), `npm test` (**137 testes**, 12 suites), `VITE_SUPABASE_URL= VITE_SUPABASE_ANON_KEY= npm run build` (`check:dist` verde, 0 vazamentos) e `npx playwright test --trace off` (**27 passando**, 1 skipped, 0 falhas, axe WCAG 2.2 AA verde em desktop e celular).
 
 ### Histórico anterior — Design System v4 "R3" (em substituição pela v5)
 
@@ -76,7 +84,7 @@ App web único unificado em **React 18 + Vite 6 + TypeScript + Tailwind 3 + Thre
 
 | Caminho | Responsabilidade |
 |---|---|
-| `DESIGN_SYSTEM.md` | Sistema de design v4 *"R3"* (fonte única de regras visuais) |
+| `DESIGN_SYSTEM.md` | Sistema de design v5 *"Zine do Fim"* (fonte única de regras visuais; v4 R3 em `docs/archive/`) |
 | `docs/prototypes/ficha-r3.dc.html` | Protótipo aprovado da ficha (fonte da verdade visual da v4) |
 | `docs/skills-taste-digest.md` | Digest de `taste-skill`, `emilkowalski/skills` e `vercel-labs/agent-skills` |
 | `README.md` | Guia de setup local, `sync:vault`, `.env` e deploy Supabase + Vercel |
@@ -85,7 +93,7 @@ App web único unificado em **React 18 + Vite 6 + TypeScript + Tailwind 3 + Thre
 | `src/data/vault-snapshot.json` | Snapshot real do vault (4 PJs, 7 criaturas, 16 POIs, 87 cards, 12 nós do Castelo, 22 Arcanos) |
 | `src/types/` | Tipos canônicos (`campaign`, `sheet`, `cards`, `castle`, `hexcrawl`, `dm`) |
 | `src/lib/` | `store.ts`, `supabase.ts`, `auth.ts`, `sanitize.ts`, `op2-rules.ts`, `obsidian-parser.ts` (barril de `obsidian/`), `obsidian-exporter.ts`, `seed-campaign.ts` (dev/testes), `seed-public.ts` (build publicado), `gm-sync.ts`, `hotkeys.ts`, `module-loaders.ts`, `useWakeLock.ts` |
-| `src/styles/` | `theme.css` (tokens R3 / v4 + `.r3-*` + `.dossier-*`) e `print.css` (isolamento A4 para Ficha 2pp e Ateliê 4pp) |
+| `src/styles/` | `theme.css` (tokens Zine v5 + primitivos `.z-*`) e `print.css` (isolamento A4 paisagem Zine para Ficha e A4 retrato para Ateliê) |
 | `src/components/` | `AppShell.tsx`, `AccessGate.tsx`, `SyncStatusBadge.tsx`, `ShortcutsDialog.tsx` |
 | `src/features/sheets/` | `SheetsPage`, `SheetFront`, `SheetBack`, `VitalMeter`, `DiceRollerModal`, `LesionTraumaModal`, `RollHistoryDrawer`, `PrintableSheetA4`, `InlineMarkdown` |
 | `src/features/castle/` | `CastlePage`, `CastleRadialTree`, `CastleIcons`, `CastleNodeTooltip`, `CastleStatusBar`, `CastleDmDrawer` |

@@ -35,7 +35,6 @@
   --bg-surface-hover: #1a1a1a;
   --bg-surface-translucent: #111111;
   --bg-input: #0b0b0b;
-  --bg-mist: none;
   --bg-paper: #E6DFD0;
   --ink-paper: #1B1A1C;
 
@@ -49,7 +48,6 @@
   --line-subtle: var(--z-rule);
   --line-default: #3a3a3a;
   --line-strong: var(--z-empty);
-  --line-ribbon: var(--main);
   --line-top-highlight: rgba(242, 242, 242, 0.08);
 
   /* ── Acento principal fora da ficha (--z-app amarelo + --z-app-2 rosa) ── */
@@ -62,16 +60,6 @@
 
   /* ── Custo em PD & Destaques ── */
   --pd-cost: var(--main);
-  --valgris-blue: #ffe600;
-  --valgris-blue-bright: #ffe600;
-  --valgris-blue-deep: #111111;
-  --valgris-blue-wash: rgba(255, 230, 0, 0.12);
-  --valgris-blue-line: #ffe600;
-
-  /* ── Destaques secundários ── */
-  --brass: #ffe600;
-  --brass-wash: rgba(255, 230, 0, 0.12);
-  --brass-line: #ffe600;
 
   /* ── Elementos OP2 (etiquetas de carta) ── */
   --elem-mundano: #9a9a9a;
@@ -277,19 +265,10 @@ textarea:focus-visible,
 
 /* ==========================================================================
    PRIMITIVOS GLOBAIS ZINE (.z-btn*, .z-tag, .z-title, .z-panel, .z-input)
-   + mapeamento dos primitivos legados (.btn-*, .ctl-*, .r3-*, .dossier-*)
    ========================================================================== */
 
-.dossier-backdrop {
-  position: relative;
-  background-color: var(--z-black);
-  background-image: none;
-}
-
 @layer components {
-  .z-panel,
-  .dossier-surface,
-  .dossier-frame {
+  .z-panel {
     background-color: #111111;
     border: 3px solid var(--z-rule);
     border-radius: 0px;
@@ -300,15 +279,8 @@ textarea:focus-visible,
   }
 }
 
-.dossier-rule {
-  height: 3px;
-  width: 100%;
-  background-color: var(--z-rule);
-}
-
 /* ── Inputs Zine ── */
-.z-input,
-.dossier-input {
+.z-input {
   background-color: var(--z-black);
   border: 2px solid #333333;
   border-radius: 0px;
@@ -317,26 +289,22 @@ textarea:focus-visible,
   transition: border-color 140ms ease;
 }
 
-.z-input::placeholder,
-.dossier-input::placeholder {
+.z-input::placeholder {
   color: var(--z-ink-3);
 }
 
-.z-input:focus,
-.dossier-input:focus {
+.z-input:focus {
   border-color: var(--main);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .z-input:hover:not(:disabled),
-  .dossier-input:hover:not(:disabled) {
+  .z-input:hover:not(:disabled) {
     border-color: var(--z-paper);
   }
 }
 
-/* ── Botões Zine (.z-btn, .z-btn-primary, .z-btn-ghost) + legado (.btn-*) ── */
-.z-btn-primary,
-.btn-primary {
+/* ── Botões Zine (.z-btn, .z-btn-primary, .z-btn-ghost) ── */
+.z-btn-primary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -358,22 +326,17 @@ textarea:focus-visible,
     opacity 140ms ease;
 }
 
-.z-btn-primary:active:not(:disabled),
-.btn-primary:active:not(:disabled) {
+.z-btn-primary:active:not(:disabled) {
   transform: translate(2px, 2px);
   box-shadow: none;
 }
 
-.z-btn-primary:disabled,
-.btn-primary:disabled {
+.z-btn-primary:disabled {
   opacity: 0.45;
   cursor: not-allowed;
 }
 
-.z-btn,
-.btn-secondary,
-.r3-tg,
-.r3-item-btn {
+.z-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -395,45 +358,23 @@ textarea:focus-visible,
     color 140ms ease;
 }
 
-.r3-tg {
-  height: 30px;
-  padding: 0 10px;
-  font-size: 14px;
-  line-height: 1;
-}
-
-.r3-item-btn {
-  height: 36px;
-  padding: 0 14px;
-  font-size: 15px;
-  line-height: 1;
-}
-
 .z-btn[aria-pressed='true'],
-.z-btn.is-active,
-.r3-item-btn[data-pinned='true'] {
+.z-btn.is-active {
   background-color: var(--main);
   border-color: var(--main);
   color: var(--z-black);
 }
 
-.z-btn:active:not(:disabled),
-.btn-secondary:active:not(:disabled),
-.r3-tg:active:not(:disabled),
-.r3-item-btn:active:not(:disabled) {
+.z-btn:active:not(:disabled) {
   transform: translate(2px, 2px);
 }
 
-.z-btn:disabled,
-.btn-secondary:disabled,
-.r3-tg:disabled,
-.r3-item-btn:disabled {
+.z-btn:disabled {
   opacity: 0.45;
   cursor: not-allowed;
 }
 
-.z-btn-ghost,
-.btn-ghost {
+.z-btn-ghost {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -451,8 +392,7 @@ textarea:focus-visible,
     background-color 140ms ease;
 }
 
-.z-btn-ghost:disabled,
-.btn-ghost:disabled {
+.z-btn-ghost:disabled {
   opacity: 0.45;
   cursor: not-allowed;
 }
@@ -500,35 +440,29 @@ textarea:focus-visible,
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .z-btn-primary:hover:not(:disabled),
-  .btn-primary:hover:not(:disabled) {
+  .z-btn-primary:hover:not(:disabled) {
     filter: brightness(1.06);
   }
 
-  .z-btn:hover:not(:disabled),
-  .btn-secondary:hover:not(:disabled),
-  .r3-tg:hover:not(:disabled),
-  .r3-item-btn:hover:not(:disabled) {
+  .z-btn:hover:not(:disabled) {
     border-color: var(--z-paper);
     color: var(--z-paper);
   }
 
   .z-btn[aria-pressed='true']:hover:not(:disabled),
-  .z-btn.is-active:hover:not(:disabled),
-  .r3-item-btn[data-pinned='true']:hover:not(:disabled) {
+  .z-btn.is-active:hover:not(:disabled) {
     color: var(--z-black);
     border-color: var(--main);
   }
 
-  .z-btn-ghost:hover:not(:disabled),
-  .btn-ghost:hover:not(:disabled) {
+  .z-btn-ghost:hover:not(:disabled) {
     color: var(--z-paper);
     text-decoration: underline;
     text-underline-offset: 3px;
   }
 }
 
-/* ── Etiquetas tortas Zine (.z-tag) + fitas legadas (.r3-ribbon / .r3-pill) ── */
+/* ── Etiquetas tortas Zine (.z-tag) ── */
 .z-tag {
   display: inline-block;
   padding: 2px 10px;
@@ -581,115 +515,6 @@ textarea:focus-visible,
   line-height: 1;
   text-transform: lowercase;
   margin: 0;
-}
-
-/* Fita R3 remapeada para etiqueta Zine chapada em telas ainda não migradas */
-.r3-ribbon,
-.sheet-banner {
-  display: inline-block;
-  margin: 0;
-  max-width: 100%;
-  font-family: var(--font-anton);
-  font-weight: 400;
-  font-size: 16px;
-  line-height: 1.2;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  color: var(--z-black);
-  padding: 3px 12px;
-  background: var(--main);
-  border: 2px solid var(--main);
-  border-radius: 0px;
-  transform: rotate(-1.2deg);
-}
-
-.r3-ribbon--alert,
-.sheet-banner--alert {
-  color: var(--z-black);
-  background: var(--z-app-2);
-  border-color: var(--z-app-2);
-}
-
-.r3-bn {
-  display: inline-flex;
-  align-items: center;
-  font-family: var(--font-anton);
-  font-weight: 400;
-  font-size: 18px;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-  color: var(--z-paper);
-  padding: 0 0 2px;
-  border-bottom: 2px solid var(--z-rule);
-}
-
-.r3-bn--plain {
-  border-bottom: 0;
-  padding: 0;
-}
-
-.r3-pill {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 32px;
-  padding: 4px 12px;
-  border-radius: 0px;
-  border: 2px solid var(--z-rule);
-  background: var(--z-black);
-  color: var(--z-paper);
-  font-family: var(--font-anton);
-  font-weight: 400;
-  font-size: 15px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    transform 120ms var(--ease-out),
-    background-color 140ms ease,
-    border-color 140ms ease,
-    color 140ms ease;
-}
-
-.r3-pill:active:not(:disabled) {
-  transform: translate(2px, 2px);
-}
-
-.r3-pill:disabled {
-  opacity: 0.55;
-  cursor: default;
-}
-
-.r3-cost {
-  font-family: var(--font-typewriter);
-  font-weight: 400;
-  font-size: 14px;
-  color: var(--main);
-  font-variant-numeric: tabular-nums;
-}
-
-.r3-ah {
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  width: 100%;
-  background: transparent;
-  border: 0;
-  padding: 6px 0;
-  text-align: left;
-  cursor: pointer;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .r3-pill:hover:not(:disabled) {
-    border-color: var(--main);
-    color: var(--main);
-  }
 }
 
 /* ==========================================================================
@@ -805,18 +630,7 @@ textarea:focus-visible,
   }
 }
 
-@keyframes dossierSurfaceReveal {
-  from {
-    opacity: 0;
-    transform: translateY(-6px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes r3DeltaFloat {
+@keyframes zineDeltaFloat {
   0% {
     opacity: 0;
     transform: translate(-50%, 4px) scale(0.85);
@@ -829,10 +643,6 @@ textarea:focus-visible,
     opacity: 0;
     transform: translate(-50%, -20px) scale(0.96);
   }
-}
-
-.animate-dossier-in {
-  animation: dossierSurfaceReveal 180ms var(--ease-out) both;
 }
 
 .zine-col-slam {
@@ -871,7 +681,7 @@ textarea:focus-visible,
   animation: zPopB 300ms ease;
 }
 
-.r3-delta-float {
+.zine-delta-float {
   position: absolute;
   left: 50%;
   top: -10px;
@@ -880,7 +690,7 @@ textarea:focus-visible,
   font-size: 15px;
   line-height: 1;
   white-space: nowrap;
-  animation: r3DeltaFloat 650ms var(--ease-out) forwards;
+  animation: zineDeltaFloat 650ms var(--ease-out) forwards;
 }
 
 /* ==========================================================================
@@ -1103,22 +913,6 @@ textarea:focus-visible,
 
 .btn-swap-label > * {
   grid-area: 1 / 1;
-}
-
-.dossier-modal-surface {
-  overscroll-behavior: contain;
-  box-shadow: 8px 8px 0 #000000;
-  transition:
-    transform 200ms var(--ease-out),
-    opacity 180ms var(--ease-out);
-}
-
-.dossier-drawer-surface {
-  overscroll-behavior: contain;
-  box-shadow: -8px 0 0 #000000;
-  transition:
-    transform 240ms var(--ease-drawer),
-    opacity 180ms var(--ease-out);
 }
 
 /* Scrollbar discreta */
@@ -1403,18 +1197,12 @@ textarea:focus-visible,
   .zine-spin-b,
   .zine-pop-a,
   .zine-pop-b,
-  .animate-dossier-in,
-  .r3-delta-float {
+  .zine-delta-float {
     animation: none !important;
   }
 
   .z-btn-primary:active:not(:disabled),
-  .btn-primary:active:not(:disabled),
   .z-btn:active:not(:disabled),
-  .btn-secondary:active:not(:disabled),
-  .r3-tg:active:not(:disabled),
-  .r3-pill:active:not(:disabled),
-  .r3-item-btn:active:not(:disabled),
   [data-pressable]:active:not(:disabled),
   .welcome-choice:active,
   .welcome-pc:active:not(:disabled) {

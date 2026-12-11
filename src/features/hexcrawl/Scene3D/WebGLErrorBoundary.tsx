@@ -52,7 +52,7 @@ export class WebGLErrorBoundary extends React.Component<
     if (this.state.hasError) {
       return (
         <div className="flex h-full w-full items-center justify-center bg-void p-6">
-          <div className="dossier-frame max-w-md rounded-[3px] p-6 text-center">
+          <div className="z-panel max-w-md p-6 text-center">
             <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-[2px] border border-crimson-line bg-crimson-wash text-crimson-text">
               <AlertTriangle className="h-5 w-5" aria-hidden="true" />
             </div>
@@ -71,7 +71,7 @@ export class WebGLErrorBoundary extends React.Component<
             <button
               type="button"
               onClick={this.handleReset}
-              className="btn-primary ctl-lg mt-5 gap-2"
+              className="z-btn-primary ctl-lg mt-5 gap-2"
             >
               <RotateCw className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               Tentar novamente

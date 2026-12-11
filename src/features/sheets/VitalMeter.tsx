@@ -219,7 +219,7 @@ export const VitalMeter: React.FC<VitalMeterProps> = ({
           <span
             key={pulse.seq}
             aria-hidden="true"
-            className="r3-delta-float tabular-nums"
+            className="zine-delta-float tabular-nums"
             style={{ color: meta.numColor }}
           >
             {pulse.delta > 0 ? `+${pulse.delta}` : pulse.delta}

@@ -409,7 +409,7 @@ export const AppShell: React.FC<AppShellProps> = ({
             <button
               type="button"
               onClick={dismissNotice}
-              className="btn-ghost p-1 text-ink-muted"
+              className="z-btn-ghost p-1 text-z-ink3"
               aria-label="Dispensar aviso"
             >
               <X className="h-4 w-4" aria-hidden={true} />

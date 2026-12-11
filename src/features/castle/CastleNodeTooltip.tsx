@@ -88,7 +88,7 @@ export function renderInlineMarkdown(text: string, depth = 0): React.ReactNode {
 }
 
 /**
- * Lâmina editorial gravada (`.dossier-frame`) para detalhes do nó do Castelo.
+ * Lâmina Zine (`.z-panel`) para detalhes do nó do Castelo.
  * Zero subcards aninhados, zero pílulas decorativas — apenas divisórias secas de 1px.
  *
  * REGRA ANTI-SPOILER RÍGIDA:

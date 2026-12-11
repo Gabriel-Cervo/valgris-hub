@@ -81,7 +81,7 @@ export const PocketmodSheet: React.FC<PocketmodSheetProps> = ({ previewZoom }) =
 
   return (
     <div className="a4-preview-wrapper">
-      <div className="no-print dossier-surface max-w-[820px] w-full px-4 py-3 text-[13px] text-ink-secondary flex flex-wrap items-center justify-between gap-2">
+      <div className="no-print z-panel max-w-[820px] w-full px-4 py-3 text-[13px] text-z-ink2 flex flex-wrap items-center justify-between gap-2">
         <div>
           <strong className="font-display font-semibold text-[16px] text-ink">
             Como dobrar o Pocketmod (sem grampeador):

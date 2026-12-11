@@ -1,8 +1,6 @@
 # Handoff — Design "Zine do Fim" (v5) · Fase 2 (Design System + Demais Páginas)
 
-> **Para o próximo agente.** A **Fase 1** (fontes locais, tokens `--z-*`, primitivos globais `.z-*`, **Ficha completa** desktop + celular + animações + carimbo + rodapé de etiquetas, **AppShell**, **SyncStatusBadge** e **WelcomeGate**) foi implementada e validada com **100% verde** (`lint`, `137` testes Vitest, `build` + `check:dist` e `27` e2e Playwright com axe WCAG 2.2 AA).
->
-> **Próximo passo:** atualizar `DESIGN_SYSTEM.md` para **v5 · "Zine do Fim"** e migrar **todas as páginas, modais e componentes restantes** para o padrão da nova ficha, removendo o legado R3 (`v4`) ao final.
+> **Status: CONCLUÍDA (2026-12-11).** Todos os 8 passos da Fase 2 (reescrita do `DESIGN_SYSTEM.md` para v5 + arquivamento do v4 R3, Verso & modais globais, Cartas/Ateliê, Castelo de Valgris, Mapa 3D HUD, Escudo do Mestre, Folha A4 Zine paisagem e limpeza total do legado R3 + fontes antigas) foram implementados, validados (`lint`, `137` Vitest, `build` + `check:dist`, `27` Playwright/axe WCAG 2.2 AA) e enviados para `origin/main`.
 >
 > Leia também [`docs/HANDOFF_ZINE.md`](./HANDOFF_ZINE.md) (especificação completa e decisões do mestre) e [`HANDOFF.md`](../HANDOFF.md).
 

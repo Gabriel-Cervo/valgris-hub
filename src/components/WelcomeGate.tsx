@@ -253,7 +253,7 @@ export const WelcomeGate: React.FC<WelcomeGateProps> = ({ open, dismissible, onC
                 setPin(e.target.value);
                 setError(null);
               }}
-              className="dossier-input welcome-secret"
+              className="z-input welcome-secret"
               aria-invalid={error ? true : undefined}
             />
             {error ? (
@@ -266,7 +266,7 @@ export const WelcomeGate: React.FC<WelcomeGateProps> = ({ open, dismissible, onC
                 <ChevronLeft className="h-4 w-4" aria-hidden={true} />
                 Voltar
               </button>
-              <button type="submit" disabled={busy} className="btn-primary ctl-lg">
+              <button type="submit" disabled={busy} className="z-btn-primary ctl-lg">
                 Entrar
               </button>
             </div>
@@ -290,7 +290,7 @@ export const WelcomeGate: React.FC<WelcomeGateProps> = ({ open, dismissible, onC
                 setError(null);
               }}
               placeholder="••••"
-              className="dossier-input welcome-secret"
+              className="z-input welcome-secret"
               aria-invalid={error ? true : undefined}
             />
             {needsKey ? (
@@ -307,7 +307,7 @@ export const WelcomeGate: React.FC<WelcomeGateProps> = ({ open, dismissible, onC
                     setGmKey(e.target.value);
                     setError(null);
                   }}
-                  className="dossier-input h-10 px-3 text-[16px]"
+                  className="z-input h-10 px-3 text-[16px]"
                 />
               </>
             ) : null}
@@ -321,7 +321,7 @@ export const WelcomeGate: React.FC<WelcomeGateProps> = ({ open, dismissible, onC
                 <ChevronLeft className="h-4 w-4" aria-hidden={true} />
                 Voltar
               </button>
-              <button type="submit" disabled={busy} className="btn-primary ctl-lg">
+              <button type="submit" disabled={busy} className="z-btn-primary ctl-lg">
                 Entrar como Mestre
               </button>
             </div>

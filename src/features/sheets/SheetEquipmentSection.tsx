@@ -303,7 +303,7 @@ export const SheetEquipmentSection: React.FC<SheetEquipmentSectionProps> = ({
             >
               <div
                 onClick={(e) => e.stopPropagation()}
-                className="animate-dossier-in flex flex-col items-center gap-3"
+                className="zine-drop flex flex-col items-center gap-3"
               >
                 <div className="border-[3px] border-z-paper shadow-[8px_8px_0_#000]">
                   <div className="hidden sm:block">
