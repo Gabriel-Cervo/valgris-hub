@@ -476,9 +476,9 @@ export const DiceRollerModal: React.FC<DiceRollerModalProps> = ({
                     if (die.kind === 'dread') {
                       boxClass = 'border-brass-line bg-brass-wash text-brass';
                     } else if (die.cancelled) {
-                      boxClass = 'border-crimson-line bg-canvas text-ink-faint line-through';
+                      boxClass = 'border-crimson-line bg-canvas text-ink-muted line-through';
                     } else if (die.dropped) {
-                      boxClass = 'border-line-subtle bg-canvas text-ink-faint line-through';
+                      boxClass = 'border-line-subtle bg-canvas text-ink-muted line-through';
                     } else if (isOne) {
                       boxClass = 'border-crimson-line bg-crimson-wash text-crimson-text';
                     } else if (isMax) {
@@ -511,7 +511,7 @@ export const DiceRollerModal: React.FC<DiceRollerModalProps> = ({
                           <span className="text-[13px] text-crimson-text">anulado</span>
                         ) : null}
                         {die.dropped ? (
-                          <span className="text-[13px] text-ink-faint">menor</span>
+                          <span className="text-[13px] text-ink-muted">menor</span>
                         ) : null}
                       </div>
                     );

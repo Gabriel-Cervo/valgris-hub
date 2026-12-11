@@ -330,6 +330,11 @@ export const CardsGalleryView: React.FC<CardsGalleryViewProps> = ({
         </div>
       </div>
 
+      {/* Título só para leitor de tela: liga o H1 da aba aos H3 das cartas */}
+      <h2 className="sr-only" aria-live="polite">
+        {visibleCards.length === 1 ? '1 carta encontrada' : `${visibleCards.length} cartas encontradas`}
+      </h2>
+
       {/* Empty State or Cards Grid */}
       {visibleCards.length === 0 ? (
         <div className="py-16 px-6 text-center space-y-2">

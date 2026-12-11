@@ -233,7 +233,7 @@ export const RollHistoryDrawer: React.FC<RollHistoryDrawerProps> = ({
                           d.kind === 'dread'
                             ? 'border-brass-line bg-brass-wash text-brass'
                             : d.cancelled || d.dropped
-                              ? 'border-line-subtle bg-canvas text-ink-faint line-through'
+                              ? 'border-line-subtle bg-canvas text-ink-muted line-through'
                               : d.value === 1
                                 ? 'border-crimson-line bg-crimson-wash text-crimson-text'
                                 : d.value === d.sides

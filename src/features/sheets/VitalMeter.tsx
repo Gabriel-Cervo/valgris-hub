@@ -84,6 +84,35 @@ export const VitalMeter: React.FC<VitalMeterProps> = ({
     onChange({ current: Math.max(0, nextCurrent), max: safeMax, nonLethal });
   };
 
+  /** Toque/clique na trilha: vale o traço mais próximo do ponto tocado (inclui os vãos entre traços). */
+  const handleTrackClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!editable) return;
+    const pips = Array.from(e.currentTarget.querySelectorAll<HTMLElement>('[data-pip]'));
+    let best = 0;
+    let bestDist = Number.POSITIVE_INFINITY;
+    for (const pip of pips) {
+      const r = pip.getBoundingClientRect();
+      const dist = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2));
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = Number(pip.dataset.pip);
+      }
+    }
+    if (best > 0) handlePipClick(best);
+  };
+
+  const handleTrackKey = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (!editable) return;
+    const keyDelta: Record<string, number> = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 };
+    if (e.key in keyDelta) {
+      e.preventDefault();
+      commitDelta(keyDelta[e.key]);
+    } else if (e.key === 'Home' || e.key === 'End') {
+      e.preventDefault();
+      onChange({ current: e.key === 'Home' ? 0 : safeMax, max: safeMax, nonLethal });
+    }
+  };
+
   const openInlineEdit = () => {
     if (!editable) return;
     setDraftCurrent(String(safeCurrent));
@@ -215,26 +244,35 @@ export const VitalMeter: React.FC<VitalMeterProps> = ({
       {/* Trilha tátil de entalhes (0ms instantâneo, cantos 1px sem glow) */}
       <div className="mt-2.5">
         {showIndividualPips ? (
+          // Um controle só (slider) em vez de 18 botões: o alvo é a trilha inteira, que tem
+          // 24px de altura sem mudar o leiaute (margem negativa), e o teclado ajusta com as setas.
+          // No toque, colunas de 28px (quebra em 2 linhas se preciso). O traço segue fino.
           <div
-            className="flex flex-wrap gap-1"
-            role="group"
-            aria-label={`Marcadores táteis de ${label}`}
+            role="slider"
+            tabIndex={editable ? 0 : -1}
+            aria-label={label}
+            aria-valuemin={0}
+            aria-valuemax={safeMax}
+            aria-valuenow={safeCurrent}
+            aria-valuetext={`${safeCurrent} de ${safeMax}`}
+            aria-readonly={!editable || undefined}
+            onClick={handleTrackClick}
+            onKeyDown={handleTrackKey}
+            className={`-my-1.5 flex flex-wrap gap-1 rounded-[2px] py-1.5 [@media(pointer:coarse)]:grid [@media(pointer:coarse)]:grid-cols-[repeat(auto-fill,minmax(28px,1fr))] [@media(pointer:coarse)]:gap-y-2 ${
+              editable ? 'cursor-pointer' : 'cursor-default'
+            }`}
           >
             {Array.from({ length: safeMax }, (_, idx) => {
               const pipNum = idx + 1;
               const filled = pipNum <= safeCurrent;
               return (
-                <button
+                <span
                   key={pipNum}
-                  type="button"
-                  disabled={!editable}
-                  onClick={() => handlePipClick(pipNum)}
+                  data-pip={pipNum}
                   title={editable ? `Definir ${shortLabel} em ${pipNum}/${safeMax}` : undefined}
-                  aria-label={`${shortLabel} ${pipNum} de ${safeMax}`}
-                  aria-pressed={filled}
-                  className={`h-3 min-w-[12px] flex-1 rounded-[1px] border ${
+                  className={`block h-3 min-w-[12px] flex-1 rounded-[1px] border ${
                     filled ? styles.pipActive : styles.pipEmpty
-                  } ${editable ? 'cursor-pointer' : 'cursor-default'}`}
+                  }`}
                 />
               );
             })}

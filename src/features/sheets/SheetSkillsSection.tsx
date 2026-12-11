@@ -150,7 +150,7 @@ export const SheetSkillsSection: React.FC<SheetSkillsSectionProps> = ({
                           >
                             {def.label}
                           </span>
-                          <span className="shrink-0 text-[13px] tracking-[0.04em] text-ink-faint">
+                          <span className="shrink-0 text-[13px] tracking-[0.04em] text-ink-muted">
                             {attr.short}
                           </span>
                         </span>

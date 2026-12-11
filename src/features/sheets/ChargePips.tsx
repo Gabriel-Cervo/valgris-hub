@@ -24,9 +24,12 @@ export const ChargePips: React.FC<ChargePipsProps> = ({
 }) => {
   if (max <= 0) return null;
   const filled = tone === 'brass' ? 'border-brass bg-brass' : 'border-ink bg-ink';
-  const hover = tone === 'brass' ? '[@media(hover:hover)]:hover:border-brass' : '[@media(hover:hover)]:hover:border-ink';
+  const hover =
+    tone === 'brass'
+      ? '[@media(hover:hover)]:group-hover/pip:border-brass'
+      : '[@media(hover:hover)]:group-hover/pip:border-ink';
   return (
-    <div className={`flex shrink-0 items-center gap-1.5 ${className}`} role="group" aria-label={`Cargas de ${title}`}>
+    <div className={`flex shrink-0 items-center ${className}`} role="group" aria-label={`Cargas de ${title}`}>
       {Array.from({ length: max }, (_, idx) => {
         const spent = idx < used;
         return (
@@ -40,10 +43,14 @@ export const ChargePips: React.FC<ChargePipsProps> = ({
             }
             aria-label={`Carga ${idx + 1} de ${max} (${spent ? 'gasta' : 'disponível'})`}
             aria-pressed={spent}
-            className={`h-4 w-4 rounded-full border ${spent ? filled : `border-line-strong bg-transparent ${hover}`} ${
-              editable ? 'cursor-pointer' : 'cursor-default'
-            }`}
-          />
+            className={`no-hit group/pip flex h-6 w-6 items-center justify-center ${editable ? 'cursor-pointer' : 'cursor-default'}`}
+          >
+            {/* Alvo de 24px (WCAG 2.2), desenho de 16px */}
+            <span
+              aria-hidden="true"
+              className={`h-4 w-4 rounded-full border ${spent ? filled : `border-line-strong bg-transparent ${hover}`}`}
+            />
+          </button>
         );
       })}
     </div>

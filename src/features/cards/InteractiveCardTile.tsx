@@ -230,6 +230,7 @@ export const InteractiveCardTile: React.FC<InteractiveCardTileProps> = ({
                   text={card.custo}
                   codeBg="rgba(236, 230, 218, 0.08)"
                   codeColor="#ECE6DA"
+                  codeScale="1em"
                 />
               </div>
             ) : null}
@@ -248,6 +249,7 @@ export const InteractiveCardTile: React.FC<InteractiveCardTileProps> = ({
                       text={card.beneficio || card.efeito}
                       codeBg="rgba(236, 230, 218, 0.08)"
                       codeColor="#ECE6DA"
+                      codeScale="1em"
                     />
                   </p>
                 </div>
@@ -261,6 +263,7 @@ export const InteractiveCardTile: React.FC<InteractiveCardTileProps> = ({
                         text={card.preparo}
                         codeBg="rgba(236, 230, 218, 0.08)"
                         codeColor="#ECE6DA"
+                        codeScale="1em"
                       />
                     </p>
                   </div>
@@ -272,6 +275,7 @@ export const InteractiveCardTile: React.FC<InteractiveCardTileProps> = ({
                   text={card.efeito}
                   codeBg="rgba(236, 230, 218, 0.08)"
                   codeColor="#ECE6DA"
+                  codeScale="1em"
                 />
               </p>
             )}
@@ -315,11 +319,7 @@ export const InteractiveCardTile: React.FC<InteractiveCardTileProps> = ({
             </button>
           ) : (
             <div className="flex items-center gap-2.5">
-              <div
-                className="flex items-center gap-1.5"
-                role="group"
-                aria-label={`Cargas de ${card.titulo}`}
-              >
+              <div className="flex items-center" role="group" aria-label={`Cargas de ${card.titulo}`}>
                 {Array.from({ length: totalCharges }).map((_, idx) => {
                   const isUsed = idx < chargesUsed;
                   return (
@@ -342,12 +342,20 @@ export const InteractiveCardTile: React.FC<InteractiveCardTileProps> = ({
                           computeNextChargesUsed(chargesUsed, idx, totalCharges)
                         )
                       }
-                      className={`w-[16px] h-[16px] rounded-[2px] border ${
-                        isUsed
-                          ? 'bg-crimson border-crimson-line'
-                          : 'bg-void border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:border-ink'
-                      } ${!canToggleCharges ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
-                    />
+                      className={`no-hit group/pip flex h-6 w-6 items-center justify-center ${
+                        !canToggleCharges ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
+                      }`}
+                    >
+                      {/* Alvo de 24px (WCAG 2.2), desenho de 16px */}
+                      <span
+                        aria-hidden="true"
+                        className={`h-4 w-4 rounded-[2px] border ${
+                          isUsed
+                            ? 'bg-crimson border-crimson-line'
+                            : 'bg-void border-line-strong [@media(hover:hover)_and_(pointer:fine)]:group-hover/pip:border-ink'
+                        }`}
+                      />
+                    </button>
                   );
                 })}
               </div>
@@ -428,7 +436,7 @@ export const InteractiveCardTile: React.FC<InteractiveCardTileProps> = ({
               <button
                 type="button"
                 onClick={() => onDuplicate(card)}
-                aria-label={`Duplicar ${card.titulo}`}
+                aria-label={`2× — duplicar ${card.titulo}`}
                 title="Duplicar carta"
                 className="btn-ghost px-1.5 py-1 text-[13px] font-medium text-ink-muted"
               >

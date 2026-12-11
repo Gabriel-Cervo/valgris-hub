@@ -193,6 +193,7 @@ export const CardInspectModal: React.FC<CardInspectModalProps> = ({
                     text={card.custo}
                     codeBg="rgba(236, 230, 218, 0.08)"
                     codeColor="#ECE6DA"
+                    codeScale="1em"
                   />
                 </div>
               ) : null}
@@ -202,6 +203,7 @@ export const CardInspectModal: React.FC<CardInspectModalProps> = ({
                   text={card.tipo === 'ala' ? card.beneficio || card.efeito : card.efeito}
                   codeBg="rgba(236, 230, 218, 0.08)"
                   codeColor="#ECE6DA"
+                  codeScale="1em"
                 />
               </div>
 
@@ -214,6 +216,7 @@ export const CardInspectModal: React.FC<CardInspectModalProps> = ({
                     text={card.preparo}
                     codeBg="rgba(236, 230, 218, 0.08)"
                     codeColor="#ECE6DA"
+                    codeScale="1em"
                   />
                 </div>
               ) : null}

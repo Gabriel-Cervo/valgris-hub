@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Castle,
   Compass,
@@ -55,6 +55,16 @@ export const AppShell: React.FC<AppShellProps> = ({ activeTab, onSelectTab, chil
   } = useCampaign();
 
   const [accessOpen, setAccessOpen] = useState(false);
+
+  // Ao trocar de aba, leva o foco (teclado e leitor de tela) ao conteúdo novo, sem rolar.
+  // Na primeira renderização não mexe: o foco do carregamento fica onde o navegador pôs.
+  const mainRef = useRef<HTMLElement>(null);
+  const previousTab = useRef(activeTab);
+  useEffect(() => {
+    if (previousTab.current === activeTab) return;
+    previousTab.current = activeTab;
+    mainRef.current?.focus({ preventScroll: true });
+  }, [activeTab]);
   // Celular não apaga enquanto a ficha ou o escudo estão na tela
   const wakeLock = useWakeLock(activeTab === 'sheets' || activeTab === 'dm');
 
@@ -320,7 +330,7 @@ export const AppShell: React.FC<AppShellProps> = ({ activeTab, onSelectTab, chil
       ) : null}
 
       {/* Área principal do módulo ativo */}
-      <main id="main-content" tabIndex={-1} className="app-workspace flex-1">
+      <main ref={mainRef} id="main-content" tabIndex={-1} className="app-workspace flex-1 outline-none">
         {children}
       </main>
 

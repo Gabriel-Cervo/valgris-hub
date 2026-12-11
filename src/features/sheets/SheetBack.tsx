@@ -382,7 +382,7 @@ export const SheetBack: React.FC<SheetBackProps> = ({
                     <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
                       {/* 3 pontos clicáveis (0ms) */}
                       <div
-                        className="flex items-center gap-1.5"
+                        className="flex items-center"
                         role="group"
                         aria-label={`Pontos do vínculo com ${rel.target}`}
                       >
@@ -396,12 +396,17 @@ export const SheetBack: React.FC<SheetBackProps> = ({
                               onClick={() => handleToggleBondPoint(rel, idx)}
                               aria-label={`Ponto ${idx + 1} de ${MAX_BOND_POINTS} (${available ? 'disponível' : 'gasto'})`}
                               aria-pressed={available}
-                              className={`h-4 w-4 rounded-full border ${
-                                available
-                                  ? 'border-crimson-line bg-crimson'
-                                  : 'border-line-strong bg-transparent [@media(hover:hover)]:hover:border-crimson-line'
-                              }`}
-                            />
+                              className="no-hit group/pip flex h-6 w-6 items-center justify-center"
+                            >
+                              <span
+                                aria-hidden="true"
+                                className={`h-4 w-4 rounded-full border ${
+                                  available
+                                    ? 'border-crimson-line bg-crimson'
+                                    : 'border-line-strong bg-transparent [@media(hover:hover)]:group-hover/pip:border-crimson-line'
+                                }`}
+                              />
+                            </button>
                           );
                         })}
                         <span className="tabular-nums ml-1 text-[13px] text-ink-muted">

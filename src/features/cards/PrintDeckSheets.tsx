@@ -240,9 +240,9 @@ const CardSlotBox: React.FC<{
                 e.stopPropagation();
                 onEditCard(card);
               }}
-              className="inline-flex items-center gap-1 px-2 py-1 rounded-[2px] text-[11px] font-medium bg-void/95 text-ink border border-line hover:border-crimson-line hover:bg-crimson hover:text-crimson-ink transition-colors duration-150"
+              className="inline-flex items-center gap-1 px-2 py-1 rounded-[2px] text-[13px] font-medium bg-void/95 text-ink border border-line hover:border-crimson-line hover:bg-crimson hover:text-crimson-ink transition-colors duration-150"
             >
-              <Pencil size={10} aria-hidden="true" />
+              <Pencil size={12} aria-hidden="true" />
               <span>Editar</span>
             </button>
             {allowIndividualFlip && onToggleFlip && (
@@ -253,9 +253,9 @@ const CardSlotBox: React.FC<{
                   e.stopPropagation();
                   onToggleFlip();
                 }}
-                className="inline-flex items-center gap-1 px-2 py-1 rounded-[2px] text-[11px] font-medium bg-void/95 text-ink border border-line hover:border-line-strong transition-colors duration-150"
+                className="inline-flex items-center gap-1 px-2 py-1 rounded-[2px] text-[13px] font-medium bg-void/95 text-ink border border-line hover:border-line-strong transition-colors duration-150"
               >
-                <FlipHorizontal2 size={10} aria-hidden="true" />
+                <FlipHorizontal2 size={12} aria-hidden="true" />
                 <span>{effectiveSide === 'front' ? 'Verso' : 'Frente'}</span>
               </button>
             )}

@@ -5,6 +5,8 @@ interface RichTextProps {
   className?: string;
   codeBg?: string;
   codeColor?: string;
+  /** Tamanho do trecho `código`: 0.92em nas faces impressas; 1em na tela, para não cair abaixo de 13px */
+  codeScale?: string;
 }
 
 /**
@@ -15,6 +17,7 @@ export const RichText: React.FC<RichTextProps> = ({
   className,
   codeBg,
   codeColor,
+  codeScale = '0.92em',
 }) => {
   const tokens: React.ReactNode[] = [];
   const regex = /(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)/g;
@@ -47,7 +50,7 @@ export const RichText: React.FC<RichTextProps> = ({
           style={{
             backgroundColor: codeBg ?? 'rgba(60, 49, 39, 0.1)',
             color: codeColor,
-            fontSize: '0.92em',
+            fontSize: codeScale,
           }}
         >
           {token.slice(1, -1)}

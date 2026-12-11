@@ -139,6 +139,38 @@ button,
   -webkit-user-select: none;
 }
 
+/*
+ * Toque no celular (pointer: coarse): área de toque invisível de 44px em todo botão,
+ * sem mudar o desenho. Fica em @layer components para que `absolute`/`fixed`/`sticky`
+ * dos utilitários continuem valendo. Controles densos (tracinhos de PV, cargas) usam
+ * `.no-hit` e têm alvo próprio de 24px, senão a área de um invadiria a do vizinho.
+ */
+@layer components {
+  @media (pointer: coarse) {
+    button:not(.no-hit),
+    [role='button']:not(.no-hit):not(g) {
+      position: relative;
+    }
+
+    button:not(.no-hit)::before,
+    [role='button']:not(.no-hit):not(g)::before {
+      content: '';
+      position: absolute;
+      top: min(0px, calc((100% - 44px) / 2));
+      bottom: min(0px, calc((100% - 44px) / 2));
+      left: min(0px, calc((100% - 44px) / 2));
+      right: min(0px, calc((100% - 44px) / 2));
+    }
+
+    /* Campos com fonte < 16px dão zoom automático no iPhone ao receber foco */
+    input:not([type='checkbox']):not([type='radio']):not([type='range']),
+    select,
+    textarea {
+      font-size: max(16px, 1em) !important;
+    }
+  }
+}
+
 select,
 option {
   background-color: var(--bg-input);

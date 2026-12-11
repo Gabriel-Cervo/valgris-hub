@@ -242,7 +242,11 @@ select, option { background-color: var(--bg-input); color: var(--ink); }
 }
 ```
 - **Viewport:** `min-h-[100dvh]` no shell, `h-[calc(100dvh-3.5rem)]` em visões full-bleed (Castelo e Mapa 3D) — nunca `100vh` ou `100vw`. `<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />` e `<meta name="theme-color" content="#09080A" />`.
-- **Alvos de toque:** altura mínima `44px` em mobile em controles principais, com `≥ 8px` de espaçamento.
+- **Alvos de toque:** altura mínima `44px` em mobile em controles principais, com `≥ 8px` de espaçamento. Implementado em `theme.css`: em `(pointer: coarse)` todo `button` ganha uma área de toque invisível de `44px` (`::before`) sem mudar o desenho. Controles densos (bolinhas de carga, pontos de vínculo) usam `.no-hit` e alvo próprio de `24px` com o desenho de `16px` dentro. Trilhas de PV/PD/PA são **um** `role="slider"` (toque no traço mais próximo, setas no teclado), não 18 botões. Fora de impressão, nenhum alvo abaixo de `24px` (WCAG 2.2).
+- **Campos no celular:** em `(pointer: coarse)` todo `input`/`select`/`textarea` usa no mínimo `16px`, senão o iPhone dá zoom ao focar.
+- **Contraste:** `text-ink-faint` (3,4:1) só em placeholders, ícones, separadores `·` decorativos (`aria-hidden`) e display `≥ 24px`; texto legível usa `ink-muted` ou mais claro.
+- **Troca de aba:** o foco vai para `<main>` (`tabIndex={-1}`, sem contorno, única exceção ao `outline-none`) para leitor de tela e teclado começarem no conteúdo novo.
+- **Verificação automática:** `e2e/a11y.spec.ts` roda o axe (WCAG 2.2 AA) nas 5 abas, no desktop e no celular, e confere campos `< 16px` e rolagem horizontal. Roda no CI.
 - **Hover protegido:** todo hover com destaque visual encapsulado em `@media (hover: hover) and (pointer: fine)` (ou utilitários CSS equivalentes), nunca escondendo ação crítica apenas em `:hover`.
 - **Foco visível imediato:** `:focus-visible { outline: 2px solid var(--accent-line); outline-offset: 2px; }` sem transição no outline. Proibido `outline-none` nu.
 - **Semântica:** `<button type="button">`, `<label htmlFor>`, `<table>` para perícias/listas tabulares, `aria-label` em botões só-ícone, `aria-hidden="true"` em ícones decorativos, `aria-live="polite"` para rolagens/avisos/salvamento, `overscroll-behavior: contain` em modais e drawers, `spellCheck={false}` em PINs e chaves.

@@ -274,7 +274,7 @@ export const ThreatBestiaryTab: React.FC<ThreatBestiaryTabProps> = ({
                       {threat.level}
                     </div>
                     {threat.caseName ? (
-                      <div className="mt-0.5 truncate text-[13px] text-ink-faint">
+                      <div className="mt-0.5 truncate text-[13px] text-ink-muted">
                         {threat.caseName}
                       </div>
                     ) : null}
