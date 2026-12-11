@@ -1435,3 +1435,13 @@ p {
 .side-whisper-collapsed > span:not([class*='bg-brass-wash']) {
   display: none;
 }
+
+/* Rodapé dos cards da galeria: em card estreito, Verso/Inspecionar viram só ícone */
+.card-tile-footer {
+  container-type: inline-size;
+}
+@container (max-width: 330px) {
+  .card-tile-footer .card-tile-label {
+    display: none;
+  }
+}

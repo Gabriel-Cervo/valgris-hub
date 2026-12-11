@@ -368,30 +368,33 @@ export const InteractiveCardTile: React.FC<InteractiveCardTileProps> = ({
       ) : null}
 
       {/* Utility Footer */}
-      <div className="relative z-10 px-3 py-2 border-t border-line-subtle flex items-center justify-between gap-1.5">
+      <div className="card-tile-footer relative z-10 border-t border-line-subtle px-3 py-2">
+        <div className="flex min-w-0 items-center justify-between gap-1.5">
         <div className="flex items-center gap-1">
           <button
             type="button"
             onClick={() => setFlipped((v) => !v)}
-            className="btn-ghost ctl-sm gap-1.5"
+            aria-label={flipped ? 'Frente' : 'Verso'}
+            className="btn-ghost ctl-sm shrink-0 gap-1.5"
             title="Virar carta para ver o verso elemental"
           >
             <FlipHorizontal2 size={13} aria-hidden="true" className="text-ink-muted" />
-            <span>{flipped ? 'Frente' : 'Verso'}</span>
+            <span className="card-tile-label" aria-hidden="true">{flipped ? 'Frente' : 'Verso'}</span>
           </button>
           <button
             type="button"
             onClick={() => onInspect(card)}
-            className="btn-ghost ctl-sm gap-1.5"
+            aria-label="Inspecionar"
+            className="btn-ghost ctl-sm shrink-0 gap-1.5"
             title="Abrir visualizador detalhado"
           >
             <Maximize2 size={13} aria-hidden="true" className="text-ink-muted" />
-            <span>Inspecionar</span>
+            <span className="card-tile-label" aria-hidden="true">Inspecionar</span>
           </button>
         </div>
 
         {isDmView ? (
-          <div className="flex items-center gap-0.5">
+          <div className="flex shrink-0 items-center gap-0.5">
             {onToggleVisibility ? (
               <button
                 type="button"
@@ -456,6 +459,7 @@ export const InteractiveCardTile: React.FC<InteractiveCardTileProps> = ({
             ) : null}
           </div>
         ) : null}
+        </div>
       </div>
     </article>
   );
