@@ -82,6 +82,16 @@ export const SheetHeader: React.FC<SheetHeaderProps> = ({
   };
 
   const romanLevel = toRoman(sheet.level);
+  const trimmedName = sheet.name.trim();
+  const maxWordLen = trimmedName
+    .split(/\s+/)
+    .reduce((max, word) => Math.max(max, word.length), 0);
+  const nameSizeClass =
+    trimmedName.length > 14 || maxWordLen > 10
+      ? 'text-[52px] leading-[0.92] sm:text-[62px] lg:text-[64px] xl:text-[74px]'
+      : trimmedName.length > 9 || maxWordLen > 8
+        ? 'text-[68px] leading-[0.88] sm:text-[80px] lg:text-[82px] xl:text-[96px]'
+        : 'text-[84px] leading-[0.85] sm:text-[100px] lg:text-[108px] xl:text-[128px]';
 
   return (
     <header className="relative min-w-0">
@@ -180,8 +190,10 @@ export const SheetHeader: React.FC<SheetHeaderProps> = ({
             </div>
           </div>
 
-          {/* Nome gótico */}
-          <h1 className="font-gothic zine-flick m-0 mt-4 -rotate-[3deg] break-words text-[84px] leading-[0.85] tracking-[-0.02em] text-z-black sm:text-[100px] lg:mt-4 lg:rotate-0 lg:text-[108px] xl:text-[128px]">
+          {/* Nome gótico (escala adaptativa para nomes longos como Vivienne de Lioncourt) */}
+          <h1
+            className={`font-gothic zine-flick m-0 mt-4 -rotate-[3deg] break-words tracking-[-0.02em] text-z-black lg:mt-4 lg:rotate-0 ${nameSizeClass}`}
+          >
             {sheet.name}
           </h1>
 
