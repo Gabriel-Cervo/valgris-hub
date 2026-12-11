@@ -164,7 +164,7 @@ export const SheetBack: React.FC<SheetBackProps> = ({
   };
 
   return (
-    <div className="grid gap-8 lg:grid-cols-12">
+    <div className="sheet-dossier grid gap-8 lg:grid-cols-12">
       {/* Esquerda (7 col): História, Resumo & Notas Pessoais + Notas do Mestre */}
       <div className="min-w-0 space-y-8 lg:col-span-7">
         <section aria-labelledby="section-lore" className="border-t border-line-strong pt-5">

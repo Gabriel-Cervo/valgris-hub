@@ -712,3 +712,60 @@ textarea:focus-visible,
     display: none;
   }
 }
+
+/* ───────────────────────────────────────────────────────────────────────────
+ * Visual de dossiê no app todo (pedido do Mestre, a partir da ficha):
+ * névoa fria no fundo, grão mais visível, painéis translúcidos e títulos
+ * de página em Cinzel caixa alta. Folhas A4 de impressão ficam de fora.
+ * ─────────────────────────────────────────────────────────────────────────── */
+.dossier-backdrop {
+  background:
+    radial-gradient(ellipse 60% 40% at 12% 0%, color-mix(in srgb, #6f8b88 13%, transparent), transparent 70%),
+    radial-gradient(ellipse 50% 45% at 92% 60%, color-mix(in srgb, #6f8b88 9%, transparent), transparent 70%),
+    var(--bg-canvas);
+  background-attachment: fixed;
+}
+.dossier-backdrop::before {
+  opacity: 0.055;
+}
+
+main .dossier-surface,
+main .dossier-frame {
+  background-color: color-mix(in srgb, var(--bg-surface) 86%, transparent);
+}
+
+.app-brand {
+  font-family: 'Cinzel', var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.app-nav .nav-tab-btn,
+.app-bottom-nav button {
+  font-family: 'Cinzel', var(--font-display);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.app-nav .nav-tab-btn {
+  font-size: 13px;
+}
+@media (min-width: 1440px) {
+  .app-nav .nav-tab-btn {
+    letter-spacing: 0.08em;
+  }
+}
+
+main :is(h1, h2).font-display:not(.a4-preview-wrapper *) {
+  font-family: 'Cinzel', var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  font-variant-numeric: lining-nums;
+}
+/* Abas em caixa alta ocupam mais: abaixo de 1440px os ícones saem para caber o cabeçalho */
+@media (max-width: 1439px) {
+  .app-nav .nav-tab-btn > svg {
+    display: none;
+  }
+}

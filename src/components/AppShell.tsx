@@ -126,7 +126,7 @@ export const AppShell: React.FC<AppShellProps> = ({ activeTab, onSelectTab, chil
               />
             </svg>
             <div className="flex items-baseline gap-2.5 leading-none">
-              <span className="font-display text-[19px] font-semibold tracking-[-0.015em] text-ink">
+              <span className="app-brand font-display text-[19px] font-semibold tracking-[-0.015em] text-ink">
                 Valgris
               </span>
               <span className="hidden h-3.5 w-px self-center bg-line xl:inline-block" aria-hidden="true" />
