@@ -211,7 +211,7 @@ export const CardEditorModal: React.FC<CardEditorModalProps> = ({
 
   return (
     <div
-      className="no-print fixed inset-0 z-50 bg-black/80 backdrop-blur-[4px] flex items-center justify-center p-4"
+      className="no-print fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -220,18 +220,18 @@ export const CardEditorModal: React.FC<CardEditorModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby="card-editor-title"
-        className="dossier-frame dossier-modal-surface animate-dossier-in max-w-5xl w-full max-h-[92dvh] overflow-hidden flex flex-col text-ink"
+        className="z-panel z-panel--shadow max-w-5xl w-full max-h-[92dvh] overflow-hidden flex flex-col text-z-paper"
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-line">
+        <div className="flex items-center justify-between px-6 py-4 border-b-[3px] border-z-rule">
           <div>
             <h2
               id="card-editor-title"
-              className="font-display font-semibold text-[24px] leading-[1.12] text-ink"
+              className="z-title text-[28px] leading-none"
             >
-              {initialCard ? 'Editar carta' : 'Criar nova carta'}
+              {initialCard ? 'editar carta' : 'criar nova carta'}
             </h2>
-            <p className="text-[13px] mt-0.5 text-ink-muted">
+            <p className="text-[13px] mt-1 text-z-ink3">
               Suporta <code>**negrito**</code>, <code>*itálico*</code> e{' '}
               <code>`código`</code> — prévia em escala física real.
             </p>
@@ -241,12 +241,12 @@ export const CardEditorModal: React.FC<CardEditorModalProps> = ({
               type="button"
               onClick={handleCopyMarkdown}
               title="Copiar bloco ```card para Obsidian"
-              className="btn-secondary ctl-md flex gap-1.5"
+              className="z-btn ctl-md flex gap-1.5"
             >
               {copied ? (
-                <Check size={14} aria-hidden="true" className="text-[#4E9F6E]" />
+                <Check size={14} aria-hidden="true" className="text-z-app" />
               ) : (
-                <Copy size={14} aria-hidden="true" className="text-ink-muted" />
+                <Copy size={14} aria-hidden="true" />
               )}
               <span className="btn-swap-label">
                 <span className={copied ? 'invisible' : undefined}>Copiar card</span>
@@ -257,7 +257,7 @@ export const CardEditorModal: React.FC<CardEditorModalProps> = ({
               type="button"
               onClick={onClose}
               aria-label="Fechar editor (Esc)"
-              className="btn-ghost p-2 text-ink-muted"
+              className="z-z-btn-ghost flex h-9 w-9 items-center justify-center p-0"
             >
               <X size={18} aria-hidden="true" />
             </button>
@@ -266,7 +266,7 @@ export const CardEditorModal: React.FC<CardEditorModalProps> = ({
 
         <form
           onSubmit={handleSubmit}
-          className="flex-1 overflow-y-auto grid grid-cols-1 md:grid-cols-12 md:divide-x md:divide-line-subtle"
+          className="flex-1 overflow-y-auto grid grid-cols-1 md:grid-cols-12 md:divide-x-[3px] md:divide-z-rule"
         >
           {/* Left Form */}
           <div className="md:col-span-7 p-6 space-y-3.5 text-[13px]">
@@ -279,7 +279,7 @@ export const CardEditorModal: React.FC<CardEditorModalProps> = ({
                 <select
                   value={ownerSheetId}
                   onChange={(e) => setOwnerSheetId(e.target.value)}
-                  className="dossier-input mt-1 w-full px-2.5 py-2 text-[13px]"
+                  className="z-input mt-1 w-full px-2.5 py-2 text-[13px]"
                 >
                   <option value="">Catálogo geral (sem dono)</option>
                   <option value={GROUP_OWNER_ID}>Grupo (compartilhado)</option>
@@ -295,7 +295,7 @@ export const CardEditorModal: React.FC<CardEditorModalProps> = ({
                 <span className="font-medium text-ink-secondary block">
                   Visibilidade na mesa
                 </span>
-                <div className="mt-1 grid grid-cols-2 rounded-[2px] border border-line divide-x divide-line bg-void">
+                <div className="mt-1 grid grid-cols-2 border border-line divide-x divide-line bg-void">
                   <button
                     type="button"
                     onClick={() => setVisibility('public')}
@@ -330,7 +330,7 @@ export const CardEditorModal: React.FC<CardEditorModalProps> = ({
                 <select
                   value={tipo}
                   onChange={(e) => handleTypeChange(e.target.value as CardType)}
-                  className="dossier-input mt-1 w-full px-2.5 py-2 text-[13px]"
+                  className="z-input mt-1 w-full px-2.5 py-2 text-[13px]"
                 >
                   <option value="item">Item / Consumível</option>
                   <option value="condicao">Condição / Lesão / Trauma</option>
@@ -345,7 +345,7 @@ export const CardEditorModal: React.FC<CardEditorModalProps> = ({
                 <select
                   value={elemento}
                   onChange={(e) => setElemento(e.target.value as ElementType)}
-                  className="dossier-input mt-1 w-full px-2.5 py-2 text-[13px]"
+                  className="z-input mt-1 w-full px-2.5 py-2 text-[13px]"
                 >
                   {Object.values(ELEMENT_PALETTES).map((p) => (
                     <option key={p.id} value={p.id}>
@@ -363,7 +363,7 @@ export const CardEditorModal: React.FC<CardEditorModalProps> = ({
                     setTamanho(e.target.value as CardSize);
                     setManualSizeTouched(true);
                   }}
-                  className="dossier-input mt-1 w-full px-2.5 py-2 text-[13px]"
+                  className="z-input mt-1 w-full px-2.5 py-2 text-[13px]"
                 >
                   <option value="poker">Poker (63×88 mm)</option>
                   <option value="tarot">Tarot (70×120 mm)</option>
@@ -381,7 +381,7 @@ export const CardEditorModal: React.FC<CardEditorModalProps> = ({
                   value={titulo}
                   onChange={(e) => setTitulo(e.target.value)}
                   placeholder="Ex.: Bálsamo de Confrei…"
-                  className="dossier-input mt-1 w-full px-2.5 py-2 text-[13px]"
+                  className="z-input mt-1 w-full px-2.5 py-2 text-[13px]"
                 />
               </label>
               <label className="block">
@@ -391,7 +391,7 @@ export const CardEditorModal: React.FC<CardEditorModalProps> = ({
                   value={subtitulo}
                   onChange={(e) => setSubtitulo(e.target.value)}
                   placeholder="Ex.: Consumível · Herborista…"
-                  className="dossier-input mt-1 w-full px-2.5 py-2 text-[13px]"
+                  className="z-input mt-1 w-full px-2.5 py-2 text-[13px]"
                 />
               </label>
             </div>
@@ -406,7 +406,7 @@ export const CardEditorModal: React.FC<CardEditorModalProps> = ({
                   {ICON_LABELS_PT[icone] ?? icone}
                 </span>
               </div>
-              <div className="grid grid-cols-10 gap-1 p-1.5 rounded-[2px] border border-line bg-void">
+              <div className="grid grid-cols-10 gap-1 p-1.5 border border-line bg-void">
                 {AVAILABLE_ICONS.map((ic) => {
                   const selected = icone === ic;
                   return (
@@ -417,7 +417,7 @@ export const CardEditorModal: React.FC<CardEditorModalProps> = ({
                       aria-label={ICON_LABELS_PT[ic] ?? ic}
                       aria-pressed={selected}
                       onClick={() => setIcone(ic)}
-                      className={`h-8 rounded-[2px] flex items-center justify-center border ${
+                      className={`h-8 flex items-center justify-center border ${
                         selected
                           ? 'bg-crimson-wash text-ink border-crimson-line'
                           : 'text-ink-muted border-transparent [@media(hover:hover)_and_(pointer:fine)]:hover:bg-surface-hover [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink'
@@ -448,7 +448,7 @@ export const CardEditorModal: React.FC<CardEditorModalProps> = ({
                   value={custo}
                   onChange={(e) => setCusto(e.target.value)}
                   placeholder={tipo === 'ritual' ? '3 PD' : '1 ação + **1 PD**…'}
-                  className="dossier-input mt-1 w-full px-2.5 py-2 text-[13px]"
+                  className="z-input mt-1 w-full px-2.5 py-2 text-[13px]"
                 />
               </label>
 
@@ -462,7 +462,7 @@ export const CardEditorModal: React.FC<CardEditorModalProps> = ({
                     value={cargasRaw}
                     onChange={(e) => setCargasRaw(e.target.value)}
                     placeholder="3 ou unico…"
-                    className="dossier-input mt-1 w-full px-2.5 py-2 text-[13px]"
+                    className="z-input mt-1 w-full px-2.5 py-2 text-[13px]"
                   />
                 </label>
               ) : null}
@@ -476,7 +476,7 @@ export const CardEditorModal: React.FC<CardEditorModalProps> = ({
                       onChange={(e) =>
                         setCategoriaCondicao(e.target.value as ConditionCategory)
                       }
-                      className="dossier-input mt-1 w-full px-2.5 py-2 text-[13px]"
+                      className="z-input mt-1 w-full px-2.5 py-2 text-[13px]"
                     >
                       <option value="essencial">Essencial</option>
                       <option value="lesao">Lesão (0 PV)</option>
@@ -490,7 +490,7 @@ export const CardEditorModal: React.FC<CardEditorModalProps> = ({
                       value={codigo}
                       onChange={(e) => setCodigo(e.target.value)}
                       placeholder="Ex.: d20: 11…"
-                      className="dossier-input mt-1 w-full px-2.5 py-2 text-[13px]"
+                      className="z-input mt-1 w-full px-2.5 py-2 text-[13px]"
                     />
                   </label>
                 </>
@@ -504,7 +504,7 @@ export const CardEditorModal: React.FC<CardEditorModalProps> = ({
                     value={circulo}
                     onChange={(e) => setCirculo(e.target.value)}
                     placeholder="1º Círculo…"
-                    className="dossier-input mt-1 w-full px-2.5 py-2 text-[13px]"
+                    className="z-input mt-1 w-full px-2.5 py-2 text-[13px]"
                   />
                 </label>
               ) : null}
@@ -518,7 +518,7 @@ export const CardEditorModal: React.FC<CardEditorModalProps> = ({
                     type="text"
                     value={dt}
                     onChange={(e) => setDt(e.target.value)}
-                    className="dossier-input mt-1 w-full px-2 py-2 text-[13px]"
+                    className="z-input mt-1 w-full px-2 py-2 text-[13px]"
                   />
                 </label>
                 <label className="block col-span-4">
@@ -527,7 +527,7 @@ export const CardEditorModal: React.FC<CardEditorModalProps> = ({
                     type="text"
                     value={execucao}
                     onChange={(e) => setExecucao(e.target.value)}
-                    className="dossier-input mt-1 w-full px-2.5 py-2 text-[13px]"
+                    className="z-input mt-1 w-full px-2.5 py-2 text-[13px]"
                   />
                 </label>
                 <label className="block col-span-3">
@@ -536,7 +536,7 @@ export const CardEditorModal: React.FC<CardEditorModalProps> = ({
                     type="text"
                     value={alcance}
                     onChange={(e) => setAlcance(e.target.value)}
-                    className="dossier-input mt-1 w-full px-2.5 py-2 text-[13px]"
+                    className="z-input mt-1 w-full px-2.5 py-2 text-[13px]"
                   />
                 </label>
                 <label className="block col-span-3">
@@ -545,7 +545,7 @@ export const CardEditorModal: React.FC<CardEditorModalProps> = ({
                     type="text"
                     value={duracao}
                     onChange={(e) => setDuracao(e.target.value)}
-                    className="dossier-input mt-1 w-full px-2.5 py-2 text-[13px]"
+                    className="z-input mt-1 w-full px-2.5 py-2 text-[13px]"
                   />
                 </label>
               </div>
@@ -571,7 +571,7 @@ export const CardEditorModal: React.FC<CardEditorModalProps> = ({
                       max={6}
                       value={relogio}
                       onChange={(e) => setRelogio(Number(e.target.value) || 4)}
-                      className="dossier-input w-16 px-2 py-1 text-[13px] tabular-nums"
+                      className="z-input w-16 px-2 py-1 text-[13px] tabular-nums"
                     />
                   </label>
                 </div>
@@ -583,7 +583,7 @@ export const CardEditorModal: React.FC<CardEditorModalProps> = ({
                     rows={2}
                     value={beneficio}
                     onChange={(e) => setBeneficio(e.target.value)}
-                    className="dossier-input mt-1 w-full px-2.5 py-2 text-[13px]"
+                    className="z-input mt-1 w-full px-2.5 py-2 text-[13px]"
                   />
                 </label>
                 <label className="block">
@@ -594,7 +594,7 @@ export const CardEditorModal: React.FC<CardEditorModalProps> = ({
                     rows={2}
                     value={preparo}
                     onChange={(e) => setPreparo(e.target.value)}
-                    className="dossier-input mt-1 w-full px-2.5 py-2 text-[13px]"
+                    className="z-input mt-1 w-full px-2.5 py-2 text-[13px]"
                   />
                 </label>
               </>
@@ -609,7 +609,7 @@ export const CardEditorModal: React.FC<CardEditorModalProps> = ({
                   value={efeito}
                   onChange={(e) => setEfeito(e.target.value)}
                   placeholder="Descreva a regra curta e direta…"
-                  className="dossier-input mt-1 w-full px-2.5 py-2 text-[13px]"
+                  className="z-input mt-1 w-full px-2.5 py-2 text-[13px]"
                 />
               </label>
             )}
@@ -623,7 +623,7 @@ export const CardEditorModal: React.FC<CardEditorModalProps> = ({
                 value={flavor}
                 onChange={(e) => setFlavor(e.target.value)}
                 placeholder="Frase curta em itálico no rodapé…"
-                className="dossier-input mt-1 w-full px-2.5 py-2 text-[13px]"
+                className="z-input mt-1 w-full px-2.5 py-2 text-[13px]"
               />
             </label>
           </div>
@@ -631,7 +631,7 @@ export const CardEditorModal: React.FC<CardEditorModalProps> = ({
           {/* Right Live Preview */}
           <div className="md:col-span-5 flex flex-col items-center justify-center p-6 bg-void gap-4">
             <div className="flex flex-wrap items-center justify-center gap-2">
-              <div className="inline-flex rounded-[2px] border border-line divide-x divide-line bg-canvas">
+              <div className="inline-flex border border-line divide-x divide-line bg-canvas">
                 <button
                   type="button"
                   onClick={() => setShowBack(false)}
@@ -660,7 +660,7 @@ export const CardEditorModal: React.FC<CardEditorModalProps> = ({
                 type="button"
                 onClick={() => setShowSafeGuides((v) => !v)}
                 aria-pressed={showSafeGuides}
-                className={`btn-secondary ctl-md gap-1.5 ${
+                className={`z-btn ctl-md gap-1.5 ${
                   showSafeGuides ? 'border-crimson-line bg-crimson-wash text-ink' : ''
                 }`}
               >
@@ -671,7 +671,7 @@ export const CardEditorModal: React.FC<CardEditorModalProps> = ({
 
             <div
               ref={previewRef}
-              className="relative rounded-[2px] overflow-hidden border border-line-strong"
+              className="relative overflow-hidden border border-line-strong"
               style={{
                 width:
                   tamanho === 'tarot' ? '70mm' : tamanho === 'mini' ? '45mm' : '63mm',
@@ -710,7 +710,7 @@ export const CardEditorModal: React.FC<CardEditorModalProps> = ({
             </div>
 
             {hasOverflow ? (
-              <div className="w-full rounded-[2px] px-3 py-2 text-[13px] flex items-start gap-2 border border-brass-line bg-brass-wash text-ink">
+              <div className="w-full px-3 py-2 text-[13px] flex items-start gap-2 border border-brass-line bg-brass-wash text-ink">
                 <AlertTriangle size={14} aria-hidden="true" className="shrink-0 mt-0.5 text-brass" />
                 <span>
                   Texto excede o espaço físico da carta — encurte o efeito ou mude o
@@ -748,13 +748,13 @@ export const CardEditorModal: React.FC<CardEditorModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="btn-ghost ctl-lg"
+              className="z-btn-ghost ctl-lg"
             >
               Cancelar
             </button>
             <button
               type="submit"
-              className="btn-primary ctl-lg"
+              className="z-btn-primary ctl-lg"
             >
               Salvar carta
             </button>

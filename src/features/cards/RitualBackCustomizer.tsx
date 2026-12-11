@@ -77,7 +77,7 @@ export const RitualBackCustomizer: React.FC<RitualBackCustomizerProps> = ({
   ];
 
   return (
-    <div className="no-print dossier-surface mb-3">
+    <div className="no-print z-panel mb-3">
       <div className="px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0 flex-1">
           <div className="flex items-center gap-1.5 shrink-0">
@@ -97,8 +97,8 @@ export const RitualBackCustomizer: React.FC<RitualBackCustomizerProps> = ({
                           ? ` (Arte ${v})`
                           : ' (gravura padrão)'
                   }`}
-                  className={`relative w-[22px] h-[36px] rounded-[2px] overflow-hidden border ${
-                    hasCustom ? 'border-brass' : 'border-line'
+                  className={`relative w-[22px] h-[36px] overflow-hidden border-[2px] ${
+                    hasCustom ? 'border-z-app' : 'border-z-rule'
                   }`}
                 >
                   <RitualCardBack
@@ -111,10 +111,10 @@ export const RitualBackCustomizer: React.FC<RitualBackCustomizerProps> = ({
             })}
           </div>
           <div className="min-w-0">
-            <h3 className="font-display font-semibold text-[18px] text-ink leading-tight truncate">
+            <h3 className="font-anton text-[18px] text-z-paper leading-tight truncate">
               Versos elementais
             </h3>
-            <p className="text-[13px] text-ink-muted truncate hidden sm:block">
+            <p className="text-[13px] text-z-ink3 truncate hidden sm:block">
               Sangue · Morte · Conhecimento · Energia · Medo
               {!allVariant1 && !allVariant2 && !allHeraldic ? ' · Misto' : ''}
               {customCount > 0 ? ` · ${customCount} upload` : ''}
@@ -126,7 +126,7 @@ export const RitualBackCustomizer: React.FC<RitualBackCustomizerProps> = ({
           <div
             role="group"
             aria-label="Estilo global dos versos elementais"
-            className="inline-flex rounded-[2px] border border-line divide-x divide-line bg-void"
+            className="inline-flex border-[2px] border-z-rule divide-x-[2px] divide-z-rule bg-z-black"
           >
             {globalOptions.map((opt) => {
               const active =
@@ -141,10 +141,10 @@ export const RitualBackCustomizer: React.FC<RitualBackCustomizerProps> = ({
                   type="button"
                   title={opt.title}
                   onClick={() => onSetAllVariants(opt.id)}
-                  className={`px-2.5 py-1.5 text-[13px] font-medium whitespace-nowrap ${
+                  className={`px-2.5 py-1.5 font-anton text-[13px] whitespace-nowrap ${
                     active
-                      ? 'bg-crimson-wash text-ink'
-                      : 'text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink'
+                      ? 'bg-z-app text-z-black'
+                      : 'text-z-ink3 [@media(hover:hover)_and_(pointer:fine)]:hover:text-z-paper'
                   }`}
                 >
                   {opt.label}
@@ -157,9 +157,9 @@ export const RitualBackCustomizer: React.FC<RitualBackCustomizerProps> = ({
             type="button"
             onClick={() => setExpanded((v) => !v)}
             aria-expanded={expanded}
-            className="btn-secondary ctl-md shrink-0 gap-1.5"
+            className="z-btn ctl-md shrink-0 gap-1.5"
           >
-            <ImagePlus size={14} aria-hidden="true" className="text-ink-muted" />
+            <ImagePlus size={14} aria-hidden="true" />
             <span>Personalizar</span>
             {expanded ? (
               <ChevronUp size={14} aria-hidden="true" />
@@ -171,7 +171,7 @@ export const RitualBackCustomizer: React.FC<RitualBackCustomizerProps> = ({
       </div>
 
       {expanded && (
-        <div className="px-4 pb-4 pt-3 border-t border-line-subtle grid grid-cols-2 sm:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-line-subtle">
+        <div className="px-4 pb-4 pt-3 border-t-[2px] border-z-rule grid grid-cols-2 sm:grid-cols-5 divide-y-[2px] sm:divide-y-0 sm:divide-x-[2px] divide-z-rule">
           {RITUAL_ELEMENTS.map((el) => {
             const palette = ELEMENT_PALETTES[el];
             const hasCustom = Boolean(customBacks[el]);
@@ -183,19 +183,19 @@ export const RitualBackCustomizer: React.FC<RitualBackCustomizerProps> = ({
                 key={el}
                 className="flex flex-col items-center gap-2 py-2.5 sm:px-3"
               >
-                <div className="w-[54px] h-[92px] rounded-[2px] overflow-hidden border border-line">
+                <div className="w-[54px] h-[92px] overflow-hidden border-[2px] border-z-rule">
                   <RitualCardBack
                     elemento={el}
                     variant={v}
                     customImageUrl={customBacks[el]}
                   />
                 </div>
-                <div className="text-[14px] font-display font-semibold text-ink">
+                <div className="font-anton text-[15px] text-z-paper">
                   {palette.label}
                 </div>
 
                 <div
-                  className={`inline-flex rounded-[2px] border border-line divide-x divide-line bg-void ${
+                  className={`inline-flex border-[2px] border-z-rule divide-x-[2px] divide-z-rule bg-z-black ${
                     hasCustom ? 'opacity-45' : ''
                   }`}
                 >
@@ -207,10 +207,10 @@ export const RitualBackCustomizer: React.FC<RitualBackCustomizerProps> = ({
                           key={String(opt)}
                           type="button"
                           onClick={() => onSetVariant(el, opt)}
-                          className={`px-2 py-1 text-[13px] font-medium ${
+                          className={`px-2 py-1 font-anton text-[13px] ${
                             active
-                              ? 'bg-crimson-wash text-ink'
-                              : 'text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink'
+                              ? 'bg-z-app text-z-black'
+                              : 'text-z-ink3 [@media(hover:hover)_and_(pointer:fine)]:hover:text-z-paper'
                           }`}
                         >
                           {opt === 'heraldic' ? 'SVG' : `A${opt}`}
@@ -225,10 +225,10 @@ export const RitualBackCustomizer: React.FC<RitualBackCustomizerProps> = ({
                           key={String(opt)}
                           type="button"
                           onClick={() => onSetVariant(el, opt)}
-                          className={`px-2 py-1 text-[13px] font-medium ${
+                          className={`px-2 py-1 font-anton text-[13px] ${
                             active
-                              ? 'bg-crimson-wash text-ink'
-                              : 'text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink'
+                              ? 'bg-z-app text-z-black'
+                              : 'text-z-ink3 [@media(hover:hover)_and_(pointer:fine)]:hover:text-z-paper'
                           }`}
                         >
                           {opt === 'heraldic' ? 'SVG' : 'Gravura'}
@@ -239,7 +239,7 @@ export const RitualBackCustomizer: React.FC<RitualBackCustomizerProps> = ({
                 </div>
 
                 <div className="flex items-center gap-1.5">
-                  <label className="cursor-pointer ctl-sm gap-1.5 btn-secondary">
+                  <label className="cursor-pointer z-btn ctl-sm gap-1.5">
                     <ImagePlus size={13} aria-hidden="true" />
                     <span>{hasCustom ? 'Trocar' : 'Upload'}</span>
                     <input
@@ -255,7 +255,7 @@ export const RitualBackCustomizer: React.FC<RitualBackCustomizerProps> = ({
                       title="Restaurar arte padrão"
                       aria-label={`Restaurar arte padrão de ${palette.label}`}
                       onClick={() => onSetCustomBack(el, undefined)}
-                      className="p-1.5 rounded-[2px] border border-crimson-line bg-crimson-wash text-crimson-text"
+                      className="z-btn p-1.5 border-z-app2 text-z-app2"
                     >
                       <RotateCcw size={13} aria-hidden="true" />
                     </button>

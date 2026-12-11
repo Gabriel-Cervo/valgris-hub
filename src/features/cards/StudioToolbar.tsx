@@ -66,13 +66,13 @@ export const StudioToolbar: React.FC<StudioToolbarProps> = ({
 }) => {
   const tabStripRef = useScrollStrip<HTMLElement>(activeTab);
   return (
-    <div className="no-print border-b border-line bg-canvas px-4 sm:px-6">
-      {/* Row 1: 5 Valgris Press Tabs + Print CTA (only 1 primary button) */}
-      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-line-subtle">
+    <div className="no-print border-b-[3px] border-z-rule bg-z-black px-4 sm:px-6">
+      {/* Row 1: 5 Valgris Press Tabs + Print CTA */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b-[2px] border-z-rule py-2">
         <nav
           ref={tabStripRef}
           aria-label="Módulos do Ateliê Valgris Press"
-          className="scroll-strip flex items-center gap-5 overflow-x-auto -mb-px"
+          className="scroll-strip flex items-center gap-1.5 overflow-x-auto"
         >
           {STUDIO_TABS.map((tab) => {
             const active = activeTab === tab.id;
@@ -87,20 +87,12 @@ export const StudioToolbar: React.FC<StudioToolbarProps> = ({
                   setSearchQuery('');
                   setElementFilter('all');
                 }}
-                className={`nav-tab-btn inline-flex items-baseline gap-1.5 py-2.5 text-[14px] whitespace-nowrap border-b-2 ${
-                  active
-                    ? 'border-crimson text-ink font-medium'
-                    : 'border-transparent text-ink-muted font-normal'
-                }`}
+                className={`z-btn ctl-md shrink-0 gap-1.5 ${active ? 'is-active' : ''}`}
               >
-                <span className="hidden xl:inline nav-tab-stable" data-text={tab.label}>
-                  {tab.label}
-                </span>
-                <span className="xl:hidden nav-tab-stable" data-text={tab.short}>
-                  {tab.short}
-                </span>
+                <span className="hidden xl:inline">{tab.label}</span>
+                <span className="xl:hidden">{tab.short}</span>
                 {badgeCount !== undefined && badgeCount > 0 ? (
-                  <span className="text-[13px] text-ink-muted tabular-nums">
+                  <span className={`tabular-nums text-[13px] ${active ? 'text-z-black' : 'text-z-ink3'}`}>
                     {badgeCount}
                   </span>
                 ) : null}
@@ -109,18 +101,18 @@ export const StudioToolbar: React.FC<StudioToolbarProps> = ({
           })}
         </nav>
 
-        <div className="flex items-center gap-2.5 py-2 relative">
+        <div className="flex items-center gap-2.5 relative">
           <button
             type="button"
             onClick={() => setShowPreflight((v) => !v)}
-            className="btn-ghost ctl-md gap-1.5"
+            className="z-btn-ghost ctl-md gap-1.5"
             title="Dicas de impressão A4 em escala 100%"
           >
-            <HelpCircle size={14} aria-hidden="true" className="text-ink-muted" />
+            <HelpCircle size={14} aria-hidden="true" />
             <span className="hidden sm:inline">Preflight A4</span>
           </button>
 
-          <span className="text-[13px] tabular-nums text-ink-secondary border-l border-line pl-2.5">
+          <span className="text-[13px] tabular-nums text-z-ink2 border-l-[2px] border-z-rule pl-2.5">
             {formatSheetCount(totalA4Sheets)}
           </span>
 
@@ -128,39 +120,39 @@ export const StudioToolbar: React.FC<StudioToolbarProps> = ({
             type="button"
             disabled={totalA4Sheets === 0}
             onClick={handlePrint}
-            className="btn-primary ctl-md gap-1.5"
+            className="z-btn-primary ctl-md gap-1.5"
           >
             <Printer size={14} aria-hidden="true" />
             <span>Imprimir / Salvar PDF A4</span>
           </button>
 
           {showPreflight ? (
-            <div className="dossier-frame dossier-modal-surface animate-dossier-in absolute right-0 top-12 z-50 w-80 p-4 text-[13px] space-y-2.5 text-ink-secondary">
-              <div className="flex items-center justify-between border-b border-line-subtle pb-2">
-                <strong className="font-display font-semibold text-[18px] text-ink">
+            <div className="z-panel z-panel--shadow absolute right-0 top-12 z-50 w-80 p-4 text-[13px] space-y-2.5 text-z-ink2">
+              <div className="flex items-center justify-between border-b-[2px] border-z-rule pb-2">
+                <strong className="font-anton text-[18px] text-z-app">
                   Checklist de impressão A4
                 </strong>
                 <button
                   type="button"
                   onClick={() => setShowPreflight(false)}
                   aria-label="Fechar checklist"
-                  className="btn-ghost p-1"
+                  className="z-btn-ghost p-1"
                 >
                   <X size={14} aria-hidden="true" />
                 </button>
               </div>
               <ul className="space-y-1.5 list-disc pl-4 leading-[1.45]">
                 <li>
-                  Papel <strong className="font-medium text-ink">A4</strong>, margens{' '}
-                  <strong className="font-medium text-ink">Nenhuma (0 mm)</strong> e escala{' '}
-                  <strong className="font-medium text-ink">100%</strong>.
+                  Papel <strong className="font-anton text-z-paper">A4</strong>, margens{' '}
+                  <strong className="font-anton text-z-paper">Nenhuma (0 mm)</strong> e escala{' '}
+                  <strong className="font-anton text-z-paper">100%</strong>.
                 </li>
                 <li>
-                  Ative <strong className="font-medium text-ink">Gráficos de fundo</strong> no diálogo do navegador.
+                  Ative <strong className="font-anton text-z-paper">Gráficos de fundo</strong> no diálogo do navegador.
                 </li>
                 <li>
-                  No modo <strong className="font-medium text-ink">Duplex Espelhado</strong>, use virada pela{' '}
-                  <strong className="font-medium text-ink">borda longa</strong>.
+                  No modo <strong className="font-anton text-z-paper">Duplex Espelhado</strong>, use virada pela{' '}
+                  <strong className="font-anton text-z-paper">borda longa</strong>.
                 </li>
                 <li>
                   A barra superior e a fila lateral do Valgris Hub são ocultadas ao imprimir.
@@ -177,7 +169,7 @@ export const StudioToolbar: React.FC<StudioToolbarProps> = ({
           <button
             type="button"
             onClick={() => setSidebarOpen((v) => !v)}
-            className="btn-secondary ctl-sm gap-1.5"
+            className="z-btn ctl-sm gap-1.5"
             title={sidebarOpen ? 'Recolher fila de cartas' : 'Abrir fila de cartas'}
           >
             {sidebarOpen ? (
@@ -189,7 +181,7 @@ export const StudioToolbar: React.FC<StudioToolbarProps> = ({
           </button>
 
           {activeTab === 'castelo' ? (
-            <div className="inline-flex rounded-[2px] border border-line divide-x divide-line bg-void">
+            <div className="inline-flex border-[2px] border-z-rule divide-x-[2px] divide-z-rule bg-z-black">
               {(
                 [
                   { id: 'alas', label: 'Cartas de Alas' },
@@ -201,10 +193,10 @@ export const StudioToolbar: React.FC<StudioToolbarProps> = ({
                   key={opt.id}
                   type="button"
                   onClick={() => setCastleView(opt.id)}
-                  className={`px-2.5 py-1 font-medium ${
+                  className={`px-2.5 py-1 font-anton text-[13px] ${
                     castleView === opt.id
-                      ? 'bg-crimson-wash text-ink'
-                      : 'text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink'
+                      ? 'bg-z-app text-z-black'
+                      : 'text-z-ink3 [@media(hover:hover)_and_(pointer:fine)]:hover:text-z-paper'
                   }`}
                 >
                   {opt.label}
@@ -214,7 +206,7 @@ export const StudioToolbar: React.FC<StudioToolbarProps> = ({
           ) : null}
 
           {activeTab === 'mesa' ? (
-            <div className="inline-flex rounded-[2px] border border-line divide-x divide-line bg-void">
+            <div className="inline-flex border-[2px] border-z-rule divide-x-[2px] divide-z-rule bg-z-black">
               {(
                 [
                   { id: 'pocketmod', label: 'Pocketmod OP2' },
@@ -226,10 +218,10 @@ export const StudioToolbar: React.FC<StudioToolbarProps> = ({
                   key={opt.id}
                   type="button"
                   onClick={() => setMesaSubTab(opt.id)}
-                  className={`px-2.5 py-1 font-medium ${
+                  className={`px-2.5 py-1 font-anton text-[13px] ${
                     mesaSubTab === opt.id
-                      ? 'bg-crimson-wash text-ink'
-                      : 'text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink'
+                      ? 'bg-z-app text-z-black'
+                      : 'text-z-ink3 [@media(hover:hover)_and_(pointer:fine)]:hover:text-z-paper'
                   }`}
                 >
                   {opt.label}
@@ -242,7 +234,7 @@ export const StudioToolbar: React.FC<StudioToolbarProps> = ({
             <div
               role="group"
               aria-label="Modo de impressão A4"
-              className="inline-flex rounded-[2px] border border-line divide-x divide-line bg-void"
+              className="inline-flex border-[2px] border-z-rule divide-x-[2px] divide-z-rule bg-z-black"
             >
               {(
                 [
@@ -257,10 +249,10 @@ export const StudioToolbar: React.FC<StudioToolbarProps> = ({
                   onClick={() =>
                     setPrintSettings((prev) => ({ ...prev, mode: m.id }))
                   }
-                  className={`px-2.5 py-1 font-medium whitespace-nowrap ${
+                  className={`px-2.5 py-1 font-anton text-[13px] whitespace-nowrap ${
                     printSettings.mode === m.id
-                      ? 'bg-crimson-wash text-ink'
-                      : 'text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink'
+                      ? 'bg-z-app text-z-black'
+                      : 'text-z-ink3 [@media(hover:hover)_and_(pointer:fine)]:hover:text-z-paper'
                   }`}
                 >
                   {m.label}
@@ -270,16 +262,16 @@ export const StudioToolbar: React.FC<StudioToolbarProps> = ({
           ) : null}
 
           {activeTab === 'condicoes' ? (
-            <div className="inline-flex rounded-[2px] border border-line divide-x divide-line bg-void">
+            <div className="inline-flex border-[2px] border-z-rule divide-x-[2px] divide-z-rule bg-z-black">
               {(['poker', 'mini'] as CardSize[]).map((sz) => (
                 <button
                   key={sz}
                   type="button"
                   onClick={() => setConditionSize(sz)}
-                  className={`px-2.5 py-1 font-medium ${
+                  className={`px-2.5 py-1 font-anton text-[13px] ${
                     conditionSize === sz
-                      ? 'bg-surface text-ink'
-                      : 'text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink'
+                      ? 'bg-z-app text-z-black'
+                      : 'text-z-ink3 [@media(hover:hover)_and_(pointer:fine)]:hover:text-z-paper'
                   }`}
                 >
                   {sz === 'poker' ? 'Poker' : 'Mini'}
@@ -289,16 +281,16 @@ export const StudioToolbar: React.FC<StudioToolbarProps> = ({
           ) : null}
 
           {activeTab === 'rituais' ? (
-            <div className="inline-flex rounded-[2px] border border-line divide-x divide-line bg-void">
+            <div className="inline-flex border-[2px] border-z-rule divide-x-[2px] divide-z-rule bg-z-black">
               {(['tarot', 'poker'] as CardSize[]).map((sz) => (
                 <button
                   key={sz}
                   type="button"
                   onClick={() => setRitualSize(sz)}
-                  className={`px-2.5 py-1 font-medium ${
+                  className={`px-2.5 py-1 font-anton text-[13px] ${
                     ritualSize === sz
-                      ? 'bg-surface text-ink'
-                      : 'text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink'
+                      ? 'bg-z-app text-z-black'
+                      : 'text-z-ink3 [@media(hover:hover)_and_(pointer:fine)]:hover:text-z-paper'
                   }`}
                 >
                   {sz === 'tarot' ? 'Tarot' : 'Poker'}
@@ -314,9 +306,7 @@ export const StudioToolbar: React.FC<StudioToolbarProps> = ({
                 setPrintSettings((p) => ({ ...p, cropMarks: !p.cropMarks }))
               }
               aria-pressed={printSettings.cropMarks}
-              className={`btn-secondary ctl-sm gap-1.5 ${
-                printSettings.cropMarks ? 'border-crimson-line bg-crimson-wash text-ink' : ''
-              }`}
+              className="z-btn ctl-sm gap-1.5"
             >
               <Scissors size={13} aria-hidden="true" />
               <span>Marcas de corte</span>
@@ -328,9 +318,7 @@ export const StudioToolbar: React.FC<StudioToolbarProps> = ({
               type="button"
               onClick={() => setPrintSettings((p) => ({ ...p, bleed: !p.bleed }))}
               aria-pressed={printSettings.bleed}
-              className={`btn-secondary ctl-sm gap-1.5 ${
-                printSettings.bleed ? 'border-crimson-line bg-crimson-wash text-ink' : ''
-              }`}
+              className="z-btn ctl-sm gap-1.5"
             >
               <span>Sangria +3 mm</span>
             </button>
@@ -342,38 +330,38 @@ export const StudioToolbar: React.FC<StudioToolbarProps> = ({
               onClick={() =>
                 setPreviewSide((s) => (s === 'front' ? 'back' : 'front'))
               }
-              className="btn-secondary ctl-sm gap-1.5"
+              className="z-btn ctl-sm gap-1.5"
               title="Inspecionar verso das cartas na prévia"
             >
-              <FlipHorizontal2 size={13} aria-hidden="true" className="text-ink-muted" />
+              <FlipHorizontal2 size={13} aria-hidden="true" />
               <span>{previewSide === 'front' ? 'Ver versos' : 'Ver frentes'}</span>
             </button>
           ) : null}
         </div>
 
-        <div className="inline-flex items-center rounded-[2px] border border-line divide-x divide-line bg-void">
+        <div className="inline-flex items-center border-[2px] border-z-rule divide-x-[2px] divide-z-rule bg-z-black">
           <button
             type="button"
             onClick={() => stepZoom(-0.08)}
             aria-label="Diminuir zoom"
-            className="px-2 py-1 text-ink-secondary [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink"
+            className="px-2 py-1 text-z-ink2 [@media(hover:hover)_and_(pointer:fine)]:hover:text-z-paper"
           >
             <Minus size={13} aria-hidden="true" />
           </button>
           <button
             type="button"
             onClick={handleFitZoom}
-            className="inline-flex items-center gap-1 px-2.5 py-1 font-medium tabular-nums text-ink"
+            className="inline-flex items-center gap-1 px-2.5 py-1 font-anton tabular-nums text-z-paper"
             title="Ajustar folha A4 à janela"
           >
-            <Maximize2 size={12} aria-hidden="true" className="text-ink-muted" />
+            <Maximize2 size={12} aria-hidden="true" className="text-z-ink3" />
             <span>{Math.round(previewZoom * 100)}%</span>
           </button>
           <button
             type="button"
             onClick={() => stepZoom(0.08)}
             aria-label="Aumentar zoom"
-            className="px-2 py-1 text-ink-secondary [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink"
+            className="px-2 py-1 text-z-ink2 [@media(hover:hover)_and_(pointer:fine)]:hover:text-z-paper"
           >
             <Plus size={13} aria-hidden="true" />
           </button>

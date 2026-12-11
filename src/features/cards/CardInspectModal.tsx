@@ -81,7 +81,7 @@ export const CardInspectModal: React.FC<CardInspectModalProps> = ({
 
   return (
     <div
-      className="no-print fixed inset-0 z-50 bg-black/80 backdrop-blur-[4px] flex items-center justify-center p-4"
+      className="no-print fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -90,34 +90,37 @@ export const CardInspectModal: React.FC<CardInspectModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby="inspect-card-title"
-        className="dossier-frame dossier-modal-surface animate-dossier-in max-w-3xl w-full max-h-[92dvh] overflow-y-auto text-ink"
+        className="z-panel z-panel--shadow max-w-3xl w-full max-h-[92dvh] overflow-y-auto text-z-paper"
       >
-        {/* Top elemental rule */}
-        <div
-          aria-hidden="true"
-          className="h-[2px] w-full"
-          style={{ backgroundColor: palette.uiAccent }}
-        />
-
         {/* Header */}
-        <div className="flex items-start justify-between gap-4 px-6 py-4 border-b border-line">
+        <div className="flex items-start justify-between gap-4 px-6 py-4 border-b-[3px] border-z-rule">
           <div className="min-w-0">
-            <div className="flex items-center gap-2 text-[13px] text-ink-muted">
-              <span
-                aria-hidden="true"
-                className="w-[6px] h-[6px] rounded-full shrink-0"
-                style={{ backgroundColor: palette.uiAccent }}
-              />
+            <div className="flex flex-wrap items-center gap-2 text-[13px] text-z-ink3">
+              <span className="font-anton text-[13px] text-z-ink3">
+                {CARD_TYPE_LABELS[card.tipo]}
+              </span>
+              {card.elemento !== 'mundano' ? (
+                <span
+                  className="z-tag px-1.5 py-0 text-[13px]"
+                  style={{
+                    backgroundColor: palette.uiAccent,
+                    borderColor: palette.uiAccent,
+                    color: '#0b0b0b',
+                  }}
+                >
+                  {palette.label}
+                </span>
+              ) : null}
               <span>
-                {CARD_TYPE_LABELS[card.tipo]} · {palette.label} · Dono:{' '}
-                <strong className="font-medium text-ink">
+                · Dono:{' '}
+                <strong className="font-anton text-z-paper">
                   {getCardOwnerLabel(card, sheets)}
                 </strong>
               </span>
             </div>
             <h2
               id="inspect-card-title"
-              className="font-display font-semibold text-[30px] leading-[1.08] tracking-[-0.02em] text-ink mt-1 truncate"
+              className="font-anton text-[30px] leading-[1.08] text-z-paper mt-1.5 truncate"
             >
               {card.titulo}
             </h2>
@@ -126,21 +129,21 @@ export const CardInspectModal: React.FC<CardInspectModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Fechar visualização"
-            className="btn-ghost p-2 text-ink-muted shrink-0"
+            className="z-btn-ghost flex h-9 w-9 shrink-0 items-center justify-center p-0"
           >
             <X size={18} aria-hidden="true" />
           </button>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-12 md:divide-x md:divide-line-subtle">
+        <div className="grid grid-cols-1 md:grid-cols-12 md:divide-x-[3px] md:divide-z-rule">
           {/* Physical Card Preview + Flip */}
-          <div className="md:col-span-5 flex flex-col items-center justify-center gap-4 bg-void p-6">
+          <div className="md:col-span-5 flex flex-col items-center justify-center gap-4 bg-z-black p-6">
             <button
               type="button"
               onClick={() => setShowBack((v) => !v)}
               title="Clique para virar a carta"
               aria-label={showBack ? 'Mostrar frente da carta' : 'Virar para o verso elemental'}
-              className="relative rounded-[2px] overflow-hidden border border-line-strong cursor-pointer transition-transform duration-150 active:scale-[0.98]"
+              className="relative overflow-hidden border-[3px] border-z-rule cursor-pointer"
               style={{
                 width:
                   card.tamanho === 'tarot'
@@ -170,71 +173,71 @@ export const CardInspectModal: React.FC<CardInspectModalProps> = ({
             <button
               type="button"
               onClick={() => setShowBack((v) => !v)}
-              className="btn-secondary ctl-md gap-1.5"
+              className="z-btn ctl-md gap-1.5"
             >
-              <FlipHorizontal2 size={14} aria-hidden="true" className="text-ink-muted" />
+              <FlipHorizontal2 size={14} aria-hidden="true" />
               <span>{showBack ? 'Mostrar frente' : 'Virar para verso elemental'}</span>
             </button>
           </div>
 
-          {/* Details & Live Controls (separated by 1px rules, zero nested cards) */}
+          {/* Details & Live Controls */}
           <div className="md:col-span-7 flex flex-col justify-between p-6 gap-5">
             <div className="space-y-4">
               {card.subtitulo ? (
-                <p className="text-[14px] text-ink-muted">{card.subtitulo}</p>
+                <p className="text-[14px] text-z-ink3">{card.subtitulo}</p>
               ) : null}
 
               {card.custo ? (
-                <div className="border-y border-line-subtle py-2.5 text-[14px] text-ink-secondary">
-                  <span className="text-[13px] text-ink-muted block mb-0.5">
+                <div className="border-y-[2px] border-z-rule py-2.5 text-[14px] text-z-ink2">
+                  <span className="text-[13px] text-z-ink3 block mb-0.5">
                     Uso / Custo
                   </span>
                   <RichText
                     text={card.custo}
-                    codeBg="rgba(236, 230, 218, 0.08)"
-                    codeColor="#ECE6DA"
+                    codeBg="rgba(255, 230, 0, 0.14)"
+                    codeColor="#ffe600"
                     codeScale="1em"
                   />
                 </div>
               ) : null}
 
-              <div className="text-[15px] leading-[1.6] text-ink">
+              <div className="text-[15px] leading-[1.6] text-z-paper">
                 <RichText
                   text={card.tipo === 'ala' ? card.beneficio || card.efeito : card.efeito}
-                  codeBg="rgba(236, 230, 218, 0.08)"
-                  codeColor="#ECE6DA"
+                  codeBg="rgba(255, 230, 0, 0.14)"
+                  codeColor="#ffe600"
                   codeScale="1em"
                 />
               </div>
 
               {card.tipo === 'ala' && card.preparo ? (
-                <div className="pl-3.5 border-l-2 border-brass-line text-[14px] text-ink-secondary">
-                  <div className="text-[13px] font-medium text-brass mb-0.5">
+                <div className="pl-3.5 border-l-[4px] border-z-app2 text-[14px] text-z-ink2">
+                  <div className="font-anton text-[13px] text-z-app2 mb-0.5">
                     Vantagem de preparação (1×/jornada)
                   </div>
                   <RichText
                     text={card.preparo}
-                    codeBg="rgba(236, 230, 218, 0.08)"
-                    codeColor="#ECE6DA"
+                    codeBg="rgba(255, 230, 0, 0.14)"
+                    codeColor="#ffe600"
                     codeScale="1em"
                   />
                 </div>
               ) : null}
 
               {card.flavor ? (
-                <blockquote className="font-display italic text-[17px] leading-[1.35] text-ink-muted border-l border-line-strong pl-3.5">
+                <blockquote className="font-serif italic text-[17px] leading-[1.35] text-z-ink3 border-l-[3px] border-z-rule pl-3.5">
                   “{card.flavor}”
                 </blockquote>
               ) : null}
 
               {/* Interactive Charges Control */}
               {totalCharges > 0 ? (
-                <div className="border-t border-line-subtle pt-4">
+                <div className="border-t-[2px] border-z-rule pt-4">
                   <div className="flex items-center justify-between gap-2 mb-2.5">
-                    <span className="text-[14px] font-medium text-ink">
+                    <span className="font-anton text-[15px] text-z-paper">
                       Cargas ao vivo
                     </span>
-                    <span className="text-[13px] text-ink-secondary tabular-nums font-medium">
+                    <span className="text-[13px] text-z-ink2 tabular-nums">
                       {totalCharges - chargesUsed} de {totalCharges} disponíveis
                     </span>
                   </div>
@@ -244,10 +247,10 @@ export const CardInspectModal: React.FC<CardInspectModalProps> = ({
                       type="button"
                       disabled={!canToggleCharges}
                       onClick={() => onToggleCharge(card, chargesUsed > 0 ? 0 : 1)}
-                      className={`w-full py-2 px-3 rounded-[2px] text-[13px] font-medium border ${
+                      className={`w-full py-2 px-3 font-anton text-[14px] border-[2px] ${
                         chargesUsed > 0
-                          ? 'border-line bg-void text-ink-muted'
-                          : 'border-crimson-line bg-crimson-wash text-ink'
+                          ? 'border-z-rule bg-z-black text-z-ink3 line-through'
+                          : 'border-z-app bg-z-app text-z-black'
                       } ${!canToggleCharges ? 'opacity-50 cursor-not-allowed' : ''}`}
                     >
                       {chargesUsed > 0
@@ -269,10 +272,10 @@ export const CardInspectModal: React.FC<CardInspectModalProps> = ({
                                 computeNextChargesUsed(chargesUsed, idx, totalCharges)
                               )
                             }
-                            className={`w-6 h-6 rounded-[2px] border ${
+                            className={`no-hit w-6 h-6 border-[2px] ${
                               used
-                                ? 'bg-crimson border-crimson-line'
-                                : 'bg-void border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:border-ink'
+                                ? 'bg-transparent border-z-empty'
+                                : 'bg-z-app border-z-app'
                             } ${!canToggleCharges ? 'opacity-50 cursor-not-allowed' : ''}`}
                             aria-label={`Carga ${idx + 1} (${used ? 'gasta' : 'disponível'})`}
                           />
@@ -281,7 +284,7 @@ export const CardInspectModal: React.FC<CardInspectModalProps> = ({
                     </div>
                   )}
                   {!canToggleCharges ? (
-                    <p className="text-[13px] text-ink-muted mt-2">
+                    <p className="text-[13px] text-z-ink3 mt-2">
                       Apenas o portador ou o Mestre pode alterar as cargas desta carta.
                     </p>
                   ) : null}
@@ -290,18 +293,18 @@ export const CardInspectModal: React.FC<CardInspectModalProps> = ({
 
               {/* DM Quick Controls */}
               {isDmView ? (
-                <div className="border-t border-line-subtle pt-4 space-y-3 text-[13px]">
-                  <div className="font-medium text-ink">Controles do Mestre</div>
+                <div className="border-t-[2px] border-z-rule pt-4 space-y-3 text-[13px]">
+                  <div className="font-anton text-[15px] text-z-app">Controles do Mestre</div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {onQuickAssignOwner ? (
                       <label className="block">
-                        <span className="text-ink-muted block mb-1">Atribuir dono</span>
+                        <span className="text-z-ink3 block mb-1">Atribuir dono</span>
                         <select
                           value={card.ownerSheetId ?? ''}
                           onChange={(e) =>
                             onQuickAssignOwner(card, e.target.value || null)
                           }
-                          className="dossier-input w-full px-2.5 py-2 text-[13px]"
+                          className="z-input w-full px-2.5 py-2 text-[13px]"
                         >
                           <option value="">Catálogo geral</option>
                           <option value={GROUP_OWNER_ID}>Grupo (compartilhado)</option>
@@ -319,8 +322,8 @@ export const CardInspectModal: React.FC<CardInspectModalProps> = ({
                         <button
                           type="button"
                           onClick={() => onToggleVisibility(card)}
-                          className={`btn-secondary ctl-lg w-full gap-1.5 ${
-                            isHidden ? 'border-brass-line text-brass' : 'text-ink'
+                          className={`z-btn ctl-lg w-full gap-1.5 ${
+                            isHidden ? 'border-z-app2 text-z-app2' : ''
                           }`}
                         >
                           {isHidden ? (
@@ -340,16 +343,16 @@ export const CardInspectModal: React.FC<CardInspectModalProps> = ({
             </div>
 
             {isDmView ? (
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-4 border-t border-line">
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-4 border-t-[3px] border-z-rule">
                 <button
                   type="button"
                   onClick={handleCopy}
-                  className="btn-secondary ctl-md gap-1.5"
+                  className="z-btn ctl-md gap-1.5"
                 >
                   {copied ? (
-                    <Check size={14} aria-hidden="true" className="text-[#4E9F6E]" />
+                    <Check size={14} aria-hidden="true" className="text-z-app" />
                   ) : (
-                    <Copy size={14} aria-hidden="true" className="text-ink-muted" />
+                    <Copy size={14} aria-hidden="true" />
                   )}
                   <span className="btn-swap-label">
                     <span className={copied ? 'invisible' : undefined}>Copiar card</span>
@@ -361,7 +364,7 @@ export const CardInspectModal: React.FC<CardInspectModalProps> = ({
                     <button
                       type="button"
                       onClick={() => onDelete(card)}
-                      className="btn-ghost ctl-md gap-1.5 text-crimson-text"
+                      className="z-btn-ghost ctl-md gap-1.5 text-z-app2"
                     >
                       <Trash2 size={14} aria-hidden="true" />
                       <span>Excluir</span>
@@ -371,7 +374,7 @@ export const CardInspectModal: React.FC<CardInspectModalProps> = ({
                     <button
                       type="button"
                       onClick={() => onEdit(card)}
-                      className="btn-primary ctl-md gap-1.5"
+                      className="z-btn-primary ctl-md gap-1.5"
                     >
                       <Pencil size={14} aria-hidden="true" />
                       <span>Editar carta</span>

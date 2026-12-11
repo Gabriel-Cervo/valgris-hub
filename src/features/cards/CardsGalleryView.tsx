@@ -147,15 +147,15 @@ export const CardsGalleryView: React.FC<CardsGalleryViewProps> = ({
 
   return (
     <div className="no-print mx-auto max-w-[1600px] w-full px-4 py-5 sm:px-6 space-y-5">
-      {/* 2-Row Editorial Filter Bar (Zero SaaS boxes, zero pills) */}
-      <div className="space-y-0">
+      {/* Zine Filter Bar */}
+      <div className="space-y-3">
         {/* Row 1: Category Tabs + Search + DM Primary Action */}
-        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-0">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b-[3px] border-z-rule pb-3">
           <div
             ref={tabStripRef}
             role="tablist"
             aria-label="Filtrar cartas por categoria"
-            className="scroll-strip flex max-w-full items-center gap-5 overflow-x-auto -mb-px"
+            className="scroll-strip flex max-w-full items-center gap-1.5 overflow-x-auto"
           >
             {GALLERY_TABS.map((tab) => {
               const active = activeTab === tab.id;
@@ -166,16 +166,10 @@ export const CardsGalleryView: React.FC<CardsGalleryViewProps> = ({
                   role="tab"
                   aria-selected={active}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`nav-tab-btn relative inline-flex items-baseline gap-1.5 py-2.5 text-[14px] whitespace-nowrap border-b-2 ${
-                    active
-                      ? 'border-crimson text-ink font-medium'
-                      : 'border-transparent text-ink-muted font-normal'
-                  }`}
+                  className={`z-btn ctl-md shrink-0 gap-1.5 ${active ? 'is-active' : ''}`}
                 >
-                  <span className="nav-tab-stable" data-text={tab.label}>
-                    {tab.label}
-                  </span>
-                  <span className="text-[13px] text-ink-muted tabular-nums">
+                  <span>{tab.label}</span>
+                  <span className={`tabular-nums text-[13px] ${active ? 'text-z-black' : 'text-z-ink3'}`}>
                     {tabCounts[tab.id]}
                   </span>
                 </button>
@@ -183,12 +177,12 @@ export const CardsGalleryView: React.FC<CardsGalleryViewProps> = ({
             })}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 pb-2 flex-1 sm:flex-initial justify-end">
+          <div className="flex flex-wrap items-center gap-2 flex-1 sm:flex-initial justify-end">
             <div className="relative min-w-[200px] flex-1 sm:w-64 sm:flex-initial">
               <Search
                 size={14}
                 aria-hidden="true"
-                className="absolute left-2.5 top-1/2 -translate-y-1/2 text-ink-muted pointer-events-none"
+                className="absolute left-2.5 top-1/2 -translate-y-1/2 text-z-ink3 pointer-events-none"
               />
               <input
                 ref={searchRef}
@@ -198,14 +192,14 @@ export const CardsGalleryView: React.FC<CardsGalleryViewProps> = ({
                 aria-label="Buscar carta"
                 aria-keyshortcuts="/"
                 placeholder="Buscar carta, regra ou origem…"
-                className="dossier-input w-full pl-8 pr-7 py-1.5 text-[13px]"
+                className="z-input w-full pl-8 pr-7 py-1.5 text-[14px]"
               />
               {search ? (
                 <button
                   type="button"
                   onClick={() => setSearch('')}
                   aria-label="Limpar busca"
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink"
+                  className="no-hit absolute right-1.5 top-1/2 -translate-y-1/2 flex h-6 w-6 items-center justify-center text-z-ink3 [@media(hover:hover)_and_(pointer:fine)]:hover:text-z-paper"
                 >
                   <X size={13} aria-hidden="true" />
                 </button>
@@ -216,9 +210,9 @@ export const CardsGalleryView: React.FC<CardsGalleryViewProps> = ({
               <button
                 type="button"
                 onClick={onOpenImport}
-                className="btn-secondary ctl-md gap-1.5"
+                className="z-btn ctl-md gap-1.5"
               >
-                <FileCode2 size={14} aria-hidden="true" className="text-ink-muted" />
+                <FileCode2 size={14} aria-hidden="true" />
                 <span>Colar card</span>
               </button>
             ) : null}
@@ -227,7 +221,7 @@ export const CardsGalleryView: React.FC<CardsGalleryViewProps> = ({
               <button
                 type="button"
                 onClick={onCreateCard}
-                className="btn-primary ctl-md gap-1.5"
+                className="z-btn-primary ctl-md gap-1.5"
               >
                 <Plus size={14} aria-hidden="true" />
                 <span>Nova carta</span>
@@ -236,14 +230,14 @@ export const CardsGalleryView: React.FC<CardsGalleryViewProps> = ({
           </div>
         </div>
 
-        {/* Row 2: Typographic Element Links + PJ Selector / Visibility Toggle */}
-        <div className="flex flex-wrap items-center justify-between gap-3 py-3 border-b border-line-subtle">
+        {/* Row 2: Element Filters + PJ Selector / Visibility Toggle */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b-[2px] border-z-rule pb-3">
           <div
             role="group"
             aria-label="Filtrar por elemento"
-            className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13px]"
+            className="flex flex-wrap items-center gap-1.5 text-[13px]"
           >
-            <span className="text-ink-muted">Elemento:</span>
+            <span className="mr-1 text-z-ink3">Elemento:</span>
             {ELEMENTS.map((el) => {
               const active = elementFilter === el.id;
               const palette = el.id !== 'all' ? ELEMENT_PALETTES[el.id] : null;
@@ -251,17 +245,14 @@ export const CardsGalleryView: React.FC<CardsGalleryViewProps> = ({
                 <button
                   key={el.id}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => setElementFilter(el.id)}
-                  className={`inline-flex items-center gap-1.5 py-0.5 ${
-                    active
-                      ? 'text-ink font-medium underline underline-offset-[6px] decoration-2 decoration-crimson'
-                      : 'text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink'
-                  }`}
+                  className="z-btn ctl-sm gap-1.5"
                 >
-                  {palette ? (
+                  {palette && !active ? (
                     <span
                       aria-hidden="true"
-                      className="w-[6px] h-[6px] rounded-full shrink-0"
+                      className="h-2 w-2 shrink-0"
                       style={{ backgroundColor: palette.uiAccent }}
                     />
                   ) : null}
@@ -273,12 +264,12 @@ export const CardsGalleryView: React.FC<CardsGalleryViewProps> = ({
 
           <div className="flex flex-wrap items-center gap-3">
             {activeTab === 'mine' && !playerSheetId && sheets.length > 0 ? (
-              <label className="inline-flex items-center gap-2 text-[13px] text-ink-muted">
+              <label className="inline-flex items-center gap-2 text-[13px] text-z-ink3">
                 <span>Personagem:</span>
                 <select
                   value={dmSelectedPjId}
                   onChange={(e) => setDmSelectedPjId(e.target.value)}
-                  className="dossier-input px-2.5 py-1 text-[13px]"
+                  className="z-input px-2.5 py-1 text-[13px]"
                 >
                   {sheets.map((s) => (
                     <option key={s.id} value={s.id}>
@@ -293,37 +284,40 @@ export const CardsGalleryView: React.FC<CardsGalleryViewProps> = ({
               <div
                 role="group"
                 aria-label="Filtrar visibilidade na mesa"
-                className="inline-flex items-center rounded-[2px] border border-line divide-x divide-line bg-void text-[13px]"
+                className="inline-flex items-center border-[2px] border-z-rule bg-z-black"
               >
                 <button
                   type="button"
+                  aria-pressed={visibilityFilter === 'all'}
                   onClick={() => setVisibilityFilter('all')}
-                  className={`px-2.5 py-1 font-medium ${
+                  className={`px-2.5 py-1 font-anton text-[13px] ${
                     visibilityFilter === 'all'
-                      ? 'bg-surface text-ink'
-                      : 'text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink'
+                      ? 'bg-z-app text-z-black'
+                      : 'text-z-ink3 [@media(hover:hover)_and_(pointer:fine)]:hover:text-z-paper'
                   }`}
                 >
                   Todas
                 </button>
                 <button
                   type="button"
+                  aria-pressed={visibilityFilter === 'public'}
                   onClick={() => setVisibilityFilter('public')}
-                  className={`px-2.5 py-1 font-medium ${
+                  className={`border-l-[2px] border-z-rule px-2.5 py-1 font-anton text-[13px] ${
                     visibilityFilter === 'public'
-                      ? 'bg-surface text-ink'
-                      : 'text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink'
+                      ? 'bg-z-app text-z-black'
+                      : 'text-z-ink3 [@media(hover:hover)_and_(pointer:fine)]:hover:text-z-paper'
                   }`}
                 >
                   Mesa
                 </button>
                 <button
                   type="button"
+                  aria-pressed={visibilityFilter === 'dm_only'}
                   onClick={() => setVisibilityFilter('dm_only')}
-                  className={`px-2.5 py-1 font-medium tabular-nums ${
+                  className={`border-l-[2px] border-z-rule px-2.5 py-1 font-anton text-[13px] tabular-nums ${
                     visibilityFilter === 'dm_only'
-                      ? 'bg-brass-wash text-brass'
-                      : 'text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink'
+                      ? 'bg-z-app2 text-z-black'
+                      : 'text-z-ink3 [@media(hover:hover)_and_(pointer:fine)]:hover:text-z-paper'
                   }`}
                 >
                   Só DM ({dmHiddenCount})
@@ -342,12 +336,12 @@ export const CardsGalleryView: React.FC<CardsGalleryViewProps> = ({
       {/* Empty State or Cards Grid */}
       {visibleCards.length === 0 ? (
         <div className="py-16 px-6 text-center space-y-2">
-          <p className="font-display font-semibold text-[22px] text-ink">
+          <p className="font-anton text-[24px] text-z-paper">
             {activeTab === 'mine' && !targetSheetId
               ? 'Vincule seu personagem em Acesso para ver suas cartas.'
               : 'Nenhuma carta encontrada com os filtros atuais.'}
           </p>
-          <p className="text-[14px] text-ink-muted">
+          <p className="text-[14px] text-z-ink3">
             {activeTab === 'mine' && !targetSheetId
               ? 'Explore as abas Grupo, Itens, Condições ou Rituais acima.'
               : 'Limpe a busca ou troque o filtro de elemento.'}
@@ -360,7 +354,7 @@ export const CardsGalleryView: React.FC<CardsGalleryViewProps> = ({
                 setElementFilter('all');
                 setVisibilityFilter('all');
               }}
-              className="btn-secondary ctl-md mt-3 gap-1.5"
+              className="z-btn ctl-md mt-3 gap-1.5"
             >
               Limpar filtros
             </button>

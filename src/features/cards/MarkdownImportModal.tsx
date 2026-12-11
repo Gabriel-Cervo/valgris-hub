@@ -63,7 +63,7 @@ export const MarkdownImportModal: React.FC<MarkdownImportModalProps> = ({
 
   return (
     <div
-      className="no-print fixed inset-0 z-50 bg-black/80 backdrop-blur-[4px] flex items-center justify-center p-4"
+      className="no-print fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -72,19 +72,19 @@ export const MarkdownImportModal: React.FC<MarkdownImportModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby="md-import-title"
-        className="dossier-frame dossier-modal-surface animate-dossier-in max-w-2xl w-full overflow-hidden flex flex-col text-ink"
+        className="z-panel z-panel--shadow max-w-2xl w-full overflow-hidden flex flex-col text-z-paper"
       >
-        <div className="flex items-center justify-between px-6 py-4 border-b border-line">
+        <div className="flex items-center justify-between px-6 py-4 border-b-[3px] border-z-rule">
           <div className="flex items-center gap-2.5">
-            <FileCode2 size={18} aria-hidden="true" className="text-ink-muted shrink-0" />
+            <FileCode2 size={20} aria-hidden="true" className="text-z-app shrink-0" />
             <div>
               <h2
                 id="md-import-title"
-                className="font-display font-semibold text-[22px] leading-[1.15]"
+                className="z-title text-[26px] leading-none"
               >
-                Colar blocos <code>```card</code> do Obsidian
+                colar blocos card do obsidian
               </h2>
-              <p className="text-[13px] mt-0.5 text-ink-muted">
+              <p className="text-[13px] mt-1 text-z-ink3">
                 Cole uma nota inteira ou blocos <code>```card</code> — convertidos e adicionados ao baralho.
               </p>
             </div>
@@ -93,7 +93,7 @@ export const MarkdownImportModal: React.FC<MarkdownImportModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Fechar modal (Esc)"
-            className="btn-ghost p-2 text-ink-muted"
+            className="z-btn-ghost flex h-9 w-9 items-center justify-center p-0"
           >
             <X size={18} aria-hidden="true" />
           </button>
@@ -102,13 +102,13 @@ export const MarkdownImportModal: React.FC<MarkdownImportModalProps> = ({
         <div className="px-6 py-5 space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[13px]">
             <label className="block">
-              <span className="font-medium text-ink-secondary">
+              <span className="text-z-ink2">
                 Dono padrão (se não vier no bloco)
               </span>
               <select
                 value={defaultOwner}
                 onChange={(e) => setDefaultOwner(e.target.value)}
-                className="dossier-input mt-1 w-full px-2.5 py-2 text-[13px]"
+                className="z-input mt-1 w-full px-2.5 py-2 text-[13px]"
               >
                 <option value="">Catálogo geral</option>
                 <option value={GROUP_OWNER_ID}>Grupo (compartilhado)</option>
@@ -120,13 +120,13 @@ export const MarkdownImportModal: React.FC<MarkdownImportModalProps> = ({
               </select>
             </label>
             <label className="block">
-              <span className="font-medium text-ink-secondary">
+              <span className="text-z-ink2">
                 Visibilidade padrão
               </span>
               <select
                 value={defaultVisibility}
                 onChange={(e) => setDefaultVisibility(e.target.value as CardVisibility)}
-                className="dossier-input mt-1 w-full px-2.5 py-2 text-[13px]"
+                className="z-input mt-1 w-full px-2.5 py-2 text-[13px]"
               >
                 <option value="public">Visível aos jogadores</option>
                 <option value="dm_only">Oculta (Só Mestre)</option>
@@ -140,18 +140,18 @@ export const MarkdownImportModal: React.FC<MarkdownImportModalProps> = ({
             value={markdown}
             onChange={(e) => setMarkdown(e.target.value)}
             aria-label="Blocos card em Markdown"
-            className="dossier-input w-full font-mono text-[13px] p-3"
+            className="z-input w-full text-[13px] p-3"
             placeholder="Cole seus blocos ```card aqui…"
           />
 
-          <div className="flex items-center justify-between text-[13px] border-t border-line-subtle pt-3">
-            <span className="text-ink-secondary">
+          <div className="flex items-center justify-between text-[13px] border-t-[2px] border-z-rule pt-3">
+            <span className="text-z-ink2">
               Cartas detectadas:{' '}
-              <strong className="font-medium text-ink tabular-nums">
+              <strong className="font-anton text-[15px] text-z-app tabular-nums">
                 {detected.length}
               </strong>
               {detected.length > 0 ? (
-                <span className="ml-2 text-ink-muted">
+                <span className="ml-2 text-z-ink3">
                   ({detected.map((c) => c.titulo).join(', ')})
                 </span>
               ) : null}
@@ -159,11 +159,11 @@ export const MarkdownImportModal: React.FC<MarkdownImportModalProps> = ({
           </div>
         </div>
 
-        <div className="flex items-center justify-end gap-2 px-6 py-4 border-t border-line bg-surface">
+        <div className="flex items-center justify-end gap-2 px-6 py-4 border-t-[3px] border-z-rule bg-z-black">
           <button
             type="button"
             onClick={onClose}
-            className="btn-ghost ctl-lg"
+            className="z-btn-ghost ctl-lg"
           >
             Cancelar
           </button>
@@ -171,7 +171,7 @@ export const MarkdownImportModal: React.FC<MarkdownImportModalProps> = ({
             type="button"
             disabled={detected.length === 0}
             onClick={() => onImport(detected)}
-            className="btn-primary ctl-lg"
+            className="z-btn-primary ctl-lg"
           >
             {detectedLabel}
           </button>

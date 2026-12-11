@@ -247,14 +247,14 @@ export const CardsPage: React.FC = () => {
 
   return (
     <div className="flex flex-col min-h-[calc(100dvh-var(--app-top-h))]">
-      {/* Editorial Module Header & DM Mode Switcher (Hidden when printing) */}
-      <div className="no-print border-b border-line-subtle bg-void/80 px-4 py-3 sm:px-6">
+      {/* Header & DM Mode Switcher (Hidden when printing) */}
+      <div className="no-print border-b-[3px] border-z-rule bg-z-black px-4 py-3.5 sm:px-6">
         <div className="mx-auto max-w-[1600px] flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <h1 className="r3-ribbon">
-              {isDmView ? 'Cartas e Ateliê' : 'Cartas da Mesa'}
+          <div className="flex items-baseline gap-3 min-w-0">
+            <h1 className="z-title text-[34px] sm:text-[42px] leading-none">
+              {isDmView ? 'cartas e ateliê' : 'cartas da mesa'}
             </h1>
-            <span className="font-ui text-[13px] font-semibold text-ink-muted tabular-nums">
+            <span className="z-tag text-[14px] tabular-nums">
               {formatCardCount(state.cards.length)}
             </span>
           </div>
@@ -263,37 +263,33 @@ export const CardsPage: React.FC = () => {
             <div
               role="tablist"
               aria-label="Modo do módulo Cartas"
-              className="inline-flex rounded-[4px] border border-line divide-x divide-line bg-canvas/85 font-ui"
+              className="inline-flex border-[2px] border-z-rule bg-z-black"
             >
               <button
                 type="button"
                 role="tab"
                 aria-selected={mode === 'gallery'}
                 onClick={() => setMode('gallery')}
-                className={`px-3.5 py-1.5 text-[13px] whitespace-nowrap ${
+                className={`px-3.5 py-1.5 font-anton text-[14px] whitespace-nowrap transition-colors duration-100 ${
                   mode === 'gallery'
-                    ? 'bg-crimson-wash text-ink font-medium'
-                    : 'text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink'
+                    ? 'bg-z-app text-z-black'
+                    : 'text-z-ink3 [@media(hover:hover)_and_(pointer:fine)]:hover:text-z-paper'
                 }`}
               >
-                <span className="nav-tab-stable" data-text="Galeria da Mesa">
-                  Galeria da Mesa
-                </span>
+                Galeria da Mesa
               </button>
               <button
                 type="button"
                 role="tab"
                 aria-selected={mode === 'studio'}
                 onClick={() => setMode('studio')}
-                className={`px-3.5 py-1.5 text-[13px] whitespace-nowrap ${
+                className={`border-l-[2px] border-z-rule px-3.5 py-1.5 font-anton text-[14px] whitespace-nowrap transition-colors duration-100 ${
                   mode === 'studio'
-                    ? 'bg-crimson-wash text-ink font-medium'
-                    : 'text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink'
+                    ? 'bg-z-app text-z-black'
+                    : 'text-z-ink3 [@media(hover:hover)_and_(pointer:fine)]:hover:text-z-paper'
                 }`}
               >
-                <span className="nav-tab-stable" data-text="Ateliê A4">
-                  Ateliê A4
-                </span>
+                Ateliê A4
               </button>
             </div>
           ) : null}

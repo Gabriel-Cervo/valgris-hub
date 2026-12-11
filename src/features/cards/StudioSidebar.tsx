@@ -78,15 +78,15 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
   handleExportJson,
   handleImportJson,
 }) => (
-  <aside className="no-print w-80 shrink-0 border-r border-line bg-void flex flex-col max-h-[calc(100dvh-7.5rem-var(--app-top-h))] sticky top-[calc(7.5rem+var(--app-top-h))]">
+  <aside className="no-print w-80 shrink-0 border-r-[3px] border-z-rule bg-z-black flex flex-col max-h-[calc(100dvh-7.5rem-var(--app-top-h))] sticky top-[calc(7.5rem+var(--app-top-h))]">
     {isDeckEditableView && activeCardType ? (
       <>
-        <div className="p-3 border-b border-line space-y-2.5">
+        <div className="p-3 border-b-[2px] border-z-rule space-y-2.5">
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => onCreateCard(activeCardType, activeDeckSize)}
-              className="btn-secondary ctl-md flex-1 gap-1.5"
+              className="z-btn ctl-md flex-1 gap-1.5"
             >
               <Plus size={13} aria-hidden="true" />
               <span>Nova carta</span>
@@ -94,10 +94,10 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
             <button
               type="button"
               onClick={onOpenImportMarkdown}
-              className="btn-secondary ctl-md gap-1.5"
+              className="z-btn ctl-md gap-1.5"
               title="Colar bloco ```card do Obsidian"
             >
-              <FileCode2 size={13} aria-hidden="true" className="text-ink-muted" />
+              <FileCode2 size={13} aria-hidden="true" />
               <span>Colar</span>
             </button>
           </div>
@@ -106,7 +106,7 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
             <Search
               size={13}
               aria-hidden="true"
-              className="absolute left-2.5 top-1/2 -translate-y-1/2 text-ink-muted pointer-events-none"
+              className="absolute left-2.5 top-1/2 -translate-y-1/2 text-z-ink3 pointer-events-none"
             />
             <input
               type="text"
@@ -114,14 +114,14 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
               onChange={(e) => setSearchQuery(e.target.value)}
               aria-label="Filtrar fila de impressão"
               placeholder="Filtrar fila…"
-              className="dossier-input w-full pl-8 pr-6 py-1.5 text-[13px]"
+              className="z-input w-full pl-8 pr-6 py-1.5 text-[13px]"
             />
             {searchQuery ? (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
                 aria-label="Limpar filtro da fila"
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink"
+                className="no-hit absolute right-1.5 top-1/2 -translate-y-1/2 flex h-6 w-6 items-center justify-center text-z-ink3 [@media(hover:hover)_and_(pointer:fine)]:hover:text-z-paper"
               >
                 <X size={13} aria-hidden="true" />
               </button>
@@ -129,7 +129,7 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
           </div>
 
           {activeTab === 'condicoes' ? (
-            <div className="grid grid-cols-4 rounded-[2px] border border-line divide-x divide-line bg-canvas text-[13px]">
+            <div className="grid grid-cols-4 border-[2px] border-z-rule divide-x-[2px] divide-z-rule bg-z-black text-[13px]">
               {(
                 [
                   { id: 'all', label: `All ${conditionCounts.all}` },
@@ -142,10 +142,10 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
                   key={cat.id}
                   type="button"
                   onClick={() => setConditionFilter(cat.id)}
-                  className={`py-1 font-medium tabular-nums ${
+                  className={`py-1 font-anton tabular-nums ${
                     conditionFilter === cat.id
-                      ? 'bg-crimson-wash text-ink'
-                      : 'text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink'
+                      ? 'bg-z-app text-z-black'
+                      : 'text-z-ink3 [@media(hover:hover)_and_(pointer:fine)]:hover:text-z-paper'
                   }`}
                 >
                   {cat.label}
@@ -161,7 +161,7 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
                 setElementFilter(e.target.value as 'all' | ElementType)
               }
               aria-label="Filtrar elemento na fila"
-              className="dossier-input px-2 py-1 text-[13px]"
+              className="z-input px-2 py-1 text-[13px]"
             >
               <option value="all">Todos elementos</option>
               {Object.values(ELEMENT_PALETTES).map((p) => (
@@ -175,17 +175,17 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
               <button
                 type="button"
                 onClick={selectAllVisible}
-                className="text-ink-secondary [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink font-medium"
+                className="z-btn-ghost px-1 text-z-ink2"
               >
                 Todas
               </button>
-              <span className="text-ink-faint" aria-hidden="true">
+              <span className="text-z-ink3" aria-hidden="true">
                 ·
               </span>
               <button
                 type="button"
                 onClick={clearAllVisible}
-                className="text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink"
+                className="z-btn-ghost px-1"
               >
                 Limpar
               </button>
@@ -193,8 +193,8 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
           </div>
         </div>
 
-        {/* Dry 1px divided queue list */}
-        <div className="flex-1 overflow-y-auto divide-y divide-line-subtle">
+        {/* Queue list */}
+        <div className="flex-1 overflow-y-auto divide-y-[2px] divide-z-rule">
           {tabCards.map((card) => {
             const checked = selectedIds.has(card.id);
             const palette = ELEMENT_PALETTES[card.elemento];
@@ -204,15 +204,15 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
                 key={card.id}
                 className={`px-3 py-2 flex items-start gap-2 ${
                   checked
-                    ? 'bg-surface'
-                    : '[@media(hover:hover)_and_(pointer:fine)]:hover:bg-surface-hover'
+                    ? 'bg-[#111111]'
+                    : '[@media(hover:hover)_and_(pointer:fine)]:hover:bg-[#1a1a1a]'
                 }`}
               >
                 <button
                   type="button"
                   onClick={(e) => handleCardRowClick(card, e)}
                   className={`mt-0.5 shrink-0 ${
-                    checked ? 'text-crimson-text' : 'text-ink-faint'
+                    checked ? 'text-z-app' : 'text-z-ink3'
                   }`}
                   aria-label={
                     checked
@@ -235,14 +235,14 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
                   <div className="flex items-center gap-1.5">
                     <span
                       aria-hidden="true"
-                      className="w-[6px] h-[6px] rounded-full shrink-0"
+                      className="w-2 h-2 shrink-0"
                       style={{ backgroundColor: palette.uiAccent }}
                     />
-                    <span className="text-[13px] font-medium text-ink truncate">
+                    <span className="font-anton text-[14px] text-z-paper truncate">
                       {card.titulo}
                     </span>
                   </div>
-                  <div className="text-[13px] text-ink-muted truncate">
+                  <div className="text-[13px] text-z-ink3 truncate">
                     {getCardOwnerLabel(card, sheets)}
                     {isHidden ? ' · Só DM' : ''}
                   </div>
@@ -262,8 +262,8 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
                         ? 'Oculta (Só DM) — liberar na mesa'
                         : 'Visível na mesa — ocultar'
                     }
-                    className={`btn-ghost p-1 ${
-                      isHidden ? 'text-brass' : 'text-ink-muted'
+                    className={`z-btn-ghost p-1 ${
+                      isHidden ? 'text-z-app2' : 'text-z-ink3'
                     }`}
                   >
                     {isHidden ? (
@@ -277,7 +277,7 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
                     onClick={() => onEditCard(card)}
                     aria-label={`Editar ${card.titulo}`}
                     title="Editar"
-                    className="btn-ghost p-1 text-ink-muted"
+                    className="z-btn-ghost p-1"
                   >
                     <Pencil size={13} aria-hidden="true" />
                   </button>
@@ -286,10 +286,10 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
                     onClick={() => handleCopyCardMd(card)}
                     aria-label={`Copiar bloco card de ${card.titulo}`}
                     title="Copiar ```card"
-                    className="btn-ghost p-1 text-ink-muted"
+                    className="z-btn-ghost p-1"
                   >
                     {copiedId === card.id ? (
-                      <Check size={13} aria-hidden="true" className="text-[#4E9F6E]" />
+                      <Check size={13} aria-hidden="true" className="text-z-app" />
                     ) : (
                       <Copy size={13} aria-hidden="true" />
                     )}
@@ -299,7 +299,7 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
                     onClick={() => onDuplicateCard(card)}
                     aria-label={`Duplicar ${card.titulo}`}
                     title="Duplicar"
-                    className="btn-ghost ctl-sm text-ink-muted"
+                    className="z-btn-ghost ctl-sm"
                   >
                     2×
                   </button>
@@ -308,7 +308,7 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
                     onClick={() => onDeleteCard(card)}
                     aria-label={`Excluir ${card.titulo}`}
                     title="Excluir"
-                    className="btn-ghost p-1 text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-crimson-text"
+                    className="z-btn-ghost p-1 [@media(hover:hover)_and_(pointer:fine)]:hover:text-z-app2"
                   >
                     <Trash2 size={13} aria-hidden="true" />
                   </button>
@@ -317,15 +317,15 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
             );
           })}
           {tabCards.length === 0 ? (
-            <div className="p-6 text-center text-[13px] text-ink-muted">
+            <div className="p-6 text-center text-[13px] text-z-ink3">
               Nenhuma carta nesta categoria.
             </div>
           ) : null}
         </div>
 
         {/* Sidebar Footer: JSON backup */}
-        <div className="p-3 border-t border-line flex items-center justify-between gap-2 text-[13px]">
-          <span className="text-ink-muted tabular-nums">
+        <div className="p-3 border-t-[2px] border-z-rule flex items-center justify-between gap-2 text-[13px]">
+          <span className="text-z-ink3 tabular-nums">
             {selectedTabCards.length}/{tabCards.length} na fila
           </span>
           <div className="flex items-center gap-1.5">
@@ -333,7 +333,7 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
               type="button"
               onClick={handleExportJson}
               title="Exportar baralho JSON"
-              className="btn-secondary ctl-sm gap-1"
+              className="z-btn ctl-sm gap-1"
             >
               <Download size={12} aria-hidden="true" />
               <span>JSON</span>
@@ -342,7 +342,7 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
               type="button"
               onClick={() => jsonInputRef.current?.click()}
               title="Importar baralho JSON"
-              className="btn-secondary ctl-sm gap-1"
+              className="z-btn ctl-sm gap-1"
             >
               <Upload size={12} aria-hidden="true" />
               <span>Importar</span>
@@ -359,13 +359,13 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
       </>
     ) : activeTab === 'mesa' && mesaSubTab === 'tents' ? (
       <div className="p-4 space-y-3">
-        <div className="font-display font-semibold text-[18px] text-ink">
+        <div className="font-anton text-[18px] text-z-app">
           Cavaletes na fila A4
         </div>
-        <p className="text-[13px] text-ink-muted leading-[1.45]">
+        <p className="text-[13px] text-z-ink3 leading-[1.45]">
           Sincronizados ao vivo com as fichas atuais do grupo.
         </p>
-        <div className="border-t border-line divide-y divide-line-subtle">
+        <div className="border-t-[2px] border-z-rule divide-y-[2px] divide-z-rule">
           {allTentItems.map((item) => {
             const checked = selectedTentIds.has(item.id);
             const label =
@@ -387,14 +387,14 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
                   })
                 }
                 className={`w-full flex items-center gap-2.5 px-2 py-2.5 text-left text-[13px] ${
-                  checked ? 'text-ink font-medium' : 'text-ink-muted'
+                  checked ? 'text-z-paper' : 'text-z-ink3'
                 }`}
               >
                 {checked ? (
                   <CheckSquare
                     size={15}
                     aria-hidden="true"
-                    className="text-crimson-text shrink-0"
+                    className="text-z-app shrink-0"
                   />
                 ) : (
                   <Square size={15} aria-hidden="true" className="shrink-0" />
@@ -406,13 +406,13 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
         </div>
       </div>
     ) : (
-      <div className="p-4 space-y-2 text-[13px] text-ink-secondary">
-        <div className="font-display font-semibold text-[18px] text-ink">
+      <div className="p-4 space-y-2 text-[13px] text-z-ink2">
+        <div className="font-anton text-[18px] text-z-app">
           {activeTab === 'castelo'
             ? 'Prancha A4 da Base'
             : 'Pocketmod OP2 Beta 1.2'}
         </div>
-        <p className="text-ink-muted leading-[1.5]">
+        <p className="text-z-ink3 leading-[1.5]">
           {activeTab === 'castelo'
             ? 'A prancha A4 reflete automaticamente o Tesouro (pratas), Atenção, Dado de Suprimento, Alas Ativas e os 22 Arcanos Maiores da campanha.'
             : 'Guia de bolso dobrável de 8 páginas A7 em 1 única folha A4 — sem necessidade de grampeador.'}
