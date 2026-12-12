@@ -1,4 +1,11 @@
-import { readJson, writeJson } from './storage';
+import {
+  MAX_LOCAL_WHISPERS,
+  readLocalCampaign,
+  readLocalWhispers,
+  subscribeLocalSync,
+  writeLocalCampaign,
+  writeLocalWhispers,
+} from './local-repository';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type {
   AuthSession,
@@ -57,43 +64,11 @@ export function sanitizeCampaign(raw: CampaignState): CampaignState {
   return sanitizeCampaignForPlayer(raw);
 }
 
-const LOCAL_STATE_PREFIX = 'valgris-hub:campaign:v1:';
-const LOCAL_WHISPERS_PREFIX = 'valgris-hub:whispers:v1:';
-const LOCAL_CHANNEL_NAME = 'valgris-hub-local-sync-v1';
-const MAX_LOCAL_WHISPERS = 60;
-
 function generateWhisperId(): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
     return crypto.randomUUID();
   }
   return `whisper-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
-}
-
-function readLocalWhispers(slug: string): PlayerWhisper[] {
-  const parsed = readJson<unknown>(`${LOCAL_WHISPERS_PREFIX}${slug}`, []);
-  return Array.isArray(parsed) ? (parsed as PlayerWhisper[]) : [];
-}
-
-function writeLocalWhispers(slug: string, list: PlayerWhisper[]): void {
-  writeJson(`${LOCAL_WHISPERS_PREFIX}${slug}`, list.slice(0, MAX_LOCAL_WHISPERS));
-  if (typeof BroadcastChannel !== 'undefined') {
-    const ch = new BroadcastChannel(LOCAL_CHANNEL_NAME);
-    ch.postMessage({ type: 'whispers-updated', slug });
-    ch.close();
-  }
-}
-
-function readLocalCampaign(slug: string): CampaignState | null {
-  return readJson<CampaignState | null>(`${LOCAL_STATE_PREFIX}${slug}`, null);
-}
-
-function writeLocalCampaign(slug: string, data: CampaignState): void {
-  writeJson(`${LOCAL_STATE_PREFIX}${slug}`, data);
-  if (typeof BroadcastChannel !== 'undefined') {
-    const ch = new BroadcastChannel(LOCAL_CHANNEL_NAME);
-    ch.postMessage({ type: 'campaign-updated', slug, data });
-    ch.close();
-  }
 }
 
 export interface CampaignContextValue {
@@ -339,29 +314,10 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       );
     }
 
-    const onStorage = (ev: StorageEvent) => {
-      if (ev.key === `${LOCAL_WHISPERS_PREFIX}${cur.slug}`) {
-        void refreshWhispers();
-      }
-    };
-    window.addEventListener('storage', onStorage);
-
-    if (typeof BroadcastChannel === 'undefined') {
-      return () => window.removeEventListener('storage', onStorage);
-    }
-    const ch = new BroadcastChannel(LOCAL_CHANNEL_NAME);
-    ch.onmessage = (event) => {
-      const msg = event.data as { type?: string; slug?: string; data?: CampaignState };
-      if (msg?.type === 'campaign-updated' && msg.slug === cur.slug && msg.data) {
-        setRawState(cur.role === 'dm' ? msg.data : sanitizeCampaign(msg.data));
-      } else if (msg?.type === 'whispers-updated' && msg.slug === cur.slug) {
-        void refreshWhispers();
-      }
-    };
-    return () => {
-      window.removeEventListener('storage', onStorage);
-      ch.close();
-    };
+    return subscribeLocalSync(cur.slug, {
+      onCampaign: (data) => setRawState(cur.role === 'dm' ? data : sanitizeCampaign(data)),
+      onWhispers: () => void refreshWhispers(),
+    });
     // Lê a sessão atual por `cur`; só reabre o canal quando campanha, papel ou modo mudam
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session.slug, session.role, session.mode, refreshWhispers]);
