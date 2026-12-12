@@ -16,6 +16,11 @@
 - **Legibilidade ajustável (2026-12-12):** botão **Legibilidade** (menu lateral e **Mais** no celular) com texto Padrão/Grande/Maior e contraste Padrão/Alto, por aparelho. Detalhes e limites em `DESIGN_SYSTEM.md` §5.2 (cartas, folhas A4 e rótulos SVG do Castelo não crescem).
 - **Banco Supabase (`valgris-hub` / `dmzsiihbyzofeepaoibe`):** `supabase/schema.sql` aplicado em produção. As funcionalidades abaixo **não mudaram o schema**: todo dado novo do Mestre mora em `dm` (JSON), que a visão do jogador zera por inteiro.
 
+### Diário secreto e objetivos pessoais (fase 2, 2026-12-12)
+
+- No **verso da ficha**, só quando quem olha é o jogador dono dela (`features/sheets/PrivateDiarySection.tsx`): anotações (data, título, texto) e objetivos (título, descrição, pendente/concluído).
+- **Privado por construção:** gravado só no `localStorage` do aparelho (`lib/private-diary.ts`, chave por campanha e ficha). Não entra no `CampaignState`, no Supabase, no Resumo, no `.md` nem no PDF. Não sincroniza entre aparelhos; limpar o navegador apaga. Quem usar o mesmo aparelho e entrar na mesma ficha consegue ler.
+
 ### Funcionalidades do Escudo e do mapa (dez/2026)
 
 Tudo em pt-BR, Zine v5, só do Mestre (nada vai para o build público; `dm-prep-sanitize.test.ts` e `check:dist` cobrem os campos novos).
@@ -30,10 +35,17 @@ Tudo em pt-BR, Zine v5, só do Mestre (nada vai para o build público; `dm-prep-
 - **Modo TV:** `?view=display` (botão "Tela da mesa" no mapa do Mestre): só leitura, mapa sanitizado, atmosfera e faixa de combate (rodada, fase e nº de oponentes; o Mestre publica em `meta.tableCombat` a cada gravação, então aparece também na TV em outro aparelho), Cortina/Tela Calma em 1 clique ou tecla `C` (`lib/display-view.ts`).
 - **Estrelas e Desejos:** "Encerrar sessão" no Escudo pede a cada PJ uma estrela e um desejo (`lib/session-feedback.ts`); o jogador responde no celular e o Mestre lê junto no diálogo e no Resumo da sessão. Usa o canal privado dos sussurros (pedido `blind_roll` com `skillHint` `estrela-desejo`; resposta em `blindRollResult`), sem mudar o schema. Janela de 16 h.
 - **Atividade por PJ:** rolagens, acertos, críticos, descansos, marcas, itens e prata (`lib/pc-activity.ts`). Cada descanso aplicado entra em `rollHistory` com `kind: 'rest'` (fora das estatísticas de rolagem) e aparece também no histórico de rolagens.
+- **Interlúdios** (abas do assistente de descanso, `sheets/InterludePanel.tsx` + `utils/interlude.ts`): **Fogueira** (1d4 de tema, +1d4 PD ou +d4 anotado em `prepAdvantage`) e **Tempo no Castelo** (6 atividades; Superar lesão e Treinar perícia movem relógios da ficha; Fabricar/consertar rola contra DT). Homebrew do vault. Os limites de 1× por viagem/abrigo e 1 atividade por fase não são controlados pelo app.
 
 ---
 
 - **NPCs e Linha do Tempo (só leitura):** abas `npcs` e `linha-do-tempo` do Escudo (teclas 5 e 6), em `dm.npcs` / `dm.timeline`. Leitor em `src/lib/obsidian/chronicle.ts`; convenção em [`docs/vault-npcs-e-linha-do-tempo.md`](./docs/vault-npcs-e-linha-do-tempo.md). A aba NPCs tem a visão **Relações**. Público por padrão: nada; só o callout `[!quote] Na última sessão` vira `meta.vaultRecap` (`src/lib/recap.ts` escolhe entre ele e o recap escrito no app). `meta` já passa pelo `sanitize_campaign_data`, sem migração no Supabase.
+
+### Próxima sessão (2026-12-12)
+
+Data em `meta.nextSession` (pública), presença em `sheets[].nextSessionRsvp` (`src/lib/next-session.ts`, `components/NextSessionCard.tsx`). Cartão no topo das Fichas e aviso na tela de boas-vindas; sem lembrete PWA (não há servidor de push). No Supabase, a presença usa `supabase/migrations-2026-12-12-presenca-na-sessao.sql` (aplicada em produção em 2026-12-12).
+
+---
 
 ## 1. Objetivo e Decisões Fechadas (entrevista `/grill-me`)
 

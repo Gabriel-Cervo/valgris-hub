@@ -68,6 +68,11 @@ export interface TableCombat {
   foes: number;
 }
 
+export interface NextSession {
+  at: string;
+  note?: string;
+}
+
 export interface CampaignMeta {
   slug: string;
   title: string;
@@ -84,6 +89,8 @@ export interface CampaignMeta {
   tableCombat?: TableCombat;
   /** Recap público derivado das notas do vault marcadas (`[!quote] Na última sessão`) */
   vaultRecap?: { text: string; date: string };
+  /** Próxima sessão marcada pelo Mestre (hora local da mesa, `AAAA-MM-DDTHH:mm`). Pública. */
+  nextSession?: NextSession;
 }
 
 export interface CampaignState {

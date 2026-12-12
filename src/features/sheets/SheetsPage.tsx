@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { SELECT_SHEET_EVENT, requestSheetSelection, setUrlParam, sheetFromUrl } from '../../lib/hotkeys';
 import { Dices, Download, History, Moon, Printer } from 'lucide-react';
+import { NextSessionCard } from '../../components/NextSessionCard';
 import { applyPlayerSheetPatch } from '../../lib/sanitize';
 import { useCampaignState, useCampaignActions } from '../../lib/store';
 import { pickRecap } from '../../lib/recap';
@@ -165,12 +166,17 @@ export const SheetsPage: React.FC = () => {
     void updateCampaign((prev) => ({ ...prev, rollHistory: [] }));
   };
 
-  const handleApplySheetRest = (sheetId: string, patch: PlayerSheetPatch, log: RollResult) => {
+  const handleApplyInterlude = (sheetId: string, patch: PlayerSheetPatch) => {
     if (!isDmView && !canEditOperational) return;
     void updatePlayerSheet(
       sheetId,
       sheetId === activeSheet.id ? syncArmorPatch(activeSheet, armorCard, patch) : patch
     );
+  };
+
+  const handleApplySheetRest = (sheetId: string, patch: PlayerSheetPatch, log: RollResult) => {
+    if (!isDmView && !canEditOperational) return;
+    handleApplyInterlude(sheetId, patch);
     void appendRoll(log);
   };
 
@@ -221,6 +227,8 @@ export const SheetsPage: React.FC = () => {
             requestSheetSelection(id);
           }}
         />
+
+        <NextSessionCard />
 
         {/* Barra de ações enxuta abaixo do grupo: Frente/Verso + Estado + Descanso + Rolar */}
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b-[3px] border-z-rule px-2 py-2 lg:px-0">
@@ -370,6 +378,12 @@ export const SheetsPage: React.FC = () => {
             onUpdateFullSheet={handleUpdateFullSheet}
             onOpenRoller={handleOpenRoller}
             recap={pickRecap(state.meta)}
+            privateDiarySlug={
+              // Só o jogador dono da ficha: nem o Mestre, nem a prévia dele
+              session.role === 'player' && session.playerSheetId === activeSheet.id
+                ? session.slug
+                : undefined
+            }
           />
         )}
       </div>
@@ -414,8 +428,10 @@ export const SheetsPage: React.FC = () => {
         canEditOperational={canEditOperational}
         onClose={() => setRestModalOpen(false)}
         onApplySheetRest={handleApplySheetRest}
+        onApplyInterlude={handleApplyInterlude}
         onApplyPartyRest={isDmView ? handleApplyPartyRest : undefined}
         onUpdateSupplyDie={isDmView ? handleUpdateSupplyDie : undefined}
+        onRollCommitted={handleRollCommitted}
       />
 
       <PrintPreviewModal

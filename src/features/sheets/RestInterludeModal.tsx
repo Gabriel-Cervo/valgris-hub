@@ -32,6 +32,7 @@ import {
   type RestOptionId,
   type SupplyDieRollOutcome,
 } from './sheet-utils';
+import { CastleTimePanel, FiresidePanel } from './InterludePanel';
 
 export interface RestInterludeModalProps {
   open: boolean;
@@ -43,8 +44,19 @@ export interface RestInterludeModalProps {
   onClose: () => void;
   onApplySheetRest: (sheetId: string, patch: PlayerSheetPatch, log: RollResult) => void;
   onApplyPartyRest?: (patches: Array<{ sheetId: string; patch: PlayerSheetPatch; log: RollResult }>) => void;
+  /** Fogueira e Tempo no Castelo não são descanso: não geram registro `kind: 'rest'`. */
+  onApplyInterlude: (sheetId: string, patch: PlayerSheetPatch) => void;
   onUpdateSupplyDie?: (nextDie: DieStep) => void;
+  onRollCommitted?: (roll: RollResult) => void;
 }
+
+type RestTab = 'rest' | 'fireside' | 'castle';
+
+const REST_TABS: ReadonlyArray<{ id: RestTab; label: string }> = [
+  { id: 'rest', label: 'Descanso' },
+  { id: 'fireside', label: 'Fogueira' },
+  { id: 'castle', label: 'Tempo no Castelo' },
+];
 
 interface RestOptionMeta {
   id: RestOptionId;
@@ -85,7 +97,9 @@ export const RestInterludeModal: React.FC<RestInterludeModalProps> = ({
   onClose,
   onApplySheetRest,
   onApplyPartyRest,
+  onApplyInterlude,
   onUpdateSupplyDie,
+  onRollCommitted,
 }) => {
   const bonuses = useMemo(() => detectCastleRestBonuses(castle.nodes), [castle.nodes]);
   const defaultOption: RestOptionId = 'valgris';
@@ -97,6 +111,7 @@ export const RestInterludeModal: React.FC<RestInterludeModalProps> = ({
   );
   const [supplyRoll, setSupplyRoll] = useState<SupplyDieRollOutcome | null>(null);
   const [supplyApplied, setSupplyApplied] = useState(false);
+  const [tab, setTab] = useState<RestTab>('rest');
 
   useEffect(() => {
     if (!open) return;
@@ -106,6 +121,10 @@ export const RestInterludeModal: React.FC<RestInterludeModalProps> = ({
     setSupplyRoll(null);
     setSupplyApplied(false);
   }, [open, castle.supplyDie, sheet.id]);
+
+  useEffect(() => {
+    if (open) setTab('rest');
+  }, [open, sheet.id]);
 
   useEscapeKey(onClose, open);
 
@@ -188,7 +207,7 @@ export const RestInterludeModal: React.FC<RestInterludeModalProps> = ({
                 descanso &amp; interlúdio
               </h2>
               <p className="mt-1 truncate text-[13px] text-z-ink3">
-                {scope === 'party'
+                {scope === 'party' && tab === 'rest'
                   ? `Grupo inteiro (${allSheets.length} PJs)`
                   : sheet.alias
                     ? `${sheet.name} (${sheet.alias})`
@@ -207,8 +226,54 @@ export const RestInterludeModal: React.FC<RestInterludeModalProps> = ({
           </button>
         </div>
 
+        <div role="tablist" aria-label="Descanso e interlúdio" className="flex border-b-[3px] border-z-rule">
+          {REST_TABS.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              role="tab"
+              id={`rest-tab-${t.id}`}
+              aria-selected={tab === t.id}
+              aria-controls="rest-tabpanel"
+              onClick={() => setTab(t.id)}
+              className={`min-h-10 flex-1 px-2 font-anton text-[15px] transition-colors duration-[120ms] ${
+                tab === t.id
+                  ? 'bg-z-app text-z-black'
+                  : 'bg-z-black text-z-ink3 [@media(hover:hover)]:hover:text-z-paper'
+              }`}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+
         {/* Corpo */}
-        <div className="space-y-4 overflow-y-auto px-5 py-4">
+        <div
+          id="rest-tabpanel"
+          role="tabpanel"
+          aria-labelledby={`rest-tab-${tab}`}
+          className="space-y-4 overflow-y-auto px-5 py-4"
+        >
+          {/* Os painéis ficam montados para a rolagem não se perder ao trocar de aba */}
+          <div hidden={tab !== 'fireside'}>
+            <FiresidePanel
+              key={sheet.id}
+              sheet={sheet}
+              canApply={canApply}
+              onApply={(patch) => onApplyInterlude(sheet.id, patch)}
+            />
+          </div>
+          <div hidden={tab !== 'castle'}>
+            <CastleTimePanel
+              key={sheet.id}
+              sheet={sheet}
+              canApply={canApply}
+              onApply={(patch) => onApplyInterlude(sheet.id, patch)}
+              onRollCommitted={onRollCommitted}
+            />
+          </div>
+          {tab === 'rest' ? (
+            <>
           {/* Status das instalações detectadas em Valgris */}
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 border-b-[2px] border-z-rule pb-3 text-[13px]">
             <span className="text-z-ink3">Valgris detectado:</span>
@@ -507,13 +572,16 @@ export const RestInterludeModal: React.FC<RestInterludeModalProps> = ({
               ) : null}
             </div>
           </div>
+            </>
+          ) : null}
         </div>
 
         {/* Rodapé */}
         <div className="flex flex-wrap items-center justify-end gap-2 border-t-[3px] border-z-rule px-5 py-3.5">
           <button type="button" onClick={onClose} className="z-btn-ghost ctl-md">
-            Cancelar
+            {tab === 'rest' ? 'Cancelar' : 'Fechar'}
           </button>
+          {tab === 'rest' ? (
           <button
             type="button"
             disabled={!canApply}
@@ -527,6 +595,7 @@ export const RestInterludeModal: React.FC<RestInterludeModalProps> = ({
                 : 'Aplicar descanso'}
             </span>
           </button>
+          ) : null}
         </div>
       </div>
     </div>
