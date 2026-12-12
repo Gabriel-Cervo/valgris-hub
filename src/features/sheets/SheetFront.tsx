@@ -211,7 +211,7 @@ export const SheetFront: React.FC<SheetFrontProps> = ({
     >
       {/* Carimbo de rolagem (celular): vai para o <body> para ficar fixo na parte visível da tela
           (dentro das colunas animadas, `fixed` seguia a coluna e aparecia no fim da página). Um toque dispensa. */}
-      {!mobileStampHidden && typeof document !== 'undefined'
+      {!mobileStampHidden && stamp && typeof document !== 'undefined'
         ? createPortal(
             <div className="fixed bottom-[76px] right-3.5 z-30 lg:hidden" style={{ '--main': accent } as React.CSSProperties}>
               <button
