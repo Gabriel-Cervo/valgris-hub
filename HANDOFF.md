@@ -35,6 +35,7 @@ Tudo em pt-BR, Zine v5, só do Mestre (nada vai para o build público; `dm-prep-
 - **Modo TV:** `?view=display` (botão "Tela da mesa" no mapa do Mestre): só leitura, mapa sanitizado, atmosfera e faixa de combate (rodada, fase e nº de oponentes; o Mestre publica em `meta.tableCombat` a cada gravação, então aparece também na TV em outro aparelho), Cortina/Tela Calma em 1 clique ou tecla `C` (`lib/display-view.ts`).
 - **Estrelas e Desejos:** "Encerrar sessão" no Escudo pede a cada PJ uma estrela e um desejo (`lib/session-feedback.ts`); o jogador responde no celular e o Mestre lê junto no diálogo e no Resumo da sessão. Usa o canal privado dos sussurros (pedido `blind_roll` com `skillHint` `estrela-desejo`; resposta em `blindRollResult`), sem mudar o schema. Janela de 16 h.
 - **Atividade por PJ:** rolagens, acertos, críticos, descansos, marcas, itens e prata (`lib/pc-activity.ts`). Cada descanso aplicado entra em `rollHistory` com `kind: 'rest'` (fora das estatísticas de rolagem) e aparece também no histórico de rolagens.
+- **Interlúdios** (abas do assistente de descanso, `sheets/InterludePanel.tsx` + `utils/interlude.ts`): **Fogueira** (1d4 de tema, +1d4 PD ou +d4 anotado em `prepAdvantage`) e **Tempo no Castelo** (6 atividades; Superar lesão e Treinar perícia movem relógios da ficha; Fabricar/consertar rola contra DT). Homebrew do vault. Os limites de 1× por viagem/abrigo e 1 atividade por fase não são controlados pelo app.
 
 ---
 

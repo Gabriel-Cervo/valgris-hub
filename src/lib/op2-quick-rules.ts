@@ -189,6 +189,7 @@ export const OP2_QUICK_RULES: readonly QuickRuleEntry[] = [
       { label: 'Estalagem / Abrigo seguro', value: 'Metade de PV e PD', note: 'Reativa tatuagens rituais; remove Exaustão paranormal.' },
       { label: 'Castelo de Valgris', value: 'Total de PV (+ alas)', note: 'Recupera PV totais, reativa tatuagens e permite ações de Tempo no Castelo (Relógios).' },
       { label: 'Interlúdio de Fogueira', value: '1×/viagem ou abrigo', note: 'História de 1 min na fogueira → +1d4 PD ou +d4 bônus na próxima cena.' },
+      { label: 'Tempo no Castelo', value: '1 atividade/PJ', note: 'Superar lesão, treinar perícia, fabricar/consertar, estudar ritual, tratar trauma ou fortalecer relação.' },
       { label: 'Dado de Suprimento', value: 'd4 / d6 / d8 / d10', note: 'd4 a pé · d6 com Cozinha · +1 passo com Estábulo · d8 carroça (d10 com Cozinha). Cai 1 passo ao rolar 1–2.' },
       { label: 'Fadiga & Economia', value: 'Mín. 1 PV/PD · Pratas', note: 'Fadiga de suprimento nunca reduz PV/PD abaixo de 1. Comércio em moedas de prata ou escambo.' },
     ],
