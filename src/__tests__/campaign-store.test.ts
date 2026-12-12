@@ -54,7 +54,7 @@ vi.mock('../lib/auth', async (orig) => {
   };
 });
 
-import { CampaignProvider, useCampaign } from '../lib/store';
+import { CampaignProvider, useCampaign, useCampaignActions, useCampaignState } from '../lib/store';
 import { createInitialCampaignState } from '../lib/seed-campaign';
 
 const SLUG = 'mesa-teste';
@@ -540,5 +540,38 @@ describe('CampaignProvider · Supabase (falso)', () => {
     expect(data.resources.silver).toBe(42);
     expect(readStoredCampaign()).toBeNull();
     await dm.unmount();
+  });
+});
+
+describe('CampaignProvider · contextos separados', () => {
+  it('as ações mantêm a mesma identidade quando o estado muda, e useCampaign segue compatível', async () => {
+    initialSession.value = makeSession();
+    const seen: unknown[] = [];
+    const both = await renderHook(
+      () => {
+        const actions = useCampaignActions();
+        const state = useCampaignState();
+        seen.push(actions);
+        return { actions, state, legacy: useCampaign() };
+      },
+      ({ children }) => React.createElement(CampaignProvider, null, children)
+    );
+    await act(async () => {});
+    const firstActions = both.current.actions;
+    await act(() =>
+      both.current.actions.updateCampaign((prev) => ({ ...prev, resources: { ...prev.resources, silver: 5 } }))
+    );
+    expect(both.current.state.state.resources.silver).toBe(5);
+    expect(both.current.actions).toBe(firstActions);
+    expect(new Set(seen).size).toBe(1);
+    expect(both.current.legacy.updateCampaign).toBe(firstActions.updateCampaign);
+    expect(both.current.legacy.state).toBe(both.current.state.state);
+    await both.unmount();
+  });
+
+  it('fora do provider os hooks avisam com erro claro', async () => {
+    await expect(renderHook(() => useCampaignActions(), ({ children }) => React.createElement(React.Fragment, null, children))).rejects.toThrow(
+      /CampaignProvider/
+    );
   });
 });

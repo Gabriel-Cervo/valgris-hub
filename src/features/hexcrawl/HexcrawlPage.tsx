@@ -4,7 +4,7 @@ import { TravelPanel } from '../dm/travel/TravelPanel';
 import { moveParty } from '../../lib/travel';
 import { displayUrl } from '../../lib/display-view';
 import { getDefaultVosgesMap } from '@campaign-seed';
-import { useCampaign } from '../../lib/store';
+import { useCampaignState, useCampaignActions } from '../../lib/store';
 import type { AtmospherePreset, AxialCoord, HexMapData, HexTile } from '../../types';
 import { hexDistance, hexKey } from './hexMath';
 import { HexMapScene } from './Scene3D/HexMapScene';
@@ -14,7 +14,8 @@ import { MapHudBar } from './UI/MapHudBar';
 import { MapManagerModal } from './UI/MapManagerModal';
 
 export function HexcrawlPage() {
-  const { state, effectiveRole, saving, updateCampaign } = useCampaign();
+  const { state, effectiveRole, saving } = useCampaignState();
+  const { updateCampaign } = useCampaignActions();
   const isGmView = effectiveRole === 'dm';
   const map = state.hexcrawl;
 

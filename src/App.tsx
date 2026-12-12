@@ -5,7 +5,7 @@ import { TAB_ORDER, isDmOnlyTab, setTabInUrl, tabFromUrl, useHotkeys } from './l
 import { AppShell } from './components/AppShell';
 import { isDisplayUrl } from './lib/display-view';
 import { MODULE_LOADERS, preloadTab } from './lib/module-loaders';
-import { CampaignProvider, useCampaign } from './lib/store';
+import { CampaignProvider, useCampaignState } from './lib/store';
 import type { AppTab } from './types';
 
 // Cada módulo vira um chunk próprio, baixado só quando a aba é aberta (ou pré-carregado antes)
@@ -57,7 +57,7 @@ const ThreeDFallback: React.FC = () => (
 );
 
 const ValgrisWorkspace: React.FC = () => {
-  const { effectiveRole, loading } = useCampaign();
+  const { effectiveRole, loading } = useCampaignState();
   const [activeTab, setActiveTabState] = useState<AppTab>(() => tabFromUrl() ?? 'sheets');
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);

@@ -1,7 +1,7 @@
 import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { EyeOff, Eye } from 'lucide-react';
 import { buildDisplayModel } from '../../lib/display-view';
-import { useCampaign } from '../../lib/store';
+import { useCampaignState } from '../../lib/store';
 
 const HexMapScene = lazy(() =>
   import('../hexcrawl/Scene3D/HexMapScene').then((m) => ({ default: m.HexMapScene }))
@@ -9,7 +9,7 @@ const HexMapScene = lazy(() =>
 
 /** Tela da mesa: mapa, atmosfera e faixa de combate, sem nenhum controle de edição. */
 export const DisplayView: React.FC = () => {
-  const { state, loading } = useCampaign();
+  const { state, loading } = useCampaignState();
   const model = useMemo(() => buildDisplayModel(state), [state]);
   const [curtain, setCurtain] = useState(false);
 

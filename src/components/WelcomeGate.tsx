@@ -11,7 +11,7 @@ import {
   rememberGmSecret,
   saveRememberedChoice,
 } from '../lib/auth';
-import { useCampaign } from '../lib/store';
+import { useCampaignState, useCampaignActions } from '../lib/store';
 
 type Step = 'role' | 'player' | 'pin' | 'dm';
 
@@ -31,7 +31,8 @@ const STEP_TITLE: Record<Step, string> = {
 };
 
 export const WelcomeGate: React.FC<WelcomeGateProps> = ({ open, dismissible, onClose, onEntered }) => {
-  const { state, session, switchToDm, switchToPlayer } = useCampaign();
+  const { state, session } = useCampaignState();
+  const { switchToDm, switchToPlayer } = useCampaignActions();
   const titleId = useId();
   const [step, setStep] = useState<Step>('role');
   const [remember, setRemember] = useState(true);

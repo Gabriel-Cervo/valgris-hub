@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { SELECT_SHEET_EVENT, requestSheetSelection, setUrlParam, sheetFromUrl } from '../../lib/hotkeys';
 import { Dices, Download, History, Moon, Printer } from 'lucide-react';
 import { applyPlayerSheetPatch } from '../../lib/sanitize';
-import { useCampaign } from '../../lib/store';
+import { useCampaignState, useCampaignActions } from '../../lib/store';
 import type { CharacterSheet, DieStep, PlayerSheetPatch, RollResult } from '../../types';
 import { DiceRollerModal } from './DiceRollerModal';
 import { LesionTraumaModal, type Op2ModalMode } from './LesionTraumaModal';
@@ -37,14 +37,8 @@ const STATUS_LABELS: Record<CharacterSheet['status'], string> = {
 };
 
 export const SheetsPage: React.FC = () => {
-  const {
-    state,
-    session,
-    effectiveRole,
-    updateCampaign,
-    updatePlayerSheet,
-    appendRoll,
-  } = useCampaign();
+  const { state, session, effectiveRole } = useCampaignState();
+  const { updateCampaign, updatePlayerSheet, appendRoll } = useCampaignActions();
 
   const [selectedSheetId, setSelectedSheetIdState] = useState<string | null>(() =>
     resolveInitialSheetId(state.sheets, session, sheetFromUrl())

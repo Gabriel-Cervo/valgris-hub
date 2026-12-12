@@ -1,6 +1,6 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import { restoreCastleNode } from '../../lib/sanitize';
-import { useCampaign } from '../../lib/store';
+import { useCampaignState, useCampaignActions } from '../../lib/store';
 import type { CastleNode, CastleNodeStatus, CastleState } from '../../types';
 import { CastleDmDrawer } from './CastleDmDrawer';
 import { CastleRadialTree } from './CastleRadialTree';
@@ -175,7 +175,8 @@ export const CastleWorkspaceView: React.FC<CastleWorkspaceViewProps> = ({
 };
 
 export const CastlePage: React.FC = () => {
-  const { state, session, effectiveRole, updateCampaign, updatePlayerSheet } = useCampaign();
+  const { state, session, effectiveRole } = useCampaignState();
+  const { updateCampaign, updatePlayerSheet } = useCampaignActions();
   const isDm = effectiveRole === 'dm';
   // Jogador com ficha vinculada usa a prata do castelo como cofre do grupo
   const playerSheetId = !isDm ? session.playerSheetId ?? null : null;

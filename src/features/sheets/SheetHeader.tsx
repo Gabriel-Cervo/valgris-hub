@@ -1,6 +1,6 @@
 import React, { useEffect, useId, useState } from 'react';
 import { Edit3, ExternalLink, Lock, Trash2, Upload, UserMinus } from 'lucide-react';
-import { useCampaign } from '../../lib/store';
+import { useCampaignActions } from '../../lib/store';
 import { restoreAt, useUndoToast } from '../../components/UndoToast';
 import { resizeImageToDataUrl } from '../../lib/image-resize';
 import { TIER_BONUS } from '../../lib/op2-rules';
@@ -38,7 +38,7 @@ export const SheetHeader: React.FC<SheetHeaderProps> = ({
   const [editingPrep, setEditingPrep] = useState(false);
   const [imgBusy, setImgBusy] = useState(false);
   const [imgError, setImgError] = useState<string | null>(null);
-  const { updateCampaign } = useCampaign();
+  const { updateCampaign } = useCampaignActions();
   const offerUndo = useUndoToast();
 
   const vitalState = getSheetVitalState(sheet);

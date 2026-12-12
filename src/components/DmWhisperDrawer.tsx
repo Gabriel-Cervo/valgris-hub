@@ -12,7 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import { ATTRIBUTES, SKILLS, SKILL_MAP } from '../lib/op2-rules';
-import { useCampaign } from '../lib/store';
+import { useCampaignState, useCampaignActions } from '../lib/store';
 import type { AttributeKey, PlayerWhisper, PlayerWhisperKind, SkillId } from '../types';
 
 export interface DmWhisperDrawerProps {
@@ -67,7 +67,8 @@ export const DmWhisperDrawer: React.FC<DmWhisperDrawerProps> = ({
   onClose,
   initialSheetId,
 }) => {
-  const { rawState, effectiveRole, whispers, sendWhisper } = useCampaign();
+  const { rawState, effectiveRole, whispers } = useCampaignState();
+  const { sendWhisper } = useCampaignActions();
 
   const [targetSheetId, setTargetSheetId] = useState<string>(
     initialSheetId || rawState.sheets[0]?.id || ''
@@ -528,7 +529,7 @@ export const DmWhisperDrawer: React.FC<DmWhisperDrawerProps> = ({
 };
 
 export const DmWhisperButton: React.FC<DmWhisperButtonProps> = ({ onClick, className = '' }) => {
-  const { effectiveRole, whispers } = useCampaign();
+  const { effectiveRole, whispers } = useCampaignState();
   const [open, setOpen] = useState(false);
   const [seenResultCount, setSeenResultCount] = useState(0);
 

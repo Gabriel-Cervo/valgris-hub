@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, Dices, EyeOff, Lock, X } from 'lucide-react';
 import { ATTRIBUTES, SKILL_MAP, executeOp2Roll, parseDieStep } from '../lib/op2-rules';
-import { useCampaign } from '../lib/store';
+import { useCampaignState, useCampaignActions } from '../lib/store';
 import type { AttributeKey, BlindRollResult, CharacterSheet, DieStep, PlayerWhisper, SkillId } from '../types';
 
 export interface WhisperOverlayProps {
@@ -83,7 +83,8 @@ function formatRequestedTest(whisper: PlayerWhisper): string | null {
 }
 
 export const WhisperOverlay: React.FC<WhisperOverlayProps> = ({ className = '' }) => {
-  const { state, session, effectiveRole, whispers, dismissWhisper, submitBlindRoll } = useCampaign();
+  const { state, session, effectiveRole, whispers } = useCampaignState();
+  const { dismissWhisper, submitBlindRoll } = useCampaignActions();
   const [busy, setBusy] = useState(false);
   const [confirmation, setConfirmation] = useState<string | null>(null);
 

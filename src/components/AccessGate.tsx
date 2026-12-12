@@ -14,7 +14,7 @@ import {
   X,
 } from 'lucide-react';
 import { buildCampaignLinks, getOrCreateLocalGmSecret } from '../lib/auth';
-import { useCampaign } from '../lib/store';
+import { useCampaignState, useCampaignActions } from '../lib/store';
 import { isSupabaseConfigured } from '../lib/supabase';
 
 interface AccessGateProps {
@@ -23,17 +23,8 @@ interface AccessGateProps {
 }
 
 export const AccessGate: React.FC<AccessGateProps> = ({ open, onClose }) => {
-  const {
-    rawState,
-    state,
-    session,
-    isDm,
-    switchToDm,
-    switchToPlayer,
-    setPlayerPin,
-    publishToSupabase,
-    resetFromVaultSnapshot,
-  } = useCampaign();
+  const { rawState, state, session, isDm } = useCampaignState();
+  const { switchToDm, switchToPlayer, setPlayerPin, publishToSupabase, resetFromVaultSnapshot } = useCampaignActions();
 
   const [selectedSheetId, setSelectedSheetId] = useState<string>(
     session.playerSheetId ?? state.sheets[0]?.id ?? ''

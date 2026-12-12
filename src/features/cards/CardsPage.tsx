@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { readJson, writeJson } from '../../lib/storage';
 import { newId } from '../../lib/id';
 import { useUndoToast } from '../../components/UndoToast';
-import { useCampaign } from '../../lib/store';
+import { useCampaignState, useCampaignActions } from '../../lib/store';
 import { exportCardToMarkdown } from '../../lib/obsidian-exporter';
 import type { CardData, CardSize, CardType, ElementType } from '../../types';
 import {
@@ -38,13 +38,8 @@ function loadSavedVariants(): ElementBackStyles {
 }
 
 export const CardsPage: React.FC = () => {
-  const {
-    state,
-    session,
-    effectiveRole,
-    updateCampaign,
-    updatePlayerSheet,
-  } = useCampaign();
+  const { state, session, effectiveRole } = useCampaignState();
+  const { updateCampaign, updatePlayerSheet } = useCampaignActions();
 
   const isDmView = effectiveRole === 'dm';
   const [mode, setMode] = useState<CardsWorkspaceMode>('gallery');

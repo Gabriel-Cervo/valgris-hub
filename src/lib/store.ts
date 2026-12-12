@@ -45,7 +45,8 @@ export function sanitizeCampaign(raw: CampaignState): CampaignState {
   return sanitizeCampaignForPlayer(raw);
 }
 
-export interface CampaignContextValue {
+/** Parte que muda com o tempo: re-renderiza quem a lê. */
+export interface CampaignStateValue {
   /** Estado visível atual (já sanitizado para Jogador ou DM em modo prévia) */
   state: CampaignState;
   /** Estado bruto completo (apenas preenchido quando DM; igual a `state` para Jogador) */
@@ -61,6 +62,10 @@ export interface CampaignContextValue {
   error: string | null;
   /** Sussurros visíveis ao papel atual (todos + resultados pro DM; apenas pendentes sem resultado pro PJ alvo) */
   whispers: PlayerWhisper[];
+}
+
+/** Funções com identidade estável durante toda a vida do provider: ler só isto nunca causa re-render. */
+export interface CampaignActions {
   sendWhisper: (input: SendWhisperInput) => Promise<PlayerWhisper | null>;
   dismissWhisper: (whisperId: string) => Promise<void>;
   submitBlindRoll: (whisperId: string, blindRoll: BlindRollResult) => Promise<void>;
@@ -76,7 +81,10 @@ export interface CampaignContextValue {
   dismissNotice: () => void;
 }
 
-const CampaignContext = createContext<CampaignContextValue | null>(null);
+export type CampaignContextValue = CampaignStateValue & CampaignActions;
+
+const CampaignStateContext = createContext<CampaignStateValue | null>(null);
+const CampaignActionsContext = createContext<CampaignActions | null>(null);
 
 export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [session, setSession] = useState<AuthSession>(() => createInitialAuthSession());
@@ -723,7 +731,7 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     return [];
   }, [whispers, effectiveRole, isDm, session.playerSheetId]);
 
-  const value = useMemo<CampaignContextValue>(
+  const stateValue = useMemo<CampaignStateValue>(
     () => ({
       state: visibleState,
       rawState,
@@ -736,6 +744,13 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       notice,
       error,
       whispers: visibleWhispers,
+    }),
+    [visibleState, rawState, session, isDm, effectiveRole, loading, anySaving, sync, notice, error, visibleWhispers]
+  );
+
+  // Todas as ações vêm de useCallback com dependências estáveis: o objeto é criado uma única vez
+  const actions = useMemo<CampaignActions>(
+    () => ({
       sendWhisper,
       dismissWhisper,
       submitBlindRoll,
@@ -751,17 +766,6 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       dismissNotice,
     }),
     [
-      visibleState,
-      rawState,
-      session,
-      isDm,
-      effectiveRole,
-      loading,
-      anySaving,
-      sync,
-      notice,
-      error,
-      visibleWhispers,
       sendWhisper,
       dismissWhisper,
       submitBlindRoll,
@@ -778,13 +782,34 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     ]
   );
 
-  return React.createElement(CampaignContext.Provider, { value }, children);
+  return React.createElement(
+    CampaignActionsContext.Provider,
+    { value: actions },
+    React.createElement(CampaignStateContext.Provider, { value: stateValue }, children)
+  );
 };
 
-export function useCampaign(): CampaignContextValue {
-  const ctx = useContext(CampaignContext);
+/** Só o estado (re-renderiza a cada mudança dele). */
+export function useCampaignState(): CampaignStateValue {
+  const ctx = useContext(CampaignStateContext);
   if (!ctx) {
-    throw new Error('useCampaign deve ser usado dentro de <CampaignProvider>.');
+    throw new Error('useCampaignState deve ser usado dentro de <CampaignProvider>.');
   }
   return ctx;
+}
+
+/** Só as ações: identidade estável, nunca causa re-render por mudança de estado. */
+export function useCampaignActions(): CampaignActions {
+  const ctx = useContext(CampaignActionsContext);
+  if (!ctx) {
+    throw new Error('useCampaignActions deve ser usado dentro de <CampaignProvider>.');
+  }
+  return ctx;
+}
+
+/** Compatível com o formato antigo: estado + ações juntos. Prefira os dois hooks acima. */
+export function useCampaign(): CampaignContextValue {
+  const stateValue = useCampaignState();
+  const actions = useCampaignActions();
+  return useMemo(() => ({ ...stateValue, ...actions }), [stateValue, actions]);
 }
