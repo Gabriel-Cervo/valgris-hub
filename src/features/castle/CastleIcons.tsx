@@ -65,7 +65,7 @@ export const CastleEngravedIcon: React.FC<EngravedIconProps> = ({
       ? {
           ivory: '#F2ECE1',
           royal: '#2864E6',
-          bright: '#6096FF',
+          bright: '#5a9ec4',
           ink: '#0d0b09',
         }
       : status === 'available'

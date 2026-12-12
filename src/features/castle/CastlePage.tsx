@@ -131,7 +131,7 @@ export const CastleWorkspaceView: React.FC<CastleWorkspaceViewProps> = ({
   );
 
   return (
-    <div className="castle-workspace flex min-h-[calc(100dvh-var(--app-top-h))] flex-col bg-void">
+    <div className="castle-workspace flex min-h-[calc(100dvh-var(--app-top-h)-var(--mobile-nav-h))] flex-col bg-void">
       <CastleStatusBar
         castleName={castle.name || 'Castelo de Valgris'}
         silver={castle.silver}

@@ -12,7 +12,7 @@ import {
 
 const MIN_ZOOM = 0.65;
 const MAX_ZOOM = 3.5;
-const MOBILE_START_ZOOM = 2.6;
+const MOBILE_START_ZOOM = 2.8;
 
 export interface CastleRadialTreeProps {
   nodes: DisplayCastleNode[];
@@ -68,6 +68,9 @@ export const CastleRadialTree: React.FC<CastleRadialTreeProps> = ({
   );
   const [pan, setPan] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState<boolean>(false);
+  // Proporção real do palco (largura/altura). No celular o palco é alto e estreito: usar a proporção
+  // 16:9 fixa deixava uma faixa fina de árvore no meio de um vazio enorme.
+  const [stageAspect, setStageAspect] = useState<number | null>(null);
   const [showListOverlay, setShowListOverlay] = useState<boolean>(false);
 
   // Skip-delay: anima apenas na primeira abertura da lâmina (null -> nó)
@@ -88,6 +91,20 @@ export const CastleRadialTree: React.FC<CastleRadialTreeProps> = ({
   } | null>(null);
 
   const baseViewBox = useMemo(() => computeDynamicViewBox(nodes), [nodes]);
+
+  useEffect(() => {
+    const el = svgRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const measure = () => {
+      const { width, height } = el.getBoundingClientRect();
+      // Só adapta em palco mais alto que largo; no desktop vale o 16:9 do desenho
+      setStageAspect(width > 0 && height > 0 && width < height ? width / height : null);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   const edges = useMemo(() => computeFiligreePaths(nodes), [nodes]);
 
   const activeNode = useMemo(() => {
@@ -189,7 +206,7 @@ export const CastleRadialTree: React.FC<CastleRadialTreeProps> = ({
       }
 
       const viewW = baseViewBox.width / zoom;
-      const viewH = baseViewBox.height / zoom;
+      const viewH = stageAspect ? viewW / stageAspect : baseViewBox.height / zoom;
       const dxSvg = (dxScreen / rect.width) * viewW;
       const dySvg = (dyScreen / rect.height) * viewH;
 
@@ -197,7 +214,7 @@ export const CastleRadialTree: React.FC<CastleRadialTreeProps> = ({
       origin.dySvg = dySvg;
       panLayerRef.current.setAttribute('transform', `translate(${dxSvg.toFixed(1)}, ${dySvg.toFixed(1)})`);
     },
-    [baseViewBox.height, baseViewBox.width, zoom]
+    [baseViewBox.height, baseViewBox.width, zoom, stageAspect]
   );
 
   const handlePointerUp = useCallback(() => {
@@ -236,11 +253,11 @@ export const CastleRadialTree: React.FC<CastleRadialTreeProps> = ({
 
   const currentViewBox = useMemo(() => {
     const w = baseViewBox.width / zoom;
-    const h = baseViewBox.height / zoom;
+    const h = stageAspect ? w / stageAspect : baseViewBox.height / zoom;
     const cx = baseViewBox.x + baseViewBox.width / 2 + pan.x;
     const cy = baseViewBox.y + baseViewBox.height / 2 + pan.y;
     return `${(cx - w / 2).toFixed(1)} ${(cy - h / 2).toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`;
-  }, [baseViewBox, pan.x, pan.y, zoom]);
+  }, [baseViewBox, pan.x, pan.y, zoom, stageAspect]);
 
   const handleNodeActivate = useCallback(
     (node: DisplayCastleNode) => {
@@ -261,10 +278,7 @@ export const CastleRadialTree: React.FC<CastleRadialTreeProps> = ({
 
   return (
     <div
-      className="castle-stage relative flex flex-1 flex-col overflow-hidden select-none bg-z-black"
-      style={{
-        minHeight: 'calc(100dvh - 6.75rem - var(--mobile-nav-h))',
-      }}
+      className="castle-stage relative flex min-h-[calc(100dvh-6.75rem-var(--mobile-nav-h))] flex-1 flex-col overflow-hidden select-none bg-z-black max-sm:min-h-[calc(100dvh-15rem-var(--mobile-nav-h))]"
     >
       {/* Estilos locais de interação Zine (sem pulse infinito nem transition: all) */}
       <style>{`
@@ -312,8 +326,8 @@ export const CastleRadialTree: React.FC<CastleRadialTreeProps> = ({
         onPointerUp={handlePointerEnd}
         onPointerCancel={handlePointerEnd}
         onPointerLeave={handlePointerEnd}
-        className={`relative z-10 h-full w-full flex-1 ${isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
-        style={{ minHeight: 'min(76dvh, 690px)', touchAction: 'none' }}
+        className={`relative z-10 h-full min-h-[52dvh] w-full flex-1 sm:min-h-[min(76dvh,690px)] ${isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
+        style={{ touchAction: 'none' }}
       >
         {/* Camada móvel controlada por ref durante arraste */}
         <g ref={panLayerRef}>
