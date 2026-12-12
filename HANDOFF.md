@@ -41,6 +41,12 @@ Tudo em pt-BR, Zine v5, só do Mestre (nada vai para o build público; `dm-prep-
 
 - **NPCs e Linha do Tempo (só leitura):** abas `npcs` e `linha-do-tempo` do Escudo (teclas 5 e 6), em `dm.npcs` / `dm.timeline`. Leitor em `src/lib/obsidian/chronicle.ts`; convenção em [`docs/vault-npcs-e-linha-do-tempo.md`](./docs/vault-npcs-e-linha-do-tempo.md). A aba NPCs tem a visão **Relações**. Público por padrão: nada; só o callout `[!quote] Na última sessão` vira `meta.vaultRecap` (`src/lib/recap.ts` escolhe entre ele e o recap escrito no app). `meta` já passa pelo `sanitize_campaign_data`, sem migração no Supabase.
 
+### Próxima sessão (2026-12-12)
+
+Data em `meta.nextSession` (pública), presença em `sheets[].nextSessionRsvp` (`src/lib/next-session.ts`, `components/NextSessionCard.tsx`). Cartão no topo das Fichas e aviso na tela de boas-vindas; sem lembrete PWA (não há servidor de push). No Supabase, a presença usa `supabase/migrations-2026-12-12-presenca-na-sessao.sql` (aplicada em produção em 2026-12-12).
+
+---
+
 ## 1. Objetivo e Decisões Fechadas (entrevista `/grill-me`)
 
 App web único unificado em **React 18 + Vite 6 + TypeScript + Tailwind 3 + Three.js/R3F + Supabase** que centraliza a campanha *França Medieval* (Ordem Paranormal 2 — Playtest Beta 1.2 + Homebrews do vault):

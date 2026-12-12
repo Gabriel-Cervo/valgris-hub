@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { SELECT_SHEET_EVENT, requestSheetSelection, setUrlParam, sheetFromUrl } from '../../lib/hotkeys';
 import { Dices, Download, History, Moon, Printer } from 'lucide-react';
+import { NextSessionCard } from '../../components/NextSessionCard';
 import { applyPlayerSheetPatch } from '../../lib/sanitize';
 import { useCampaignState, useCampaignActions } from '../../lib/store';
 import { pickRecap } from '../../lib/recap';
@@ -226,6 +227,8 @@ export const SheetsPage: React.FC = () => {
             requestSheetSelection(id);
           }}
         />
+
+        <NextSessionCard />
 
         {/* Barra de ações enxuta abaixo do grupo: Frente/Verso + Estado + Descanso + Rolar */}
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b-[3px] border-z-rule px-2 py-2 lg:px-0">

@@ -12,6 +12,7 @@ import {
   saveRememberedChoice,
 } from '../lib/auth';
 import { useCampaignState, useCampaignActions } from '../lib/store';
+import { NextSessionNotice } from './NextSessionCard';
 
 type Step = 'role' | 'player' | 'pin' | 'dm';
 
@@ -155,6 +156,8 @@ export const WelcomeGate: React.FC<WelcomeGateProps> = ({ open, dismissible, onC
             {STEP_TITLE[step]}
           </h2>
         </div>
+
+        {step === 'role' ? <NextSessionNotice /> : null}
 
         {step === 'role' ? (
           <div className="flex flex-wrap gap-5 pt-1">
