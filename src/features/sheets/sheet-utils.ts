@@ -12,3 +12,4 @@ export * from './utils/rest';
 export * from './utils/conditions';
 export * from './utils/rituals';
 export * from './utils/markdown';
+export * from './utils/interlude';
