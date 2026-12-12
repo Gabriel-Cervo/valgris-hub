@@ -35,6 +35,7 @@ import { LegibilityDialog } from './LegibilityDialog';
 import { DmWhisperButton } from './DmWhisperDrawer';
 import { UndoToastProvider } from './UndoToast';
 import { WhisperOverlay } from './WhisperOverlay';
+import { SessionFeedbackPrompt } from './SessionFeedbackPrompt';
 import { requestImprov } from '../lib/improv-nav';
 
 interface AppShellProps {
@@ -612,6 +613,7 @@ export const AppShell: React.FC<AppShellProps> = ({
         }}
       />
       <WhisperOverlay />
+      <SessionFeedbackPrompt />
     </div>
   );
 };
