@@ -52,7 +52,9 @@ export const ThreatBestiaryTab: React.FC<ThreatBestiaryTabProps> = ({
   };
   const [addCount, setAddCount] = useState<number>(1);
   const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [addedFlash, setAddedFlash] = useState<string | null>(null);
+  const [addedFlash, setAddedFlash] = useState<{ text: string; from: 'detail' | 'list' } | null>(
+    null
+  );
   const [editing, setEditing] = useState<{ threat: ThreatEntry; isNew: boolean } | null>(null);
 
   const anchorStorageKey = `valgris-hub:dm-anchors:${slug}`;
@@ -112,9 +114,13 @@ export const ThreatBestiaryTab: React.FC<ThreatBestiaryTabProps> = ({
     }
   };
 
-  const handleAddClick = (threat: ThreatEntry) => {
-    onAddToEncounter(threat, addCount);
-    setAddedFlash(`${addCount}× ${threat.name} adicionado ao encontro.`);
+  const handleAddClick = (
+    threat: ThreatEntry,
+    count = addCount,
+    from: 'detail' | 'list' = 'detail'
+  ) => {
+    onAddToEncounter(threat, count);
+    setAddedFlash({ text: `${count}× ${threat.name} adicionado ao encontro.`, from });
     window.setTimeout(() => setAddedFlash(null), 2200);
   };
 
@@ -211,6 +217,16 @@ export const ThreatBestiaryTab: React.FC<ThreatBestiaryTabProps> = ({
           </select>
         </div>
 
+        <p
+          role="status"
+          aria-live="polite"
+          className={
+            addedFlash?.from === 'list' ? 'mb-2 font-typewriter text-[13px] text-[#6bbd7a]' : 'sr-only'
+          }
+        >
+          {addedFlash?.from === 'list' ? addedFlash.text : ''}
+        </p>
+
         {/* Lista de Ameaças */}
         <div className="flex-1 divide-y divide-z-rule overflow-y-auto border-y-2 border-z-paper bg-[#1d1915]">
           {filteredThreats.length === 0 ? (
@@ -224,6 +240,7 @@ export const ThreatBestiaryTab: React.FC<ThreatBestiaryTabProps> = ({
                 threat={threat}
                 active={selectedThreat?.id === threat.id}
                 onSelect={selectFromList}
+                onQuickAdd={(t) => handleAddClick(t, 1, 'list')}
               />
             ))
           )}
@@ -366,9 +383,9 @@ export const ThreatBestiaryTab: React.FC<ThreatBestiaryTabProps> = ({
                 </div>
               </div>
 
-              {addedFlash ? (
+              {addedFlash?.from === 'detail' ? (
                 <p role="status" aria-live="polite" className="mt-2.5 font-typewriter text-[13px] text-[#6bbd7a]">
-                  {addedFlash}
+                  {addedFlash.text}
                 </p>
               ) : null}
             </div>
