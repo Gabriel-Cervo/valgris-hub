@@ -22,8 +22,8 @@ const FLOOR_Y = -0.85;
 
 const VISIBILITY_RING_COLORS: Record<VisibilityState, string> = {
   hidden: '#6e685f',
-  rumored: '#c49b48',
-  terrain: '#6096ff',
+  rumored: '#d65a6e',
+  terrain: '#5a9ec4',
   populated: '#4e9f6e',
 };
 
