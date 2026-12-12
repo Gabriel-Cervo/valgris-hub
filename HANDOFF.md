@@ -15,6 +15,11 @@
 - **Validação:** lint limpo, **198 testes (18 suites)**, build com `check:dist` verde e e2e com **52 passando** (axe WCAG 2.2 AA e sem rolagem horizontal, desktop e Pixel 7).
 - **Banco Supabase (`valgris-hub` / `dmzsiihbyzofeepaoibe`):** `supabase/schema.sql` aplicado em produção. As funcionalidades abaixo **não mudaram o schema**: todo dado novo do Mestre mora em `dm` (JSON), que a visão do jogador zera por inteiro.
 
+### Diário secreto e objetivos pessoais (fase 2, 2026-12-12)
+
+- No **verso da ficha**, só quando quem olha é o jogador dono dela (`features/sheets/PrivateDiarySection.tsx`): anotações (data, título, texto) e objetivos (título, descrição, pendente/concluído).
+- **Privado por construção:** gravado só no `localStorage` do aparelho (`lib/private-diary.ts`, chave por campanha e ficha). Não entra no `CampaignState`, no Supabase, no Resumo, no `.md` nem no PDF. Não sincroniza entre aparelhos; limpar o navegador apaga. Quem usar o mesmo aparelho e entrar na mesma ficha consegue ler.
+
 ### Funcionalidades do Escudo e do mapa (dez/2026)
 
 Tudo em pt-BR, Zine v5, só do Mestre (nada vai para o build público; `dm-prep-sanitize.test.ts` e `check:dist` cobrem os campos novos).

@@ -290,7 +290,7 @@ Tudo zera em `prefers-reduced-motion: reduce`. **Proibido `transition: all`** �
 | Módulo | Aplicação (v5.1 / A3) |
 | --- | --- |
 | **Shell & Entrada** (`AppShell`, `WelcomeGate`) | Fundo `#14110f`, barra lateral com fio `3px`, marca gótica, aba ativa chapada `z-app` com texto preto, abas inferiores no celular com borda superior `3px` âmbar, entrada com blocos tortos âmbar (Mestre) e rosa (Jogador). |
-| **Fichas** (`features/sheets`) | Cor única `--main`. Desktop 3 colunas, celular 1. Retrato P&B em retícula, dados poligonais, PV/PD/PA em quadrados (`role="slider"`), perícias em 2 colunas, dons em acordeão, alforge com `CardFace` via `createPortal`, carimbo de rolagem, rodapé de condições/lesões/traumas. Verso (`SheetBack`), recap público e modais herdam `--main`. |
+| **Fichas** (`features/sheets`) | Cor única `--main`. Desktop 3 colunas, celular 1. Retrato P&B em retícula, dados poligonais, PV/PD/PA em quadrados (`role="slider"`), perícias em 2 colunas, dons em acordeão, alforge com `CardFace` via `createPortal`, carimbo de rolagem, rodapé de condições/lesões/traumas. Verso (`SheetBack`), recap público e modais herdam `--main`. No verso, diário secreto e objetivos pessoais só para o jogador dono da ficha (etiqueta “Só você vê”). |
 | **Folha A4** (`PrintableSheetA4`) | "Print" da ficha em A4 paisagem, `print-color-adjust: exact`, cor da atribuição, 3 colunas, dons abertos. Campos à mão: linha sublinhada (`border-bottom: 2px`). Quadrados vazados. |
 | **Cartas** (`features/cards`) | Moldura A3 (âmbar, filtros `.z-btn`, tiles com borda `3px`); faces, versos e folhas de impressão também em A3 (§3.6). |
 | **Castelo** (`features/castle`) | Árvore radial em blocos de papel colado: ativa = âmbar + texto preto; disponível = borda papel `2px` + preço; trancada = tracejado `z-empty` + `ink-faint`; moradores em rosa. Barra de topo: Prata, 6 quadrados rosa de Atenção, dado de Suprimento. |
@@ -307,6 +307,7 @@ Tudo zera em `prefers-reduced-motion: reduce`. **Proibido `transition: all`** �
 | [`a3-entrada.png`](./docs/design/a3-entrada.png) | Tela "Quem está à mesa?" |
 | [`a3-ficha.png`](./docs/design/a3-ficha.png) · [`a3-ficha-celular.png`](./docs/design/a3-ficha-celular.png) | Ficha Vigilante, desktop e celular. |
 | [`a3-castelo.png`](./docs/design/a3-castelo.png) | Castelo com nós ativos, disponíveis, trancados e morador. |
+| [`a3-diario.png`](./docs/design/a3-diario.png) | Diário secreto e objetivos pessoais no verso (celular). |
 | [`a3-escudo.png`](./docs/design/a3-escudo.png) · [`a3-improviso.png`](./docs/design/a3-improviso.png) | Escudo do Mestre e Improviso. |
 | [`a3-mapa.png`](./docs/design/a3-mapa.png) | Mapa 3D com `HexCard`. |
 | [`a3-modo-tv.png`](./docs/design/a3-modo-tv.png) | Modo TV. |
