@@ -70,6 +70,8 @@ export interface CampaignMeta {
   vaultSyncedAt?: string;
   /** "Na última sessão…": recap público escrito pelo Mestre, mostrado no verso das fichas */
   recap?: { text: string; updatedAt: string };
+  /** Recap público derivado das notas do vault marcadas (`[!quote] Na última sessão`) */
+  vaultRecap?: { text: string; date: string };
 }
 
 export interface CampaignState {

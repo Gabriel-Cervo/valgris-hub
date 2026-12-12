@@ -20,6 +20,7 @@ import {
   X,
 } from 'lucide-react';
 import type { ParsedObsidianNote } from '../../lib/obsidian-parser';
+import { buildPublicRecap } from '../../lib/obsidian/chronicle';
 import { COMBAT_PHASES } from '../../lib/op2-rules';
 import { useCampaign } from '../../lib/store';
 import { getLoadedVaultSnapshot } from '@campaign-seed';
@@ -297,11 +298,19 @@ export const DmScreenPage: React.FC = () => {
   const vault = getLoadedVaultSnapshot();
   const handleRefreshChronicle = vault
     ? () =>
-        handleUpdateDm((prev) => ({
-          ...prev,
-          npcs: structuredClone(vault.npcs ?? []),
-          timeline: structuredClone(vault.timeline ?? []),
-        }))
+        void updateCampaign((prev) =>
+          prev.dm
+            ? {
+                ...prev,
+                meta: { ...prev.meta, vaultRecap: buildPublicRecap(vault.timeline ?? []) },
+                dm: {
+                  ...prev.dm,
+                  npcs: structuredClone(vault.npcs ?? []),
+                  timeline: structuredClone(vault.timeline ?? []),
+                },
+              }
+            : prev
+        )
     : undefined;
 
   const showSideSplit = activeSubTab !== 'encounter' && splitEncounterOpen;

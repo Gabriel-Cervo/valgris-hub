@@ -8,6 +8,7 @@ import type {
   HexMapData,
   VaultSnapshot,
 } from '../types';
+import { buildPublicRecap } from './obsidian/chronicle';
 import { createDefaultSkills, TAROT_ARCANA } from './op2-rules';
 
 const vaultSnapshotModules = import.meta.glob('../data/vault-snapshot.json', {
@@ -480,6 +481,7 @@ export function createInitialCampaignState(slug = 'franca-medieval'): CampaignSt
       sessionCount: 2,
       updatedAt: new Date().toISOString(),
       vaultSyncedAt: snapshot?.generatedAt,
+      vaultRecap: buildPublicRecap(snapshot?.timeline ?? []),
     },
     resources: snapshot?.resources
       ? structuredClone(snapshot.resources)

@@ -58,6 +58,16 @@ export const TimelineTab: React.FC<{ entries: TimelineEntry[]; onRefresh?: () =>
                   ))}
                 </ul>
               )}
+              {entry.publicText && (
+                <div className="mt-3 max-w-[75ch] border-l-[6px] border-l-z-app pl-3">
+                  <p className="font-anton uppercase tracking-[0.04em] text-z-app">
+                    Público · Na última sessão
+                  </p>
+                  <p className="whitespace-pre-line">
+                    <RichText text={entry.publicText} />
+                  </p>
+                </div>
+              )}
             </article>
           </li>
         ))}

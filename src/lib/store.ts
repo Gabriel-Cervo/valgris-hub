@@ -22,6 +22,7 @@ import {
   sanitizePublicRollEntry,
 } from './sanitize';
 import { createInitialCampaignState, getLoadedVaultSnapshot } from '@campaign-seed';
+import { buildPublicRecap } from './obsidian/chronicle';
 import { IS_PUBLIC_BUILD } from './build-flags';
 import { getRevision } from './supabase';
 import {
@@ -537,7 +538,11 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }
     await updateCampaign((prev) => ({
       ...prev,
-      meta: { ...prev.meta, vaultSyncedAt: snap.generatedAt },
+      meta: {
+        ...prev.meta,
+        vaultSyncedAt: snap.generatedAt,
+        vaultRecap: buildPublicRecap(snap.timeline ?? []),
+      },
       resources: structuredClone(snap.resources),
       sheets: structuredClone(snap.sheets),
       cards: structuredClone(snap.cards),

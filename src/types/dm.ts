@@ -310,6 +310,8 @@ export interface TimelineEntry {
   status?: string;
   summary?: string;
   changes: string[];
+  /** Só o callout `[!quote] Na última sessão`: o único trecho que pode chegar aos jogadores */
+  publicText?: string;
   sourceFile?: string;
 }
 

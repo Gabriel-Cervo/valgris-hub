@@ -31,7 +31,7 @@ Tudo em pt-BR, Zine v5, só do Mestre (nada vai para o build público; `dm-prep-
 
 ---
 
-- **NPCs e Linha do Tempo (só leitura):** abas `npcs` e `linha-do-tempo` do Escudo (teclas 5 e 6), em `dm.npcs` / `dm.timeline`. Leitor em `src/lib/obsidian/chronicle.ts`; convenção em [`docs/vault-npcs-e-linha-do-tempo.md`](./docs/vault-npcs-e-linha-do-tempo.md).
+- **NPCs e Linha do Tempo (só leitura):** abas `npcs` e `linha-do-tempo` do Escudo (teclas 5 e 6), em `dm.npcs` / `dm.timeline`. Leitor em `src/lib/obsidian/chronicle.ts`; convenção em [`docs/vault-npcs-e-linha-do-tempo.md`](./docs/vault-npcs-e-linha-do-tempo.md). A aba NPCs tem a visão **Relações**. Público por padrão: nada; só o callout `[!quote] Na última sessão` vira `meta.vaultRecap` (`src/lib/recap.ts` escolhe entre ele e o recap escrito no app). `meta` já passa pelo `sanitize_campaign_data`, sem migração no Supabase.
 
 ## 1. Objetivo e Decisões Fechadas (entrevista `/grill-me`)
 

@@ -2,11 +2,16 @@ import { describe, expect, it } from 'vitest';
 import { mergeImportedNotesIntoCampaign, parseObsidianInput } from '../features/dm/dm-utils';
 import {
   applyReputation,
+  buildPublicRecap,
+  extractPublicText,
   parseNpcMarkdown,
   parseReputationRows,
   parseTimelineMarkdown,
   sortTimeline,
 } from '../lib/obsidian-parser';
+import { buildRelationGraph, relationTone } from '../features/dm/chronicle/relations';
+import { pickRecap } from '../lib/recap';
+import { sanitizeCampaignForPlayer } from '../lib/sanitize';
 import { createInitialCampaignState } from '../lib/seed-campaign';
 
 const NPC = `---
@@ -170,5 +175,77 @@ describe('importação pela tela', () => {
     const again = mergeImportedNotesIntoCampaign(first.nextState, [notes[1]]);
     expect(again.nextState.dm!.npcs).toHaveLength(1);
     expect(again.nextState.dm!.npcs![0].attitude).toBe('Contato local');
+  });
+});
+
+describe('parte pública da linha do tempo', () => {
+  const MARKED = `${SESSION}
+> [!quote] Na última sessão…
+> Vocês chegaram ao [[Castelo de Valgris|castelo]]. %% SEGREDO-EM-COMENTARIO %%
+> ![[mapa-secreto.png]]
+> > [!danger] aninhado
+> > SEGREDO-ANINHADO
+> [!danger]- Colado sem linha em branco
+> SEGREDO-COLADO
+
+SEGREDO-FORA
+
+\`\`\`
+> [!quote] Na última sessão
+> SEGREDO-EM-CODIGO
+\`\`\`
+`;
+
+  it('só o callout marcado sai da nota', () => {
+    expect(extractPublicText(MARKED)).toBe('Vocês chegaram ao castelo.');
+    expect(extractPublicText(SESSION)).toBe('');
+    expect(extractPublicText('> [!quote] Descrição\n> Não marcado.')).toBe('');
+  });
+
+  it('por padrão nada é público; sessão em preparação também não', () => {
+    const plain = parseTimelineMarkdown(SESSION, '2026-12-13 - A.md')!;
+    expect(buildPublicRecap([plain])).toBeUndefined();
+    const draft = parseTimelineMarkdown(MARKED.replace('concluída', 'em preparação'), '2026-12-13 - A.md')!;
+    expect(buildPublicRecap([draft])).toBeUndefined();
+  });
+
+  it('o jogador recebe o trecho marcado e mais nada da nota', () => {
+    const base = createInitialCampaignState();
+    const { nextState } = mergeImportedNotesIntoCampaign(
+      { ...base, meta: { ...base.meta, recap: undefined }, dm: { ...base.dm!, timeline: [] } },
+      [parseObsidianInput(MARKED, '2026-12-13 - A Noite de Yule.md')]
+    );
+    const pub = sanitizeCampaignForPlayer(nextState);
+    expect(pickRecap(pub.meta)).toBe('Vocês chegaram ao castelo.');
+    const blob = JSON.stringify(pub);
+    expect(blob).not.toContain('SEGREDO-');
+    expect(blob).not.toContain('O grupo celebrou');
+    expect(blob).not.toContain('horta plantada');
+  });
+
+  it('o recap escrito no app vale até o vault trazer um mais novo', () => {
+    const { meta } = createInitialCampaignState();
+    const vaultRecap = { text: 'vault', date: '2026-12-13' };
+    const recap = (updatedAt: string) => ({ text: 'app', updatedAt });
+    expect(pickRecap({ ...meta, vaultRecap, recap: recap('2026-12-13T23:00:00Z') })).toBe('app');
+    expect(pickRecap({ ...meta, vaultRecap, recap: recap('2026-12-01T10:00:00Z') })).toBe('vault');
+  });
+});
+
+describe('mapa de relações', () => {
+  it('liga NPC ao grupo pela atitude e aos alvos de `relações`', () => {
+    const gautier = { ...parseNpcMarkdown(NPC, NPC_PATH)!, attitude: 'Contato local' };
+    const henri = parseNpcMarkdown(
+      '---\ntipo: npc\natitude: hostil\nrelações:\n  - "[[Gautier, o Carvoeiro|o carvoeiro]]: teme"\n---\n',
+      'Mestre Henri.md'
+    )!;
+    const { nodes, edges } = buildRelationGraph([gautier, henri]);
+    expect(nodes.filter((n) => n.kind === 'outro').map((n) => n.label)).toEqual(['Louis']);
+    expect(edges).toContainEqual(expect.objectContaining({ from: henri.id, to: gautier.id }));
+    expect(edges).toContainEqual(
+      expect.objectContaining({ from: henri.id, to: 'grupo', tone: 'tensa' })
+    );
+    expect(relationTone('Contato local')).toBe('boa');
+    expect(relationTone('não confia')).toBe('tensa');
   });
 });

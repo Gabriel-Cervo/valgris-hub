@@ -72,9 +72,65 @@ function noteType(frontmatter: Record<string, unknown>): string {
   return stripAccents(asString(frontmatter.tipo).toLowerCase());
 }
 
+/**
+ * Texto do callout `> [!quote] Na última sessão`, o único que pode chegar aos jogadores.
+ * Nada mais da nota é público: comentários, blocos de código, callouts aninhados ou colados
+ * logo abaixo ficam de fora.
+ */
+export function extractPublicText(body: string): string {
+  const lines = body
+    .replace(/%%[\s\S]*?(%%|$)/g, '')
+    .replace(/<!--[\s\S]*?(-->|$)/g, '')
+    .replace(/^(```|~~~)[\s\S]*?^\1[^\n]*$/gm, '')
+    .split('\n');
+  const out: string[] = [];
+  let inside = false;
+  for (const line of lines) {
+    const header = stripAccents(line.toLowerCase());
+    if (/^>\s*\[!quote\][+-]?\s*na ultima sessao\s*(…|\.+|:)?\s*$/.test(header)) {
+      inside = true;
+      out.push('');
+    } else if (!line.startsWith('>') || /^>\s*\[!/.test(line)) {
+      inside = false;
+    } else if (inside && !/^>\s*>/.test(line)) {
+      const content = line.replace(/^>\s?/, '').replace(/!\[\[[^\]]*\]\]/g, '');
+      out.push(content.trim() ? clean(content) : '');
+    }
+  }
+  return out
+    .join('\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
+/**
+ * "Na última sessão…" vindo do vault: a última sessão concluída com trecho marcado, mais os eventos
+ * marcados desde então. Sem sessão marcada, o último evento marcado. Sem marca, nada.
+ */
+export function buildPublicRecap(
+  timeline: readonly TimelineEntry[]
+): { text: string; date: string } | undefined {
+  const marked = sortTimeline(timeline).filter(
+    (e) =>
+      e.publicText &&
+      e.date &&
+      (e.kind === 'evento' || stripAccents((e.status ?? '').toLowerCase()) === 'concluida')
+  );
+  const session = marked.filter((e) => e.kind === 'sessao').pop();
+  const picked = session
+    ? [session, ...marked.filter((e) => e.kind === 'evento' && e.date! >= session.date!)]
+    : marked.slice(-1);
+  if (picked.length === 0) return undefined;
+  return {
+    text: picked.map((e) => e.publicText).join('\n\n'),
+    date: picked[picked.length - 1].date!,
+  };
+}
+
 /** `"[[Louis]]: amigo"` ou `"[[Louis]] — amigo"` -> alvo e observação. */
 function parseRelation(raw: string): NpcRelation | null {
-  const text = cleanWikiLinks(raw);
+  // O alvo do wikilink (nome do arquivo), não o apelido: é ele que casa com a nota do NPC
+  const text = cleanWikiLinks(raw.replace(/\[\[([^\]|#\\]+)[^\]]*\]\]/, '$1'));
   const m = text.match(/^(.+?)\s*(?::| — | – | - )\s*(.*)$/);
   const target = (m ? m[1] : text).trim();
   return target ? { target, note: m ? m[2].trim() : '' } : null;
@@ -177,6 +233,7 @@ export function parseTimelineMarkdown(markdown: string, sourceFile?: string): Ti
     caseName: clean(asString(frontmatter.caso)) || undefined,
     status: clean(asString(frontmatter.status)) || undefined,
     summary: summary || undefined,
+    publicText: extractPublicText(body) || undefined,
     changes: bullets(sectionText(body, /(^mudancas)|(relacoes alterad)/)),
     sourceFile,
   };

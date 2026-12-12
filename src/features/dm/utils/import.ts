@@ -1,5 +1,6 @@
 import {
   applyReputation,
+  buildPublicRecap,
   parseObsidianMarkdown,
   sortNpcs,
   sortTimeline,
@@ -227,6 +228,10 @@ export function mergeImportedNotesIntoCampaign(
   return {
     nextState: {
       ...prev,
+      // Só as marcas `Na última sessão` chegam ao recap público
+      meta: parsedItems.some((i) => i.kind === 'timeline')
+        ? { ...prev.meta, vaultRecap: buildPublicRecap(timeline) }
+        : prev.meta,
       sheets,
       cards,
       dm: prev.dm

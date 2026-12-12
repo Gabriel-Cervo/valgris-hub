@@ -9,7 +9,7 @@ O Escudo do Mestre mostra as abas **NPCs** e **Linha do Tempo**, somente leitura
 
 Sem a versão local: arrastar as notas no botão **Obsidian** do Escudo (soma e atualiza, não apaga).
 
-O vault é lido fora de `90 - Templates`, `98 - Anexos` e `99 - Arquivo`. Tudo isto fica em `dm` e nunca chega ao jogador nem ao build público.
+O vault é lido fora de `90 - Templates`, `98 - Anexos` e `99 - Arquivo`. Tudo isto fica em `dm` e nunca chega ao jogador nem ao build público. A única exceção é o trecho que você marcar como público (abaixo).
 
 ## NPC (`tipo: npc`)
 
@@ -35,6 +35,8 @@ relações:
 ---
 ```
 
+A visão **Relações** (aba NPCs) desenha o grupo no centro, liga cada NPC a ele pela atitude e aos alvos de `relações`. O alvo do wikilink (nome do arquivo) casa com a nota do NPC; quem não é NPC aparece tracejado. A cor é um palpite pelo texto: palavras como `hostil`, `tensão`, `desconfiado` ou `não …` ficam rosa; `aliado`, `amigo`, `contato`, `cordial`, `em paz` ficam âmbar; o resto, cinza. No celular aparece só a lista.
+
 **Sem `atitude`**, vale a coluna "Relação atual" de `01 - O Grupo/Recursos e Relações do Grupo.md` → `## Reputação e vínculos` (a "Observação" aparece como "Com o grupo").
 
 Do corpo da nota saem, quando existem: callout `[!quote] Descrição`, `**Maneirismo / voz:**`, `**O que quer:**`, `**O que faz sob pressão:**`, e as seções `## Papel na …`, `## O que sabe…` (tabela ou lista), `## Falas`, `## Estado persistente` e o callout `[!danger]` (contexto do mestre).
@@ -57,3 +59,21 @@ quando: Inverno de 1243 # opcional, texto mostrado ao lado
 
 Jacques deixa o grupo e passa a morar em Valgris.
 ```
+
+## Parte pública: "Na última sessão…"
+
+**Por padrão, nada é público.** Só o texto dentro deste callout, numa nota `tipo: sessão` ou `tipo: evento`, chega ao jogador (verso da ficha):
+
+```markdown
+> [!quote] Na última sessão
+> Vocês libertaram Arnaud e Marguerite na capela.
+> Henri entregou as chaves do castelo.
+```
+
+- O título tem de ser exatamente `Na última sessão`. Outros `[!quote]` (`Descrição`, `Para os jogadores`) não são publicados.
+- Resumo, mudanças, ganchos e o resto da nota continuam só do Mestre. Dentro do callout, ficam de fora comentários `%% %%`, anexos `![[…]]` e callouts aninhados.
+- Sessão: só com `status: concluída`. Evento: qualquer status. Os dois precisam de `data`.
+- O jogador vê a última sessão marcada e os eventos marcados desde a data dela (sem sessão marcada, o último evento marcado).
+- O recap escrito no app (Improviso → Recap) continua valendo, até o vault trazer um trecho com data posterior à publicação dele.
+- Vale depois de **Atualizar do vault** (ou de importar as notas). Apagou a marca, atualize de novo e o trecho sai.
+- Cuidado: o que estiver marcado no vault na hora do `sync:vault` entra também no pacote publicado do app.

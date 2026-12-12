@@ -3,6 +3,7 @@ import { SELECT_SHEET_EVENT, requestSheetSelection, setUrlParam, sheetFromUrl } 
 import { Dices, Download, History, Moon, Printer } from 'lucide-react';
 import { applyPlayerSheetPatch } from '../../lib/sanitize';
 import { useCampaignState, useCampaignActions } from '../../lib/store';
+import { pickRecap } from '../../lib/recap';
 import type { CharacterSheet, DieStep, PlayerSheetPatch, RollResult } from '../../types';
 import { DiceRollerModal } from './DiceRollerModal';
 import { LesionTraumaModal, type Op2ModalMode } from './LesionTraumaModal';
@@ -366,7 +367,7 @@ export const SheetsPage: React.FC = () => {
             onUpdateOperational={handleUpdateOperational}
             onUpdateFullSheet={handleUpdateFullSheet}
             onOpenRoller={handleOpenRoller}
-            recap={state.meta.recap?.text}
+            recap={pickRecap(state.meta)}
           />
         )}
       </div>

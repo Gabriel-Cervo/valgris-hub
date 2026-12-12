@@ -30,6 +30,9 @@ status: concluída
 ## Resumo
 
 Nada **aconteceu**.
+
+> [!quote] Na última sessão
+> Vocês atravessaram os bosques.
 `;
 
 test('NPCs e linha do tempo: importa as notas e passa no axe', async ({ page }) => {
@@ -48,6 +51,8 @@ test('NPCs e linha do tempo: importa as notas e passa no axe', async ({ page }) 
   await dialog.getByRole('button', { name: 'Fechar sincronização Obsidian' }).click();
 
   const check = async () => {
+    // O botão que perde o estado ativo ainda está em transição: o axe mediria uma cor intermediária
+    await page.evaluate(() => Promise.allSettled(document.getAnimations().map((a) => a.finished)));
     const result = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
       .analyze();
@@ -62,7 +67,18 @@ test('NPCs e linha do tempo: importa as notas e passa no axe', async ({ page }) 
   await expect(page.getByText('Segue vivo.')).toBeVisible();
   await check();
 
+  await page.getByRole('button', { name: 'Relações', exact: true }).click();
+  await expect(page.locator('li li', { hasText: 'fez escambo' })).toBeVisible();
+  await check();
+
   await page.getByRole('button', { name: /Linha do Tempo/ }).click();
   await expect(page.getByRole('heading', { name: 'Sessão de Teste' })).toBeVisible();
+  await check();
+
+  // O jogador lê só o trecho marcado, no verso da ficha
+  await page.goto('/?aba=fichas');
+  await page.getByRole('tab', { name: 'Verso' }).click();
+  await expect(page.getByRole('heading', { name: 'na última sessão…' })).toBeVisible();
+  await expect(page.getByText('Vocês atravessaram os bosques.')).toBeVisible();
   await check();
 });
