@@ -165,12 +165,17 @@ export const SheetsPage: React.FC = () => {
     void updateCampaign((prev) => ({ ...prev, rollHistory: [] }));
   };
 
-  const handleApplySheetRest = (sheetId: string, patch: PlayerSheetPatch, log: RollResult) => {
+  const handleApplyInterlude = (sheetId: string, patch: PlayerSheetPatch) => {
     if (!isDmView && !canEditOperational) return;
     void updatePlayerSheet(
       sheetId,
       sheetId === activeSheet.id ? syncArmorPatch(activeSheet, armorCard, patch) : patch
     );
+  };
+
+  const handleApplySheetRest = (sheetId: string, patch: PlayerSheetPatch, log: RollResult) => {
+    if (!isDmView && !canEditOperational) return;
+    handleApplyInterlude(sheetId, patch);
     void appendRoll(log);
   };
 
@@ -420,8 +425,10 @@ export const SheetsPage: React.FC = () => {
         canEditOperational={canEditOperational}
         onClose={() => setRestModalOpen(false)}
         onApplySheetRest={handleApplySheetRest}
+        onApplyInterlude={handleApplyInterlude}
         onApplyPartyRest={isDmView ? handleApplyPartyRest : undefined}
         onUpdateSupplyDie={isDmView ? handleUpdateSupplyDie : undefined}
+        onRollCommitted={handleRollCommitted}
       />
 
       <PrintPreviewModal
