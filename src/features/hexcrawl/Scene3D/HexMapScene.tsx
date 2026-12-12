@@ -126,6 +126,10 @@ function RendererLifecycle({ onContextLost }: { onContextLost: () => void }) {
   return null;
 }
 
+/** Celular/tablet (toque): menos pixels, sem antialias e sombra mais leve para poupar GPU e bateria */
+const LOW_POWER =
+  typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
+
 export function HexMapScene({
   map,
   isGmView,
@@ -178,8 +182,8 @@ export function HexMapScene({
         <Canvas
           key={canvasKey}
           shadows
-          dpr={[1, 1.5]}
-          gl={{ antialias: true, powerPreference: 'high-performance' }}
+          dpr={LOW_POWER ? 1 : [1, 1.5]}
+          gl={{ antialias: !LOW_POWER, powerPreference: 'high-performance' }}
           camera={{
             position: [DEFAULT_CAM_POS.x, DEFAULT_CAM_POS.y, DEFAULT_CAM_POS.z],
             fov: 36,

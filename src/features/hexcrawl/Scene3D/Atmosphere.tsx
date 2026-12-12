@@ -162,6 +162,9 @@ function Snowfall() {
   );
 }
 
+const SHADOW_SIZE =
+  typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches ? 1024 : 2048;
+
 export function Atmosphere({ preset }: AtmosphereProps) {
   const cfg = ATMOSPHERE_CONFIGS[preset] ?? ATMOSPHERE_CONFIGS.yule;
 
@@ -178,8 +181,8 @@ export function Atmosphere({ preset }: AtmosphereProps) {
         intensity={cfg.sunIntensity}
         color={cfg.sunColor}
         castShadow
-        shadow-mapSize-width={2048}
-        shadow-mapSize-height={2048}
+        shadow-mapSize-width={SHADOW_SIZE}
+        shadow-mapSize-height={SHADOW_SIZE}
         shadow-camera-near={2}
         shadow-camera-far={65}
         shadow-camera-left={-18}
