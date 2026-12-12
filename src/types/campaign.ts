@@ -3,10 +3,12 @@ import type { CastleState } from './castle';
 import type {
   BlindRollDie,
   BlindRollResult,
+  SessionFeedback,
+  WhisperReply,
   DmState,
   PlayerWhisper,
   PlayerWhisperKind,
-  CaseSecret,
+  CaseSecret, NpcEntry, TimelineEntry,
   PointOfInterestEntry,
   RollTable,
   ThreatEntry,
@@ -14,7 +16,7 @@ import type {
 import type { HexMapData, SyncMode } from './hexcrawl';
 import type { CharacterSheet } from './sheet';
 
-export type { BlindRollDie, BlindRollResult, PlayerWhisper, PlayerWhisperKind };
+export type { BlindRollDie, BlindRollResult, SessionFeedback, WhisperReply, PlayerWhisper, PlayerWhisperKind };
 
 export type UserRole = 'dm' | 'player';
 
@@ -30,6 +32,8 @@ export interface RolledDie {
 
 export interface RollResult {
   id: string;
+  /** `rest`: registro de descanso no histórico; não conta como rolagem nas estatísticas */
+  kind?: 'rest';
   timestamp: string;
   actorName: string;
   sheetId?: string;
@@ -58,6 +62,12 @@ export interface PartyResources {
   notes: string;
 }
 
+export interface TableCombat {
+  round: number;
+  phase: string;
+  foes: number;
+}
+
 export interface CampaignMeta {
   slug: string;
   title: string;
@@ -70,6 +80,10 @@ export interface CampaignMeta {
   vaultSyncedAt?: string;
   /** "Na última sessão…": recap público escrito pelo Mestre, mostrado no verso das fichas */
   recap?: { text: string; updatedAt: string };
+  /** Faixa de combate da TV da mesa: só rodada, fase e nº de oponentes, derivados do encontro ativo */
+  tableCombat?: TableCombat;
+  /** Recap público derivado das notas do vault marcadas (`[!quote] Na última sessão`) */
+  vaultRecap?: { text: string; date: string };
 }
 
 export interface CampaignState {
@@ -97,6 +111,8 @@ export interface VaultSnapshot {
   tables?: RollTable[];
   /** Segredos e pistas soltos dos casos (opcional em snapshots antigos) */
   secrets?: CaseSecret[];
+  npcs?: NpcEntry[];
+  timeline?: TimelineEntry[];
   resources: PartyResources;
   counts: {
     sheets: number;

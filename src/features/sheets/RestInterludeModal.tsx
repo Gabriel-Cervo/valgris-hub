@@ -19,9 +19,11 @@ import type {
   CharacterSheet,
   DieStep,
   PlayerSheetPatch,
+  RollResult,
 } from '../../types';
 import {
   SUPPLY_DIE_LADDER,
+  buildRestLogEntry,
   buildRestSheetPatch,
   computeRestRecovery,
   type CampRestRolls,
@@ -39,8 +41,8 @@ export interface RestInterludeModalProps {
   isDm: boolean;
   canEditOperational: boolean;
   onClose: () => void;
-  onApplySheetRest: (sheetId: string, patch: PlayerSheetPatch) => void;
-  onApplyPartyRest?: (patches: Array<{ sheetId: string; patch: PlayerSheetPatch }>) => void;
+  onApplySheetRest: (sheetId: string, patch: PlayerSheetPatch, log: RollResult) => void;
+  onApplyPartyRest?: (patches: Array<{ sheetId: string; patch: PlayerSheetPatch; log: RollResult }>) => void;
   onUpdateSupplyDie?: (nextDie: DieStep) => void;
 }
 
@@ -143,14 +145,14 @@ export const RestInterludeModal: React.FC<RestInterludeModalProps> = ({
   const handleConfirmRest = () => {
     if (!canApply) return;
     if (isDm && scope === 'party' && onApplyPartyRest) {
-      const patches = allSheets.map((member) => ({
-        sheetId: member.id,
-        patch: buildRestSheetPatch(member, selectedOption, bonuses, rollCamp()),
-      }));
+      const patches = allSheets.map((member) => {
+        const patch = buildRestSheetPatch(member, selectedOption, bonuses, rollCamp());
+        return { sheetId: member.id, patch, log: buildRestLogEntry(member, selectedOption, patch) };
+      });
       onApplyPartyRest(patches);
     } else {
       const patch = buildRestSheetPatch(sheet, selectedOption, bonuses, rollCamp());
-      onApplySheetRest(sheet.id, patch);
+      onApplySheetRest(sheet.id, patch, buildRestLogEntry(sheet, selectedOption, patch));
     }
     onClose();
   };

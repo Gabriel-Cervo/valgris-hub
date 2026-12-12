@@ -1,6 +1,7 @@
+import { newId } from '../../../lib/id';
 import { clamp } from '../../../lib/math';
 import { DIE_SIDES, rollSingleDie } from '../../../lib/op2-rules';
-import type { CastleNode, CharacterSheet, DieStep, PlayerSheetPatch } from '../../../types';
+import type { CastleNode, CharacterSheet, DieStep, PlayerSheetPatch, RollResult } from '../../../types';
 
 /** Em campo (estrada), Em estalagem/vila segura e Em Valgris (aplica sozinho as alas ativas). */
 export type RestOptionId = 'camp' | 'inn' | 'valgris';
@@ -138,6 +139,42 @@ export function buildRestSheetPatch(
   }
 
   return patch;
+}
+
+const REST_LOG_LABEL: Record<RestOptionId, string> = {
+  camp: 'Descanso em campo',
+  inn: 'Descanso em estalagem',
+  valgris: 'Descanso em Valgris',
+};
+
+/**
+ * Registro do descanso no histórico da mesa (`kind: 'rest'`), com o que a ficha recuperou.
+ * Usa o mesmo caminho das rolagens, então o jogador também consegue gravá-lo.
+ */
+export function buildRestLogEntry(
+  sheet: CharacterSheet,
+  option: RestOptionId,
+  patch: PlayerSheetPatch,
+  now = new Date()
+): RollResult {
+  const gains = (['pv', 'pd', 'pa'] as const).flatMap((pool) => {
+    const delta = (patch[pool]?.current ?? sheet[pool].current) - sheet[pool].current;
+    return delta > 0 ? [`+${delta} ${pool.toUpperCase()}`] : [];
+  });
+  return {
+    id: newId('rest'),
+    kind: 'rest',
+    timestamp: now.toISOString(),
+    actorName: sheet.name,
+    sheetId: sheet.id,
+    label: `${REST_LOG_LABEL[option]} · ${gains.join(', ') || 'sem recuperação'}`,
+    dice: [],
+    total: 0,
+    ra: 0,
+    rb: 0,
+    isCritSuccess: false,
+    isCritFailure: false,
+  };
 }
 
 export const SUPPLY_DIE_LADDER: readonly DieStep[] = ['d4', 'd6', 'd8', 'd10', 'd12'] as const;

@@ -14,7 +14,9 @@ export interface PcActivity {
   critFailure: number;
   highestTotal: number;
   averageTotal: number | null;
-  lastRolls: RollResult[];
+  rests: number;
+  /** Últimos registros (rolagens e descansos), do mais novo ao mais antigo */
+  timeline: RollResult[];
   marks: { lesions: number; traumas: number; conditions: number };
   items: number;
   silver: number;
@@ -26,10 +28,11 @@ function rollsOf(sheet: CharacterSheet, history: RollResult[]): RollResult[] {
 
 export function pcActivity(state: Pick<CampaignState, 'sheets' | 'cards'>, history: RollResult[]): PcActivity[] {
   return state.sheets.map((sheet) => {
-    const rolls = rollsOf(sheet, history);
+    const entries = rollsOf(sheet, history);
+    const rolls = entries.filter((r) => r.kind !== 'rest');
     const tested = rolls.filter((r) => typeof r.success === 'boolean');
     const successes = tested.filter((r) => r.success).length;
-    const sorted = [...rolls].sort((a, b) => b.timestamp.localeCompare(a.timestamp));
+    const sorted = [...entries].sort((a, b) => b.timestamp.localeCompare(a.timestamp));
     const owned = new Set(sheet.assignedCardIds ?? []);
     for (const c of state.cards) if (c.ownerSheetId === sheet.id) owned.add(c.id);
     return {
@@ -43,7 +46,8 @@ export function pcActivity(state: Pick<CampaignState, 'sheets' | 'cards'>, histo
       critFailure: rolls.filter((r) => r.isCritFailure).length,
       highestTotal: rolls.reduce((m, r) => Math.max(m, r.total), 0),
       averageTotal: rolls.length > 0 ? Math.round((rolls.reduce((s, r) => s + r.total, 0) / rolls.length) * 10) / 10 : null,
-      lastRolls: sorted.slice(0, 6),
+      rests: entries.length - rolls.length,
+      timeline: sorted.slice(0, 6),
       marks: { lesions: sheet.lesions.length, traumas: sheet.traumas.length, conditions: sheet.conditions.length },
       items: owned.size,
       silver: sheet.silver ?? 0,

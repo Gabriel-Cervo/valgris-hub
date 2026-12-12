@@ -14,11 +14,11 @@ export const NotesAndRolls: React.FC<NotesAndRollsProps> = ({
   onUpdateEncounter,
 }) => {
   const [extrasOpen, setExtrasOpen] = useState<boolean>(
-    () => Boolean(encounter.dmNotes?.trim()) || rollHistory.length > 0
+    () => Boolean(encounter.dmNotes?.trim()) || rollHistory.some((roll) => roll.kind !== 'rest')
   );
   const currentPhaseObj =
     COMBAT_PHASES.find((p) => p.id === encounter.currentPhase) ?? COMBAT_PHASES[0];
-  const recentRolls = rollHistory.slice(0, 8);
+  const recentRolls = rollHistory.filter((roll) => roll.kind !== 'rest').slice(0, 8);
 
   return (
   <section className="border-t-2 border-z-rule pt-3">

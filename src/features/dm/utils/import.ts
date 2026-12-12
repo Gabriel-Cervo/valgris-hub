@@ -1,4 +1,12 @@
-import { parseObsidianMarkdown, type ParsedObsidianNote } from '../../../lib/obsidian-parser';
+import {
+  applyReputation,
+  buildPublicRecap,
+  parseObsidianMarkdown,
+  sortNpcs,
+  sortTimeline,
+  type ParsedObsidianNote,
+  type ReputationRow,
+} from '../../../lib/obsidian-parser';
 import { mergeSecrets, mergeTables } from '../../../lib/prep-merge';
 import type { CampaignState, CardData, CharacterSheet } from '../../../types';
 
@@ -15,6 +23,11 @@ export interface ImportSummary {
   tablesUpdated: number;
   secretsAdded: number;
   secretsUpdated: number;
+  npcsAdded: number;
+  npcsUpdated: number;
+  timelineAdded: number;
+  timelineUpdated: number;
+  attitudesUpdated: number;
   totalImported: number;
 }
 
@@ -71,6 +84,9 @@ export function mergeImportedNotesIntoCampaign(
   let cards = [...prev.cards];
   let tables = prev.dm?.tables ?? [];
   let secrets = prev.dm?.secrets ?? [];
+  let npcs = prev.dm?.npcs ?? [];
+  let timeline = prev.dm?.timeline ?? [];
+  const reputation: ReputationRow[] = [];
 
   const summary: ImportSummary = {
     threatsAdded: 0,
@@ -85,10 +101,58 @@ export function mergeImportedNotesIntoCampaign(
     tablesUpdated: 0,
     secretsAdded: 0,
     secretsUpdated: 0,
+    npcsAdded: 0,
+    npcsUpdated: 0,
+    timelineAdded: 0,
+    timelineUpdated: 0,
+    attitudesUpdated: 0,
     totalImported: 0,
   };
 
+  const addCards = (incoming: CardData[]) => {
+    for (const card of incoming) {
+      const cardRes = upsertById(cards, card);
+      cards = cardRes.nextList;
+      if (cardRes.updated) summary.cardsUpdated++;
+      else summary.cardsAdded++;
+    }
+  };
+
   for (const item of parsedItems) {
+    if (item.kind === 'reputation') {
+      reputation.push(...item.rows);
+      continue;
+    }
+    if (item.kind === 'npc' || item.kind === 'timeline') {
+      const t = mergeTables(tables, item.tables);
+      tables = t.list;
+      summary.tablesAdded += t.added;
+      summary.tablesUpdated += t.updated;
+      const sec = mergeSecrets(secrets, item.secrets);
+      secrets = sec.list;
+      summary.secretsAdded += sec.added;
+      summary.secretsUpdated += sec.updated;
+      addCards(item.cards);
+      if (item.kind === 'npc') {
+        // A atitude pode vir da tabela de reputação: uma nota sem `atitude` não a apaga
+        const previous = npcs.find((n) => n.id === item.npc.id);
+        const res = upsertById(npcs, {
+          ...item.npc,
+          attitude: item.npc.attitude ?? previous?.attitude,
+          attitudeNote: item.npc.attitudeNote ?? previous?.attitudeNote,
+        });
+        npcs = res.nextList;
+        if (res.updated) summary.npcsUpdated++;
+        else summary.npcsAdded++;
+      } else {
+        const res = upsertById(timeline, item.entry);
+        timeline = res.nextList;
+        if (res.updated) summary.timelineUpdated++;
+        else summary.timelineAdded++;
+      }
+      summary.totalImported++;
+      continue;
+    }
     if (item.kind === 'prep') {
       const t = mergeTables(tables, item.tables);
       tables = t.list;
@@ -154,9 +218,20 @@ export function mergeImportedNotesIntoCampaign(
     }
   }
 
+  if (reputation.length > 0) {
+    const next = applyReputation(npcs, reputation);
+    summary.attitudesUpdated = next.filter((n, i) => n !== npcs[i]).length;
+    summary.totalImported += summary.attitudesUpdated;
+    npcs = next;
+  }
+
   return {
     nextState: {
       ...prev,
+      // Só as marcas `Na última sessão` chegam ao recap público
+      meta: parsedItems.some((i) => i.kind === 'timeline')
+        ? { ...prev.meta, vaultRecap: buildPublicRecap(timeline) }
+        : prev.meta,
       sheets,
       cards,
       dm: prev.dm
@@ -166,6 +241,8 @@ export function mergeImportedNotesIntoCampaign(
             challenges,
             tables,
             secrets,
+            npcs: sortNpcs(npcs),
+            timeline: sortTimeline(timeline),
           }
         : null,
     },

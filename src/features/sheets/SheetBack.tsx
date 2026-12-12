@@ -424,7 +424,7 @@ export const SheetBack: React.FC<SheetBackProps> = ({
                                 style={
                                   available
                                     ? { borderColor: 'var(--main)', backgroundColor: 'var(--main)' }
-                                    : { borderColor: '#5c5246', backgroundColor: 'transparent' }
+                                    : { borderColor: 'var(--z-empty)', backgroundColor: 'transparent' }
                                 }
                               />
                             </button>
@@ -570,7 +570,7 @@ export const SheetBack: React.FC<SheetBackProps> = ({
                           style={
                             filled
                               ? { borderColor: 'var(--main)', backgroundColor: 'var(--main)' }
-                              : { borderColor: '#5c5246', backgroundColor: 'transparent' }
+                              : { borderColor: 'var(--z-empty)', backgroundColor: 'transparent' }
                           }
                         />
                       );

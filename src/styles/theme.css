@@ -12,6 +12,47 @@
    sombras duras e blocos levemente tortos como papel colado.
    ========================================================================== */
 
+/* ── Legibilidade ajustável (preferência do aparelho, ver lib/legibility.ts) ──
+   `--text-scale` multiplica todo font-size em px/rem (scripts/postcss-text-scale.mjs). */
+:root {
+  --text-scale: 1;
+}
+
+:root[data-texto='grande'] {
+  --text-scale: 1.15;
+}
+
+:root[data-texto='maior'] {
+  --text-scale: 1.3;
+}
+
+/* Abas do celular têm 1/5 da largura: param em 1.15 para o rótulo não ser cortado */
+:root[data-texto='maior'] .app-bottom-nav {
+  --text-scale: 1.15;
+}
+
+/* Cartas e folhas A4 têm medida física fixa: o texto delas não cresce */
+.texto-fixo,
+.a4-preview-wrapper {
+  --text-scale: 1;
+}
+
+:root[data-contraste='alto'] {
+  --z-paper: #faf3e4;
+  --z-ink-2: #e0d6c4;
+  --z-ink-3: #c6bba7;
+  --z-muted-skill: #b3a894;
+  --z-rule: #6e6253;
+  --z-empty: #94856f;
+  --line-default: #7e705f;
+}
+
+@media print {
+  :root {
+    --text-scale: 1 !important;
+  }
+}
+
 :root {
   color-scheme: dark;
 
@@ -282,7 +323,7 @@ textarea:focus-visible,
 /* ── Inputs Zine ── */
 .z-input {
   background-color: var(--z-black);
-  border: 2px solid #3f372e;
+  border: 2px solid var(--line-default);
   border-radius: 0px;
   color: var(--z-paper);
   font-family: var(--font-typewriter);

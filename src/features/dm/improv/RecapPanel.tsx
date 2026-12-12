@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Save, Wand2 } from 'lucide-react';
+import { pickRecap } from '../../../lib/recap';
 import { logOfKind } from '../../../lib/session-log';
 import { playerHypotheses } from '../../../lib/session-summary';
 import type { CampaignState } from '../../../types';
@@ -49,6 +50,16 @@ export const RecapPanel: React.FC<RecapPanelProps> = ({ state, onUpdateState }) 
           className="z-input w-full p-3 text-[16px] leading-[1.6] sm:text-[15px]"
         />
         <p className="font-typewriter text-[13px] text-z-ink3">Todos os jogadores leem este texto. Não escreva segredos do Mestre.</p>
+        {state.meta.vaultRecap && (
+          <div className="border-l-[6px] border-l-z-app pl-3 font-typewriter text-[14px] text-z-ink2">
+            <p className="text-z-ink3">
+              {pickRecap(state.meta) === state.meta.vaultRecap.text
+                ? 'Os jogadores estão lendo o trecho do vault (mais novo):'
+                : 'Trecho do vault, substituído pelo texto acima:'}
+            </p>
+            <p className="mt-1 whitespace-pre-wrap">{state.meta.vaultRecap.text}</p>
+          </div>
+        )}
         <div className="flex flex-wrap gap-2">
           <button type="button" onClick={save} disabled={!dirty} className="z-btn-primary ctl-md gap-2">
             <Save className="h-4 w-4 shrink-0" aria-hidden="true" />

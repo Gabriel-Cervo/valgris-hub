@@ -18,5 +18,12 @@ export function buildImportSuccessMessage(summary: ImportSummary): string {
   if (cardTotal > 0) parts.push(pluralizePt(cardTotal, 'carta', 'cartas'));
   if (tableTotal > 0) parts.push(pluralizePt(tableTotal, 'tabela', 'tabelas'));
   if (secretTotal > 0) parts.push(pluralizePt(secretTotal, 'segredo', 'segredos'));
+  const npcTotal = summary.npcsAdded + summary.npcsUpdated;
+  const timelineTotal = summary.timelineAdded + summary.timelineUpdated;
+  if (npcTotal > 0) parts.push(pluralizePt(npcTotal, 'NPC', 'NPCs'));
+  if (timelineTotal > 0) parts.push(pluralizePt(timelineTotal, 'marco da linha do tempo', 'marcos da linha do tempo'));
+  if (summary.attitudesUpdated > 0) {
+    parts.push(pluralizePt(summary.attitudesUpdated, 'atitude de NPC', 'atitudes de NPC'));
+  }
   return `Importado com sucesso: ${parts.join(', ')}.`;
 }

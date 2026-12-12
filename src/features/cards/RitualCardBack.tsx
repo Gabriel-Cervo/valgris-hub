@@ -61,7 +61,7 @@ export const RitualCardBack: React.FC<RitualCardBackProps> = ({
   if (customImageUrl) {
     return (
       <div
-        className="w-full h-full relative overflow-hidden"
+        className="texto-fixo w-full h-full relative overflow-hidden"
         style={{ backgroundColor: palette.backPlateEdge }}
       >
         <img
@@ -77,7 +77,7 @@ export const RitualCardBack: React.FC<RitualCardBackProps> = ({
   if (variant === 'heraldic') {
     return (
       <div
-        className="w-full h-full relative flex flex-col items-center justify-center overflow-hidden select-none"
+        className="texto-fixo w-full h-full relative flex flex-col items-center justify-center overflow-hidden select-none"
         style={{
           backgroundColor: palette.backBg,
           backgroundImage: `radial-gradient(ellipse at 50% 45%, ${palette.backGlow} 0%, ${palette.backBg} 78%)`,
@@ -153,7 +153,7 @@ export const RitualCardBack: React.FC<RitualCardBackProps> = ({
 
   return (
     <div
-      className="w-full h-full relative overflow-hidden select-none"
+      className="texto-fixo w-full h-full relative overflow-hidden select-none"
       style={{
         backgroundColor: palette.backPlateEdge,
         backgroundImage: `radial-gradient(ellipse at 50% 44%, ${palette.backPlateBg} 0%, ${palette.backPlateBg} 52%, ${palette.backPlateEdge} 100%)`,

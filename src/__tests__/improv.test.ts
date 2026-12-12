@@ -170,6 +170,22 @@ describe('atividade por PJ (C4)', () => {
     ] as never[];
     const [a] = pcActivity(state, history);
     expect(a).toMatchObject({ rolls: 2, successRate: 50, critFailure: 1, highestTotal: 9, averageTotal: 6.5 });
-    expect(a.lastRolls[0].id).toBe('2');
+    expect(a.timeline[0].id).toBe('2');
+  });
+});
+
+describe('descansos no registro de atividade', () => {
+  it('registra o descanso e não conta como rolagem', async () => {
+    const { pcActivity } = await import('../lib/pc-activity');
+    const { buildRestLogEntry, buildRestSheetPatch } = await import('../features/sheets/utils/rest');
+    const state = createInitialCampaignState();
+    const base = state.sheets[0];
+    const sheet = { ...base, pv: { ...base.pv, current: base.pv.max - 3 }, pd: { ...base.pd, current: base.pd.max } };
+    const patch = buildRestSheetPatch(sheet, 'camp', { hasActiveForja: false }, { pv: 2, pd: 4 });
+    const entry = buildRestLogEntry(sheet, 'camp', patch);
+    expect(entry.label).toBe('Descanso em campo · +2 PV');
+    const [a] = pcActivity(state, [entry]);
+    expect(a).toMatchObject({ rolls: 0, rests: 1, highestTotal: 0, averageTotal: null });
+    expect(a.timeline[0].id).toBe(entry.id);
   });
 });

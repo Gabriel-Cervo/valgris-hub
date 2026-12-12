@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11T21:23:57.514Z",
+  "generatedAt": "2026-12-12T18:14:51.224Z",
   "vaultPath": "/Users/gabrielcervo/Documents/Obsidian/RPG/Ordem-2",
   "sheets": [
     {
@@ -3791,6 +3791,249 @@
       "revealed": false,
       "revealedTo": [],
       "sourceFile": "02 - Casos/A Noite de Yule/A Noite de Yule.md"
+    }
+  ],
+  "npcs": [
+    {
+      "id": "npc-as-seis-criancas",
+      "name": "As Seis Crianças",
+      "role": "vítimas",
+      "location": "Wissembach",
+      "status": "5 resgatadas, Anneli morta",
+      "caseName": "A Canção da Montanha",
+      "relations": [],
+      "notes": [],
+      "knows": [],
+      "quotes": [],
+      "history": [
+        "**Resultado da sessão 2026-11-22 - A Canção da Montanha:** cinco crianças foram resgatadas e voltaram para Wissembach (Matthis, Greta, Odo, Konrad e Klara). **Anneli morreu na montanha.**"
+      ],
+      "sourceFile": "04 - Mundo/Pessoas/As Seis Crianças.md"
+    },
+    {
+      "id": "npc-burgomestre-anselm",
+      "name": "Burgomestre Anselm",
+      "role": "culpado",
+      "location": "Wissembach",
+      "status": "vivo, não confessou",
+      "caseName": "A Canção da Montanha",
+      "attitude": "Tensão silenciosa",
+      "relations": [],
+      "description": "Homem largo, de barba aparada e corrente de prata no peito. Veste-se melhor que qualquer um na praça e sua mais que todos quando Odile fala.",
+      "notes": [
+        "Prometeu de boca mil moedas a Gerold, riu dele quando veio cobrar e mandou os guardas \"darem uma lição\" no menestrel.",
+        "Na Introdução, desconversa: \"A abadessa está velha. Precisamos é de homens corajosos, não de histórias.\"",
+        "Não vai à montanha."
+      ],
+      "knows": [
+        {
+          "subject": "",
+          "says": "Tudo sobre a promessa e o espancamento. Não sabe que Gerold morreu na ravina (os guardas mentiram que o deixaram vivo na estrada)."
+        },
+        {
+          "subject": "",
+          "says": "Não sabe nada sobre o órgão ou o culto."
+        }
+      ],
+      "quotes": [],
+      "history": [
+        "Se confessar no final bom, a cidade exige que ele pague as mil moedas à abadia, em nome de Gerold.",
+        "**Resultado da sessão 2026-11-22 - A Canção da Montanha:** não confessou. Os personagens não o confrontaram, mas sabem o que ele fez. Segue como burgomestre de Wissembach."
+      ],
+      "sourceFile": "04 - Mundo/Pessoas/Burgomestre Anselm.md",
+      "attitudeNote": "Não confessou; o grupo sabe que ele enganou Gerold"
+    },
+    {
+      "id": "npc-gautier-o-carvoeiro",
+      "name": "Gautier, o Carvoeiro",
+      "role": "carvoeiro e vizinho do bosque",
+      "location": "Castelo de Valgris",
+      "status": "vivo",
+      "caseName": "O Castelo Sem Nome",
+      "attitude": "Contato local",
+      "relations": [],
+      "description": "Um homem atarracado de meia-idade, com braços grossos e o rosto, as unhas e a túnica manchados de fuligem preta. Cheira a fumaça de faia verde e resina. Carrega um machado de cabo curto no cinto e guia uma mula magra carregada de sacos de carvão.",
+      "voice": "Fala curto, cospe no chão antes de mencionar coisas que dão azar e faz o sinal da cruz ao olhar para o alto da colina.",
+      "wants": "Trocar carvão, pão seco e carne defumada por sal, ferramentas, prata ou notícias das estradas, e ficar bem longe da colina do castelo.",
+      "underPressure": "É desconfiado de estranhos armados, mas não é bandido. Se intimidado, solta a rédea da mula e recua para a mata fechada, onde conhece cada trilho. Se tratado com respeito (ou se mostrarem as medalhas de Wissembach), abre um sorriso torto e oferece comida quente e boa informação.",
+      "notes": [],
+      "knows": [
+        {
+          "subject": "A estrada e a região",
+          "says": "Conhece as trilhas da floresta de faias até a passagem das montanhas e onde acampar fora do vento.",
+          "hides": "Sabe de um atalho mais seguro que evita o barranco escorregadio (revela se o grupo fizer um bom negócio ou ajudá-lo)."
+        },
+        {
+          "subject": "O castelo na colina",
+          "says": "\"Lá em cima? Ninguém sobe ali desde o tempo do meu avô. Dizem que quem dorme lá dentro acorda sem lembrar o próprio nome.\"",
+          "hides": "Há dois invernos, subiu até a metade da colina atrás de uma cabra fugida e viu um homem de libré cinzenta parado no portão com uma lanterna apagada. Nunca contou a ninguém por medo de acharem que bebeu demais."
+        },
+        {
+          "subject": "Comércio / escambo",
+          "says": "Aceita **escambo** (sal, reparos, notícias) ou **1–2 moedas de prata** por provisões secas (que sobem o Dado de Suprimento do grupo para **d6**).",
+          "hides": "Pode virar um contato útil do grupo depois que ocuparem o Castelo de Valgris (trazendo carvão, madeira e notícias do vale)."
+        }
+      ],
+      "quotes": [
+        "\"Moeda de prata não esquenta panela no meio do mato. Mas se tiverem sal, linha boa ou notícia fresca de Wissembach, a gente conversa.\"",
+        "\"Não acampem perto da pedra de marco antiga. O vento ali traz um silêncio ruim.\"",
+        "\"Castelo de Valgris? A gente nem diz esse nome alto por aqui. Se o mato já engoliu, deixa engolido.\""
+      ],
+      "history": [
+        "**Resultado da sessão 2026-11-28 - O Castelo Sem Nome:** vivo nos bosques abaixo do Castelo de Valgris. Foi encontrado pelo grupo durante a viagem pelos Vosges; fizeram escambo/contato e ele contou o boato sobre o castelo na colina. Primeiro contato conhecido nos arredores da nova base."
+      ],
+      "sourceFile": "04 - Mundo/Pessoas/Gautier, o Carvoeiro.md",
+      "attitudeNote": "Encontrado nos bosques abaixo do castelo; fizeram escambo e ouviram o boato de Valgris"
+    },
+    {
+      "id": "npc-jacques",
+      "name": "Jacques",
+      "role": "ex-PJ, mercenário que fica no castelo",
+      "location": "Castelo de Valgris",
+      "status": "no castelo",
+      "relations": [],
+      "notes": [],
+      "knows": [],
+      "quotes": [],
+      "history": [
+        "2026-11-28 - O Castelo Sem Nome: abriu a Biblioteca Infinita com Louis.",
+        "2026-12-11 (fora de jogo): deixou de ser PJ. Fica no Castelo de Valgris, vivo."
+      ],
+      "sourceFile": "04 - Mundo/Pessoas/Jacques.md"
+    },
+    {
+      "id": "npc-mestre-henri",
+      "name": "Mestre Henri",
+      "role": "fantasma do mordomo (Energia)",
+      "location": "Castelo de Valgris",
+      "status": "em paz",
+      "caseName": "O Castelo Sem Nome",
+      "attitude": "Liberto / em paz",
+      "relations": [],
+      "description": "Uma figura alta e magra de libré escura desbotada, levemente translúcida contra a névoa. O contorno dos ombros e das mãos treme devagar como ar quente sobre brasa, com lampejos finos de azul-violeta correndo pelas bordas das mangas — o mesmo brilho frio do Fogo de São Elmo. Na mão direita, carregava uma lanterna de latão sem vela cuja chama azulada queimava parada, sem fumaça e sem calor.",
+      "voice": "Falava baixo, com cortesia antiga e formal (\"os senhores\", \"por obséquio\"), mantendo o hábito de acomodar e servir visitantes mesmo quando já não lembrava de quem servia antes.",
+      "wants": "Cumprir o destino que o prendia ao Castelo de Valgris sem conseguir sair. Inicialmente não se lembrava dos seus antigos mestres — apenas servia a casa como mordomo. Ao recuperar a memória pelas pistas trazidas pelo grupo, ajudou os personagens a libertarem Lorde Arnaud e Lady Marguerite de Valgris.",
+      "underPressure": "Não atacava nem perdia a compostura. Por ser um fantasma de **Energia**, era oprimido pelo **Conhecimento** da capela e não conseguia entrar ali sozinho.",
+      "notes": [],
+      "knows": [
+        {
+          "subject": "No início da visita",
+          "says": "Não se lembrava dos antigos senhores; apenas acomodou e serviu os viajantes, sabendo que tinha um destino ali e não podia sair."
+        },
+        {
+          "subject": "Ao ver as pistas do castelo",
+          "says": "Conforme o grupo encontrou documentos e pertences da família, Henri recuperou toda a memória e passou a ajudá-los com informações sobre a casa e o casal."
+        },
+        {
+          "subject": "Após a libertação na capela",
+          "says": "Feliz ao ver Arnaud e Marguerite lembrados e casados novamente, entregou as **chaves de ferro do Castelo de Valgris** ao grupo e enfim partiu em paz."
+        }
+      ],
+      "quotes": [],
+      "secret": "No sistema de **Ordem Paranormal 1**, fantasmas pertencem ao elemento **Energia**. Depois que os senhores viraram **Existidos de Conhecimento**, o verdadeiro Henri morreu de velhice tentando impedir que fossem esquecidos e ficou preso ao castelo como um fantasma de Energia — com a memória apagada pelo mesmo desgaste de Conhecimento ao redor, restando apenas o reflexo de servir a casa e a certeza de que não podia partir. **Conhecimento oprime Energia**, por isso não podia cruzar a soleira da capela sozinho.",
+      "history": [
+        "**Resultado da sessão 2026-11-28 - O Castelo Sem Nome:** **em paz / liberto.** Recuperou suas memórias graças às pistas trazidas por Pierre, Louis e Jacques, ajudou o grupo com informações, entregou as chaves de ferro do Castelo de Valgris após o novo casamento e libertação de Arnaud e Marguerite, e partiu feliz."
+      ],
+      "sourceFile": "04 - Mundo/Pessoas/Mestre Henri.md",
+      "attitudeNote": "Recuperou a memória com ajuda do grupo, entregou as chaves e partiu feliz"
+    },
+    {
+      "id": "npc-vidente-odile",
+      "name": "Vidente Odile",
+      "role": "guia",
+      "location": "Wissembach",
+      "status": "vivo",
+      "caseName": "A Canção da Montanha",
+      "attitude": "Aliada / guia",
+      "relations": [],
+      "description": "Abadessa de Wissembach, velha como as pedras da igreja. Curvada, apoiada num cajado de nogueira, com olhos brancos como leite. Fala baixo e devagar, e mesmo assim a praça inteira se cala para ouvi-la.",
+      "notes": [
+        "Convoca a cidade na Introdução e escolhe os personagens.",
+        "Traça a **runa** na testa de cada um (recupera d10 PV ou d10 PD; ação livre, uso único).",
+        "Sabe que o órgão existe e que uma canção o desperta, mas não conhece as notas."
+      ],
+      "knows": [
+        {
+          "subject": "O sequestro",
+          "says": "\"Vocês o enganaram. E ele veio para cobrar.\"",
+          "hides": "Sabe quem é \"ele\", mas acha que a cidade precisa encarar a própria culpa"
+        },
+        {
+          "subject": "A montanha",
+          "says": "Existe um órgão de pedra, mais velho que a cidade; a montanha se fecha ao pôr do sol",
+          "hides": "Ouviu falar do culto antigo pela avó, mas nunca entrou lá"
+        },
+        {
+          "subject": "A canção",
+          "says": "\"Ela ainda está lá, escrita em algum lugar.\"",
+          "hides": "Não sabe as notas; tem medo da canção: \"a canção cobra\""
+        }
+      ],
+      "quotes": [
+        "\"Não cantem. Por nada neste mundo, não cantem junto.\"",
+        "\"Atravessem os vinhedos, cruzem o riacho do moinho e entrem antes que a sombra da montanha chegue à cidade.\"",
+        "*(Se perguntada sobre o burgomestre)* \"Pergunte a ele o que valem mil moedas.\""
+      ],
+      "history": [
+        "Ao fim da Introdução, fica exausta por traçar as runas.",
+        "No final bom, é ela quem puxa o primeiro choro de alívio na praça.",
+        "**Resultado da sessão 2026-11-22 - A Canção da Montanha:** viva na abadia de Wissembach. Cinco das seis crianças voltaram; o grupo partiu rumo ao sudoeste."
+      ],
+      "sourceFile": "04 - Mundo/Pessoas/Vidente Odile.md",
+      "attitudeNote": "Escolheu o grupo na praça"
+    }
+  ],
+  "timeline": [
+    {
+      "id": "sessao-2026-11-22-a-cancao-da-montanha",
+      "kind": "sessao",
+      "title": "A Canção da Montanha",
+      "date": "2026-11-22",
+      "session": 1,
+      "caseName": "A Canção da Montanha",
+      "status": "concluída",
+      "summary": "Primeira sessão da campanha França Medieval, com o caso A Canção da Montanha. A sessão foi um sucesso: o grupo resgatou cinco das seis crianças de dentro da montanha. Apenas **Anneli** morreu lá. A vitória teve um preço: o lodo corroeu toda a região antes do rio, que virou um pântano de morte. Wissembach reconheceu o trabalho do grupo, e os personagens partiram para o sudoeste.",
+      "changes": [
+        "**Crianças:** Matthis, Greta, Odo, Konrad e Klara foram resgatados. **Anneli morreu na montanha.**",
+        "**O lodo se espalhou:** toda a região antes do rio foi corroída e virou um **pântano de morte**.",
+        "**Recompensa da cidade:** **6 moedas de prata** e **medalhas de cidadãos honorários** de Wissembach.",
+        "**Wissembach:** reconhece os personagens como cidadãos honorários.",
+        "Burgomestre Anselm: **não confessou**. O grupo não o confrontou, mas os personagens sabem o que ele fez.",
+        "As Seis Crianças: cinco voltaram para casa; Anneli não."
+      ],
+      "sourceFile": "03 - Sessões/Sessão 1/2026-11-22 - A Canção da Montanha.md"
+    },
+    {
+      "id": "sessao-2026-11-28-o-castelo-sem-nome",
+      "kind": "sessao",
+      "title": "O Castelo Sem Nome",
+      "date": "2026-11-28",
+      "session": 2,
+      "caseName": "O Castelo Sem Nome",
+      "status": "concluída",
+      "summary": "Segunda sessão da campanha França Medieval, com o caso O Castelo Sem Nome — sessão focada em viagem pelos Vosges, investigação e conquista da base do grupo. O grupo atravessou os bosques rumo ao sudoeste, encontrou Gautier, o Carvoeiro na estrada (fazendo escambo e contato) e chegou ao abandonado Castelo de Valgris.\n\nNo castelo, foram recebidos por Mestre Henri, o fantasma de Energia do antigo mordomo. **Diferente do roteiro original (improvisação de mesa):** Henri não se lembrava dos seus antigos mestres — sabia apenas que tinha algum destino ali e não podia sair, continuando a cumprir seu papel de mordomo, acomodando e servindo os personagens.\n\nConforme os personagens exploraram o castelo e reuniram documentos e pertences do casal, **foram relembrando Henri**, que recuperou a memória inteira e passou a ajudá-los com informações. Na capela, com os bens pessoais de **Lorde Arnaud** e **Lady Marguerite de Valgris**, os personagens fizeram os dois serem lembrados e **os casaram novamente diante do altar**, garantindo que jamais fossem esquecidos. Os dois Existidos foram libertos, desaparecendo em paz e felizes.\n\nFeliz com o desfecho, **Mestre Henri entregou as chaves de ferro do Castelo de Valgris** ao grupo e também foi finalmente liberto. Já instalados no castelo, **Pierre arrumou a cozinha**, enquanto **Louis e Jacques abriram a porta da pequena torre (Biblioteca Infinita)** e conheceram brevemente seu interior — sem explorar fundo, apenas vendo o livro sobre o próprio castelo sendo escrito. A sessão encerrou nesse ponto.",
+      "changes": [
+        "**Arnaud e Marguerite de Valgris:** lembrados com seus pertences e **casados novamente na capela**; foram libertos e desapareceram em paz, felizes.",
+        "**Mestre Henri:** recuperou a memória graças às descobertas do grupo, entregou as chaves do castelo e foi **finalmente liberto**.",
+        "**Castelo de Valgris:** agora é **posse e base do grupo** (Membrana **Estável** fora da pequena torre; Nível de Atenção `0`).",
+        "**Primeiras melhorias:** **Pierre arrumou a cozinha** do castelo.",
+        "**Biblioteca Infinita:** porta aberta por **Louis e Jacques**; viram o interior sem explorar fundo e observaram o livro sobre o castelo sendo escrito sozinho.",
+        "**Recursos obtidos:** **4 moedas de prata** (cofre do Salão de Banquetes), **1 bálsamo** (`2d4 PV`, Aposento do Mordomo) e **chaves de ferro do Castelo de Valgris**.",
+        "**Mestre Henri:** `em paz` — recuperou a memória e foi liberto após entregar as chaves do castelo.",
+        "**Gautier, o Carvoeiro:** `vivo` — encontrado na estrada; escambo e primeiro contato estabelecidos nos bosques abaixo do castelo."
+      ],
+      "sourceFile": "03 - Sessões/Sessão 2/2026-11-28 - O Castelo Sem Nome.md"
+    },
+    {
+      "id": "sessao-2026-12-13-a-noite-de-yule",
+      "kind": "sessao",
+      "title": "A Noite de Yule",
+      "date": "2026-12-13",
+      "session": 3,
+      "caseName": "A Noite de Yule",
+      "status": "em preparação",
+      "changes": [],
+      "sourceFile": "03 - Sessões/Sessão 3/2026-12-13 - A Noite de Yule.md"
     }
   ],
   "resources": {

@@ -346,9 +346,9 @@ export const CastleRadialTree: React.FC<CastleRadialTreeProps> = ({
               const isActiveEdge = edge.status === 'active';
               const isAvailableEdge = edge.status === 'available';
               const strokeColor = isActiveEdge
-                ? '#eee4d2'
+                ? 'var(--z-paper)'
                 : isAvailableEdge
-                  ? '#bfb3a0'
+                  ? 'var(--z-ink-2)'
                   : '#444444';
               const strokeWidth = isActiveEdge ? 3 : 2;
               const strokeDasharray = isActiveEdge
@@ -392,29 +392,29 @@ export const CastleRadialTree: React.FC<CastleRadialTreeProps> = ({
                   ? accent
                   : '#14110f';
               const borderStroke = isHiddenLocked
-                ? '#5c5246'
+                ? 'var(--z-empty)'
                 : isActive
                   ? accent
                   : isAvailable
-                    ? (isMorador ? '#d65a6e' : '#eee4d2')
-                    : '#5c5246';
+                    ? (isMorador ? '#d65a6e' : 'var(--z-paper)')
+                    : 'var(--z-empty)';
               const borderDash = isHiddenLocked || node.status === 'locked' ? '6 4' : undefined;
               const borderWidth = isActive ? 3 : 2;
 
               const titleFill = isHiddenLocked
-                ? '#8a7f6c'
+                ? 'var(--z-muted-skill)'
                 : isActive
                   ? '#14110f'
                   : isAvailable
-                    ? '#eee4d2'
-                    : '#8a7f6c';
+                    ? 'var(--z-paper)'
+                    : 'var(--z-muted-skill)';
               const subFill = isHiddenLocked
-                ? '#8a7f6c'
+                ? 'var(--z-muted-skill)'
                 : isActive
                   ? '#14110f'
                   : isAvailable
                     ? accent
-                    : '#8a7f6c';
+                    : 'var(--z-muted-skill)';
 
               // NUNCA vaza título de nó bloqueado para jogadores
               const labelLines = isHiddenLocked
@@ -437,7 +437,7 @@ export const CastleRadialTree: React.FC<CastleRadialTreeProps> = ({
               const ariaLabel = isHiddenLocked ? LOCKED_TOOLTIP_TEXT : undefined;
 
               const shadowColor = isSelected
-                ? (isActive ? '#eee4d2' : accent)
+                ? (isActive ? 'var(--z-paper)' : accent)
                 : isRoot
                   ? '#d65a6e'
                   : null;
@@ -514,7 +514,7 @@ export const CastleRadialTree: React.FC<CastleRadialTreeProps> = ({
                         <path
                           d="M -6 -2 V -6 A 6 6 0 0 1 6 -6 V -2 M -8 -2 H 8 V 9 H -8 Z"
                           fill="none"
-                          stroke="#8a7f6c"
+                          stroke="var(--z-muted-skill)"
                           strokeWidth="2"
                           strokeLinecap="square"
                         />

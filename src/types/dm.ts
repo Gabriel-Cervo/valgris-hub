@@ -260,6 +260,61 @@ export interface CampaignCalendar {
   syncAtmosphere?: boolean;
 }
 
+/** Vínculo de um NPC (campo `relações` do frontmatter). */
+export interface NpcRelation {
+  target: string;
+  note: string;
+}
+
+/** Linha de "O que sabe e o que esconde". */
+export interface NpcKnowledge {
+  subject: string;
+  says: string;
+  hides?: string;
+}
+
+/** NPC recorrente, lido das notas `tipo: npc` do vault. Somente leitura no app. */
+export interface NpcEntry {
+  id: string;
+  name: string;
+  role?: string;
+  location?: string;
+  status?: string;
+  caseName?: string;
+  attitude?: string;
+  attitudeNote?: string;
+  relations: NpcRelation[];
+  description?: string;
+  voice?: string;
+  wants?: string;
+  underPressure?: string;
+  notes: string[];
+  knows: NpcKnowledge[];
+  quotes: string[];
+  secret?: string;
+  history: string[];
+  sourceFile?: string;
+}
+
+/** Entrada da linha do tempo: nota `tipo: sessão` ou `tipo: evento`. Somente leitura no app. */
+export interface TimelineEntry {
+  id: string;
+  kind: 'sessao' | 'evento';
+  title: string;
+  /** AAAA-MM-DD (ordena a linha do tempo) */
+  date?: string;
+  session?: number;
+  /** Data no mundo do jogo, em texto livre (`quando`) */
+  when?: string;
+  caseName?: string;
+  status?: string;
+  summary?: string;
+  changes: string[];
+  /** Só o callout `[!quote] Na última sessão`: o único trecho que pode chegar aos jogadores */
+  publicText?: string;
+  sourceFile?: string;
+}
+
 export interface DmState {
   threats: ThreatEntry[];
   challenges: PointOfInterestEntry[];
@@ -271,6 +326,10 @@ export interface DmState {
   tables?: RollTable[];
   /** Segredos e pistas soltos dos casos */
   secrets?: CaseSecret[];
+  /** NPCs recorrentes do vault (somente leitura) */
+  npcs?: NpcEntry[];
+  /** Linha do tempo da campanha, do vault (somente leitura) */
+  timeline?: TimelineEntry[];
   /** NPCs guardados nesta sessão */
   sessionNpcs?: SessionNpc[];
   /** Diário da sessão (resultados fixados, relógios, viagem, espólio…) */
@@ -307,6 +366,16 @@ export interface BlindRollResult {
   isCritSuccess?: boolean;
   isCritFailure?: boolean;
 }
+
+/** Resposta de fim de sessão (Estrelas e Desejos); só o Mestre lê. */
+export interface SessionFeedback {
+  star: string;
+  wish: string;
+  answeredAt: string;
+}
+
+/** O que o jogador pode devolver num sussurro. */
+export type WhisperReply = BlindRollResult | SessionFeedback;
 
 /**
  * Sussurro privado ou pedido de rolagem cega (Mestre <-> 1 Jogador).

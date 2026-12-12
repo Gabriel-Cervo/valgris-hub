@@ -6,6 +6,7 @@ import type {
   PlayerSheetPatch,
   PlayerWhisper,
   RollResult,
+  SessionFeedback,
   UserRole,
 } from '../types';
 import {
@@ -21,7 +22,9 @@ import {
   sanitizeCampaignForPlayer,
   sanitizePublicRollEntry,
 } from './sanitize';
+import { withTableCombat } from './display-view';
 import { createInitialCampaignState, getLoadedVaultSnapshot } from '@campaign-seed';
+import { buildPublicRecap } from './obsidian/chronicle';
 import { IS_PUBLIC_BUILD } from './build-flags';
 import { getRevision } from './supabase';
 import {
@@ -31,6 +34,7 @@ import {
   type RealtimeStatus,
   type SendWhisperInput,
 } from './campaign-repository';
+import { isFeedbackWhisper } from './session-feedback';
 import { MAX_LOCAL_WHISPERS } from './local-repository';
 import { GmSyncQueue, mergePlayerPatches, type SaveStatus } from './gm-sync';
 
@@ -62,6 +66,8 @@ export interface CampaignStateValue {
   error: string | null;
   /** Sussurros visíveis ao papel atual (todos + resultados pro DM; apenas pendentes sem resultado pro PJ alvo) */
   whispers: PlayerWhisper[];
+  /** Pedidos e respostas de Estrelas e Desejos (mesmo canal, fora da lista de sussurros) */
+  sessionFeedback: PlayerWhisper[];
 }
 
 /** Funções com identidade estável durante toda a vida do provider: ler só isto nunca causa re-render. */
@@ -69,6 +75,8 @@ export interface CampaignActions {
   sendWhisper: (input: SendWhisperInput) => Promise<PlayerWhisper | null>;
   dismissWhisper: (whisperId: string) => Promise<void>;
   submitBlindRoll: (whisperId: string, blindRoll: BlindRollResult) => Promise<void>;
+  /** Envia estrela e desejo; `false` se não gravou (o pedido continua aberto). */
+  submitSessionFeedback: (whisperId: string, answer: SessionFeedback) => Promise<boolean>;
   updateCampaign: (updater: (prev: CampaignState) => CampaignState) => Promise<void>;
   updatePlayerSheet: (sheetId: string, patch: PlayerSheetPatch) => Promise<void>;
   appendRoll: (entry: RollResult) => Promise<void>;
@@ -366,13 +374,13 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     const queue = gmQueueRef.current;
     if (resolveRepository(cur).kind === 'supabase' && queue) {
       queue.enqueue((prev) => {
-        const out = updater(prev);
+        const out = withTableCombat(updater(prev));
         return { ...out, meta: { ...out.meta, revision: prev.meta.revision, updatedAt: new Date().toISOString() } };
       });
       return;
     }
 
-    const updated = updater(rawStateRef.current);
+    const updated = withTableCombat(updater(rawStateRef.current));
     const next: CampaignState = {
       ...updated,
       meta: {
@@ -537,7 +545,11 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }
     await updateCampaign((prev) => ({
       ...prev,
-      meta: { ...prev.meta, vaultSyncedAt: snap.generatedAt },
+      meta: {
+        ...prev.meta,
+        vaultSyncedAt: snap.generatedAt,
+        vaultRecap: buildPublicRecap(snap.timeline ?? []),
+      },
       resources: structuredClone(snap.resources),
       sheets: structuredClone(snap.sheets),
       cards: structuredClone(snap.cards),
@@ -547,6 +559,8 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             ...prev.dm,
             threats: structuredClone(snap.threats),
             challenges: structuredClone(snap.challenges),
+            npcs: structuredClone(snap.npcs ?? []),
+            timeline: structuredClone(snap.timeline ?? []),
           }
         : null,
     }));
@@ -706,6 +720,23 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     []
   );
 
+  const submitSessionFeedback = useCallback(
+    async (whisperId: string, answer: SessionFeedback): Promise<boolean> => {
+      const cur = sessionRef.current;
+      if (cur.role !== 'player' || !cur.playerSheetId) return false;
+      try {
+        await resolveRepository(cur).resolveWhisper(cur, whisperId, answer, rawStateRef.current);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Erro ao enviar estrela e desejo.');
+        return false;
+      }
+      // Só sai da tela depois de gravado, para o texto não se perder sem internet
+      setWhispers((prev) => prev.filter((w) => w.id !== whisperId));
+      return true;
+    },
+    []
+  );
+
   const isDm = session.role === 'dm';
   const effectiveRole: UserRole = isDm && !session.previewAsPlayer ? 'dm' : 'player';
 
@@ -743,7 +774,8 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       sync,
       notice,
       error,
-      whispers: visibleWhispers,
+      whispers: visibleWhispers.filter((w) => !isFeedbackWhisper(w)),
+      sessionFeedback: visibleWhispers.filter(isFeedbackWhisper),
     }),
     [visibleState, rawState, session, isDm, effectiveRole, loading, anySaving, sync, notice, error, visibleWhispers]
   );
@@ -754,6 +786,7 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       sendWhisper,
       dismissWhisper,
       submitBlindRoll,
+      submitSessionFeedback,
       updateCampaign,
       updatePlayerSheet,
       appendRoll,
@@ -769,6 +802,7 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       sendWhisper,
       dismissWhisper,
       submitBlindRoll,
+      submitSessionFeedback,
       updateCampaign,
       updatePlayerSheet,
       appendRoll,

@@ -77,7 +77,7 @@ export const CardFace: React.FC<CardFaceProps> = ({
 
   return (
     <div
-      className="relative flex h-full w-full select-none flex-col justify-between overflow-hidden"
+      className="texto-fixo relative flex h-full w-full select-none flex-col justify-between overflow-hidden"
       style={{
         backgroundColor: '#14110f',
         color: '#eee4d2',

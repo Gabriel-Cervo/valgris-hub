@@ -55,7 +55,18 @@ export function buildSessionSummaryMarkdown(state: CampaignState, now: Date = ne
     lines.push('');
   }
 
-  const rolls = state.rollHistory.filter((roll) => localDateKey(new Date(roll.timestamp)) === today);
+  const todayEntries = state.rollHistory.filter((entry) => localDateKey(new Date(entry.timestamp)) === today);
+  const rests = todayEntries.filter((entry) => entry.kind === 'rest');
+  if (rests.length > 0) {
+    lines.push(`**Descansos de hoje (${rests.length})**`, '');
+    for (const rest of [...rests].reverse()) {
+      const time = new Date(rest.timestamp).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      lines.push(`- ${time} ${rest.actorName}: ${rest.label}`);
+    }
+    lines.push('');
+  }
+
+  const rolls = todayEntries.filter((entry) => entry.kind !== 'rest');
   if (rolls.length > 0) {
     lines.push(`**Rolagens de hoje (${rolls.length})**`, '');
     for (const roll of [...rolls].reverse()) {

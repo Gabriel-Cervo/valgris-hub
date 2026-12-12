@@ -228,6 +228,7 @@ Quatro famílias, subconjunto `latin`, sem Google Fonts:
 | **Special Elite** `400` | `font-typewriter` | Máquina de escrever: texto corrido, descrições, dicas, contadores, custos, campos `.z-input`. |
 | **EB Garamond** | `font-serif` | **Exclusiva** das faces de carta (`CardFace`) e do Ateliê A4. |
 
+- **Tamanho ajustável:** o jogador escolhe o tamanho do texto (§5.2). Escreva tamanhos em `px`/`rem` normalmente (classes Tailwind ou CSS); o build multiplica por `--text-scale`. `style={{ fontSize }}` inline e `fontSize` de SVG **não** escalam: não use em texto de interface.
 - **Piso da UI:** `13px` em todo controle, rótulo e metadado (exceção: faces de carta impressas). Inputs `≥ 16px` no celular (evita zoom no iOS).
 - `tabular-nums` em todo número dinâmico (PV, PD, PA, pratas, contadores, rolagens).
 - **Sem `font-bold`** (Anton e UnifrakturCook têm peso único; teste automatizado protege).
@@ -256,6 +257,31 @@ Quatro famílias, subconjunto `latin`, sem Google Fonts:
 
 - **Toque (WCAG 2.2 AA):** todo controle `≥ 24×24px` (mesmo com `.no-hit`). Em `(pointer: coarse)` botões ganham alvo invisível de `44px`.
 - **Foco visível:** `outline: 3px solid var(--main)` com `offset 2px`. Nunca remova.
+
+### 5.2 Legibilidade ajustável
+
+Botão **Legibilidade** (menu lateral no desktop; **Mais** no celular), aberto a Mestre e jogadores. A escolha vale por aparelho (`valgris-hub:legibilidade:v1`) e aplica `data-texto` / `data-contraste` no `<html>` antes da primeira pintura ([`src/lib/legibility.ts`](./src/lib/legibility.ts)).
+
+| Tamanho do texto | `--text-scale` |
+| --- | --- |
+| Padrão | `1` |
+| Grande | `1.15` |
+| Maior | `1.3` (abas inferiores do celular param em `1.15`) |
+
+- Só o **texto** cresce ([`scripts/postcss-text-scale.mjs`](./scripts/postcss-text-scale.mjs)); espaçamentos e alvos ficam. Blocos com texto precisam de altura mínima, não fixa, e de posições absolutas que acompanhem `--text-scale`.
+- **Ficam fixos:** faces e versos de carta (`.texto-fixo`), folhas A4 (`.a4-preview-wrapper`), impressão e os rótulos SVG da árvore do Castelo (ela tem zoom próprio).
+
+| Contraste **Alto** | Padrão → Alto |
+| --- | --- |
+| `--z-paper` | `#eee4d2` → `#faf3e4` |
+| `--z-ink-2` | `#bfb3a0` → `#e0d6c4` |
+| `--z-ink-3` | `#9b8f7b` → `#c6bba7` |
+| `--z-muted-skill` | `#8a7f6c` → `#b3a894` |
+| `--z-rule` | `#342d26` → `#6e6253` |
+| `--z-empty` | `#5c5246` → `#94856f` |
+| `--line-default` | `#3f372e` → `#7e705f` |
+
+Para o contraste valer, use as classes/variáveis (`text-z-ink3`, `var(--z-ink-3)`), nunca o hex. Os tokens de tinta e fio agora são `var()` no Tailwind, então **modificadores de opacidade neles (`text-z-ink2/80`) não funcionam**.
 
 ---
 
@@ -295,8 +321,10 @@ Tudo zera em `prefers-reduced-motion: reduce`. **Proibido `transition: all`** �
 | **Cartas** (`features/cards`) | Moldura A3 (âmbar, filtros `.z-btn`, tiles com borda `3px`); faces, versos e folhas de impressão também em A3 (§3.6). |
 | **Castelo** (`features/castle`) | Árvore radial em blocos de papel colado: ativa = âmbar + texto preto; disponível = borda papel `2px` + preço; trancada = tracejado `z-empty` + `ink-faint`; moradores em rosa. Barra de topo: Prata, 6 quadrados rosa de Atenção, dado de Suprimento. |
 | **Mapa 3D** (`features/hexcrawl`) | Cena 3D intacta. HUD âmbar torto, controles `.z-btn` (40px no celular), `HexCard` preto com borda papel, rumor e notas secretas em rosa tracejado, contadores de revelados/rumores. |
-| **Escudo DM** (`features/dm`) | Título gótico âmbar, abas `.z-btn`, faixa de cena, grupo com losango na cor da atribuição + PV rosa / PD papel, oponentes com borda rosa, Membrana e Contagem Regressiva em quadrados rosa. **Improviso** (`dm/improv`): subabas, chips, atividade por PJ. |
+| **Escudo DM** (`features/dm`) | Título gótico âmbar, abas `.z-btn`, faixa de cena, grupo com losango na cor da atribuição + PV rosa / PD papel, oponentes com borda rosa, Membrana e Contagem Regressiva em quadrados rosa. **Improviso** (`dm/improv`): subabas, chips, atividade por PJ. **NPCs** e **Linha do Tempo** (`dm/chronicle`, só leitura): cartões `.z-panel` com etiqueta de atitude e `details`; linha vertical com marco âmbar (sessão) ou vazado (evento). |
+| **Estrelas e Desejos** (`SessionFeedbackDialog`, `SessionFeedbackPrompt`) | Mestre: diálogo compacto com a situação por PJ, estrelas com fio âmbar e desejos com fio rosa. Jogador: folha ancorada embaixo no celular, dois campos `16px`, Enviar (primário) e Pular. |
 | **Modo TV** (`?view=display`) | Somente leitura, zero dados do Mestre, botão **Cortina** em um toque (anti-padrão nº 5). |
+| **Legibilidade** (`LegibilityDialog`) | `.z-panel` com dois grupos `.z-btn` (tamanho e contraste), aplicação imediata (§5.2). |
 
 ---
 
@@ -309,8 +337,12 @@ Tudo zera em `prefers-reduced-motion: reduce`. **Proibido `transition: all`** �
 | [`a3-castelo.png`](./docs/design/a3-castelo.png) | Castelo com nós ativos, disponíveis, trancados e morador. |
 | [`a3-diario.png`](./docs/design/a3-diario.png) | Diário secreto e objetivos pessoais no verso (celular). |
 | [`a3-escudo.png`](./docs/design/a3-escudo.png) · [`a3-improviso.png`](./docs/design/a3-improviso.png) | Escudo do Mestre e Improviso. |
+| [`a3-npcs.png`](./docs/design/a3-npcs.png) · [`a3-linha-do-tempo.png`](./docs/design/a3-linha-do-tempo.png) | NPCs e Linha do Tempo (só leitura). |
+| [`a3-npcs-relacoes.png`](./docs/design/a3-npcs-relacoes.png) | NPCs, visão Relações. |
+| [`a3-estrelas.png`](./docs/design/a3-estrelas.png) · [`a3-estrelas-celular.png`](./docs/design/a3-estrelas-celular.png) | Estrelas e Desejos: visão do Mestre e pedido no celular. |
 | [`a3-mapa.png`](./docs/design/a3-mapa.png) | Mapa 3D com `HexCard`. |
 | [`a3-modo-tv.png`](./docs/design/a3-modo-tv.png) | Modo TV. |
+| [`a3-legibilidade-celular.png`](./docs/design/a3-legibilidade-celular.png) | Diálogo de legibilidade em `390px`, texto Maior e contraste Alto. |
 | [`a3-cartas.png`](./docs/design/a3-cartas.png) · [`a3-carta-modal.png`](./docs/design/a3-carta-modal.png) | Galeria de cartas e carta no modal. |
 
 **Como regenerar os prints** (Playwright já vem no projeto):

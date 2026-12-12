@@ -3,6 +3,7 @@ import { SELECT_SHEET_EVENT, requestSheetSelection, setUrlParam, sheetFromUrl } 
 import { Dices, Download, History, Moon, Printer } from 'lucide-react';
 import { applyPlayerSheetPatch } from '../../lib/sanitize';
 import { useCampaignState, useCampaignActions } from '../../lib/store';
+import { pickRecap } from '../../lib/recap';
 import type { CharacterSheet, DieStep, PlayerSheetPatch, RollResult } from '../../types';
 import { DiceRollerModal } from './DiceRollerModal';
 import { LesionTraumaModal, type Op2ModalMode } from './LesionTraumaModal';
@@ -106,7 +107,7 @@ export const SheetsPage: React.FC = () => {
   const latestSheetRoll = useMemo(
     () =>
       activeSheet
-        ? state.rollHistory.find((r) => r.sheetId === activeSheet.id && !r.secret) ?? null
+        ? state.rollHistory.find((r) => r.sheetId === activeSheet.id && !r.secret && r.kind !== 'rest') ?? null
         : null,
     [activeSheet, state.rollHistory]
   );
@@ -164,19 +165,21 @@ export const SheetsPage: React.FC = () => {
     void updateCampaign((prev) => ({ ...prev, rollHistory: [] }));
   };
 
-  const handleApplySheetRest = (sheetId: string, patch: PlayerSheetPatch) => {
+  const handleApplySheetRest = (sheetId: string, patch: PlayerSheetPatch, log: RollResult) => {
     if (!isDmView && !canEditOperational) return;
     void updatePlayerSheet(
       sheetId,
       sheetId === activeSheet.id ? syncArmorPatch(activeSheet, armorCard, patch) : patch
     );
+    void appendRoll(log);
   };
 
-  const handleApplyPartyRest = (patches: Array<{ sheetId: string; patch: PlayerSheetPatch }>) => {
+  const handleApplyPartyRest = (patches: Array<{ sheetId: string; patch: PlayerSheetPatch; log: RollResult }>) => {
     if (!isDmView) return;
     const byId = new Map(patches.map((entry) => [entry.sheetId, entry.patch]));
     void updateCampaign((prev) => ({
       ...prev,
+      rollHistory: [...patches.map((entry) => entry.log), ...prev.rollHistory].slice(0, 80),
       sheets: prev.sheets.map((s) => {
         const patch = byId.get(s.id);
         if (!patch) return s;
@@ -366,7 +369,7 @@ export const SheetsPage: React.FC = () => {
             onUpdateOperational={handleUpdateOperational}
             onUpdateFullSheet={handleUpdateFullSheet}
             onOpenRoller={handleOpenRoller}
-            recap={state.meta.recap?.text}
+            recap={pickRecap(state.meta)}
             privateDiarySlug={
               // Só o jogador dono da ficha: nem o Mestre, nem a prévia dele
               session.role === 'player' && session.playerSheetId === activeSheet.id

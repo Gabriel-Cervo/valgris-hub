@@ -8,18 +8,24 @@ import {
   Dices,
   EyeOff,
   Sparkles,
+  Star,
   FileCode2,
+  History,
   KeyRound,
   Lock,
   PanelRightClose,
   PanelRightOpen,
   Skull,
   Swords,
+  Users,
   X,
 } from 'lucide-react';
 import type { ParsedObsidianNote } from '../../lib/obsidian-parser';
+import { buildPublicRecap } from '../../lib/obsidian/chronicle';
+import { feedbackRequest, feedbackRows } from '../../lib/session-feedback';
 import { COMBAT_PHASES } from '../../lib/op2-rules';
 import { useCampaign } from '../../lib/store';
+import { getLoadedVaultSnapshot } from '@campaign-seed';
 import { restoreAt, useUndoToast } from '../../components/UndoToast';
 import type {
   DmState,
@@ -40,12 +46,22 @@ import { DmPinsPanel } from './DmPinsPanel';
 import { EncounterSidePanel } from './EncounterSidePanel';
 import { EncounterTrackerTab } from './EncounterTrackerTab';
 import { ImprovTab } from './improv/ImprovTab';
+import { NpcTab } from './chronicle/NpcTab';
+import { TimelineTab } from './chronicle/TimelineTab';
 import { ObsidianSyncModal } from './ObsidianSyncModal';
+import { SessionFeedbackDialog } from './SessionFeedbackDialog';
 import { ThreatBestiaryTab } from './ThreatBestiaryTab';
 
-export type DmSubTab = 'threats' | 'challenges' | 'encounter' | 'improv';
+export type DmSubTab = 'threats' | 'challenges' | 'encounter' | 'improv' | 'npcs' | 'timeline';
 
-const DM_SUBTABS: readonly DmSubTab[] = ['encounter', 'threats', 'challenges', 'improv'];
+const DM_SUBTABS: readonly DmSubTab[] = [
+  'encounter',
+  'threats',
+  'challenges',
+  'improv',
+  'npcs',
+  'timeline',
+];
 
 function isDmSubTab(value: string | null | undefined): value is DmSubTab {
   return DM_SUBTABS.includes(value as DmSubTab);
@@ -99,6 +115,8 @@ export const DmScreenPage: React.FC = () => {
     appendRoll,
     setPlayerPin,
     togglePreviewAsPlayer,
+    sessionFeedback,
+    sendWhisper,
   } = useCampaign();
   const offerUndo = useUndoToast();
 
@@ -123,11 +141,14 @@ export const DmScreenPage: React.FC = () => {
   const [pinsOpen, setPinsOpen] = useState<boolean>(false);
   const [lastRoll, setLastRoll] = useState<RollResult | null>(null);
   const [summaryCopied, setSummaryCopied] = useState(false);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
   useHotkeys({
     '1': () => setActiveSubTab('encounter'),
     '2': () => setActiveSubTab('threats'),
     '3': () => setActiveSubTab('challenges'),
     '4': () => setActiveSubTab('improv'),
+    '5': () => setActiveSubTab('npcs'),
+    '6': () => setActiveSubTab('timeline'),
   });
 
   // Guarda estrita de papel: nunca expõe dados do DM para jogadores ou em modo prévia
@@ -143,7 +164,9 @@ export const DmScreenPage: React.FC = () => {
   const dm = state.dm;
 
   const handleExportSummary = async () => {
-    const markdown = buildSessionSummaryMarkdown(state);
+    const markdown = buildSessionSummaryMarkdown(state, new Date(), {
+      feedback: feedbackRows(sessionFeedback, state.sheets).filter((r) => r.status === 'answered'),
+    });
     try {
       await navigator.clipboard.writeText(markdown);
     } catch {
@@ -279,6 +302,25 @@ export const DmScreenPage: React.FC = () => {
     void updateCampaign((prev) => mergeImportedNotesIntoCampaign(prev, parsedItems).nextState);
   };
 
+  // Só o build local traz o vault; no publicado os dados chegam pelo Supabase ou pela importação
+  const vault = getLoadedVaultSnapshot();
+  const handleRefreshChronicle = vault
+    ? () =>
+        void updateCampaign((prev) =>
+          prev.dm
+            ? {
+                ...prev,
+                meta: { ...prev.meta, vaultRecap: buildPublicRecap(vault.timeline ?? []) },
+                dm: {
+                  ...prev.dm,
+                  npcs: structuredClone(vault.npcs ?? []),
+                  timeline: structuredClone(vault.timeline ?? []),
+                },
+              }
+            : prev
+        )
+    : undefined;
+
   const showSideSplit = activeSubTab !== 'encounter' && splitEncounterOpen;
 
   return (
@@ -296,7 +338,7 @@ export const DmScreenPage: React.FC = () => {
             </p>
           </div>
 
-          {/* 3 Sub-abas Zine com Encontro ao Vivo em 1º lugar */}
+          {/* Sub-abas Zine com Encontro ao Vivo em 1º lugar */}
           <nav
             aria-label="Seções do Escudo DM"
             className="flex flex-wrap items-center gap-1.5 max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:[&>*]:shrink-0 max-sm:-mx-4 max-sm:w-[calc(100%+2rem)] max-sm:px-4 max-sm:pb-1"
@@ -326,6 +368,18 @@ export const DmScreenPage: React.FC = () => {
                   label: 'Improviso',
                   count: null,
                   icon: Sparkles,
+                },
+                {
+                  id: 'npcs',
+                  label: 'NPCs',
+                  count: dm.npcs?.length ?? 0,
+                  icon: Users,
+                },
+                {
+                  id: 'timeline',
+                  label: 'Linha do Tempo',
+                  count: dm.timeline?.length ?? 0,
+                  icon: History,
                 },
               ] as const
             ).map((tab) => {
@@ -377,6 +431,11 @@ export const DmScreenPage: React.FC = () => {
             >
               <FileCode2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               Obsidian
+            </button>
+
+            <button type="button" onClick={() => setFeedbackOpen(true)} className="z-btn ctl-md gap-1.5">
+              <Star className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              Encerrar sessão
             </button>
 
             <button
@@ -506,6 +565,14 @@ export const DmScreenPage: React.FC = () => {
             <ImprovTab state={state} dm={dm} onUpdateDm={handleUpdateDm} onUpdateState={(fn) => void updateCampaign(fn)} />
           )}
 
+          {activeSubTab === 'npcs' && (
+            <NpcTab npcs={dm.npcs ?? []} onRefresh={handleRefreshChronicle} />
+          )}
+
+          {activeSubTab === 'timeline' && (
+            <TimelineTab entries={dm.timeline ?? []} onRefresh={handleRefreshChronicle} />
+          )}
+
           {activeSubTab === 'encounter' && (
             <EncounterTrackerTab
               encounter={dm.encounter}
@@ -536,6 +603,17 @@ export const DmScreenPage: React.FC = () => {
         onImportNotes={handleImportNotes}
         onClose={() => setObsidianOpen(false)}
       />
+
+      {feedbackOpen ? (
+        <SessionFeedbackDialog
+          rows={feedbackRows(sessionFeedback, state.sheets)}
+          onRequest={async (sheetIds) => {
+            const sent = await Promise.all(sheetIds.map((id) => sendWhisper(feedbackRequest(id))));
+            return sent.every(Boolean);
+          }}
+          onClose={() => setFeedbackOpen(false)}
+        />
+      ) : null}
 
       <DmPinsPanel
         open={pinsOpen}
