@@ -84,6 +84,8 @@ export interface ClockEntry {
 }
 
 export interface CharacterSheet {
+  /** Presença confirmada (ou recusada) para a data em `meta.nextSession`. */
+  nextSessionRsvp?: SessionRsvp;
   id: string;
   name: string;
   alias?: string;
@@ -146,7 +148,15 @@ export interface CharacterSheet {
  * Campos permitidos para atualização direta por um jogador autenticado (via Link/PIN)
  * através da RPC `update_player_sheet_state`.
  */
+/** Resposta do jogador sobre uma data: se o Mestre remarcar, `at` deixa de bater e ela caduca. */
+export interface SessionRsvp {
+  at: string;
+  going: boolean;
+}
+
 export interface PlayerSheetPatch {
+  /** Presença na próxima sessão. */
+  nextSessionRsvp?: SessionRsvp;
   pv?: {
     current: number;
     max?: number;

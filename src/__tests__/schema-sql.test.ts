@@ -101,6 +101,19 @@ describe('schema.sql executado num Postgres real (PGlite)', () => {
     expect(Number(newRevision)).toBe(latest.meta.revision + 1);
   });
 
+  it('jogador confirma presença; resposta malformada é ignorada', async () => {
+    const patch = (value: unknown) =>
+      rpc<{ sheets: { id: string; nextSessionRsvp?: unknown }[] }>(
+        'select public.update_player_sheet_state($1, $2, $3, $4::jsonb) as r',
+        [slug, sheetId, '246810', JSON.stringify({ nextSessionRsvp: value })]
+      );
+    const answer = { at: '2026-12-19T19:30', going: true };
+    const saved = await patch(answer);
+    expect(saved.sheets.find((s) => s.id === sheetId)?.nextSessionRsvp).toEqual(answer);
+    const after = await patch({ at: 'qualquer', going: true });
+    expect(after.sheets.find((s) => s.id === sheetId)?.nextSessionRsvp).toEqual(answer);
+  });
+
   it('append_roll_log exige o PIN da ficha', async () => {
     const entry = JSON.stringify({ id: 'r1', actorName: 'X', label: 'Teste', total: 7 });
     expect(await rpc('select public.append_roll_log($1, $2::jsonb, $3, $4) as r', [slug, entry, sheetId, 'errado'])).toBe(false);

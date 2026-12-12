@@ -14,6 +14,8 @@ import type {
   RollResult,
 } from '../types';
 
+import { isSessionRsvp } from './next-session';
+
 export const LOCKED_CASTLE_TITLE = 'Necessário desbloquear';
 export const LOCKED_CASTLE_ICON = 'lock';
 export const DEFAULT_RUMOR_TITLE = 'Local Desconhecido';
@@ -543,6 +545,10 @@ export function sanitizePlayerSheetPatch(rawPatch: unknown): PlayerSheetPatch {
     clean.traumaTestsInScene = source.traumaTestsInScene;
   }
 
+  if (isSessionRsvp(source.nextSessionRsvp)) {
+    clean.nextSessionRsvp = { at: source.nextSessionRsvp.at, going: source.nextSessionRsvp.going };
+  }
+
   if (Array.isArray(source.conditions)) {
     clean.conditions = source.conditions.map((c) => ({ ...c }));
   }
@@ -722,5 +728,6 @@ export function applyPlayerSheetPatch(
     silver: patch.silver !== undefined ? patch.silver : sheet.silver,
     publicNotes: patch.publicNotes !== undefined ? patch.publicNotes : sheet.publicNotes,
     status: patch.status !== undefined ? patch.status : sheet.status,
+    ...(patch.nextSessionRsvp ? { nextSessionRsvp: patch.nextSessionRsvp } : {}),
   };
 }

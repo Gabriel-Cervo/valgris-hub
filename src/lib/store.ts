@@ -324,6 +324,12 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           patch,
           rawStateRef.current
         );
+        const rsvp = patch.nextSessionRsvp;
+        const saved = nextPublic?.sheets.find((s) => s.id === sheetId)?.nextSessionRsvp;
+        if (rsvp && nextPublic && (saved?.at !== rsvp.at || saved.going !== rsvp.going)) {
+          // Banco sem a migração de presença ignora o campo em silêncio: avisa em vez de só desfazer o clique
+          setError('O servidor ainda não registra presença (falta aplicar a migração no Supabase).');
+        }
         if (nextPublic && playerPatchesRef.current.size === 0) {
           // Só adota a resposta do servidor se não houver cliques mais novos esperando
           rawStateRef.current = nextPublic;

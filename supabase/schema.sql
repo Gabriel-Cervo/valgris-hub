@@ -713,6 +713,17 @@ begin
     v_next := jsonb_set(v_next, '{silver}', to_jsonb(floor((p_patch->>'silver')::numeric)::int));
   end if;
 
+  -- Presença na próxima sessão: data `AAAA-MM-DDTHH:mm` + vai/não vai
+  if (p_patch ? 'nextSessionRsvp') and jsonb_typeof(p_patch->'nextSessionRsvp') = 'object'
+     and jsonb_typeof(p_patch->'nextSessionRsvp'->'at') = 'string'
+     and (p_patch->'nextSessionRsvp'->>'at') ~ '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$'
+     and jsonb_typeof(p_patch->'nextSessionRsvp'->'going') = 'boolean' then
+    v_next := jsonb_set(v_next, '{nextSessionRsvp}', jsonb_build_object(
+      'at', p_patch->'nextSessionRsvp'->'at',
+      'going', p_patch->'nextSessionRsvp'->'going'
+    ));
+  end if;
+
   -- Status da ficha
   if (p_patch ? 'status') and (p_patch->>'status') in ('ativo', 'ferido', 'moribundo', 'inativo') then
     v_next := jsonb_set(v_next, '{status}', p_patch->'status');
