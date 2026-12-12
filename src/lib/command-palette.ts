@@ -1,4 +1,3 @@
-import React from 'react';
 import { normalizeSearchText } from './text';
 import {
   BookOpen,
