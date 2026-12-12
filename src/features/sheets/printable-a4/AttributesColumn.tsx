@@ -1,0 +1,344 @@
+import React from 'react';
+import { ATTRIBUTES } from '../../../lib/op2-rules';
+import type { AttributeKey, CardData, CharacterSheet, DieStep } from '../../../types';
+import { DieSeal } from '../DieSeal';
+import { InlineMarkdown } from '../InlineMarkdown';
+import { getCardMaxCharges } from '../sheet-utils';
+
+const DREAD_STEPS: DieStep[] = ['d6', 'd8', 'd10', 'd12'];
+
+interface AttributesColumnProps {
+  sheet: CharacterSheet;
+  accent: string;
+  alforgeCards: CardData[];
+  pvCount: number;
+  pdCount: number;
+  paCount: number;
+}
+
+/** Coluna 2: atributos, vida, determinação, ataques, pavor e alforje. */
+export const AttributesColumn: React.FC<AttributesColumnProps> = ({ sheet, accent, alforgeCards, pvCount, pdCount, paCount }) => (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '9px', minWidth: 0 }}>
+      {/* Atributos com dados poligonais */}
+      <div>
+        {(['fisico', 'mente', 'emocao'] as AttributeKey[]).map((key) => {
+          const isNeutral = key === 'mente';
+          const colColor = isNeutral ? '#eee4d2' : accent;
+          return (
+            <div
+              key={key}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '10px',
+                padding: '2px 0',
+                borderBottom: '3px solid #342d26',
+              }}
+            >
+              <DieSeal step={sheet.attributes[key]} size={42} fillColor={colColor} />
+              <span
+                style={{
+                  fontFamily: 'var(--font-anton)',
+                  fontSize: '26px',
+                  lineHeight: 1,
+                  textTransform: 'uppercase',
+                  color: colColor,
+                }}
+              >
+                {ATTRIBUTES[key].label}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Vida (PV) — quadrados vazados */}
+      <div>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
+          <span
+            style={{
+              display: 'inline-block',
+              padding: '2px 9px',
+              backgroundColor: accent,
+              color: '#14110f',
+              fontFamily: 'var(--font-anton)',
+              fontSize: '15px',
+              textTransform: 'uppercase',
+              transform: 'rotate(-2deg)',
+              lineHeight: 1.2,
+            }}
+          >
+            vida · risque ao sangrar
+          </span>
+          <span
+            style={{
+              fontFamily: 'var(--font-anton)',
+              fontSize: '24px',
+              color: accent,
+              lineHeight: 1,
+            }}
+          >
+            __
+            <span style={{ fontSize: '14px', color: '#8a7f6c' }}>/{sheet.pv.max}</span>
+          </span>
+        </div>
+        <div style={{ marginTop: '6px', display: 'flex', flexWrap: 'wrap', gap: '3px' }}>
+          {Array.from({ length: pvCount }).map((_, idx) => (
+            <span
+              key={idx}
+              style={{
+                display: 'inline-block',
+                width: '15px',
+                height: '24px',
+                backgroundColor: 'transparent',
+                border: `2px solid ${accent}`,
+              }}
+            />
+          ))}
+        </div>
+      </div>
+
+      {/* Determinação (PD) — quadrados vazados */}
+      <div>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
+          <span
+            style={{
+              display: 'inline-block',
+              padding: '2px 9px',
+              backgroundColor: '#eee4d2',
+              color: '#14110f',
+              fontFamily: 'var(--font-anton)',
+              fontSize: '15px',
+              textTransform: 'uppercase',
+              transform: 'rotate(1.5deg)',
+              lineHeight: 1.2,
+            }}
+          >
+            determinação
+          </span>
+          <span
+            style={{
+              fontFamily: 'var(--font-anton)',
+              fontSize: '24px',
+              color: '#eee4d2',
+              lineHeight: 1,
+            }}
+          >
+            __
+            <span style={{ fontSize: '14px', color: '#8a7f6c' }}>/{sheet.pd.max}</span>
+          </span>
+        </div>
+        <div style={{ marginTop: '6px', display: 'flex', flexWrap: 'wrap', gap: '3px' }}>
+          {Array.from({ length: pdCount }).map((_, idx) => (
+            <span
+              key={idx}
+              style={{
+                display: 'inline-block',
+                width: '15px',
+                height: '24px',
+                backgroundColor: 'transparent',
+                border: `2px solid ${accent}`,
+              }}
+            />
+          ))}
+        </div>
+      </div>
+
+      {/* PA se o personagem tiver */}
+      {paCount > 0 ? (
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <span
+            style={{
+              fontFamily: 'var(--font-anton)',
+              fontSize: '14px',
+              textTransform: 'uppercase',
+              color: '#eee4d2',
+            }}
+          >
+            pa
+          </span>
+          <div style={{ display: 'flex', gap: '3px' }}>
+            {Array.from({ length: paCount }).map((_, idx) => (
+              <span
+                key={idx}
+                style={{
+                  display: 'inline-block',
+                  width: '14px',
+                  height: '14px',
+                  backgroundColor: 'transparent',
+                  border: '2px solid #eee4d2',
+                }}
+              />
+            ))}
+          </div>
+        </div>
+      ) : null}
+
+      {/* Ataques + Pavor/DT */}
+      <div style={{ borderTop: '3px solid #342d26', paddingTop: '5px' }}>
+        {sheet.attacks.slice(0, 3).map((atk) => (
+          <div key={atk.id} style={{ marginTop: '4px', lineHeight: 1.25 }}>
+            <span
+              style={{
+                fontFamily: 'var(--font-anton)',
+                fontSize: '16px',
+                textTransform: 'uppercase',
+                color: accent,
+              }}
+            >
+              {atk.name}
+            </span>{' '}
+            <span
+              style={{
+                fontSize: '10.5px',
+                color: '#bfb3a0',
+                display: '-webkit-box',
+                WebkitLineClamp: 3,
+                WebkitBoxOrient: 'vertical',
+                overflow: 'hidden',
+              }}
+            >
+              {atk.damageFormula ? `${atk.damageFormula} · ` : ''}
+              <InlineMarkdown text={atk.desc} variant="screen" />
+            </span>
+          </div>
+        ))}
+
+        <div style={{ marginTop: '8px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <span
+            style={{
+              fontFamily: 'var(--font-anton)',
+              fontSize: '15px',
+              textTransform: 'uppercase',
+              color: '#eee4d2',
+            }}
+          >
+            pavor
+          </span>
+          {DREAD_STEPS.map((step) => (
+            <span
+              key={step}
+              style={{
+                fontSize: '12px',
+                color: '#eee4d2',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '3px',
+              }}
+            >
+              <span
+                style={{
+                  width: '12px',
+                  height: '12px',
+                  border: `2px solid ${accent}`,
+                  display: 'inline-block',
+                }}
+              />
+              {step}
+            </span>
+          ))}
+          <span
+            style={{
+              fontFamily: 'var(--font-anton)',
+              fontSize: '15px',
+              textTransform: 'uppercase',
+              color: '#eee4d2',
+              marginLeft: '4px',
+            }}
+          >
+            dt
+          </span>
+          <span
+            style={{
+              width: '36px',
+              height: '16px',
+              borderBottom: '2px solid #9b8f7b',
+              display: 'inline-block',
+            }}
+          />
+        </div>
+      </div>
+
+      {/* Alforge (pratas e itens com caixinhas de carga vazadas; bálsamos entram como cartas de item) */}
+      <div style={{ borderTop: '3px solid #342d26', paddingTop: '7px' }}>
+        <span
+          style={{
+            display: 'inline-block',
+            padding: '2px 9px',
+            backgroundColor: accent,
+            color: '#14110f',
+            fontFamily: 'var(--font-anton)',
+            fontSize: '15px',
+            textTransform: 'uppercase',
+            transform: 'rotate(-1.5deg)',
+            lineHeight: 1.2,
+          }}
+        >
+          alforge
+        </span>
+        <div
+          style={{
+            fontSize: '12px',
+            color: '#bfb3a0',
+            marginTop: '6px',
+            display: 'flex',
+            gap: '8px',
+            alignItems: 'center',
+          }}
+        >
+          <span>pratas</span>
+          <span
+            style={{
+              width: '48px',
+              height: '14px',
+              borderBottom: '2px solid #9b8f7b',
+              display: 'inline-block',
+            }}
+          />
+        </div>
+
+        {alforgeCards.map((card) => {
+          const maxCharges = Math.min(4, Math.max(1, getCardMaxCharges(card)));
+          return (
+            <div
+              key={card.id}
+              style={{
+                fontSize: '12px',
+                color: '#bfb3a0',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                marginTop: '3px',
+              }}
+            >
+              <span
+                style={{
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  whiteSpace: 'nowrap',
+                  paddingRight: '8px',
+                }}
+              >
+                {card.titulo}
+              </span>
+              <span style={{ display: 'inline-flex', gap: '3px', flexShrink: 0 }}>
+                {Array.from({ length: maxCharges }).map((_, i) => (
+                  <span
+                    key={i}
+                    style={{
+                      display: 'inline-block',
+                      width: '13px',
+                      height: '13px',
+                      border: `2px solid ${accent}`,
+                    }}
+                  />
+                ))}
+              </span>
+            </div>
+          );
+        })}
+
+        <div style={{ height: '16px', borderBottom: '2px solid #9b8f7b', marginTop: '3px' }} />
+      </div>
+    </div>
+);
