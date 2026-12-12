@@ -137,7 +137,7 @@ export const TravelPanel: React.FC<TravelPanelProps> = ({ state, onUpdateState, 
       </div>
 
       <div className="space-y-3">
-        <h2 className="z-tag--pink text-[14px]">Viagem</h2>
+        <h2 className="z-tag--pink w-fit text-[14px]">Viagem</h2>
         <div className="flex flex-wrap items-center gap-3">
           <span className="font-anton text-[22px] uppercase leading-none tracking-[0.03em] text-z-paper tabular-nums">
             Dia {travel.days + 1} · {watchLabel(travel.watch)}

@@ -46,7 +46,7 @@ export const LootPanel: React.FC<LootPanelProps> = ({ state, onUpdateState }) =>
           value={custom}
           onChange={(e) => setCustom(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && applyCustom()}
-          placeholder="Ou digite: 5 moedas de prata, lanterna velha…"
+          placeholder="Ou digite o achado…"
           className="z-input min-w-0 flex-1 px-3 py-2 text-[16px] sm:text-[15px]"
         />
         <button type="button" onClick={applyCustom} className="z-btn ctl-md">Usar</button>
