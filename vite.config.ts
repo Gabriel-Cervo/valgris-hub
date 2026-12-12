@@ -31,10 +31,16 @@ export default defineConfig(({ mode }) => ({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,woff2,webp,svg}', 'icons/*.png'],
-        globIgnores: ['models/**'],
+        // O Three.js (~900 kB) só serve ao Mapa 3D: fora do precache para não pesar na 1ª visita (jogadores no celular)
+        globIgnores: ['models/**', 'assets/three-vendor-*.js'],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         navigateFallback: '/index.html',
         runtimeCaching: [
+          {
+            urlPattern: ({ url }) => /^\/assets\/three-vendor-[^/]+\.js$/.test(url.pathname),
+            handler: 'CacheFirst',
+            options: { cacheName: 'valgris-three-vendor', expiration: { maxEntries: 3 } },
+          },
           {
             urlPattern: ({ url }) => url.pathname.startsWith('/models/'),
             handler: 'CacheFirst',
