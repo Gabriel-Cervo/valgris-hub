@@ -4,12 +4,12 @@ import { describe, expect, it, vi } from 'vitest';
 import { AppShell } from '../components/AppShell';
 import {
   buildCommandPaletteItems,
-  CommandPaletteModal,
   countMatchesByCategory,
   fuzzyMatchScore,
   normalizeSearchText,
   searchCommandPaletteItems,
-} from '../components/CommandPaletteModal';
+} from '../lib/command-palette';
+import { CommandPaletteModal } from '../components/CommandPaletteModal';
 import { ShortcutsDialog } from '../components/ShortcutsDialog';
 import { OP2_QUICK_RULES } from '../lib/op2-quick-rules';
 import { COMBAT_PHASES, ESSENTIAL_CONDITIONS, MEMBRANE_STATES } from '../lib/op2-rules';

@@ -1,7 +1,7 @@
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
-import { buildCommandPaletteItems } from '../components/CommandPaletteModal';
+import { buildCommandPaletteItems } from '../lib/command-palette';
 import { ImprovTab } from '../features/dm/improv/ImprovTab';
 import { FACTORY_TABLES, allTables } from '../lib/factory-tables';
 import { generateNpc, generatePlace, rerollNpcField } from '../lib/improv-generators';
