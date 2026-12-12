@@ -176,3 +176,15 @@ test('Improviso: atividade dos personagens passa no axe', async ({ page }) => {
   expect(await axe(page)).toEqual([]);
   expect(await semRolagemHorizontal(page)).toBe(true);
 });
+
+test('Improviso: cria uma tabela pelo editor e passa no axe', async ({ page }) => {
+  await abrirImproviso(page);
+  await page.getByRole('button', { name: 'Nova', exact: true }).click();
+  const editor = page.getByRole('dialog', { name: 'nova tabela' });
+  await expect(editor).toBeVisible();
+  expect(await axe(page)).toEqual([]);
+  await editor.getByRole('textbox').fill('nome: Teste do editor\ndado: 1d4\n1: um\n2: dois\n3: três\n4: quatro');
+  await editor.getByRole('button', { name: 'Salvar tabela' }).click();
+  await expect(editor).toHaveCount(0);
+  await expect(page.getByText('Teste do editor').first()).toBeVisible();
+});

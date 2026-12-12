@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { EditorDialogFrame } from '../EditorDialogFrame';
 import { useEscapeKey } from '../../../lib/useEscapeKey';
 import { newId } from '../../../lib/id';
-import { X } from 'lucide-react';
 import { exportTableToMarkdown } from '../../../lib/obsidian-exporter';
 import { parseTableBlock } from '../../../lib/obsidian-parser';
 import { uncoveredRolls } from '../../../lib/roll-tables';
@@ -32,7 +32,8 @@ export const TableEditorModal: React.FC<TableEditorModalProps> = ({ table, onSav
 
   useEscapeKey(onClose);
 
-  const handleSave = () => {
+  const handleSave = (e: React.FormEvent) => {
+    e.preventDefault();
     const parsed = parseTableBlock(text);
     if (!parsed) {
       setError('Preencha "nome:" e pelo menos uma linha de resultado.');
@@ -53,54 +54,44 @@ export const TableEditorModal: React.FC<TableEditorModalProps> = ({ table, onSav
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="table-editor-title"
-      onClick={onClose}
+    <EditorDialogFrame
+      variant="compact"
+      titleId="table-editor-title"
+      title={table ? 'editar tabela' : 'nova tabela'}
+      onClose={onClose}
+      onSubmit={handleSave}
     >
-      <div className="z-panel flex max-h-[90dvh] w-full max-w-xl flex-col" onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-center justify-between gap-3 border-b-[3px] border-z-rule px-4 py-3">
-          <h2 id="table-editor-title" className="z-title text-[24px] leading-none text-z-app">
-            {table ? 'editar tabela' : 'nova tabela'}
-          </h2>
-          <button type="button" onClick={onClose} className="z-btn-ghost flex h-8 w-8 items-center justify-center p-0" aria-label="Fechar">
-            <X className="h-4 w-4" aria-hidden="true" />
-          </button>
-        </div>
-        <div className="space-y-2 overflow-y-auto px-4 py-4">
-          <label className="block font-typewriter text-[13px] text-z-ink2" htmlFor="table-editor-text">
-            Tabela (mesmo formato do bloco <code>tabela</code> do Obsidian)
-          </label>
-          <textarea
-            id="table-editor-text"
-            ref={ref}
-            rows={14}
-            value={text}
-            onChange={(e) => {
-              setText(e.target.value);
-              setError(null);
-            }}
-            className="z-input w-full px-3 py-2 font-typewriter text-[14px] leading-relaxed"
-            spellCheck={false}
-          />
-          <p className="font-typewriter text-[13px] text-z-ink3">{HELP} Chaves: nome, dado (1d4 1d6 1d8 1d10 1d12 1d20 2d6 d66), categoria, elemento, regiao.</p>
-          {error ? (
-            <p role="alert" className="font-typewriter text-[13px] text-z-app2">
-              {error}
-            </p>
-          ) : null}
-        </div>
-        <div className="flex justify-end gap-2 border-t-[3px] border-z-rule px-4 py-3">
-          <button type="button" onClick={onClose} className="z-btn-ghost ctl-md">
-            Cancelar
-          </button>
-          <button type="button" onClick={handleSave} className="z-btn-primary ctl-md">
-            Salvar tabela
-          </button>
-        </div>
+      <div className="space-y-2 overflow-y-auto px-4 py-4">
+        <label className="block font-typewriter text-[13px] text-z-ink2" htmlFor="table-editor-text">
+          Tabela (mesmo formato do bloco <code>tabela</code> do Obsidian)
+        </label>
+        <textarea
+          id="table-editor-text"
+          ref={ref}
+          rows={14}
+          value={text}
+          onChange={(e) => {
+            setText(e.target.value);
+            setError(null);
+          }}
+          className="z-input w-full px-3 py-2 font-typewriter text-[14px] leading-relaxed"
+          spellCheck={false}
+        />
+        <p className="font-typewriter text-[13px] text-z-ink3">{HELP} Chaves: nome, dado (1d4 1d6 1d8 1d10 1d12 1d20 2d6 d66), categoria, elemento, regiao.</p>
+        {error ? (
+          <p role="alert" className="font-typewriter text-[13px] text-z-app2">
+            {error}
+          </p>
+        ) : null}
       </div>
-    </div>
+      <div className="flex justify-end gap-2 border-t-[3px] border-z-rule px-4 py-3">
+        <button type="button" onClick={onClose} className="z-btn-ghost ctl-md">
+          Cancelar
+        </button>
+        <button type="submit" className="z-btn-primary ctl-md">
+          Salvar tabela
+        </button>
+      </div>
+    </EditorDialogFrame>
   );
 };
