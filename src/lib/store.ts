@@ -547,6 +547,8 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             ...prev.dm,
             threats: structuredClone(snap.threats),
             challenges: structuredClone(snap.challenges),
+            npcs: structuredClone(snap.npcs ?? []),
+            timeline: structuredClone(snap.timeline ?? []),
           }
         : null,
     }));

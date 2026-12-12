@@ -6,7 +6,7 @@ import type {
   DmState,
   PlayerWhisper,
   PlayerWhisperKind,
-  CaseSecret,
+  CaseSecret, NpcEntry, TimelineEntry,
   PointOfInterestEntry,
   RollTable,
   ThreatEntry,
@@ -97,6 +97,8 @@ export interface VaultSnapshot {
   tables?: RollTable[];
   /** Segredos e pistas soltos dos casos (opcional em snapshots antigos) */
   secrets?: CaseSecret[];
+  npcs?: NpcEntry[];
+  timeline?: TimelineEntry[];
   resources: PartyResources;
   counts: {
     sheets: number;

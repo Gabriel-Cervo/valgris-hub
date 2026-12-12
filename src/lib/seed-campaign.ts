@@ -466,6 +466,8 @@ export function createInitialCampaignState(slug = 'franca-medieval'): CampaignSt
     sessionNotes: '',
     tables: snapshot?.tables ? structuredClone(snapshot.tables) : [],
     secrets: snapshot?.secrets ? structuredClone(snapshot.secrets) : [],
+    npcs: snapshot?.npcs ? structuredClone(snapshot.npcs) : [],
+    timeline: snapshot?.timeline ? structuredClone(snapshot.timeline) : [],
   };
 
   return {
