@@ -2,7 +2,7 @@ import { clamp } from '../../../lib/math';
 import React from 'react';
 import type { CharacterSheet, PlayerSheetPatch } from '../../../types';
 import { profileAccent } from '../../sheets/sheet-utils';
-import { SquarePipBar } from './SquarePipBar';
+import { StatStepper } from './StatStepper';
 
 interface PartyPanelProps {
   sheets: CharacterSheet[];
@@ -82,71 +82,24 @@ export const PartyPanel: React.FC<PartyPanelProps> = ({ sheets, onUpdateSheet })
                 </div>
               </div>
 
-              {/* PV (rosa) e PD (branco) lado a lado */}
-              <div className="mt-3 grid gap-5 sm:grid-cols-2">
-                <div className="space-y-2">
-                  <div className="flex items-baseline justify-between">
-                    <span className="font-anton text-[13px] uppercase tracking-[0.06em] text-z-app2">
-                      PV
-                    </span>
-                    <span className="font-mono text-[13px] tabular-nums text-z-paper">
-                      {sheet.pv.current}/{sheet.pv.max}
-                    </span>
-                  </div>
-                  <SquarePipBar
-                    current={sheet.pv.current}
-                    max={sheet.pv.max}
-                    fillColor="#d65a6e"
-                  />
-                  <div className="grid grid-cols-4 divide-x-2 divide-z-rule border-2 border-z-rule bg-z-black">
-                    {[-5, -1, +1, +5].map((d) => (
-                      <button
-                        key={d}
-                        type="button"
-                        onClick={() => adjustSheetStat(sheet, 'pv', d)}
-                        className={`py-1 font-anton text-[13px] tabular-nums ${
-                          d < 0
-                            ? 'text-z-app2 hover:bg-z-app2 hover:text-z-black'
-                            : 'text-z-paper hover:bg-z-paper hover:text-z-black'
-                        }`}
-                      >
-                        {d > 0 ? `+${d}` : `−${Math.abs(d)}`}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <div className="flex items-baseline justify-between">
-                    <span className="font-anton text-[13px] uppercase tracking-[0.06em] text-z-paper">
-                      PD
-                    </span>
-                    <span className="font-mono text-[13px] tabular-nums text-z-paper">
-                      {sheet.pd.current}/{sheet.pd.max}
-                    </span>
-                  </div>
-                  <SquarePipBar
-                    current={sheet.pd.current}
-                    max={sheet.pd.max}
-                    fillColor="#eee4d2"
-                  />
-                  <div className="grid grid-cols-4 divide-x-2 divide-z-rule border-2 border-z-rule bg-z-black">
-                    {[-2, -1, +1, +2].map((d) => (
-                      <button
-                        key={d}
-                        type="button"
-                        onClick={() => adjustSheetStat(sheet, 'pd', d)}
-                        className={`py-1 font-anton text-[13px] tabular-nums ${
-                          d < 0
-                            ? 'text-z-ink2 hover:bg-z-paper hover:text-z-black'
-                            : 'text-z-paper hover:bg-z-paper hover:text-z-black'
-                        }`}
-                      >
-                        {d > 0 ? `+${d}` : `−${Math.abs(d)}`}
-                      </button>
-                    ))}
-                  </div>
-                </div>
+              {/* PV (rosa) e PD: só o número e um ajuste − valor + */}
+              <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                <StatStepper
+                  label="PV"
+                  labelClass="text-z-app2"
+                  sheetName={sheet.name}
+                  current={sheet.pv.current}
+                  max={sheet.pv.max}
+                  onAdjust={(d) => adjustSheetStat(sheet, 'pv', d)}
+                />
+                <StatStepper
+                  label="PD"
+                  labelClass="text-z-paper"
+                  sheetName={sheet.name}
+                  current={sheet.pd.current}
+                  max={sheet.pd.max}
+                  onAdjust={(d) => adjustSheetStat(sheet, 'pd', d)}
+                />
               </div>
 
               {allMarks.length > 0 ? (
