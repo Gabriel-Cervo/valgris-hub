@@ -187,12 +187,10 @@ const CardSlotBox: React.FC<{
 
   const bleedBg =
     effectiveSide === 'back'
-      ? card.tipo === 'boato'
-        ? '#141518'
-        : usesParchmentPlateBack(card, ritualBackVariants)
-          ? palette.backPlateEdge
-          : palette.backBg
-      : palette.paperBg;
+      ? usesParchmentPlateBack(card, ritualBackVariants)
+        ? palette.backPlateEdge
+        : palette.backBg
+      : '#14110f';
 
   return (
     <div

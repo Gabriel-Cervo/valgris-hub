@@ -139,7 +139,6 @@ export const CardFace: React.FC<CardFaceProps> = ({
                   style={{
                     fontSize: isMini ? '7px' : isTarot ? '8.6px' : '8px',
                     color: '#14110f',
-                    opacity: 0.85,
                   }}
                 >
                   {card.subtitulo}
@@ -298,7 +297,7 @@ export const CardFace: React.FC<CardFaceProps> = ({
             <span className="min-w-0 font-typewriter leading-tight text-[#bfb3a0]">
               <RichText
                 text={card.custo ?? 'Equipamento'}
-                codeBg="#1f1f1f"
+                codeBg="#1d1915"
                 codeColor={accent}
               />
             </span>
@@ -359,7 +358,7 @@ export const CardFace: React.FC<CardFaceProps> = ({
             >
               Obra / Estado
             </span>
-            <RichText text={card.custo} codeBg="#1f1f1f" codeColor={accent} />
+            <RichText text={card.custo} codeBg="#1d1915" codeColor={accent} />
           </div>
         )}
       </div>
@@ -381,7 +380,7 @@ export const CardFace: React.FC<CardFaceProps> = ({
               <div className="font-typewriter text-[8.6px] leading-[1.36] text-[#eee4d2]">
                 <RichText
                   text={card.beneficio || card.efeito}
-                  codeBg="#1c1c1c"
+                  codeBg="#1d1915"
                   codeColor={accent}
                 />
               </div>
@@ -468,7 +467,7 @@ export const CardFace: React.FC<CardFaceProps> = ({
                 color: '#eee4d2',
               }}
             >
-              <RichText text={card.efeito} codeBg="#1c1c1c" codeColor={accent} />
+              <RichText text={card.efeito} codeBg="#1d1915" codeColor={accent} />
             </div>
 
             {card.flavor && (

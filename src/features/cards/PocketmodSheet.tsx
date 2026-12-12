@@ -131,7 +131,7 @@ export const PocketmodSheet: React.FC<PocketmodSheetProps> = ({ previewZoom }) =
  className="absolute pointer-events-none"
  style={{
  inset: '-0.3mm',
- border: '0.5px solid rgba(154, 103, 40, 0.38)',
+ border: '0.5px solid rgba(232, 184, 60, 0.38)',
  borderRadius: '0.4mm',
  }}
  />
@@ -141,7 +141,7 @@ export const PocketmodSheet: React.FC<PocketmodSheetProps> = ({ previewZoom }) =
  França Medieval · Séc. XIII
  </div>
  <div className="w-10 h-px bg-[#e8b83c]/55 mx-auto my-2" />
- <h1 className="font-anton text-[15.5px] font-bold text-[#1d1915] leading-[1.08]">
+ <h1 className="font-anton text-[15.5px] font-bold text-[#eee4d2] leading-[1.08]">
  Ordem Paranormal 2
  </h1>
  <div className="font-sans text-[7.4px] font-medium uppercase tracking-[0.14em] text-[#d65a6e] mt-1">
@@ -240,7 +240,7 @@ export const PocketmodSheet: React.FC<PocketmodSheetProps> = ({ previewZoom }) =
  <div
  className="px-2 py-1.5"
  style={{
- backgroundColor: '#1a0e14',
+ backgroundColor: '#1d1915',
  borderLeft: '2px solid #d65a6e',
  }}
  >
@@ -261,8 +261,8 @@ export const PocketmodSheet: React.FC<PocketmodSheetProps> = ({ previewZoom }) =
  className="px-2 py-1.5 text-center"
  style={{
  backgroundColor: '#1d1915',
- borderTop: '0.6px solid rgba(154, 103, 40, 0.45)',
- borderBottom: '0.6px solid rgba(154, 103, 40, 0.45)',
+ borderTop: '0.6px solid rgba(232, 184, 60, 0.45)',
+ borderBottom: '0.6px solid rgba(232, 184, 60, 0.45)',
  }}
  >
  <div className="font-anton font-bold text-[7.8px] text-[#e8b83c]">
@@ -315,7 +315,7 @@ export const PocketmodSheet: React.FC<PocketmodSheetProps> = ({ previewZoom }) =
  <div
  className="px-2 py-1.5"
  style={{
- backgroundColor: '#1a0e14',
+ backgroundColor: '#1d1915',
  borderLeft: '2px solid #d65a6e',
  }}
  >
@@ -348,11 +348,11 @@ export const PocketmodSheet: React.FC<PocketmodSheetProps> = ({ previewZoom }) =
  <div
  className="px-2 py-1.5"
  style={{
- backgroundColor: '#E9F0F4',
- borderLeft: '2px solid #2C4E63',
+ backgroundColor: '#1d1915',
+ borderLeft: '2px solid #5a9ec4',
  }}
  >
- <strong className="font-sans text-[7.1px] text-[#2C4E63]">
+ <strong className="font-sans text-[7.1px] text-[#5a9ec4]">
  Dado de Pavor (d6)
  </strong>
  <ul className="list-disc pl-3 mt-0.5 space-y-0.5">
@@ -460,7 +460,7 @@ export const PocketmodSheet: React.FC<PocketmodSheetProps> = ({ previewZoom }) =
  <div
  className="px-2 py-1.5"
  style={{
- backgroundColor: '#1a0e14',
+ backgroundColor: '#1d1915',
  borderLeft: '2px solid #d65a6e',
  }}
  >
@@ -506,7 +506,7 @@ export const PocketmodSheet: React.FC<PocketmodSheetProps> = ({ previewZoom }) =
  <li
  className="px-2 py-1"
  style={{
- backgroundColor: '#1a0e14',
+ backgroundColor: '#1d1915',
  borderLeft: '2px solid #d65a6e',
  }}
  >

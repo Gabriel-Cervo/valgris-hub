@@ -212,6 +212,11 @@ Texto **sobre cor chapada**: sempre `#14110f` (`text-z-black`). Nunca papel sobr
 ![Galeria de cartas](./docs/design/a3-cartas.png)
 
 - Cor do elemento na carta (`ZINE_ELEMENT_ACCENT` em `CardFace.tsx`): mundano e conhecimento `#e8b83c`, sangue `#d65a6e`, morte `#bfb3a0`, energia `#5a9ec4`, medo `#eee4d2`. Texto sobre o acento: `#14110f`.
+- Blocos sobre o fundo escuro usam `#1d1915`; texto é `#eee4d2`, `#bfb3a0` ou o destaque. Sobre âmbar, rosa ou azul chapado, texto `#14110f`. Nada de painel claro dentro de prancha, pocketmod ou cavalete; o único branco é o papel em volta das peças recortáveis (cartas, cavaletes) e a sangria das frentes é `#14110f`.
+- Verso "Heráldico SVG" também é A3 (`palettes.ts`, campos `back*`). As artes ilustradas (Arte 1/2) seguem sobre placa de pergaminho, por serem gravuras de tinta escura.
+
+![Prancha da Base](./docs/design/a3-prancha.png)
+
 - Na impressão, fundo `#14110f`, tinta `#eee4d2`, fios `#342d26`, metadados `#9b8f7b`, texto de apoio `#bfb3a0`. Cuidado: a impressora fosca pode escurecer; confira uma prova antes de imprimir lote.
 - Exceção única: a escala de estados da Membrana em `TentCardsSheet` (azuis claros e `#450A0E`) é uma legenda própria, não parte da paleta.
 
@@ -312,6 +317,7 @@ Tudo zera em `prefers-reduced-motion: reduce`. **Proibido `transition: all`** �
 | [`a3-npcs-relacoes.png`](./docs/design/a3-npcs-relacoes.png) | NPCs, visão Relações. |
 | [`a3-mapa.png`](./docs/design/a3-mapa.png) | Mapa 3D com `HexCard`. |
 | [`a3-modo-tv.png`](./docs/design/a3-modo-tv.png) | Modo TV. |
+| [`a3-prancha.png`](./docs/design/a3-prancha.png) | Prancha A4 da Base (impressão). |
 | [`a3-cartas.png`](./docs/design/a3-cartas.png) · [`a3-carta-modal.png`](./docs/design/a3-carta-modal.png) | Galeria de cartas e carta no modal. |
 
 **Como regenerar os prints** (Playwright já vem no projeto):

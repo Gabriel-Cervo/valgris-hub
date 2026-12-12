@@ -47,7 +47,7 @@ const PJTentCard: React.FC<{ character: CharacterTentData }> = ({ character }) =
  height: `${TENT_H_MM / 2}mm`,
  padding: '3.6mm 4.4mm',
  transform: 'rotate(180deg)',
- backgroundColor: '#F3F1EC',
+ backgroundColor: '#14110f',
  }}
  >
  <div
@@ -64,7 +64,7 @@ const PJTentCard: React.FC<{ character: CharacterTentData }> = ({ character }) =
  style={{ borderBottom: '0.6px solid rgba(140, 132, 120, 0.38)' }}
  >
  <div className="min-w-0">
- <div className="font-anton font-bold text-[11px] leading-[1.1] text-[#1d1915] truncate">
+ <div className="font-anton font-bold text-[11px] leading-[1.1] text-[#eee4d2] truncate">
  {displayName}
  </div>
  <div className="font-sans text-[7px] text-[#bfb3a0] truncate mt-0.5">
@@ -97,7 +97,7 @@ const PJTentCard: React.FC<{ character: CharacterTentData }> = ({ character }) =
  <div className="font-sans text-[6.4px] uppercase tracking-[0.12em] text-[#9b8f7b] font-medium leading-tight">
  Físico
  </div>
- <div className="font-anton font-bold text-[10.5px] text-[#1d1915] leading-tight mt-0.5 tabular-nums">
+ <div className="font-anton font-bold text-[10.5px] text-[#eee4d2] leading-tight mt-0.5 tabular-nums">
  {character.atributos.fisico}
  </div>
  </div>
@@ -105,7 +105,7 @@ const PJTentCard: React.FC<{ character: CharacterTentData }> = ({ character }) =
  <div className="font-sans text-[6.4px] uppercase tracking-[0.12em] text-[#9b8f7b] font-medium leading-tight">
  Mente
  </div>
- <div className="font-anton font-bold text-[10.5px] text-[#1d1915] leading-tight mt-0.5 tabular-nums">
+ <div className="font-anton font-bold text-[10.5px] text-[#eee4d2] leading-tight mt-0.5 tabular-nums">
  {character.atributos.mente}
  </div>
  </div>
@@ -113,7 +113,7 @@ const PJTentCard: React.FC<{ character: CharacterTentData }> = ({ character }) =
  <div className="font-sans text-[6.4px] uppercase tracking-[0.12em] text-[#9b8f7b] font-medium leading-tight">
  Emoção
  </div>
- <div className="font-anton font-bold text-[10.5px] text-[#1d1915] leading-tight mt-0.5 tabular-nums">
+ <div className="font-anton font-bold text-[10.5px] text-[#eee4d2] leading-tight mt-0.5 tabular-nums">
  {character.atributos.emocao}
  </div>
  </div>
@@ -190,7 +190,7 @@ const PJTentCard: React.FC<{ character: CharacterTentData }> = ({ character }) =
  </div>
 
  <div className="relative z-10 my-auto">
- <div className="font-anton font-bold text-[22px] leading-[1.08] text-[#1d1915] tracking-[0.01em]">
+ <div className="font-anton font-bold text-[22px] leading-[1.08] text-[#eee4d2] tracking-[0.01em]">
  {character.apelido ? character.apelido : character.nome}
  </div>
  {character.apelido && (
@@ -203,7 +203,7 @@ const PJTentCard: React.FC<{ character: CharacterTentData }> = ({ character }) =
  <span className="text-[9px] leading-none text-[#e8b83c]">✦</span>
  <span className="w-8 h-px bg-[#e8b83c]/55" />
  </div>
- <div className="font-sans font-medium text-[8px] uppercase tracking-[0.16em] text-[#4E4C47]">
+ <div className="font-sans font-medium text-[8px] uppercase tracking-[0.16em] text-[#bfb3a0]">
  {character.vocacao} · {character.perfil}
  </div>
  </div>
@@ -222,11 +222,11 @@ const PJTentCard: React.FC<{ character: CharacterTentData }> = ({ character }) =
 
 const MembranaCountdownTentCard: React.FC = () => {
  const states = [
- { n: '1', name: 'Intacta', desc: 'Sem paran.', bg: '#1d1915', color: '#14110f', border: '#C9D6DF' },
- { n: '2', name: 'Estável', desc: '1º círculo', bg: '#E9F0F4', color: '#14110f', border: '#B2C5D3' },
+ { n: '1', name: 'Intacta', desc: 'Sem paran.', bg: '#1d1915', color: '#eee4d2', border: '#9b8f7b' },
+ { n: '2', name: 'Estável', desc: '1º círculo', bg: '#5a9ec4', color: '#14110f', border: '#5a9ec4' },
  { n: '3', name: 'Danific.', desc: 'Padrão', bg: '#e8b83c', color: '#14110f', border: '#e8b83c' },
  { n: '4', name: 'Arruin.', desc: '1=Contrafl.', bg: '#d65a6e', color: '#14110f', border: '#d65a6e' },
- { n: '5', name: 'Rompida', desc: 'DT10/Pavor', bg: '#450A0E', color: '#14110f', border: '#450A0E' },
+ { n: '5', name: 'Rompida', desc: 'DT10/Pavor', bg: '#14110f', color: '#d65a6e', border: '#d65a6e' },
  ];
 
  return (
@@ -235,8 +235,8 @@ const MembranaCountdownTentCard: React.FC = () => {
  style={{
  width: `${TENT_W_MM}mm`,
  height: `${TENT_H_MM}mm`,
- backgroundColor: '#F6F9FB',
- border: '0.25mm solid rgba(77, 108, 128, 0.4)',
+ backgroundColor: '#14110f',
+ border: '0.25mm solid #342d26',
  }}
  >
  <div
@@ -246,41 +246,41 @@ const MembranaCountdownTentCard: React.FC = () => {
  padding: '3.6mm 4.4mm',
  transform: 'rotate(180deg)',
  backgroundColor: '#1d1915',
- color: '#EDF5F9',
+ color: '#eee4d2',
  }}
  >
  <div
  className="flex items-center justify-between pb-1.5"
- style={{ borderBottom: '0.6px solid rgba(237, 245, 249, 0.22)' }}
+ style={{ borderBottom: '0.6px solid #342d26' }}
  >
  <span className="font-anton font-bold text-[10px] tracking-[0.02em]">
  Membrana & Contagem — Mestre
  </span>
- <span className="font-sans font-medium text-[6.8px] text-[#93B5C9]">Clipe no topo</span>
+ <span className="font-sans font-medium text-[6.8px] text-[#5a9ec4]">Clipe no topo</span>
  </div>
 
- <div className="font-typewriter text-[7.6px] leading-[1.3] space-y-0.5 my-1 text-[#DCEBF3]">
- <div><strong className="font-sans text-[7px] text-white">1. Intacta:</strong> zero paranormal; criatura rebaixa p/ Estável.</div>
- <div><strong className="font-sans text-[7px] text-white">2. Estável:</strong> sem manifestação; só 1º círculo; sem Medo.</div>
- <div><strong className="font-sans text-[7px] text-white">3. Danificada:</strong> padrão de casos; todos os círculos funcionam.</div>
- <div><strong className="font-sans text-[7px] text-white">4. Arruinada:</strong> +1 passo local; 1 = Contrafluxo; Disciplina –1.</div>
- <div><strong className="font-sans text-[7px] text-white">5. Rompida:</strong> entrar exige Disciplina DT 10 ou Dado de Pavor.</div>
+ <div className="font-typewriter text-[7.6px] leading-[1.3] space-y-0.5 my-1 text-[#bfb3a0]">
+ <div><strong className="font-sans text-[7px] text-[#eee4d2]">1. Intacta:</strong> zero paranormal; criatura rebaixa p/ Estável.</div>
+ <div><strong className="font-sans text-[7px] text-[#eee4d2]">2. Estável:</strong> sem manifestação; só 1º círculo; sem Medo.</div>
+ <div><strong className="font-sans text-[7px] text-[#eee4d2]">3. Danificada:</strong> padrão de casos; todos os círculos funcionam.</div>
+ <div><strong className="font-sans text-[7px] text-[#eee4d2]">4. Arruinada:</strong> +1 passo local; 1 = Contrafluxo; Disciplina –1.</div>
+ <div><strong className="font-sans text-[7px] text-[#eee4d2]">5. Rompida:</strong> entrar exige Disciplina DT 10 ou Dado de Pavor.</div>
  </div>
 
  <div
- className="px-2 py-1 font-sans text-[6.8px] leading-tight text-[#DCEBF3]"
+ className="px-2 py-1 font-sans text-[6.8px] leading-tight text-[#bfb3a0]"
  style={{
- backgroundColor: 'rgba(255,255,255,0.08)',
- borderLeft: '2px solid #93B5C9',
+ backgroundColor: '#14110f',
+ borderLeft: '2px solid #5a9ec4',
  }}
  >
- <strong className="text-white">Contagem (1–5):</strong> avance marcos quando o tempo corre ou em falhas críticas. Use clipe colorido no topo!
+ <strong className="text-[#eee4d2]">Contagem (1–5):</strong> avance marcos quando o tempo corre ou em falhas críticas. Use clipe colorido no topo!
  </div>
  </div>
 
  <div
  className="w-full relative z-20"
- style={{ borderTop: '0.35mm dashed rgba(77, 108, 128, 0.7)' }}
+ style={{ borderTop: '0.35mm dashed rgba(140, 132, 120, 0.65)' }}
  />
 
  <div
@@ -288,12 +288,12 @@ const MembranaCountdownTentCard: React.FC = () => {
  style={{
  height: `${TENT_H_MM / 2}mm`,
  padding: '3.8mm 4.2mm',
- backgroundColor: '#F6F9FB',
- color: '#14110f',
+ backgroundColor: '#14110f',
+ color: '#eee4d2',
  }}
  >
  <div className="text-center">
- <div className="font-sans uppercase tracking-[0.18em] text-[6.7px] font-bold text-[#2C4E63]">
+ <div className="font-sans uppercase tracking-[0.18em] text-[6.7px] font-bold text-[#5a9ec4]">
  Estado da Membrana · Deslize o Clipe
  </div>
  <div className="grid grid-cols-5 gap-1 mt-1.5">
@@ -310,7 +310,7 @@ const MembranaCountdownTentCard: React.FC = () => {
  <div className="font-anton font-bold text-[8px] leading-tight">
  {s.name}
  </div>
- <div className="font-sans font-medium text-[6.4px] opacity-85 mt-0.5 leading-[1.1]">
+ <div className="font-sans font-medium text-[6.4px] mt-0.5 leading-[1.1]">
  {s.desc}
  </div>
  </div>
@@ -328,19 +328,19 @@ const MembranaCountdownTentCard: React.FC = () => {
  key={n}
  className=" py-1.5 flex flex-col items-center justify-center"
  style={{
- border: n === 5 ? '1px solid #d65a6e' : '0.8px solid #B2C5D3',
- backgroundColor: n === 5 ? '#1a0e14' : '#1d1915',
+ border: n === 5 ? '1px solid #d65a6e' : '0.8px solid #342d26',
+ backgroundColor: n === 5 ? '#14110f' : '#1d1915',
  }}
  >
  <span
  className="font-anton font-bold text-[14px] leading-none tabular-nums"
- style={{ color: n === 5 ? '#d65a6e' : '#1d1915' }}
+ style={{ color: n === 5 ? '#d65a6e' : '#eee4d2' }}
  >
  {n}
  </span>
  <span
  className="font-sans font-medium text-[6.4px] uppercase tracking-wider mt-0.5"
- style={{ color: n === 5 ? '#d65a6e' : '#4D6C80' }}
+ style={{ color: n === 5 ? '#d65a6e' : '#9b8f7b' }}
  >
  {n === 5 ? 'Clímax' : `M${n}`}
  </span>

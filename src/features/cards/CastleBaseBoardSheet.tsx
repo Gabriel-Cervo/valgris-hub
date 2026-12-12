@@ -77,7 +77,7 @@ export const CastleBaseBoardSheet: React.FC<CastleBaseBoardSheetProps> = ({
  <div className="font-sans uppercase tracking-[0.2em] text-[7.2px] text-[#e8b83c] font-bold">
  França Medieval · Ordem Paranormal 2 (Homebrew)
  </div>
- <h1 className="font-anton text-[19px] font-bold tracking-[0.01em] text-[#1d1915] leading-[1.08] mt-0.5">
+ <h1 className="font-anton text-[19px] font-bold tracking-[0.01em] text-[#eee4d2] leading-[1.08] mt-0.5">
  {base.nome} — Prancha da Base
  </h1>
  </div>
@@ -138,7 +138,7 @@ export const CastleBaseBoardSheet: React.FC<CastleBaseBoardSheetProps> = ({
  </div>
  <div
  className="font-sans font-medium text-[6.6px] leading-[1.15] mt-1"
- style={{ color: isCurrent ? 'rgba(253,247,246,0.9)' : '#bfb3a0' }}
+ style={{ color: isCurrent ? '#14110f' : '#bfb3a0' }}
  >
  {labels[level]}
  </div>
@@ -159,7 +159,7 @@ export const CastleBaseBoardSheet: React.FC<CastleBaseBoardSheetProps> = ({
  <span className="font-anton font-bold text-[10px] tracking-[0.02em] text-[#eee4d2]">
  Tesouro — Moedas de Prata
  </span>
- <span className="font-sans text-[7px] font-medium px-1.5 py-0.5 bg-[#1d1915] text-[#262421] tabular-nums">
+ <span className="font-sans text-[7px] font-medium px-1.5 py-0.5 bg-[#1d1915] text-[#eee4d2] tabular-nums">
  Atual: {base.pratasAtuais} pratas
  </span>
  </div>
@@ -199,7 +199,7 @@ export const CastleBaseBoardSheet: React.FC<CastleBaseBoardSheetProps> = ({
  backgroundColor:
  die === base.dadoSuprimentoAtual ? '#e8b83c' : '#1d1915',
  color:
- die === base.dadoSuprimentoAtual ? '#14110f' : '#342d26',
+ die === base.dadoSuprimentoAtual ? '#14110f' : '#9b8f7b',
  border:
  die === base.dadoSuprimentoAtual
  ? '0.7px solid #e8b83c'
@@ -224,7 +224,7 @@ export const CastleBaseBoardSheet: React.FC<CastleBaseBoardSheetProps> = ({
  borderLeft: '2px solid #e8b83c',
  }}
  >
- <div className="font-sans font-bold text-[7px] uppercase tracking-[0.08em] text-[#262421] mb-1">
+ <div className="font-sans font-bold text-[7px] uppercase tracking-[0.08em] text-[#e8b83c] mb-1">
  Tempo no Castelo (1 atividade/PJ por abrigo)
  </div>
  <ul className="font-typewriter text-[7.8px] text-[#eee4d2] leading-[1.36] space-y-1 list-disc pl-3.5">
@@ -271,7 +271,7 @@ export const CastleBaseBoardSheet: React.FC<CastleBaseBoardSheetProps> = ({
  <strong className="font-sans text-[7.4px] text-[#eee4d2]">
  {c.title}:
  </strong>{' '}
- <span className="text-[#3A3B3F]">{c.desc}</span>
+ <span className="text-[#bfb3a0]">{c.desc}</span>
  </span>
  </div>
  ))}
@@ -297,21 +297,21 @@ export const CastleBaseBoardSheet: React.FC<CastleBaseBoardSheetProps> = ({
  style={{
  height: '148.5mm',
  padding: '5.2mm 8.8mm 6.8mm',
- backgroundColor: '#FBF9F4',
+ backgroundColor: '#14110f',
  }}
  >
  <div
  className="absolute pointer-events-none"
  style={{
  inset: '3mm 5.5mm 4mm',
- border: '0.8px solid rgba(176, 132, 45, 0.45)',
+ border: '0.8px solid rgba(232, 184, 60, 0.45)',
  borderRadius: '1.2mm',
  }}
  />
 
  <div
  className="relative z-10 flex items-end justify-between pb-1.5"
- style={{ borderBottom: '0.8px solid rgba(176, 132, 45, 0.38)' }}
+ style={{ borderBottom: '0.8px solid rgba(232, 184, 60, 0.38)' }}
  >
  <div>
  <div className="font-sans uppercase tracking-[0.18em] text-[6.8px] text-[#e8b83c] font-bold">
@@ -328,29 +328,29 @@ export const CastleBaseBoardSheet: React.FC<CastleBaseBoardSheetProps> = ({
 
  <div className="relative z-10 mt-2 grid grid-cols-12 gap-2.5">
  <div className="col-span-5 px-2.5 py-2 bg-[#e8b83c] text-[#14110f]">
- <div className="font-sans font-bold text-[6.8px] uppercase tracking-[0.12em] text-[#DEB048]">
+ <div className="font-sans font-bold text-[6.8px] uppercase tracking-[0.12em] text-[#14110f]">
  Limite de Cartas por Passo de Bruxaria
  </div>
  <div className="flex items-center justify-between mt-1.5 text-[8px] font-medium tabular-nums">
- <span>d4: <strong className="text-white">1</strong></span>
- <span>d6: <strong className="text-white">2</strong></span>
- <span>d8: <strong className="text-white">3</strong></span>
- <span>d10: <strong className="text-white">4</strong></span>
- <span>d12: <strong className="text-white">5</strong></span>
- <span className="text-[#FBE5A4]">d20: <strong>6*</strong></span>
+ <span>d4: <strong className="text-[#14110f]">1</strong></span>
+ <span>d6: <strong className="text-[#14110f]">2</strong></span>
+ <span>d8: <strong className="text-[#14110f]">3</strong></span>
+ <span>d10: <strong className="text-[#14110f]">4</strong></span>
+ <span>d12: <strong className="text-[#14110f]">5</strong></span>
+ <span className="text-[#14110f]">d20: <strong>6*</strong></span>
  </div>
- <div className="font-sans text-[6.8px] text-[#E5D4A8] mt-1 leading-tight">
+ <div className="font-sans text-[6.8px] text-[#14110f] mt-1 leading-tight">
  Vire 1 carta por vez → <strong>Parar e sair</strong> ou <strong>Ir mais fundo</strong>.
  </div>
  </div>
 
  <div
- className="col-span-7 px-2.5 py-2 bg-[#FCF6F5] text-[#2A1416]"
+ className="col-span-7 px-2.5 py-2 bg-[#1d1915] text-[#eee4d2]"
  style={{
- borderLeft: '2.5px solid #8E2428',
- borderTop: '0.6px solid rgba(142, 36, 40, 0.22)',
- borderRight: '0.6px solid rgba(142, 36, 40, 0.22)',
- borderBottom: '0.6px solid rgba(142, 36, 40, 0.22)',
+ borderLeft: '2.5px solid #d65a6e',
+ borderTop: '0.6px solid rgba(214, 90, 110, 0.22)',
+ borderRight: '0.6px solid rgba(214, 90, 110, 0.22)',
+ borderBottom: '0.6px solid rgba(214, 90, 110, 0.22)',
  }}
  >
  <div className="font-sans font-bold text-[7px] uppercase tracking-[0.1em] text-[#d65a6e]">
@@ -374,7 +374,7 @@ export const CastleBaseBoardSheet: React.FC<CastleBaseBoardSheetProps> = ({
  <div
  className="p-2 bg-[#1d1915] flex flex-col"
  style={{
- borderTop: '2.5px solid #A67518',
+ borderTop: '2.5px solid #e8b83c',
  borderLeft: '0.6px solid #342d26',
  borderRight: '0.6px solid #342d26',
  borderBottom: '0.6px solid #342d26',
@@ -382,7 +382,7 @@ export const CastleBaseBoardSheet: React.FC<CastleBaseBoardSheetProps> = ({
  >
  <div
  className="font-sans font-bold text-[7px] uppercase tracking-[0.1em] text-[#e8b83c] pb-1 mb-1.5"
- style={{ borderBottom: '0.6px solid #1d1915' }}
+ style={{ borderBottom: '0.6px solid #342d26' }}
  >
  Luz / Guia ({luz.length}) · Sem Preço
  </div>
@@ -399,15 +399,15 @@ export const CastleBaseBoardSheet: React.FC<CastleBaseBoardSheetProps> = ({
  <div
  className="p-2 bg-[#1d1915] flex flex-col"
  style={{
- borderTop: '2.5px solid #54534E',
+ borderTop: '2.5px solid #9b8f7b',
  borderLeft: '0.6px solid #342d26',
  borderRight: '0.6px solid #342d26',
  borderBottom: '0.6px solid #342d26',
  }}
  >
  <div
- className="font-sans font-bold text-[7px] uppercase tracking-[0.1em] text-[#342d26] pb-1 mb-1.5"
- style={{ borderBottom: '0.6px solid #1d1915' }}
+ className="font-sans font-bold text-[7px] uppercase tracking-[0.1em] text-[#bfb3a0] pb-1 mb-1.5"
+ style={{ borderBottom: '0.6px solid #342d26' }}
  >
  Ambíguas / Enigma ({ambiguas.length}) · Parcial
  </div>
@@ -424,7 +424,7 @@ export const CastleBaseBoardSheet: React.FC<CastleBaseBoardSheetProps> = ({
  <div
  className="p-2 bg-[#1d1915] flex flex-col"
  style={{
- borderTop: '2.5px solid #8E2428',
+ borderTop: '2.5px solid #d65a6e',
  borderLeft: '0.6px solid #342d26',
  borderRight: '0.6px solid #342d26',
  borderBottom: '0.6px solid #342d26',
@@ -432,7 +432,7 @@ export const CastleBaseBoardSheet: React.FC<CastleBaseBoardSheetProps> = ({
  >
  <div
  className="font-sans font-bold text-[7px] uppercase tracking-[0.1em] text-[#d65a6e] pb-1 mb-1.5"
- style={{ borderBottom: '0.6px solid #1d1915' }}
+ style={{ borderBottom: '0.6px solid #342d26' }}
  >
  Preço / Perda ({perda.length}) · Escalada
  </div>
