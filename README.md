@@ -48,6 +48,7 @@ VALGRIS_VAULT_PATH="/caminho/do/vault" npm run sync:vault
 |---|---|
 | `npm run dev` | Servidor local (Vite). |
 | `npm run sync:vault` | Re-sincroniza PJs, criaturas, POIs, cartas e Castelo do Obsidian. |
+| `npm run push:vault -- --vault <pasta>` | Funde o vault na campanha viva do Supabase (NPCs, linha do tempo, criaturas, pontos, tabelas e segredos do vault, recap). Não toca fichas, cartas nem Castelo. `--dry-run` só confere. Precisa de `VALGRIS_GM_SECRET`. O Action do repositório do vault chama isto a cada push. |
 | `npm run pull:supabase` | Puxa o estado vivo do Supabase para um relatório Markdown (`--gm <chave>`, `--public`, `--out <arquivo.md>`, `--json <arquivo>`; veja `--help`). |
 | `npm run lint` | ESLint (typescript-eslint + react-hooks). |
 | `npm test` | Vitest, incluindo o `schema.sql` rodando num Postgres em memória (PGlite). |
@@ -137,3 +138,12 @@ O CI já roda assim, sem `.env`.
 - `npm run sync:vault` (`scripts/sync-vault.ts`) lê o vault e gera o snapshot. Blocos ```` ```card ```` explícitos têm prioridade sobre cartas extraídas automaticamente com o mesmo ID.
 - O Escudo do Mestre importa e exporta `.md` com blocos `statblock` e `card`, e o **Resumo da sessão** gera Markdown pronto para colar em `## 2. Ao Vivo` da nota da sessão.
 - Ao editar o vault, siga o `AGENTS.md` **do vault** (não confundir com o [`AGENTS.md`](AGENTS.md) deste repositório).
+
+
+### Vault → site automático
+
+1. O Obsidian Git envia o vault para `Gabriel-Cervo/obsidian-ordem-2`.
+2. O workflow `sync-site.yml` desse repositório roda `push:vault` (Supabase) e chama o Deploy Hook da Vercel.
+3. O build da Vercel (`scripts/vercel-build.sh`) clona o vault com a chave `VAULT_DEPLOY_KEY` (base64) e roda o sync antes do `npm run build`; o `check:dist` continua barrando segredos do Mestre. Sem a chave, usa o snapshot versionado.
+
+Secrets do repositório do vault: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VALGRIS_GM_SECRET`, `VERCEL_DEPLOY_HOOK`. Localmente, `npm run sync:vault` e o botão "Atualizar do vault" seguem funcionando.
