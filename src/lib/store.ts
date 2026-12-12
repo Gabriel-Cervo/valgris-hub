@@ -1,11 +1,3 @@
-import {
-  MAX_LOCAL_WHISPERS,
-  readLocalCampaign,
-  readLocalWhispers,
-  subscribeLocalSync,
-  writeLocalCampaign,
-  writeLocalWhispers,
-} from './local-repository';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type {
   AuthSession,
@@ -21,7 +13,6 @@ import {
   isWelcomePending,
   getOrCreateLocalGmSecret,
   saveAuthSession,
-  validateLocalPlayerPin,
 } from './auth';
 import {
   applyPlayerStatePatch,
@@ -32,25 +23,15 @@ import {
 } from './sanitize';
 import { createInitialCampaignState, getLoadedVaultSnapshot } from '@campaign-seed';
 import { IS_PUBLIC_BUILD } from './build-flags';
+import { getRevision } from './supabase';
 import {
-  PIN_ERROR_MESSAGES,
-  appendRollLogRemote,
-  createCampaignRemote,
-  getDmWhispersRemote,
-  getGmCampaignRemote,
-  getPlayerWhispersRemote,
-  getPublicCampaignRemote,
-  getRevision,
-  isSupabaseConfigured,
-  resolvePlayerWhisperRemote,
-  sendPlayerWhisperRemote,
-  subscribePublicCampaignRemote,
-  updatePlayerSheetRemote,
-  upsertGmCampaignRemote,
-  verifyPlayerPinRemote,
+  localRepository,
+  resolveRepository,
+  supabaseRepository,
   type RealtimeStatus,
   type SendWhisperInput,
-} from './supabase';
+} from './campaign-repository';
+import { MAX_LOCAL_WHISPERS } from './local-repository';
 import { GmSyncQueue, mergePlayerPatches, type SaveStatus } from './gm-sync';
 
 /** Estado de sincronização mostrado na barra superior. */
@@ -62,13 +43,6 @@ const PLAYER_PATCH_DELAY_MS = 400;
 
 export function sanitizeCampaign(raw: CampaignState): CampaignState {
   return sanitizeCampaignForPlayer(raw);
-}
-
-function generateWhisperId(): string {
-  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-    return crypto.randomUUID();
-  }
-  return `whisper-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
 export interface CampaignContextValue {
@@ -131,51 +105,24 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const refreshWhispers = useCallback(async () => {
     const cur = sessionRef.current;
-
-    if (cur.role === 'dm' && !cur.previewAsPlayer) {
-      if (cur.mode === 'supabase' && isSupabaseConfigured && cur.gmSecret) {
-        try {
-          const list = await getDmWhispersRemote(cur.slug, cur.gmSecret);
-          if (sessionRef.current.slug === cur.slug && sessionRef.current.role === 'dm') {
-            setWhispers(list);
-          }
-        } catch {
-          // Mantém último estado conhecido em caso de falha transitória
-        }
-        return;
-      }
-      setWhispers(readLocalWhispers(cur.slug));
+    const isPreviewlessDm = cur.role === 'dm' && !cur.previewAsPlayer;
+    const isPlayerWithSheet = cur.role === 'player' && cur.playerSheetId;
+    if (!isPreviewlessDm && !isPlayerWithSheet) {
+      setWhispers([]);
       return;
     }
 
-    if (cur.role === 'player' && cur.playerSheetId) {
-      if (cur.mode === 'supabase' && isSupabaseConfigured) {
-        try {
-          const list = await getPlayerWhispersRemote(cur.slug, cur.playerSheetId, cur.playerPin);
-          if (
-            sessionRef.current.slug === cur.slug &&
-            sessionRef.current.role === 'player' &&
-            sessionRef.current.playerSheetId === cur.playerSheetId
-          ) {
-            setWhispers(filterWhispersForPlayer(list, cur.playerSheetId));
-          }
-        } catch {
-          // Mantém último estado conhecido
-        }
-        return;
+    try {
+      const list = await resolveRepository(cur).listWhispers(cur, rawStateRef.current);
+      const now = sessionRef.current;
+      if (isPreviewlessDm) {
+        if (now.slug === cur.slug && now.role === 'dm') setWhispers(list);
+      } else if (now.slug === cur.slug && now.role === 'player' && now.playerSheetId === cur.playerSheetId) {
+        setWhispers(filterWhispersForPlayer(list, cur.playerSheetId));
       }
-
-      const fullLocal = readLocalCampaign(cur.slug) ?? rawStateRef.current;
-      const pins = fullLocal.dm?.playerPins ?? {};
-      if (!validateLocalPlayerPin(cur.playerSheetId, cur.playerPin, pins)) {
-        setWhispers([]);
-        return;
-      }
-      setWhispers(filterWhispersForPlayer(readLocalWhispers(cur.slug), cur.playerSheetId));
-      return;
+    } catch {
+      // Mantém o último estado conhecido em caso de falha transitória
     }
-
-    setWhispers([]);
   }, []);
 
   // Carregamento inicial (Supabase com fallback automático para Modo Local)
@@ -188,10 +135,11 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
       const cur = sessionRef.current;
 
-      if (isSupabaseConfigured && cur.mode === 'supabase') {
+      const repo = resolveRepository(cur);
+      if (repo.kind === 'supabase') {
         try {
           if (cur.role === 'dm' && cur.gmSecret) {
-            const gmData = await getGmCampaignRemote(cur.slug, cur.gmSecret);
+            const gmData = await repo.readGmCampaign(cur.slug, cur.gmSecret);
             if (!cancelled && gmData) {
               setRawState(gmData);
               setLoading(false);
@@ -199,7 +147,7 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             }
           }
 
-          const pubData = await getPublicCampaignRemote(cur.slug);
+          const pubData = await repo.readPublicCampaign(cur.slug);
           if (!cancelled && pubData) {
             setRawState(pubData);
             if (cur.role === 'dm') {
@@ -220,8 +168,7 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           // Campanha ainda não publicada no Supabase -> fallback transparente para Modo Local
           if (!cancelled) {
             const localSecret = getOrCreateLocalGmSecret(cur.slug);
-            const localData = readLocalCampaign(cur.slug) ?? createInitialCampaignState(cur.slug);
-            writeLocalCampaign(cur.slug, localData);
+            const localData = localRepository.ensureCampaign(cur.slug, true);
             const isLocalDm = cur.role === 'dm' || (!cur.playerSheetId && !isWelcomePending());
             const nextSession: AuthSession = {
               ...cur,
@@ -248,11 +195,7 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       }
 
       // Modo Local
-      const stored = readLocalCampaign(cur.slug);
-      const initial = stored ?? createInitialCampaignState(cur.slug);
-      if (!stored) {
-        writeLocalCampaign(cur.slug, initial);
-      }
+      const initial = localRepository.ensureCampaign(cur.slug);
 
       if (!cancelled) {
         const localSecret = getOrCreateLocalGmSecret(cur.slug);
@@ -294,29 +237,22 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   // Assinatura em tempo real (Supabase Realtime ou BroadcastChannel local)
   useEffect(() => {
     const cur = session;
-    if (cur.mode === 'supabase' && isSupabaseConfigured) {
-      return subscribePublicCampaignRemote(
-        cur.slug,
-        (nextPublic) => {
-          if (sessionRef.current.role === 'dm') {
-            // O mestre usa o aviso só como gatilho: relê o estado completo e reaplica o que está pendente
-            void gmQueueRef.current?.remoteChanged(getRevision(nextPublic));
-          } else if (
-            playerPatchesRef.current.size === 0 &&
-            getRevision(nextPublic) >= getRevision(rawStateRef.current)
-          ) {
-            setRawState(nextPublic);
-          }
-          // Acorda busca de sussurros privados / resultados de rolagem cega (nunca vêm no payload público)
-          void refreshWhispers();
-        },
-        setConnection
-      );
-    }
-
-    return subscribeLocalSync(cur.slug, {
-      onCampaign: (data) => setRawState(cur.role === 'dm' ? data : sanitizeCampaign(data)),
+    return resolveRepository(cur).subscribe(cur.slug, {
+      onCampaign: (data, origin) => {
+        if (origin === 'full') {
+          setRawState(cur.role === 'dm' ? data : sanitizeCampaign(data));
+        } else if (sessionRef.current.role === 'dm') {
+          // O mestre usa o aviso só como gatilho: relê o estado completo e reaplica o que está pendente
+          void gmQueueRef.current?.remoteChanged(getRevision(data));
+        } else if (
+          playerPatchesRef.current.size === 0 &&
+          getRevision(data) >= getRevision(rawStateRef.current)
+        ) {
+          setRawState(data);
+        }
+      },
       onWhispers: () => void refreshWhispers(),
+      onStatus: setConnection,
     });
     // Lê a sessão atual por `cur`; só reabre o canal quando campanha, papel ou modo mudam
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -330,8 +266,8 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }
     const { slug, gmSecret } = session;
     const queue = new GmSyncQueue(rawStateRef.current, {
-      save: (state, baseRevision) => upsertGmCampaignRemote(slug, gmSecret, state, baseRevision),
-      fetchLatest: () => getGmCampaignRemote(slug, gmSecret),
+      save: (state, baseRevision) => supabaseRepository.saveGmCampaign(slug, gmSecret, state, baseRevision),
+      fetchLatest: () => supabaseRepository.readGmCampaign(slug, gmSecret),
       onState: (state) => {
         rawStateRef.current = state;
         setRawState(state);
@@ -365,7 +301,13 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     setSaveStatus('saving');
     try {
       for (const [sheetId, patch] of batch) {
-        const nextPublic = await updatePlayerSheetRemote(cur.slug, sheetId, cur.playerPin ?? '', patch);
+        const nextPublic = await supabaseRepository.patchPlayerSheet(
+          cur.slug,
+          sheetId,
+          cur.playerPin,
+          patch,
+          rawStateRef.current
+        );
         if (nextPublic && playerPatchesRef.current.size === 0) {
           // Só adota a resposta do servidor se não houver cliques mais novos esperando
           rawStateRef.current = nextPublic;
@@ -414,7 +356,7 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }
 
     const queue = gmQueueRef.current;
-    if (cur.mode === 'supabase' && queue) {
+    if (resolveRepository(cur).kind === 'supabase' && queue) {
       queue.enqueue((prev) => {
         const out = updater(prev);
         return { ...out, meta: { ...out.meta, revision: prev.meta.revision, updatedAt: new Date().toISOString() } };
@@ -436,7 +378,8 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     setError(null);
 
     try {
-      writeLocalCampaign(cur.slug, next);
+      // Sem fila (ainda carregando ou sem chave) a gravação cai no Modo Local
+      await localRepository.saveGmCampaign(cur.slug, cur.gmSecret ?? '', next, getRevision(next));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erro ao salvar campanha.');
     } finally {
@@ -468,7 +411,8 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       return;
     }
 
-    if (cur.mode === 'supabase') {
+    const repo = resolveRepository(cur);
+    if (repo.kind === 'supabase') {
       // Aplica na hora na tela e junta os cliques seguidos num envio só
       setRawState((prev) => {
         const updated: CampaignState = applyPlayerStatePatch(
@@ -496,26 +440,17 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     setError(null);
 
     try {
-      const fullLocal = readLocalCampaign(cur.slug) ?? rawStateRef.current;
-      const pins = fullLocal.dm?.playerPins ?? {};
-      if (!validateLocalPlayerPin(sheetId, cur.playerPin, pins)) {
-        throw new Error('PIN inválido para editar esta ficha.');
-      }
-      const updatedFull: CampaignState = applyPlayerStatePatch(
-        {
-          ...fullLocal,
-          meta: { ...fullLocal.meta, updatedAt: new Date().toISOString() },
-          sheets: fullLocal.sheets.map((s) =>
-            s.id === sheetId ? applyPlayerSheetPatch(s, patch) : s
-          ),
-        },
+      const sanitized = await repo.patchPlayerSheet(
+        cur.slug,
         sheetId,
-        patch
+        cur.playerPin,
+        patch,
+        rawStateRef.current
       );
-      writeLocalCampaign(cur.slug, updatedFull);
-      const sanitized = sanitizeCampaign(updatedFull);
-      rawStateRef.current = sanitized;
-      setRawState(sanitized);
+      if (sanitized) {
+        rawStateRef.current = sanitized;
+        setRawState(sanitized);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erro ao atualizar ficha.');
     } finally {
@@ -541,18 +476,7 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }));
 
     try {
-      if (cur.mode === 'supabase') {
-        await appendRollLogRemote(cur.slug, publicEntry, cur.playerSheetId, cur.playerPin);
-      } else {
-        const fullLocal = readLocalCampaign(cur.slug);
-        if (fullLocal) {
-          const updated: CampaignState = {
-            ...fullLocal,
-            rollHistory: [publicEntry, ...fullLocal.rollHistory].slice(0, 80),
-          };
-          writeLocalCampaign(cur.slug, updated);
-        }
-      }
+      await resolveRepository(cur).appendPlayerRoll(cur, publicEntry);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erro ao registrar rolagem.');
     }
@@ -576,7 +500,7 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       meta: { ...rawStateRef.current.meta, slug, updatedAt: new Date().toISOString() },
     };
 
-    const { slug: finalSlug, gmSecret } = await createCampaignRemote(slug, payload);
+    const { slug: finalSlug, gmSecret } = await supabaseRepository.publishCampaign(slug, payload);
     const nextSession: AuthSession = {
       role: 'dm',
       slug: finalSlug,
@@ -626,45 +550,24 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     const cleaned = gmSecretInput.trim();
     if (!cleaned) return false;
 
-    if (cur.mode === 'supabase' && isSupabaseConfigured) {
-      const gmData = await getGmCampaignRemote(cur.slug, cleaned);
-      if (!gmData) {
-        setError('Chave secreta de Mestre inválida.');
-        return false;
-      }
-      const next: AuthSession = {
-        ...cur,
-        role: 'dm',
-        gmSecret: cleaned,
-        playerSheetId: null,
-        playerPin: null,
-        previewAsPlayer: false,
-      };
-      setSession(next);
-      saveAuthSession(next);
-      setRawState(gmData);
-      setError(null);
-      return true;
-    }
-
-    const expected = getOrCreateLocalGmSecret(cur.slug);
-    if (cleaned !== expected) {
-      setError(`Chave local inválida (esperada: "${expected}").`);
+    const repo = resolveRepository(cur);
+    const unlocked = await repo.unlockGm(cur.slug, cleaned);
+    if (!unlocked.ok) {
+      setError(unlocked.message);
       return false;
     }
-    const fullLocal = readLocalCampaign(cur.slug) ?? createInitialCampaignState(cur.slug);
     const next: AuthSession = {
       ...cur,
       role: 'dm',
-      gmSecret: expected,
+      gmSecret: cleaned,
       playerSheetId: null,
       playerPin: null,
       previewAsPlayer: false,
-      mode: 'local',
+      mode: repo.kind,
     };
     setSession(next);
     saveAuthSession(next);
-    setRawState(fullLocal);
+    setRawState(unlocked.state);
     setError(null);
     return true;
   }, []);
@@ -673,19 +576,10 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     async (sheetId: string | null, pin: string | null = null): Promise<boolean> => {
       const cur = sessionRef.current;
       if (sheetId) {
-        if (cur.mode === 'supabase' && isSupabaseConfigured) {
-          const result = await verifyPlayerPinRemote(cur.slug, sheetId, pin ?? '');
-          if (result !== 'ok') {
-            setError(PIN_ERROR_MESSAGES[result]);
-            return false;
-          }
-        } else {
-          const fullLocal = readLocalCampaign(cur.slug) ?? rawStateRef.current;
-          const pins = fullLocal.dm?.playerPins ?? {};
-          if (!validateLocalPlayerPin(sheetId, pin, pins)) {
-            setError('PIN incorreto para este personagem.');
-            return false;
-          }
+        const check = await resolveRepository(cur).verifyPlayerPin(cur.slug, sheetId, pin, rawStateRef.current);
+        if (!check.ok) {
+          setError(check.message);
+          return false;
         }
       }
 
@@ -761,29 +655,11 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     };
 
     try {
-      if (cur.mode === 'supabase' && isSupabaseConfigured && cur.gmSecret) {
-        const created = await sendPlayerWhisperRemote(cur.slug, cur.gmSecret, cleanInput);
-        if (created && !cur.previewAsPlayer) {
-          setWhispers((prev) => [created, ...prev.filter((w) => w.id !== created.id)].slice(0, MAX_LOCAL_WHISPERS));
-        }
-        return created;
-      }
-
-      const created: PlayerWhisper = {
-        id: generateWhisperId(),
-        targetSheetId: cleanInput.targetSheetId,
-        kind: cleanInput.kind,
-        text: cleanInput.text,
-        ...(cleanInput.skillHint ? { skillHint: cleanInput.skillHint } : {}),
-        ...(cleanInput.attrHint ? { attrHint: cleanInput.attrHint } : {}),
-        createdAt: new Date().toISOString(),
-        dismissed: false,
-      };
-      const existing = readLocalWhispers(cur.slug);
-      const next = [created, ...existing.filter((w) => w.id !== created.id)].slice(0, MAX_LOCAL_WHISPERS);
-      writeLocalWhispers(cur.slug, next);
-      if (!cur.previewAsPlayer) {
-        setWhispers(next);
+      const { created, list } = await resolveRepository(cur).sendWhisper(cur, cleanInput);
+      if (created && !cur.previewAsPlayer) {
+        setWhispers(
+          list ?? ((prev) => [created, ...prev.filter((w) => w.id !== created.id)].slice(0, MAX_LOCAL_WHISPERS))
+        );
       }
       return created;
     } catch (err) {
@@ -796,25 +672,10 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     const cur = sessionRef.current;
     if (cur.role !== 'player' || !cur.playerSheetId) return;
 
-    const sheetId = cur.playerSheetId;
     setWhispers((prev) => prev.filter((w) => w.id !== whisperId));
 
     try {
-      if (cur.mode === 'supabase' && isSupabaseConfigured) {
-        await resolvePlayerWhisperRemote(cur.slug, sheetId, cur.playerPin, whisperId, null);
-        return;
-      }
-
-      const fullLocal = readLocalCampaign(cur.slug) ?? rawStateRef.current;
-      const pins = fullLocal.dm?.playerPins ?? {};
-      if (!validateLocalPlayerPin(sheetId, cur.playerPin, pins)) {
-        throw new Error('PIN inválido para confirmar este sussurro.');
-      }
-      const existing = readLocalWhispers(cur.slug);
-      const next = existing.map((w) =>
-        w.id === whisperId && w.targetSheetId === sheetId ? { ...w, dismissed: true } : w
-      );
-      writeLocalWhispers(cur.slug, next);
+      await resolveRepository(cur).resolveWhisper(cur, whisperId, null, rawStateRef.current);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erro ao dispensar sussurro.');
     }
@@ -825,28 +686,11 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       const cur = sessionRef.current;
       if (cur.role !== 'player' || !cur.playerSheetId) return;
 
-      const sheetId = cur.playerSheetId;
       // Anti-spoiler: remove o pedido da fila do jogador sem jamais guardar o resultado no estado dele
       setWhispers((prev) => prev.filter((w) => w.id !== whisperId));
 
       try {
-        if (cur.mode === 'supabase' && isSupabaseConfigured) {
-          await resolvePlayerWhisperRemote(cur.slug, sheetId, cur.playerPin, whisperId, blindRoll);
-          return;
-        }
-
-        const fullLocal = readLocalCampaign(cur.slug) ?? rawStateRef.current;
-        const pins = fullLocal.dm?.playerPins ?? {};
-        if (!validateLocalPlayerPin(sheetId, cur.playerPin, pins)) {
-          throw new Error('PIN inválido para enviar rolagem secreta.');
-        }
-        const existing = readLocalWhispers(cur.slug);
-        const next = existing.map((w) =>
-          w.id === whisperId && w.targetSheetId === sheetId && w.kind === 'blind_roll'
-            ? { ...w, dismissed: true, blindRollResult: blindRoll }
-            : w
-        );
-        writeLocalWhispers(cur.slug, next);
+        await resolveRepository(cur).resolveWhisper(cur, whisperId, blindRoll, rawStateRef.current);
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Erro ao enviar rolagem secreta.');
       }
