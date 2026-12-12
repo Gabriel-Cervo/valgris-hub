@@ -278,12 +278,6 @@ export const AppShell: React.FC<AppShellProps> = ({
             </button>
           ) : null}
 
-          {effectiveRole === 'dm' ? (
-            <div className={collapsed ? 'flex justify-center' : 'px-1'}>
-              <DmWhisperButton className={collapsed ? 'side-whisper-collapsed px-2' : 'w-full justify-start px-3'} />
-            </div>
-          ) : null}
-
           {wakeLock.supported ? (
             <button
               type="button"
@@ -337,6 +331,12 @@ export const AppShell: React.FC<AppShellProps> = ({
               <KeyRound className="h-4 w-4 shrink-0" aria-hidden={true} />
               {!collapsed ? <span>Links e PINs</span> : null}
             </button>
+          ) : null}
+
+          {effectiveRole === 'dm' ? (
+            <div className={collapsed ? 'flex justify-center' : 'px-1'}>
+              <DmWhisperButton className={collapsed ? 'side-whisper-collapsed px-2' : 'w-full justify-start px-3'} />
+            </div>
           ) : null}
 
           <div className={`flex h-10 items-center ${collapsed ? 'justify-center' : 'px-2'}`}>
