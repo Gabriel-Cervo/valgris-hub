@@ -304,6 +304,23 @@ describe('Paleta de Comandos — Indexação e Busca Fuzzy', () => {
   });
 });
 
+/** Os componentes leem estado e ações por hooks separados; o mock vale para os três. */
+function spyCampaignHooks() {
+  const spies = [
+    vi.spyOn(storeModule, 'useCampaign'),
+    vi.spyOn(storeModule, 'useCampaignState'),
+    vi.spyOn(storeModule, 'useCampaignActions'),
+  ];
+  return {
+    mockReturnValue(value: ReturnType<typeof storeModule.useCampaign>) {
+      for (const s of spies) (s as unknown as { mockReturnValue: (v: unknown) => void }).mockReturnValue(value);
+    },
+    mockRestore() {
+      for (const s of spies) s.mockRestore();
+    },
+  };
+}
+
 describe('Paleta de Comandos — Guarda Anti-Spoiler (DM-only)', () => {
   it('buildCommandPaletteItems retorna vazio quando effectiveRole !== dm', () => {
     const state = makeTestCampaign();
@@ -312,7 +329,7 @@ describe('Paleta de Comandos — Guarda Anti-Spoiler (DM-only)', () => {
 
   it('CommandPaletteModal nunca renderiza para jogador ou DM em prévia de jogador', () => {
     const state = makeTestCampaign();
-    const spy = vi.spyOn(storeModule, 'useCampaign');
+    const spy = spyCampaignHooks();
 
     // 1. Jogador comum
     spy.mockReturnValue(
@@ -387,7 +404,7 @@ describe('Paleta de Comandos — Guarda Anti-Spoiler (DM-only)', () => {
 
   it('AppShell exibe botão ⌘K e ShortcutsDialog lista ⌘/Ctrl+K apenas para DM', () => {
     const state = makeTestCampaign();
-    const spy = vi.spyOn(storeModule, 'useCampaign');
+    const spy = spyCampaignHooks();
 
     // Jogador: sem botão ⌘K mesmo se callback fosse passado por engano
     spy.mockReturnValue(
