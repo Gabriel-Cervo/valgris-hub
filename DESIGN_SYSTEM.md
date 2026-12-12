@@ -322,6 +322,7 @@ Tudo zera em `prefers-reduced-motion: reduce`. **Proibido `transition: all`** �
 | **Castelo** (`features/castle`) | Árvore radial em blocos de papel colado: ativa = âmbar + texto preto; disponível = borda papel `2px` + preço; trancada = tracejado `z-empty` + `ink-faint`; moradores em rosa. Barra de topo: Prata, 6 quadrados rosa de Atenção, dado de Suprimento. |
 | **Mapa 3D** (`features/hexcrawl`) | Cena 3D intacta. HUD âmbar torto, controles `.z-btn` (40px no celular), `HexCard` preto com borda papel, rumor e notas secretas em rosa tracejado, contadores de revelados/rumores. |
 | **Escudo DM** (`features/dm`) | Título gótico âmbar, abas `.z-btn`, faixa de cena, grupo com losango na cor da atribuição + PV rosa / PD papel, oponentes com borda rosa, Membrana e Contagem Regressiva em quadrados rosa. **Improviso** (`dm/improv`): subabas, chips, atividade por PJ. **NPCs** e **Linha do Tempo** (`dm/chronicle`, só leitura): cartões `.z-panel` com etiqueta de atitude e `details`; linha vertical com marco âmbar (sessão) ou vazado (evento). |
+| **Estrelas e Desejos** (`SessionFeedbackDialog`, `SessionFeedbackPrompt`) | Mestre: diálogo compacto com a situação por PJ, estrelas com fio âmbar e desejos com fio rosa. Jogador: folha ancorada embaixo no celular, dois campos `16px`, Enviar (primário) e Pular. |
 | **Modo TV** (`?view=display`) | Somente leitura, zero dados do Mestre, botão **Cortina** em um toque (anti-padrão nº 5). |
 | **Legibilidade** (`LegibilityDialog`) | `.z-panel` com dois grupos `.z-btn` (tamanho e contraste), aplicação imediata (§5.2). |
 
@@ -337,6 +338,7 @@ Tudo zera em `prefers-reduced-motion: reduce`. **Proibido `transition: all`** �
 | [`a3-escudo.png`](./docs/design/a3-escudo.png) · [`a3-improviso.png`](./docs/design/a3-improviso.png) | Escudo do Mestre e Improviso. |
 | [`a3-npcs.png`](./docs/design/a3-npcs.png) · [`a3-linha-do-tempo.png`](./docs/design/a3-linha-do-tempo.png) | NPCs e Linha do Tempo (só leitura). |
 | [`a3-npcs-relacoes.png`](./docs/design/a3-npcs-relacoes.png) | NPCs, visão Relações. |
+| [`a3-estrelas.png`](./docs/design/a3-estrelas.png) · [`a3-estrelas-celular.png`](./docs/design/a3-estrelas-celular.png) | Estrelas e Desejos: visão do Mestre e pedido no celular. |
 | [`a3-mapa.png`](./docs/design/a3-mapa.png) | Mapa 3D com `HexCard`. |
 | [`a3-modo-tv.png`](./docs/design/a3-modo-tv.png) | Modo TV. |
 | [`a3-legibilidade-celular.png`](./docs/design/a3-legibilidade-celular.png) | Diálogo de legibilidade em `390px`, texto Maior e contraste Alto. |
