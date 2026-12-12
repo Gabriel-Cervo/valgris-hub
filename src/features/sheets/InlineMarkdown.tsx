@@ -98,9 +98,9 @@ function renderTokens(
             className="tabular-nums"
             style={{
               fontFamily: 'var(--font-typewriter)',
-              color: '#eee4d2',
+              color: 'var(--z-paper)',
               backgroundColor: '#26211b',
-              border: '1px solid #3f372e',
+              border: '1px solid var(--line-default)',
               padding: '0 3px',
               fontSize: '0.92em',
             }}
