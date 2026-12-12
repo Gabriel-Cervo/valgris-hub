@@ -1,12 +1,12 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type {
-  BlindRollResult,
   CampaignState,
   PlayerSheetPatch,
   PlayerWhisper,
   PlayerWhisperKind,
   RollResult,
   SyncMode,
+  WhisperReply,
 } from '../types';
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string | undefined;
@@ -249,7 +249,7 @@ export async function resolvePlayerWhisperRemote(
   sheetId: string,
   pin: string | null,
   whisperId: string,
-  blindRoll: BlindRollResult | null = null
+  blindRoll: WhisperReply | null = null
 ): Promise<boolean> {
   const supabase = await getSupabase();
   if (!supabase) return false;

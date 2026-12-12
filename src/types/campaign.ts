@@ -3,6 +3,8 @@ import type { CastleState } from './castle';
 import type {
   BlindRollDie,
   BlindRollResult,
+  SessionFeedback,
+  WhisperReply,
   DmState,
   PlayerWhisper,
   PlayerWhisperKind,
@@ -14,7 +16,7 @@ import type {
 import type { HexMapData, SyncMode } from './hexcrawl';
 import type { CharacterSheet } from './sheet';
 
-export type { BlindRollDie, BlindRollResult, PlayerWhisper, PlayerWhisperKind };
+export type { BlindRollDie, BlindRollResult, SessionFeedback, WhisperReply, PlayerWhisper, PlayerWhisperKind };
 
 export type UserRole = 'dm' | 'player';
 

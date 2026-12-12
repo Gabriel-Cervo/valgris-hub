@@ -367,6 +367,16 @@ export interface BlindRollResult {
   isCritFailure?: boolean;
 }
 
+/** Resposta de fim de sessão (Estrelas e Desejos); só o Mestre lê. */
+export interface SessionFeedback {
+  star: string;
+  wish: string;
+  answeredAt: string;
+}
+
+/** O que o jogador pode devolver num sussurro. */
+export type WhisperReply = BlindRollResult | SessionFeedback;
+
 /**
  * Sussurro privado ou pedido de rolagem cega (Mestre <-> 1 Jogador).
  * Nunca entra em `campaigns_public`; `blindRollResult` é exclusivo do Mestre.

@@ -10,8 +10,11 @@ import type {
   RollResult,
   SessionLogKind,
 } from '../types';
+import { SESSION_WINDOW_HOURS } from './session-feedback';
 import { exportNpcToMarkdown } from './obsidian-exporter';
 import { COMBAT_PHASES, MEMBRANE_STATES } from './op2-rules';
+
+export { SESSION_WINDOW_HOURS };
 
 export interface SessionSummaryOptions {
   /** Data de referência para filtrar as rolagens do dia (padrão: agora). */
@@ -24,6 +27,8 @@ export interface SessionSummaryOptions {
   includeSecretRolls?: boolean;
   /** Inclui callouts recolhidos com notas privadas do escudo/encontro (padrão: true). */
   includeDmNotes?: boolean;
+  /** Estrelas e Desejos respondidos na sessão (vêm do canal privado, não do estado). */
+  feedback?: Array<{ who: string; star: string; wish: string }>;
 }
 
 /** Data local AAAA-MM-DD (mesmo padrão das notas de sessão do vault). */
@@ -501,9 +506,6 @@ export function buildEncounterAndRollsSection(
   return lines.join('\n');
 }
 
-/** Janela da "sessão" para o diário do Escudo: as últimas horas antes do resumo (cobre virar a meia-noite). */
-export const SESSION_WINDOW_HOURS = 16;
-
 function inSessionWindow(iso: string | undefined, now: Date): boolean {
   if (!iso) return false;
   const t = new Date(iso).getTime();
@@ -540,6 +542,17 @@ export function buildHypothesesSection(state: CampaignState): string | null {
   const list = playerHypotheses(state.sheets);
   if (list.length === 0) return null;
   return ['#### Hipóteses dos jogadores', '', ...list.map((h) => `- **${h.who}:** ${h.text.replace(/\r?\n+/g, ' ')}`)].join('\n');
+}
+
+export function buildFeedbackSection(list: SessionSummaryOptions['feedback']): string | null {
+  if (!list || list.length === 0) return null;
+  const lines = (title: string, key: 'star' | 'wish') => {
+    const items = list
+      .filter((f) => f[key].trim())
+      .map((f) => `- **${f.who}:** ${f[key].replace(/\r?\n+/g, ' ').trim()}`);
+    return items.length > 0 ? ['', `**${title}**`, '', ...items] : [];
+  };
+  return ['#### Estrelas e Desejos', ...lines('Estrelas', 'star'), ...lines('Desejos', 'wish')].join('\n');
 }
 
 /**
@@ -648,6 +661,7 @@ export function buildSessionSummaryMarkdown(
     buildEncounterAndRollsSection(state, effectiveNow, options),
     ...buildImprovSections(state, effectiveNow, options),
     buildHypothesesSection(state) ?? '',
+    buildFeedbackSection(options.feedback) ?? '',
   ].filter(Boolean);
 
   const dmNotes = state.dm?.sessionNotes?.trim();
