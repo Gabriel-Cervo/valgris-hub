@@ -30,6 +30,8 @@ export interface RolledDie {
 
 export interface RollResult {
   id: string;
+  /** `rest`: registro de descanso no histórico; não conta como rolagem nas estatísticas */
+  kind?: 'rest';
   timestamp: string;
   actorName: string;
   sheetId?: string;

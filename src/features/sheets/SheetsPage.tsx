@@ -106,7 +106,7 @@ export const SheetsPage: React.FC = () => {
   const latestSheetRoll = useMemo(
     () =>
       activeSheet
-        ? state.rollHistory.find((r) => r.sheetId === activeSheet.id && !r.secret) ?? null
+        ? state.rollHistory.find((r) => r.sheetId === activeSheet.id && !r.secret && r.kind !== 'rest') ?? null
         : null,
     [activeSheet, state.rollHistory]
   );
@@ -164,19 +164,21 @@ export const SheetsPage: React.FC = () => {
     void updateCampaign((prev) => ({ ...prev, rollHistory: [] }));
   };
 
-  const handleApplySheetRest = (sheetId: string, patch: PlayerSheetPatch) => {
+  const handleApplySheetRest = (sheetId: string, patch: PlayerSheetPatch, log: RollResult) => {
     if (!isDmView && !canEditOperational) return;
     void updatePlayerSheet(
       sheetId,
       sheetId === activeSheet.id ? syncArmorPatch(activeSheet, armorCard, patch) : patch
     );
+    void appendRoll(log);
   };
 
-  const handleApplyPartyRest = (patches: Array<{ sheetId: string; patch: PlayerSheetPatch }>) => {
+  const handleApplyPartyRest = (patches: Array<{ sheetId: string; patch: PlayerSheetPatch; log: RollResult }>) => {
     if (!isDmView) return;
     const byId = new Map(patches.map((entry) => [entry.sheetId, entry.patch]));
     void updateCampaign((prev) => ({
       ...prev,
+      rollHistory: [...patches.map((entry) => entry.log), ...prev.rollHistory].slice(0, 80),
       sheets: prev.sheets.map((s) => {
         const patch = byId.get(s.id);
         if (!patch) return s;

@@ -468,7 +468,14 @@ export function buildEncounterAndRollsSection(
     lines.push('');
   }
 
-  const { rolls, dateLabel } = selectRelevantRolls(state.rollHistory, today, options);
+  const rests = state.rollHistory.filter(
+    (entry) => entry.kind === 'rest' && localDateKey(new Date(entry.timestamp)) === today
+  );
+  const { rolls, dateLabel } = selectRelevantRolls(
+    state.rollHistory.filter((entry) => entry.kind !== 'rest'),
+    today,
+    options
+  );
   if (rolls.length > 0) {
     const rollTitle =
       dateLabel === today
@@ -482,6 +489,13 @@ export function buildEncounterAndRollsSection(
     lines.push('- *Nenhum encontro ativo e nenhuma rolagem pública registrada.*');
   } else {
     lines.push('- *Nenhuma rolagem pública registrada.*');
+  }
+
+  if (rests.length > 0) {
+    lines.push('', `**Descansos (${rests.length}):**`);
+    for (const rest of [...rests].reverse()) {
+      lines.push(`- \`${localTimeKey(new Date(rest.timestamp))}\` **${rest.actorName}** — ${rest.label}`);
+    }
   }
 
   return lines.join('\n');

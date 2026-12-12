@@ -27,7 +27,7 @@ Tudo em pt-BR, Zine v5, só do Mestre (nada vai para o build público; `dm-prep-
 - **Encontro:** `EncounterTrackerTab` virou orquestrador de `features/dm/encounter/*`; agora tem os modos **Combate**, **Perseguição** (limites de PA, fôlego) e **Furtividade** (dados de esconderijo, fase das criaturas), regras de `06 - Sistema/Cenas de Perseguição.md` e `Cenas de Furtividade.md` (`lib/scenes.ts`).
 - **Recap público:** `meta.recap` ("Na última sessão…") aparece no verso da ficha; jogadores escrevem `Hipótese: …` nas notas e isso entra no Resumo. `updateCampaign` agora respeita mudanças de `meta` feitas pelo atualizador.
 - **Modo TV:** `?view=display` (botão "Tela da mesa" no mapa do Mestre): só leitura, mapa sanitizado, atmosfera e faixa de combate (rodada e fase, só na janela do Mestre), Cortina/Tela Calma em 1 clique ou tecla `C` (`lib/display-view.ts`).
-- **Atividade por PJ:** rolagens, acertos, críticos, marcas, itens e prata (`lib/pc-activity.ts`). Descansos não são registrados.
+- **Atividade por PJ:** rolagens, acertos, críticos, descansos, marcas, itens e prata (`lib/pc-activity.ts`). Cada descanso aplicado entra em `rollHistory` com `kind: 'rest'` (fora das estatísticas de rolagem) e aparece também no histórico de rolagens.
 
 ---
 

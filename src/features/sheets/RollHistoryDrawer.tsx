@@ -160,6 +160,17 @@ export const RollHistoryDrawer: React.FC<RollHistoryDrawerProps> = ({
           ) : (
             filtered.map((roll) => {
               const isCopied = copiedId === roll.id;
+              if (roll.kind === 'rest') {
+                return (
+                  <article key={roll.id} className="py-4">
+                    <div className="flex items-center gap-2">
+                      <span className="truncate font-anton text-[16px] text-z-paper">{roll.actorName}</span>
+                      <span className="tabular-nums text-[13px] text-z-ink3">{formatTime(roll.timestamp)}</span>
+                    </div>
+                    <p className="text-[13px] text-z-ink2">{roll.label}</p>
+                  </article>
+                );
+              }
               return (
                 <article
                   key={roll.id}
