@@ -583,7 +583,7 @@ export const CastleRadialTree: React.FC<CastleRadialTreeProps> = ({
       {/* Lâmina de detalhes do nó */}
       {activeNode ? (
         <div
-          className={`pointer-events-none fixed bottom-[calc(1rem+var(--mobile-nav-h))] left-4 z-30 max-w-[calc(100vw-2rem)] sm:absolute sm:bottom-5 sm:left-5 ${
+          className={`pointer-events-none fixed bottom-[calc(1rem+var(--mobile-nav-h))] left-4 z-30 flex max-h-[calc(100dvh-7rem-var(--mobile-nav-h))] max-w-[calc(100vw-2rem)] flex-col sm:absolute sm:bottom-5 sm:left-5 sm:max-h-[calc(100%-2.5rem)] ${
             isDm && isPinned ? 'hidden lg:block' : 'block'
           }`}
         >

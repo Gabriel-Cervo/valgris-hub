@@ -184,7 +184,7 @@ export const CastleNodeTooltip: React.FC<CastleNodeTooltipProps> = ({
       <div
         role="tooltip"
         data-testid="castle-node-tooltip-locked"
-        className={`${entranceClass} z-panel z-panel--shadow pointer-events-auto inline-flex items-center gap-2.5 border-dashed border-z-empty px-4 py-2.5`}
+        className={`${entranceClass} z-panel z-panel--shadow ${pinned ? 'pointer-events-auto' : 'pointer-events-none'} inline-flex items-center gap-2.5 border-dashed border-z-empty px-4 py-2.5`}
       >
         <Lock className="h-4 w-4 shrink-0 text-z-ink3" aria-hidden="true" />
         <span className="font-anton text-[15px] text-z-ink2">
@@ -237,7 +237,7 @@ export const CastleNodeTooltip: React.FC<CastleNodeTooltipProps> = ({
     <aside
       aria-label={`Detalhes de ${node.title}`}
       data-testid="castle-node-tooltip"
-      className={`${entranceClass} z-panel z-panel--shadow ${panelBorderClass} pointer-events-auto w-[min(92vw,356px)]`}
+      className={`${entranceClass} z-panel z-panel--shadow ${panelBorderClass} ${pinned ? 'pointer-events-auto' : 'pointer-events-none'} min-h-0 w-[min(92vw,356px)] overflow-y-auto overscroll-contain`}
     >
       {/* Cabeçalho Zine */}
       <div className="flex items-start justify-between gap-3 px-4 pb-3 pt-4">
