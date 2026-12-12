@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { newId } from '../../lib/id';
 import { Activity, Brain, Check, Dices, Flame, Plus, RotateCcw, ShieldAlert, X } from 'lucide-react';
 import {
   ESSENTIAL_CONDITIONS,
@@ -98,7 +99,7 @@ export const LesionTraumaModal: React.FC<LesionTraumaModalProps> = ({
       : [
           ...sheet.conditions,
           {
-            id: `cond-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 5)}`,
+            id: newId('cond'),
             name: cond.name,
             category: cond.category,
             effect: cond.effect,
@@ -111,7 +112,7 @@ export const LesionTraumaModal: React.FC<LesionTraumaModalProps> = ({
     e.preventDefault();
     if (!editable || !customName.trim()) return;
     const next: ConditionEntry = {
-      id: `cond-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 5)}`,
+      id: newId('cond'),
       name: customName.trim(),
       category: 'outro',
       effect: customEffect.trim() || 'Efeito de cena.',

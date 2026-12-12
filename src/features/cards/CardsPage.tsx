@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { newId } from '../../lib/id';
 import { useUndoToast } from '../../components/UndoToast';
 import { useCampaign } from '../../lib/store';
 import { exportCardToMarkdown } from '../../lib/obsidian-exporter';
@@ -167,7 +168,7 @@ export const CardsPage: React.FC = () => {
     (card: CardData) => {
       const clone: CardData = {
         ...card,
-        id: `${card.id}-copia-${Date.now().toString(36)}`,
+        id: newId(`${card.id}-copia`),
         titulo: `${card.titulo} (Cópia)`,
         exemplo: false,
         custom: true,

@@ -1,3 +1,4 @@
+import { newId } from './id';
 import type {
   ArcanaEntry,
   AttributeKey,
@@ -413,7 +414,7 @@ export function executeOp2Roll(input: Op2RollInput): RollResult {
   }
 
   return {
-    id: `roll-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+    id: newId('roll'),
     timestamp: new Date().toISOString(),
     actorName: input.actorName,
     sheetId: input.sheetId,

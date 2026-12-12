@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { newId } from '../../../lib/id';
 import { X } from 'lucide-react';
 import { exportTableToMarkdown } from '../../../lib/obsidian-exporter';
 import { parseTableBlock } from '../../../lib/obsidian-parser';
@@ -41,7 +42,7 @@ export const TableEditorModal: React.FC<TableEditorModalProps> = ({ table, onSav
     }
     const base: RollTable = table
       ? { ...parsed, id: table.id, origin: table.origin === 'fabrica' ? 'custom' : table.origin, sourceFile: table.sourceFile }
-      : { ...parsed, id: `tabela-${Date.now().toString(36)}`, origin: 'custom' };
+      : { ...parsed, id: newId('tabela'), origin: 'custom' };
     if (!base.sourceFile) delete base.sourceFile;
     const gaps = uncoveredRolls(base);
     if (gaps.length > 0) {

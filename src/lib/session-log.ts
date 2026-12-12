@@ -1,15 +1,10 @@
 /** Diário da sessão atual: entradas curtas que viram seções do Resumo da sessão. */
+import { newId } from './id';
 import type { DmState, SessionLogEntry, SessionLogKind } from '../types/dm';
 
 export const SESSION_LOG_LIMIT = 400;
 
-export function newId(prefix: string): string {
-  const rand =
-    typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
-      ? crypto.randomUUID().slice(0, 8)
-      : Math.random().toString(36).slice(2, 10);
-  return `${prefix}-${rand}`;
-}
+export { newId };
 
 export function makeLogEntry(kind: SessionLogKind, text: string, now = new Date()): SessionLogEntry {
   return { id: newId('log'), kind, text: text.trim(), at: now.toISOString() };

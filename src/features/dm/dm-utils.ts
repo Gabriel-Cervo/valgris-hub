@@ -6,6 +6,7 @@ import {
   exportTableToMarkdown,
   exportThreatToMarkdown,
 } from '../../lib/obsidian-exporter';
+import { newId } from '../../lib/id';
 import { normalizeText } from '../../lib/text';
 import {
   parseObsidianMarkdown,
@@ -294,7 +295,7 @@ export function addThreatToEncounter(
     usedNames.add(instanceName);
 
     additions.push({
-      id: `cmb-${slugify(threat.name) || 'ameaca'}-${Date.now().toString(36)}-${i}-${Math.random().toString(36).slice(2, 5)}`,
+      id: newId(`cmb-${slugify(threat.name) || 'ameaca'}`),
       kind: 'threat',
       refId: threat.id,
       name: instanceName,
@@ -416,7 +417,7 @@ export function groupPoiInformationBySkill(information: PoiInfoEntry[]): Grouped
 
 export function createEmptyThreat(): ThreatEntry {
   return {
-    id: `threat-nova-${Date.now().toString(36)}`,
+    id: newId('threat-nova'),
     name: '',
     element: 'mundano',
     role: 'lacaio',
@@ -447,7 +448,7 @@ export function createEmptyThreat(): ThreatEntry {
 
 export function createEmptyChallenge(): PointOfInterestEntry {
   return {
-    id: `poi-novo-${Date.now().toString(36)}`,
+    id: newId('poi-novo'),
     name: '',
     type: 'ponto-de-interesse',
     caseName: '',

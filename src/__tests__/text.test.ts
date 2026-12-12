@@ -8,3 +8,13 @@ describe('lib/text', () => {
     expect(normalizeSearchText('  Sala   Dos  Espelhos ')).toBe('sala dos espelhos'));
   it('slugify', () => expect(slugify('Ritual: Sangue & Fé!')).toBe('ritual-sangue-fe'));
 });
+
+import { newId } from '../lib/id';
+
+describe('lib/id', () => {
+  it('prefixo + sufixo, sem colisão em lote', () => {
+    const ids = new Set(Array.from({ length: 2000 }, () => newId('x')));
+    expect(ids.size).toBe(2000);
+    expect([...ids][0]).toMatch(/^x-[a-z0-9]{8}$/);
+  });
+});

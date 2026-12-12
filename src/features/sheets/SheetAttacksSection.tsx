@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { newId } from '../../lib/id';
 import { Plus, Trash2 } from 'lucide-react';
 import { ATTRIBUTES, SKILLS } from '../../lib/op2-rules';
 import type { AttackEntry, AttributeKey, CharacterSheet, SkillId } from '../../types';
@@ -36,7 +37,7 @@ export const SheetAttacksSection: React.FC<SheetAttacksSectionProps> = ({
     e.preventDefault();
     if (!canEditStructural || !newAttackName.trim()) return;
     const entry: AttackEntry = {
-      id: `atk-${Date.now().toString(36)}`,
+      id: newId('atk'),
       name: newAttackName.trim(),
       attribute: newAttackAttr,
       skill: newAttackSkill,

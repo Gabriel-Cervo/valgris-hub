@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { newId } from '../../lib/id';
 import { slugify } from '../../lib/text';
 import { createPortal } from 'react-dom';
 import { ArrowLeft, PackagePlus, Search, X } from 'lucide-react';
@@ -16,8 +17,7 @@ type Step = 'choose' | 'existing' | 'new';
 /** Gera um id seguro (minúsculas, números e hífens) para a carta rápida. */
 function makeQuickCardId(title: string): string {
   const slug = slugify(title).slice(0, 28);
-  const rand = Math.random().toString(36).slice(2, 7);
-  return `${slug || 'item'}-${Date.now().toString(36)}${rand}`;
+  return newId(slug || 'item');
 }
 
 /** Cartas que o jogador pode pegar: itens liberados pelo Mestre, sem dono e ainda fora da ficha. */

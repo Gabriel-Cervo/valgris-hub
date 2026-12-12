@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { newId } from '../../lib/id';
 import { AlertTriangle, Check, Copy, Eye, EyeOff, Ruler, X } from 'lucide-react';
 import type {
   CardData,
@@ -121,7 +122,7 @@ export const CardEditorModal: React.FC<CardEditorModalProps> = ({
     return {
       id:
         initialCard?.id ??
-        `${tipo}-${slugify(titulo || 'nova-carta')}-${Date.now().toString(36)}`,
+        newId(`${tipo}-${slugify(titulo || 'nova-carta')}`),
       tipo,
       titulo: titulo.trim() || 'Nova Carta',
       subtitulo: subtitulo.trim() || undefined,

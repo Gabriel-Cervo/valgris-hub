@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { newId } from '../../lib/id';
 import {
   ChevronDown,
   ChevronRight,
@@ -124,7 +125,7 @@ export const SheetBack: React.FC<SheetBackProps> = ({
     e.preventDefault();
     if (!canEditOperational || !relTarget.trim()) return;
     const entry: RelationEntry = {
-      id: `rel-${Date.now().toString(36)}`,
+      id: newId('rel'),
       target: relTarget.trim(),
       bond: relBond.trim() || 'Vínculo da campanha.',
       bonus: relBonus.trim() || undefined,
@@ -149,7 +150,7 @@ export const SheetBack: React.FC<SheetBackProps> = ({
     e.preventDefault();
     if (!canEditOperational || !clockTitle.trim()) return;
     const entry: ClockEntry = {
-      id: `clk-${Date.now().toString(36)}`,
+      id: newId('clk'),
       title: clockTitle.trim(),
       kind: clockKind,
       filled: 0,

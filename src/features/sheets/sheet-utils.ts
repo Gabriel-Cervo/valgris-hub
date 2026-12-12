@@ -12,6 +12,7 @@ import {
   stepDie,
   type TableOutcome,
 } from '../../lib/op2-rules';
+import { newId } from '../../lib/id';
 import { exportSheetToMarkdown } from '../../lib/obsidian-exporter';
 import type {
   AbilityEntry,
@@ -449,7 +450,7 @@ export function buildLesionOrTraumaPatch(
   incrementSceneCounter = true
 ): PlayerSheetPatch {
   const entry: ConditionEntry = {
-    id: `${kind}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 5)}`,
+    id: newId(kind),
     name: outcome.name,
     category: kind === 'lesion' ? 'lesao' : 'trauma',
     permanent: outcome.severity === 'permanent' || outcome.severity === 'fatal',

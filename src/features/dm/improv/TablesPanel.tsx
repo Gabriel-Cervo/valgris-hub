@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { newId } from '../../../lib/id';
 import { normalizeText } from '../../../lib/text';
 import { Copy, Dices, Edit3, Pin, Plus, RefreshCw, Search, Trash2 } from 'lucide-react';
 import { restoreAt, useUndoToast } from '../../../components/UndoToast';
@@ -85,7 +86,7 @@ export const TablesPanel: React.FC<TablesPanelProps> = ({ dm, onUpdateDm, openTa
   const duplicate = (table: RollTable) => {
     const copy: RollTable = {
       ...table,
-      id: `tabela-${Date.now().toString(36)}`,
+      id: newId('tabela'),
       name: `${table.name} (minha)`,
       origin: 'custom',
     };

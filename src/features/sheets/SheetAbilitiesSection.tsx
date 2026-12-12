@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { newId } from '../../lib/id';
 import { BookOpen, Dices, Droplet, Plus, Sparkles, Trash2 } from 'lucide-react';
 import { restoreAt, useUndoToast } from '../../components/UndoToast';
 import type { AbilityEntry, CardData, CharacterSheet } from '../../types';
@@ -93,7 +94,7 @@ export const SheetAbilitiesSection: React.FC<SheetAbilitiesSectionProps> = ({
     if (!canEditStructural || !newAbilityName.trim()) return;
     const cost = newAbilityCost.trim() ? Number.parseInt(newAbilityCost, 10) : undefined;
     const entry: AbilityEntry = {
-      id: `hab-${Date.now().toString(36)}`,
+      id: newId('hab'),
       name: newAbilityName.trim(),
       source: newAbilitySource,
       costPd: cost && Number.isFinite(cost) && cost > 0 ? cost : undefined,

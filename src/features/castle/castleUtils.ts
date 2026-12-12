@@ -1,3 +1,4 @@
+import { newId } from '../../lib/id';
 import type {
   CastleNode,
   CastleNodeBranch,
@@ -613,11 +614,10 @@ export function stepSupplyDie(current: DieStep, delta: -1 | 1): DieStep {
 export function createNewCastleNode(existingNodes: CastleNode[], parentId?: string): CastleNode {
   const root = existingNodes.find((n) => n.parentIds.length === 0) ?? existingNodes[0];
   const parent = (parentId ? existingNodes.find((n) => n.id === parentId) : undefined) ?? root;
-  const suffix = Math.random().toString(36).slice(2, 7);
   const pos = computeOuterTipPosition(parent, { x: 240, y: 180 }, existingNodes);
 
   return {
-    id: `ala-nova-${suffix}`,
+    id: newId('ala-nova'),
     title: 'Nova Instalação',
     subtitle: 'Projeto em Valgris',
     branch: parent && parent.branch !== 'nucleo' ? parent.branch : 'abrigo',
