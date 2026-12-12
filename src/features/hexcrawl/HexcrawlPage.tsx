@@ -253,7 +253,7 @@ export function HexcrawlPage() {
 
       {/* Viagem e calendário (só Mestre) */}
       {isGmView && state.dm ? (
-        <div className="absolute left-3 top-[5.25rem] z-20 flex max-w-[calc(100%-1.5rem)] flex-col items-start gap-2 sm:left-4 sm:top-[6.25rem]">
+        <div className="absolute left-3 top-[calc(5.25rem+(var(--text-scale,1)-1)*9rem)] z-20 flex max-w-[calc(100%-1.5rem)] flex-col items-start gap-2 sm:left-4 sm:top-[calc(6.25rem+(var(--text-scale,1)-1)*9rem)]">
           <button
             type="button"
             onClick={() => setTravelOpen((v) => !v)}

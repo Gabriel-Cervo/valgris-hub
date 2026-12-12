@@ -8,6 +8,7 @@ import {
   Dices,
   EyeOff,
   Sparkles,
+  Star,
   FileCode2,
   History,
   KeyRound,
@@ -21,6 +22,7 @@ import {
 } from 'lucide-react';
 import type { ParsedObsidianNote } from '../../lib/obsidian-parser';
 import { buildPublicRecap } from '../../lib/obsidian/chronicle';
+import { feedbackRequest, feedbackRows } from '../../lib/session-feedback';
 import { COMBAT_PHASES } from '../../lib/op2-rules';
 import { useCampaign } from '../../lib/store';
 import { getLoadedVaultSnapshot } from '@campaign-seed';
@@ -47,6 +49,7 @@ import { ImprovTab } from './improv/ImprovTab';
 import { NpcTab } from './chronicle/NpcTab';
 import { TimelineTab } from './chronicle/TimelineTab';
 import { ObsidianSyncModal } from './ObsidianSyncModal';
+import { SessionFeedbackDialog } from './SessionFeedbackDialog';
 import { ThreatBestiaryTab } from './ThreatBestiaryTab';
 
 export type DmSubTab = 'threats' | 'challenges' | 'encounter' | 'improv' | 'npcs' | 'timeline';
@@ -112,6 +115,8 @@ export const DmScreenPage: React.FC = () => {
     appendRoll,
     setPlayerPin,
     togglePreviewAsPlayer,
+    sessionFeedback,
+    sendWhisper,
   } = useCampaign();
   const offerUndo = useUndoToast();
 
@@ -136,6 +141,7 @@ export const DmScreenPage: React.FC = () => {
   const [pinsOpen, setPinsOpen] = useState<boolean>(false);
   const [lastRoll, setLastRoll] = useState<RollResult | null>(null);
   const [summaryCopied, setSummaryCopied] = useState(false);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
   useHotkeys({
     '1': () => setActiveSubTab('encounter'),
     '2': () => setActiveSubTab('threats'),
@@ -158,7 +164,9 @@ export const DmScreenPage: React.FC = () => {
   const dm = state.dm;
 
   const handleExportSummary = async () => {
-    const markdown = buildSessionSummaryMarkdown(state);
+    const markdown = buildSessionSummaryMarkdown(state, new Date(), {
+      feedback: feedbackRows(sessionFeedback, state.sheets).filter((r) => r.status === 'answered'),
+    });
     try {
       await navigator.clipboard.writeText(markdown);
     } catch {
@@ -425,6 +433,11 @@ export const DmScreenPage: React.FC = () => {
               Obsidian
             </button>
 
+            <button type="button" onClick={() => setFeedbackOpen(true)} className="z-btn ctl-md gap-1.5">
+              <Star className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              Encerrar sessão
+            </button>
+
             <button
               type="button"
               onClick={() => void handleExportSummary()}
@@ -590,6 +603,17 @@ export const DmScreenPage: React.FC = () => {
         onImportNotes={handleImportNotes}
         onClose={() => setObsidianOpen(false)}
       />
+
+      {feedbackOpen ? (
+        <SessionFeedbackDialog
+          rows={feedbackRows(sessionFeedback, state.sheets)}
+          onRequest={async (sheetIds) => {
+            const sent = await Promise.all(sheetIds.map((id) => sendWhisper(feedbackRequest(id))));
+            return sent.every(Boolean);
+          }}
+          onClose={() => setFeedbackOpen(false)}
+        />
+      ) : null}
 
       <DmPinsPanel
         open={pinsOpen}

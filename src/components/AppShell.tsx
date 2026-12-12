@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { readString, writeString } from '../lib/storage';
 import {
+  ALargeSmall,
   Castle,
   Compass,
   Eye,
@@ -30,9 +31,11 @@ import type { AppTab } from '../types';
 import { AccessGate } from './AccessGate';
 import { WelcomeGate } from './WelcomeGate';
 import { isWelcomePending } from '../lib/auth';
+import { LegibilityDialog } from './LegibilityDialog';
 import { DmWhisperButton } from './DmWhisperDrawer';
 import { UndoToastProvider } from './UndoToast';
 import { WhisperOverlay } from './WhisperOverlay';
+import { SessionFeedbackPrompt } from './SessionFeedbackPrompt';
 import { requestImprov } from '../lib/improv-nav';
 
 interface AppShellProps {
@@ -85,6 +88,7 @@ export const AppShell: React.FC<AppShellProps> = ({
   const [welcomeOpen, setWelcomeOpen] = useState<boolean>(() => isWelcomePending());
   const [welcomeDismissible, setWelcomeDismissible] = useState<boolean>(false);
   const [moreOpen, setMoreOpen] = useState(false);
+  const [legibilityOpen, setLegibilityOpen] = useState(false);
   const [collapsed, setCollapsed] = useState<boolean>(() => {
     // Recolhido por padrão; só abre se a pessoa já tiver aberto antes neste aparelho
     return readString(SIDEBAR_KEY) !== '0';
@@ -288,6 +292,18 @@ export const AppShell: React.FC<AppShellProps> = ({
               {!collapsed ? <span>Tela acesa</span> : null}
             </button>
           ) : null}
+
+          <button
+            type="button"
+            onClick={() => setLegibilityOpen(true)}
+            aria-haspopup="dialog"
+            aria-label={collapsed ? 'Legibilidade' : undefined}
+            title="Tamanho do texto e contraste"
+            className="side-tool"
+          >
+            <ALargeSmall className="h-4 w-4 shrink-0" aria-hidden={true} />
+            {!collapsed ? <span>Legibilidade</span> : null}
+          </button>
 
           {isDm ? (
             <button
@@ -561,6 +577,18 @@ export const AppShell: React.FC<AppShellProps> = ({
             ) : null}
             <button
               type="button"
+              className="more-row"
+              aria-haspopup="dialog"
+              onClick={() => {
+                setMoreOpen(false);
+                setLegibilityOpen(true);
+              }}
+            >
+              <ALargeSmall className="h-5 w-5 shrink-0" aria-hidden={true} />
+              Legibilidade
+            </button>
+            <button
+              type="button"
               className="more-row mt-2 rounded-none border-t border-line-subtle"
               onClick={() => {
                 setMoreOpen(false);
@@ -574,6 +602,7 @@ export const AppShell: React.FC<AppShellProps> = ({
         </div>
       ) : null}
 
+      {legibilityOpen ? <LegibilityDialog onClose={() => setLegibilityOpen(false)} /> : null}
       <AccessGate open={accessOpen} onClose={() => setAccessOpen(false)} />
       <WelcomeGate
         open={welcomeOpen && !loading}
@@ -584,6 +613,7 @@ export const AppShell: React.FC<AppShellProps> = ({
         }}
       />
       <WhisperOverlay />
+      <SessionFeedbackPrompt />
     </div>
   );
 };

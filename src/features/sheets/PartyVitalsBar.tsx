@@ -137,7 +137,7 @@ export const PartyVitalsBar: React.FC<PartyVitalsBarProps> = ({
                 x="16"
                 y="21"
                 textAnchor="middle"
-                fill="#eee4d2"
+                fill="var(--z-paper)"
                 fontFamily="var(--font-anton)"
                 fontSize="14"
               >
@@ -172,7 +172,7 @@ export const PartyVitalsBar: React.FC<PartyVitalsBarProps> = ({
             ? 'border-z-rule bg-[#1a1713] text-z-paper'
             : 'border-transparent bg-z-black text-z-ink3 hover:border-z-rule hover:bg-[#1d1915] hover:text-z-paper'
         } disabled:cursor-default`}
-        style={{ borderLeftColor: selected ? pcColor : '#342d26' }}
+        style={{ borderLeftColor: selected ? pcColor : 'var(--z-rule)' }}
       >
         {/* Miniatura / monograma quadrado Zine */}
         <span

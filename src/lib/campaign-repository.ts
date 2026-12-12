@@ -10,12 +10,12 @@
  */
 import type {
   AuthSession,
-  BlindRollResult,
   CampaignState,
   PlayerSheetPatch,
   PlayerWhisper,
   RollResult,
   SyncMode,
+  WhisperReply,
 } from '../types';
 import { createInitialCampaignState } from '@campaign-seed';
 import { validateLocalPlayerPin, getOrCreateLocalGmSecret } from './auth';
@@ -97,11 +97,11 @@ export interface CampaignRepository {
   /** Sussurros do papel atual, sem filtro por jogador (o provider filtra). Lança em falha transitória. */
   listWhispers(session: AuthSession, fallback: CampaignState): Promise<PlayerWhisper[]>;
   sendWhisper(session: AuthSession, input: SendWhisperInput): Promise<SentWhisper>;
-  /** `blindRoll === null` apenas dispensa o sussurro. */
+  /** `reply === null` apenas dispensa o sussurro. */
   resolveWhisper(
     session: AuthSession,
     whisperId: string,
-    blindRoll: BlindRollResult | null,
+    reply: WhisperReply | null,
     fallback: CampaignState
   ): Promise<void>;
 
@@ -212,18 +212,21 @@ export const localRepository: LocalRepository = {
     return { created, list };
   },
 
-  async resolveWhisper(session, whisperId, blindRoll, fallback) {
+  async resolveWhisper(session, whisperId, reply, fallback) {
     const sheetId = session.playerSheetId;
     if (!sheetId) return;
     if (!validateLocalPlayerPin(sheetId, session.playerPin, localPins(session.slug, fallback))) {
       throw new Error(
-        blindRoll ? 'PIN inválido para enviar rolagem secreta.' : 'PIN inválido para confirmar este sussurro.'
+        reply ? 'PIN inválido para enviar a resposta.' : 'PIN inválido para confirmar este sussurro.'
       );
     }
     const next = readLocalWhispers(session.slug).map((w) => {
       if (w.id !== whisperId || w.targetSheetId !== sheetId) return w;
-      if (!blindRoll) return { ...w, dismissed: true };
-      return w.kind === 'blind_roll' ? { ...w, dismissed: true, blindRollResult: blindRoll } : w;
+      if (!reply) return { ...w, dismissed: true };
+      // Mesmo campo da coluna do servidor: respostas de fim de sessão também moram aqui
+      return w.kind === 'blind_roll'
+        ? { ...w, dismissed: true, blindRollResult: reply as PlayerWhisper['blindRollResult'] }
+        : w;
     });
     writeLocalWhispers(session.slug, next);
   },
@@ -283,9 +286,16 @@ export const supabaseRepository: CampaignRepository = {
     return { created: await sendPlayerWhisperRemote(session.slug, session.gmSecret, input) };
   },
 
-  async resolveWhisper(session, whisperId, blindRoll) {
+  async resolveWhisper(session, whisperId, reply) {
     if (!session.playerSheetId) return;
-    await resolvePlayerWhisperRemote(session.slug, session.playerSheetId, session.playerPin, whisperId, blindRoll);
+    const saved = await resolvePlayerWhisperRemote(
+      session.slug,
+      session.playerSheetId,
+      session.playerPin,
+      whisperId,
+      reply
+    );
+    if (reply && saved === false) throw new Error('O servidor não aceitou a resposta. Confira o PIN da ficha.');
   },
 
   subscribe(slug, handlers) {
