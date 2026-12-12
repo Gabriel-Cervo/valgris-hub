@@ -99,6 +99,8 @@ export const DM_SUBTAB_SLUGS: Record<string, string> = {
   threats: 'ameacas',
   challenges: 'desafios',
   improv: 'improviso',
+  npcs: 'npcs',
+  timeline: 'linha-do-tempo',
 };
 
 export const DM_SUBTAB_EVENT = 'valgris:dm-subtab';
