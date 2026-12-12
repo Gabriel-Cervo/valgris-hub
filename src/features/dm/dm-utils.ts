@@ -6,6 +6,7 @@ import {
   exportTableToMarkdown,
   exportThreatToMarkdown,
 } from '../../lib/obsidian-exporter';
+import { readJson, writeJson } from '../../lib/storage';
 import { newId } from '../../lib/id';
 import { normalizeText } from '../../lib/text';
 import {
@@ -705,20 +706,10 @@ export function downloadMarkdownFile(filename: string, content: string): void {
 }
 
 export function readChecklistRecord(storageKey: string): Record<string, boolean> {
-  try {
-    const raw = localStorage.getItem(storageKey);
-    if (!raw) return {};
-    const parsed = JSON.parse(raw) as Record<string, boolean>;
-    return parsed && typeof parsed === 'object' ? parsed : {};
-  } catch {
-    return {};
-  }
+  const parsed = readJson<Record<string, boolean>>(storageKey, {});
+  return parsed && typeof parsed === 'object' ? parsed : {};
 }
 
 export function writeChecklistRecord(storageKey: string, record: Record<string, boolean>): void {
-  try {
-    localStorage.setItem(storageKey, JSON.stringify(record));
-  } catch {
-    // Ignore storage quota errors
-  }
+  writeJson(storageKey, record);
 }

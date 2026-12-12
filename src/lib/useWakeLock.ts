@@ -1,3 +1,4 @@
+import { readString, writeString } from './storage';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 const STORAGE_KEY = 'valgris-hub:wake-lock';
@@ -15,11 +16,7 @@ export const isWakeLockSupported = (): boolean =>
   typeof navigator !== 'undefined' && 'wakeLock' in navigator;
 
 function readPreference(): boolean {
-  try {
-    return localStorage.getItem(STORAGE_KEY) !== 'off';
-  } catch {
-    return true;
-  }
+  return readString(STORAGE_KEY) !== 'off';
 }
 
 /**
@@ -78,11 +75,7 @@ export function useWakeLock(active: boolean): {
   const toggle = useCallback(() => {
     setEnabled((prev) => {
       const next = !prev;
-      try {
-        localStorage.setItem(STORAGE_KEY, next ? 'on' : 'off');
-      } catch {
-        // Ignora storage indisponível
-      }
+      writeString(STORAGE_KEY, next ? 'on' : 'off');
       return next;
     });
   }, []);

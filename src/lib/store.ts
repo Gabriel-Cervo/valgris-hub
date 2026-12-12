@@ -1,3 +1,4 @@
+import { readJson, writeJson } from './storage';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type {
   AuthSession,
@@ -69,25 +70,12 @@ function generateWhisperId(): string {
 }
 
 function readLocalWhispers(slug: string): PlayerWhisper[] {
-  try {
-    const raw = localStorage.getItem(`${LOCAL_WHISPERS_PREFIX}${slug}`);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? (parsed as PlayerWhisper[]) : [];
-  } catch {
-    return [];
-  }
+  const parsed = readJson<unknown>(`${LOCAL_WHISPERS_PREFIX}${slug}`, []);
+  return Array.isArray(parsed) ? (parsed as PlayerWhisper[]) : [];
 }
 
 function writeLocalWhispers(slug: string, list: PlayerWhisper[]): void {
-  try {
-    localStorage.setItem(
-      `${LOCAL_WHISPERS_PREFIX}${slug}`,
-      JSON.stringify(list.slice(0, MAX_LOCAL_WHISPERS))
-    );
-  } catch {
-    // Quota cheia ou modo privado
-  }
+  writeJson(`${LOCAL_WHISPERS_PREFIX}${slug}`, list.slice(0, MAX_LOCAL_WHISPERS));
   if (typeof BroadcastChannel !== 'undefined') {
     const ch = new BroadcastChannel(LOCAL_CHANNEL_NAME);
     ch.postMessage({ type: 'whispers-updated', slug });
@@ -96,21 +84,11 @@ function writeLocalWhispers(slug: string, list: PlayerWhisper[]): void {
 }
 
 function readLocalCampaign(slug: string): CampaignState | null {
-  try {
-    const raw = localStorage.getItem(`${LOCAL_STATE_PREFIX}${slug}`);
-    if (!raw) return null;
-    return JSON.parse(raw) as CampaignState;
-  } catch {
-    return null;
-  }
+  return readJson<CampaignState | null>(`${LOCAL_STATE_PREFIX}${slug}`, null);
 }
 
 function writeLocalCampaign(slug: string, data: CampaignState): void {
-  try {
-    localStorage.setItem(`${LOCAL_STATE_PREFIX}${slug}`, JSON.stringify(data));
-  } catch {
-    // Quota cheia ou modo privado
-  }
+  writeJson(`${LOCAL_STATE_PREFIX}${slug}`, data);
   if (typeof BroadcastChannel !== 'undefined') {
     const ch = new BroadcastChannel(LOCAL_CHANNEL_NAME);
     ch.postMessage({ type: 'campaign-updated', slug, data });

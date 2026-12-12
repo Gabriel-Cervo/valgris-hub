@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { readJson, writeJson } from '../../lib/storage';
 import { newId } from '../../lib/id';
 import { useUndoToast } from '../../components/UndoToast';
 import { useCampaign } from '../../lib/store';
@@ -29,23 +30,11 @@ function formatCardCount(count: number): string {
 }
 
 function loadSavedBacks(): Partial<Record<ElementType, string>> {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY_BACKS);
-    if (raw) return JSON.parse(raw);
-  } catch {
-    // ignore storage errors
-  }
-  return {};
+  return readJson<Partial<Record<ElementType, string>>>(STORAGE_KEY_BACKS, {});
 }
 
 function loadSavedVariants(): ElementBackStyles {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY_BACK_VARIANTS);
-    if (raw) return JSON.parse(raw);
-  } catch {
-    // ignore storage errors
-  }
-  return {};
+  return readJson<ElementBackStyles>(STORAGE_KEY_BACK_VARIANTS, {});
 }
 
 export const CardsPage: React.FC = () => {
@@ -73,22 +62,11 @@ export const CardsPage: React.FC = () => {
     useState<ElementBackStyles>(loadSavedVariants);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY_BACKS, JSON.stringify(customRitualBacks));
-    } catch {
-      // ignore quota
-    }
+    writeJson(STORAGE_KEY_BACKS, customRitualBacks);
   }, [customRitualBacks]);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(
-        STORAGE_KEY_BACK_VARIANTS,
-        JSON.stringify(ritualBackVariants)
-      );
-    } catch {
-      // ignore quota
-    }
+    writeJson(STORAGE_KEY_BACK_VARIANTS, ritualBackVariants);
   }, [ritualBackVariants]);
 
   const [editorState, setEditorState] = useState<{

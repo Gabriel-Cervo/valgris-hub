@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { readJson, writeJson } from '../../lib/storage';
 import { createPortal } from 'react-dom';
 import { executeOp2Roll } from '../../lib/op2-rules';
 import type {
@@ -35,25 +36,15 @@ interface CollapsedState {
 }
 
 function loadCollapsedState(): CollapsedState {
-  try {
-    const raw = localStorage.getItem(COLLAPSED_STORAGE_KEY);
-    if (!raw) return { skills: true, abilities: true };
-    const parsed = JSON.parse(raw) as Partial<CollapsedState>;
-    return {
-      skills: parsed.skills !== false,
-      abilities: parsed.abilities !== false,
-    };
-  } catch {
-    return { skills: true, abilities: true };
-  }
+  const parsed = readJson<Partial<CollapsedState>>(COLLAPSED_STORAGE_KEY, {});
+  return {
+    skills: parsed?.skills !== false,
+    abilities: parsed?.abilities !== false,
+  };
 }
 
 function saveCollapsedState(next: CollapsedState): void {
-  try {
-    localStorage.setItem(COLLAPSED_STORAGE_KEY, JSON.stringify(next));
-  } catch {
-    // Ignora storage indisponível
-  }
+  writeJson(COLLAPSED_STORAGE_KEY, next);
 }
 
 interface StampDisplay {

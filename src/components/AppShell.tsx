@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { readString, writeString } from '../lib/storage';
 import {
   Castle,
   Compass,
@@ -85,21 +86,13 @@ export const AppShell: React.FC<AppShellProps> = ({
   const [welcomeDismissible, setWelcomeDismissible] = useState<boolean>(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [collapsed, setCollapsed] = useState<boolean>(() => {
-    try {
-      // Recolhido por padrão; só abre se a pessoa já tiver aberto antes neste aparelho
-      return localStorage.getItem(SIDEBAR_KEY) !== '0';
-    } catch {
-      return false;
-    }
+    // Recolhido por padrão; só abre se a pessoa já tiver aberto antes neste aparelho
+    return readString(SIDEBAR_KEY) !== '0';
   });
   const toggleCollapsed = () => {
     setCollapsed((prev) => {
       const next = !prev;
-      try {
-        localStorage.setItem(SIDEBAR_KEY, next ? '1' : '0');
-      } catch {
-        // Ignora storage indisponível
-      }
+      writeString(SIDEBAR_KEY, next ? '1' : '0');
       return next;
     });
   };
