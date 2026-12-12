@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { useEscapeKey } from '../lib/useEscapeKey';
 import { Keyboard, X } from 'lucide-react';
 
 interface ShortcutsDialogProps {
@@ -44,15 +45,9 @@ export const ShortcutsDialog: React.FC<ShortcutsDialogProps> = ({ isDm, onClose 
 
   useEffect(() => {
     closeRef.current?.focus();
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [onClose]);
+  }, []);
+
+  useEscapeKey(onClose, true, { preventDefault: true });
 
   return (
     <div

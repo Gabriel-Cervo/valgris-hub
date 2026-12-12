@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { useEscapeKey } from '../../lib/useEscapeKey';
 import {
   AlertTriangle,
   Check,
@@ -84,14 +85,7 @@ export const DiceRollerModal: React.FC<DiceRollerModalProps> = ({
     setCopied(false);
   }, [open, draft, sheet.id, sheet.dreadDie, sheet.attributes.fisico]);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [open, onClose]);
+  useEscapeKey(onClose, open);
 
   const effectivePool = useMemo(
     () => applyStepModifierToPool(baseDice, stepDelta, allowParanormal),

@@ -1,4 +1,5 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
+import { useEscapeKey } from '../lib/useEscapeKey';
 import {
   Check,
   CloudUpload,
@@ -60,14 +61,7 @@ export const AccessGate: React.FC<AccessGateProps> = ({ open, onClose }) => {
   );
 
   // Fechamento imediato por Escape (sem animação em tecla)
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [open, onClose]);
+  useEscapeKey(onClose, open);
 
   if (!open) return null;
 

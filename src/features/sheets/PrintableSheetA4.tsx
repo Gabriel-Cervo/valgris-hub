@@ -1,5 +1,6 @@
 import { clamp } from '../../lib/math';
-import React, { useEffect, useMemo } from 'react';
+import { useEscapeKey } from '../../lib/useEscapeKey';
+import React, { useMemo } from 'react';
 import { Printer, X } from 'lucide-react';
 import { ATTRIBUTES, DIE_SIDES, ELEMENTS, SKILLS } from '../../lib/op2-rules';
 import type { AttributeKey, CardData, CharacterSheet, DieStep } from '../../types';
@@ -846,14 +847,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
   partyCards,
   onClose,
 }) => {
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [open, onClose]);
+  useEscapeKey(onClose, open);
 
   if (!open) return null;
 

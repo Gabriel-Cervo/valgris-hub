@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { useEscapeKey } from '../lib/useEscapeKey';
 import { createPortal } from 'react-dom';
 import {
   Check,
@@ -87,14 +88,7 @@ export const DmWhisperDrawer: React.FC<DmWhisperDrawerProps> = ({
     }
   }, [open, initialSheetId, rawState.sheets, targetSheetId]);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [open, onClose]);
+  useEscapeKey(onClose, open);
 
   const sheetById = useMemo(
     () => new Map(rawState.sheets.map((s) => [s.id, s])),

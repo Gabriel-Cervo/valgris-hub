@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
+import { useEscapeKey } from '../../lib/useEscapeKey';
 import { newId } from '../../lib/id';
 import { Activity, Brain, Check, Dices, Flame, Plus, RotateCcw, ShieldAlert, X } from 'lucide-react';
 import {
@@ -53,17 +54,10 @@ export const LesionTraumaModal: React.FC<LesionTraumaModalProps> = ({
   const [customName, setCustomName] = useState('');
   const [customEffect, setCustomEffect] = useState('');
 
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setRolledResult(null);
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [open, onClose]);
+  useEscapeKey(() => {
+    setRolledResult(null);
+    onClose();
+  }, open);
 
   if (!open) return null;
 

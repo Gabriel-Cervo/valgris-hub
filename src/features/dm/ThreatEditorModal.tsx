@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
+import { useEscapeKey } from '../../lib/useEscapeKey';
 import { Plus, Trash2, X } from 'lucide-react';
 import { ImagePicker } from '../../components/ImagePicker';
 import { slugify } from '../../lib/obsidian-parser';
@@ -39,13 +40,7 @@ export const ThreatEditorModal: React.FC<ThreatEditorModalProps> = ({
 }) => {
   const [draft, setDraft] = useState<ThreatEntry>(() => structuredClone(initialThreat));
 
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [onClose]);
+  useEscapeKey(onClose);
 
   const updateField = <K extends keyof ThreatEntry>(key: K, value: ThreatEntry[K]) => {
     setDraft((prev) => ({ ...prev, [key]: value }));

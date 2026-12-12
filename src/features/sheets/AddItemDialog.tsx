@@ -1,4 +1,5 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
+import { useEscapeKey } from '../../lib/useEscapeKey';
 import { newId } from '../../lib/id';
 import { slugify } from '../../lib/text';
 import { createPortal } from 'react-dom';
@@ -48,13 +49,7 @@ export const AddItemDialog: React.FC<AddItemDialogProps> = ({
   const [efeito, setEfeito] = useState('');
   const [cargas, setCargas] = useState<string>('0');
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  useEscapeKey(onClose);
 
   const available = useMemo(() => listReleasedItemCards(allCards, sheet), [allCards, sheet]);
   const filtered = useMemo(() => {

@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
+import { useEscapeKey } from '../../lib/useEscapeKey';
 import { Plus, Trash2, X } from 'lucide-react';
 import { slugify } from '../../lib/obsidian-parser';
 import type { ChallengeType, PointOfInterestEntry } from '../../types';
@@ -27,13 +28,7 @@ export const ChallengeEditorModal: React.FC<ChallengeEditorModalProps> = ({
 }) => {
   const [draft, setDraft] = useState<PointOfInterestEntry>(() => structuredClone(initialChallenge));
 
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [onClose]);
+  useEscapeKey(onClose);
 
   const updateField = <K extends keyof PointOfInterestEntry>(
     key: K,

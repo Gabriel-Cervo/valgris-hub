@@ -1,4 +1,5 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
+import { useEscapeKey } from '../../lib/useEscapeKey';
 import { FileCode2, X } from 'lucide-react';
 import type { CardData, CardVisibility, CharacterSheet } from '../../types';
 import { extractCardsFromMarkdown } from '../../lib/obsidian-parser';
@@ -34,16 +35,7 @@ export const MarkdownImportModal: React.FC<MarkdownImportModalProps> = ({
   const [defaultOwner, setDefaultOwner] = useState<string>('');
   const [defaultVisibility, setDefaultVisibility] = useState<CardVisibility>('public');
 
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [onClose]);
+  useEscapeKey(onClose, true, { preventDefault: true });
 
   const detected = useMemo(() => {
     const parsed = extractCardsFromMarkdown(markdown, 'Importado via Obsidian');

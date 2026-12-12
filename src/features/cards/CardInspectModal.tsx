@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
+import { useEscapeKey } from '../../lib/useEscapeKey';
 import {
   Check,
   Copy,
@@ -62,16 +63,7 @@ export const CardInspectModal: React.FC<CardInspectModalProps> = ({
   const totalCharges = getTotalCharges(card);
   const isHidden = card.visibility === 'dm_only' || card.hidden === true;
 
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [onClose]);
+  useEscapeKey(onClose, true, { preventDefault: true });
 
   const handleCopy = () => {
     navigator.clipboard?.writeText(exportCardToMarkdown(card));

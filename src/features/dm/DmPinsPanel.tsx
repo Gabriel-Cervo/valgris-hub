@@ -1,4 +1,5 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
+import { useEscapeKey } from '../../lib/useEscapeKey';
 import { Check, Copy, KeyRound, Lock, X } from 'lucide-react';
 import { MIN_PIN_LENGTH, buildCampaignLinks, isWeakPin } from '../../lib/auth';
 import type { AuthSession, CharacterSheet } from '../../types';
@@ -22,14 +23,7 @@ export const DmPinsPanel: React.FC<DmPinsPanelProps> = ({
 }) => {
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [open, onClose]);
+  useEscapeKey(onClose, open);
 
   const links = useMemo(
     () =>

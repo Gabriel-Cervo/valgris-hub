@@ -1,4 +1,5 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
+import { useEscapeKey } from '../lib/useEscapeKey';
 import { createPortal } from 'react-dom';
 import { ChevronLeft, ShieldCheck, UserRound, X } from 'lucide-react';
 import {
@@ -59,14 +60,7 @@ export const WelcomeGate: React.FC<WelcomeGateProps> = ({ open, dismissible, onC
     first?.focus();
   }, [open, step]);
 
-  useEffect(() => {
-    if (!open || !dismissible) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [open, dismissible, onClose]);
+  useEscapeKey(onClose, open && dismissible);
 
   if (!open) return null;
 

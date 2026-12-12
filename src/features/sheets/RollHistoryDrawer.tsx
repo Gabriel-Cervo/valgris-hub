@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { useEscapeKey } from '../../lib/useEscapeKey';
 import { Check, Copy, EyeOff, History, Trash2, X } from 'lucide-react';
 import type { RollResult } from '../../types';
 import { formatRollForClipboard } from './sheet-utils';
@@ -38,16 +39,10 @@ export const RollHistoryDrawer: React.FC<RollHistoryDrawerProps> = ({
   const [confirmClear, setConfirmClear] = useState(false);
 
   useEffect(() => {
-    if (!open) {
-      setConfirmClear(false);
-      return;
-    }
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [open, onClose]);
+    if (!open) setConfirmClear(false);
+  }, [open]);
+
+  useEscapeKey(onClose, open);
 
   const filtered = useMemo(() => {
     if (!onlyActiveSheet || !activeSheetId) return rolls;

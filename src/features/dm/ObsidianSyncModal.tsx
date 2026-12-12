@@ -1,4 +1,5 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
+import { useEscapeKey } from '../../lib/useEscapeKey';
 import {
   Castle,
   Check,
@@ -64,14 +65,7 @@ export const ObsidianSyncModal: React.FC<ObsidianSyncModalProps> = ({
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [open, onClose]);
+  useEscapeKey(onClose, open);
 
   const pastedParsed = useMemo<PendingImportFile | null>(() => {
     if (!pastedText.trim()) return null;

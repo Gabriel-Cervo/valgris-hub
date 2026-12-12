@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { useEscapeKey } from '../../lib/useEscapeKey';
 import { createPortal } from 'react-dom';
 import {
   AlertTriangle,
@@ -104,14 +105,7 @@ export const RestInterludeModal: React.FC<RestInterludeModalProps> = ({
     setSupplyApplied(false);
   }, [open, castle.supplyDie, sheet.id]);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [open, onClose]);
+  useEscapeKey(onClose, open);
 
   const targetSheets = useMemo(
     () => (isDm && scope === 'party' && onApplyPartyRest ? allSheets : [sheet]),

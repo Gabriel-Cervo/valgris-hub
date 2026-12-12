@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useEscapeKey } from '../../../lib/useEscapeKey';
 import { newId } from '../../../lib/id';
 import { X } from 'lucide-react';
 import { exportTableToMarkdown } from '../../../lib/obsidian-exporter';
@@ -27,12 +28,9 @@ export const TableEditorModal: React.FC<TableEditorModalProps> = ({ table, onSav
 
   useEffect(() => {
     ref.current?.focus();
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  }, []);
+
+  useEscapeKey(onClose);
 
   const handleSave = () => {
     const parsed = parseTableBlock(text);
