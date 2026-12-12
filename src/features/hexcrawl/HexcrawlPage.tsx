@@ -18,7 +18,9 @@ export function HexcrawlPage() {
   const isGmView = effectiveRole === 'dm';
   const map = state.hexcrawl;
 
-  const [selectedKey, setSelectedKey] = useState<string | null>('0,0');
+  const [selectedKey, setSelectedKey] = useState<string | null>(() =>
+    typeof window !== 'undefined' && window.matchMedia('(max-width: 639px)').matches ? null : '0,0'
+  );
   const [showLabels, setShowLabels] = useState(true);
   const [managerOpen, setManagerOpen] = useState(false);
   const [cameraResetTick, setCameraResetTick] = useState(0);
@@ -245,7 +247,7 @@ export function HexcrawlPage() {
 
       {/* Viagem e calendário (só Mestre) */}
       {isGmView && state.dm ? (
-        <div className="absolute right-3 top-3 z-20 flex max-w-[calc(100%-1.5rem)] flex-col items-end gap-2 sm:right-4 sm:top-4">
+        <div className="absolute left-3 top-[5.25rem] z-20 flex max-w-[calc(100%-1.5rem)] flex-col items-start gap-2 sm:left-4 sm:top-[6.25rem]">
           <button
             type="button"
             onClick={() => setTravelOpen((v) => !v)}
