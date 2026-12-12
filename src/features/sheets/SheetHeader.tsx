@@ -105,7 +105,7 @@ export const SheetHeader: React.FC<SheetHeaderProps> = ({
 
         <div className="relative z-10 px-2 lg:px-0 lg:-rotate-[3deg]">
           <div className="flex items-start gap-4 lg:block">
-            {/* Retrato P&B com retícula + moldura preta + fita adesiva */}
+            {/* Retrato original + moldura preta + fita adesiva */}
             <div className="relative shrink-0 -rotate-[5deg] lg:ml-5 lg:rotate-0">
               <div
                 data-vital-state={vitalState}

@@ -142,7 +142,6 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
                     inset: 0,
                     background:
                       'radial-gradient(ellipse 45% 38% at 50% 38%, #cfcfcf 0%, #8a7f6c 45%, transparent 70%), radial-gradient(ellipse 70% 40% at 50% 100%, #9b8f7b 0%, #3f372e 60%, transparent 75%), #1d1915',
-                    filter: 'contrast(1.4) grayscale(1)',
                   }}
                 />
               )}

@@ -201,7 +201,7 @@ export const WelcomeGate: React.FC<WelcomeGateProps> = ({ open, dismissible, onC
                     <img
                       src={sheet.avatarUrl}
                       alt=""
-                      className="img-outline h-11 w-11 shrink-0 object-cover object-top grayscale contrast-125"
+                      className="img-outline h-11 w-11 shrink-0 object-cover object-top"
                     />
                   ) : (
                     <span
