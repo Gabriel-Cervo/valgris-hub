@@ -1,4 +1,5 @@
 import type { AuthSession, CharacterSheet, SyncMode } from '../types';
+import { readJson, readString, removeKey, writeJson, writeString } from './storage';
 import { getDefaultSyncMode } from './supabase';
 
 export const DEFAULT_CAMPAIGN_SLUG = 'franca-medieval';
@@ -46,44 +47,23 @@ function generateLocalSecret(): string {
 
 export function getOrCreateLocalGmSecret(slug: string): string {
   const key = `${LOCAL_SECRET_PREFIX}${slug}`;
-  try {
-    let existing = localStorage.getItem(key);
-    if (!existing) {
-      existing = slug === DEFAULT_CAMPAIGN_SLUG ? 'valgris-mestre' : generateLocalSecret();
-      localStorage.setItem(key, existing);
-    }
-    return existing;
-  } catch {
-    return 'valgris-mestre';
-  }
+  const existing = readString(key);
+  if (existing) return existing;
+  const created = slug === DEFAULT_CAMPAIGN_SLUG ? 'valgris-mestre' : generateLocalSecret();
+  return writeString(key, created) ? created : 'valgris-mestre';
 }
 
 export function saveAuthSession(session: AuthSession): void {
-  try {
-    sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session));
-  } catch {
-    // Ignora storage indisponível
-  }
+  writeJson(SESSION_STORAGE_KEY, session, 'session');
 }
 
 export function loadSavedAuthSession(slug: string): AuthSession | null {
-  try {
-    const raw = sessionStorage.getItem(SESSION_STORAGE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as AuthSession;
-    if (parsed.slug !== slug) return null;
-    return parsed;
-  } catch {
-    return null;
-  }
+  const parsed = readJson<AuthSession | null>(SESSION_STORAGE_KEY, null, 'session');
+  return parsed?.slug === slug ? parsed : null;
 }
 
 export function clearSavedAuthSession(): void {
-  try {
-    sessionStorage.removeItem(SESSION_STORAGE_KEY);
-  } catch {
-    // Ignora
-  }
+  removeKey(SESSION_STORAGE_KEY, 'session');
 }
 
 /**
@@ -124,48 +104,26 @@ export interface RememberedChoice {
 }
 
 export function loadRememberedChoice(slug: string): RememberedChoice | null {
-  try {
-    const raw = localStorage.getItem(REMEMBER_CHOICE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as RememberedChoice;
-    if (parsed.slug !== slug || (parsed.role !== 'dm' && parsed.role !== 'player')) return null;
-    return parsed;
-  } catch {
-    return null;
-  }
+  const parsed = readJson<RememberedChoice | null>(REMEMBER_CHOICE_KEY, null);
+  if (parsed?.slug !== slug || (parsed.role !== 'dm' && parsed.role !== 'player')) return null;
+  return parsed;
 }
 
 export function saveRememberedChoice(choice: RememberedChoice): void {
-  try {
-    localStorage.setItem(REMEMBER_CHOICE_KEY, JSON.stringify(choice));
-  } catch {
-    // Ignora storage indisponível
-  }
+  writeJson(REMEMBER_CHOICE_KEY, choice);
 }
 
 export function clearRememberedChoice(): void {
-  try {
-    localStorage.removeItem(REMEMBER_CHOICE_KEY);
-  } catch {
-    // Ignora
-  }
+  removeKey(REMEMBER_CHOICE_KEY);
 }
 
 /** Guarda neste aparelho a chave do Mestre já validada, para a senha curta bastar depois. */
 export function rememberGmSecret(slug: string, secret: string): void {
-  try {
-    localStorage.setItem(`${REMEMBERED_GM_PREFIX}${slug}`, secret);
-  } catch {
-    // Ignora
-  }
+  writeString(`${REMEMBERED_GM_PREFIX}${slug}`, secret);
 }
 
 export function loadRememberedGmSecret(slug: string): string | null {
-  try {
-    return localStorage.getItem(`${REMEMBERED_GM_PREFIX}${slug}`);
-  } catch {
-    return null;
-  }
+  return readString(`${REMEMBERED_GM_PREFIX}${slug}`);
 }
 
 let welcomePending = false;
