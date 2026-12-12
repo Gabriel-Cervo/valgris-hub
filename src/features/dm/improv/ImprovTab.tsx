@@ -75,7 +75,7 @@ export const ImprovTab: React.FC<ImprovTabProps> = ({ state, dm, onUpdateDm, onU
 
   return (
     <div className="space-y-6">
-      <nav aria-label="Ferramentas de improviso" className="flex flex-wrap items-center gap-1.5 border-b-[3px] border-z-paper pb-4">
+      <nav aria-label="Ferramentas de improviso" className="flex flex-wrap items-center gap-1.5 border-b-[3px] border-z-paper pb-4 max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:[&>*]:shrink-0 max-sm:-mx-4 max-sm:px-4">
         {sections.map((s) => {
           const Icon = s.icon;
           return (

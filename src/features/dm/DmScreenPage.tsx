@@ -287,7 +287,7 @@ export const DmScreenPage: React.FC = () => {
       <header className="border-b-[3px] border-z-paper pb-4">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="min-w-0">
-            <h1 className="z-title text-[30px] leading-none text-z-paper">
+            <h1 className="z-title text-[26px] leading-none text-z-paper sm:text-[30px]">
               Escudo Tático do Mestre
             </h1>
             <p className="mt-2 font-typewriter text-[13px] tabular-nums text-z-ink3">
@@ -299,7 +299,7 @@ export const DmScreenPage: React.FC = () => {
           {/* 3 Sub-abas Zine com Encontro ao Vivo em 1º lugar */}
           <nav
             aria-label="Seções do Escudo DM"
-            className="flex flex-wrap items-center gap-1.5"
+            className="flex flex-wrap items-center gap-1.5 max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:[&>*]:shrink-0 max-sm:-mx-4 max-sm:w-[calc(100%+2rem)] max-sm:px-4 max-sm:pb-1"
           >
             {(
               [
@@ -350,7 +350,7 @@ export const DmScreenPage: React.FC = () => {
           </nav>
 
           {/* Ações secundárias */}
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:[&>*]:shrink-0 max-sm:-mx-4 max-sm:w-[calc(100%+2rem)] max-sm:px-4 max-sm:pb-1">
             {activeSubTab !== 'encounter' && (
               <button
                 type="button"

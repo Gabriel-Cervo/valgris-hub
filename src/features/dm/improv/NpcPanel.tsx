@@ -70,7 +70,7 @@ export const NpcPanel: React.FC<NpcPanelProps> = ({ dm, onUpdateDm }) => {
   return (
     <section aria-label="NPC na hora" className="grid items-start gap-8 lg:grid-cols-2">
       <div className="space-y-4">
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
           <button type="button" onClick={() => setDraft(generateNpc(tables, gender))} className="z-btn-primary ctl-lg gap-2">
             <Dices className="h-4 w-4 shrink-0" aria-hidden="true" />
             {draft ? 'Gerar outro' : 'Gerar NPC'}
