@@ -1,33 +1,24 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import {
-  Check,
-  CheckSquare,
-  Copy,
-  Dices,
-  Download,
-  Edit3,
-  Eye,
-  EyeOff,
-  Plus,
-  Search,
-  Square,
-  Swords,
-  Trash2,
-} from 'lucide-react';
+import { Check, Copy, Download, Edit3, Plus, Search, Swords, Trash2 } from 'lucide-react';
 import { exportThreatToMarkdown } from '../../lib/obsidian-exporter';
-import { ATTRIBUTES, ELEMENTS } from '../../lib/op2-rules';
+import { ELEMENTS } from '../../lib/op2-rules';
 import type { ElementType, NamedDescription, ThreatEntry, ThreatRole } from '../../types';
 import {
   createEmptyThreat,
   downloadMarkdownFile,
   ELEMENT_STYLE_MAP,
   filterThreats,
-  parseThreatAttackDice,
   readChecklistRecord,
   THREAT_ROLE_LABELS,
   writeChecklistRecord,
 } from './dm-utils';
 import { ThreatEditorModal } from './ThreatEditorModal';
+import { ELEMENT_FILTERS, ROLE_FILTERS } from './threat-bestiary/filters';
+import { ThreatAbilitiesStrategy } from './threat-bestiary/ThreatAbilitiesStrategy';
+import { ThreatAttacksSection } from './threat-bestiary/ThreatAttacksSection';
+import { ThreatLegendAnchors } from './threat-bestiary/ThreatLegendAnchors';
+import { ThreatListItem } from './threat-bestiary/ThreatListItem';
+import { ThreatVitalStats } from './threat-bestiary/ThreatVitalStats';
 
 interface ThreatBestiaryTabProps {
   slug: string;
@@ -37,24 +28,6 @@ interface ThreatBestiaryTabProps {
   onAddToEncounter: (threat: ThreatEntry, count: number) => void;
   onRollAttack: (threat: ThreatEntry, attack: NamedDescription, secret: boolean) => void;
 }
-
-const ELEMENT_FILTERS: Array<{ id: ElementType | 'all'; label: string }> = [
-  { id: 'all', label: 'Todos' },
-  { id: 'mundano', label: 'Mundano' },
-  { id: 'sangue', label: 'Sangue' },
-  { id: 'morte', label: 'Morte' },
-  { id: 'conhecimento', label: 'Conhecimento' },
-  { id: 'energia', label: 'Energia' },
-  { id: 'medo', label: 'Medo' },
-];
-
-const ROLE_FILTERS: Array<{ id: ThreatRole | 'all'; label: string }> = [
-  { id: 'all', label: 'Todos papéis' },
-  { id: 'lacaio', label: 'Lacaio' },
-  { id: 'chefe', label: 'Chefe' },
-  { id: 'forca-invencivel', label: 'Força Invencível' },
-  { id: 'npc', label: 'NPC' },
-];
 
 export const ThreatBestiaryTab: React.FC<ThreatBestiaryTabProps> = ({
   slug,
@@ -245,47 +218,14 @@ export const ThreatBestiaryTab: React.FC<ThreatBestiaryTabProps> = ({
               Nenhuma ameaça corresponde aos filtros.
             </div>
           ) : (
-            filteredThreats.map((threat) => {
-              const active = selectedThreat?.id === threat.id;
-              const style = ELEMENT_STYLE_MAP[threat.element];
-              return (
-                <button
-                  key={threat.id}
-                  type="button"
-                  onClick={() => selectFromList(threat.id)}
-                  className={`flex w-full items-start gap-2.5 border-l-4 px-3 py-2.5 text-left ${
-                    active
-                      ? 'border-l-z-app bg-z-black text-z-paper'
-                      : 'border-l-transparent text-z-ink2 hover:bg-z-black/60 hover:text-z-paper'
-                  }`}
-                >
-                  <span
-                    className="mt-1.5 h-2 w-2 shrink-0"
-                    style={{ backgroundColor: style.accent }}
-                    aria-hidden="true"
-                  />
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-baseline justify-between gap-2">
-                      <span className="truncate font-anton text-[15px] uppercase tracking-[0.03em] text-z-paper">
-                        {threat.name}
-                      </span>
-                      <span className="shrink-0 font-mono text-[13px] tabular-nums text-z-app2">
-                        PV {threat.pv}
-                      </span>
-                    </div>
-                    <div className="mt-0.5 truncate font-typewriter text-[12px] text-z-ink3">
-                      {ELEMENTS[threat.element].label} · {THREAT_ROLE_LABELS[threat.role]} · Nv.{' '}
-                      {threat.level}
-                    </div>
-                    {threat.caseName ? (
-                      <div className="mt-0.5 truncate text-[12px] text-z-ink3">
-                        {threat.caseName}
-                      </div>
-                    ) : null}
-                  </div>
-                </button>
-              );
-            })
+            filteredThreats.map((threat) => (
+              <ThreatListItem
+                key={threat.id}
+                threat={threat}
+                active={selectedThreat?.id === threat.id}
+                onSelect={selectFromList}
+              />
+            ))
           )}
         </div>
       </aside>
@@ -445,221 +385,21 @@ export const ThreatBestiaryTab: React.FC<ThreatBestiaryTabProps> = ({
               ) : null}
 
               {/* Faixa unificada de Estatísticas Vitais & Atributos */}
-              <div className="grid grid-cols-1 divide-y-2 divide-z-rule md:grid-cols-4 md:divide-x-2 md:divide-y-0">
-                <div className="px-5 py-3.5">
-                  <div className="font-typewriter text-[12px] uppercase text-z-ink3">PV</div>
-                  <div className="mt-0.5 font-anton text-[34px] leading-none tabular-nums text-z-app2">
-                    {selectedThreat.pv}
-                  </div>
-                </div>
-                <div className="px-5 py-3.5">
-                  <div className="font-typewriter text-[12px] uppercase text-z-ink3">RD</div>
-                  <div className="mt-1 font-anton text-[20px] leading-none text-z-paper">
-                    {selectedThreat.rd || '—'}
-                  </div>
-                </div>
-                <div className="px-5 py-3.5 md:col-span-2">
-                  <div className="font-typewriter text-[12px] uppercase text-z-ink3">
-                    Atributos (FÍS · MEN · EMO)
-                  </div>
-                  <div className="mt-0.5 flex items-baseline gap-3 font-anton text-[28px] leading-none tabular-nums text-z-app">
-                    <span title={ATTRIBUTES.fisico.label}>{selectedThreat.attributes.fisico}</span>
-                    <span className="text-z-ink3">/</span>
-                    <span title={ATTRIBUTES.mente.label}>{selectedThreat.attributes.mente}</span>
-                    <span className="text-z-ink3">/</span>
-                    <span title={ATTRIBUTES.emocao.label}>{selectedThreat.attributes.emocao}</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Presença, Perícias, Imunidades e Opressão */}
-              <div className="space-y-2 px-5 py-4 text-[14px] leading-relaxed">
-                <div>
-                  <span className="font-typewriter text-z-ink3">Presença Perturbadora: </span>
-                  <span className="text-z-paper">{selectedThreat.presence || '—'}</span>
-                </div>
-                <div>
-                  <span className="font-typewriter text-z-ink3">Perícias: </span>
-                  <span className="text-z-paper">{selectedThreat.skillsText || '—'}</span>
-                </div>
-                {selectedThreat.immunities && selectedThreat.immunities !== '—' ? (
-                  <div>
-                    <span className="font-typewriter text-z-ink3">Imunidades: </span>
-                    <span className="text-z-paper">{selectedThreat.immunities}</span>
-                  </div>
-                ) : null}
-                {selectedThreat.oppression && selectedThreat.oppression !== '—' ? (
-                  <div>
-                    <span className="font-typewriter text-z-app">Opressão elemental: </span>
-                    <span className="text-z-paper">{selectedThreat.oppression}</span>
-                  </div>
-                ) : null}
-              </div>
+              <ThreatVitalStats threat={selectedThreat} />
 
               {/* Ataques com rolagem 1-clique (Secreto / Público) */}
-              <div className="px-5 py-4">
-                <h3 className="mb-3 font-anton text-[16px] uppercase tracking-[0.05em] text-z-paper">
-                  Ataques
-                </h3>
-                {selectedThreat.attacks.length === 0 ? (
-                  <p className="text-[14px] text-z-ink3">Nenhum ataque listado.</p>
-                ) : (
-                  <div className="divide-y divide-z-rule border-y-2 border-z-rule">
-                    {selectedThreat.attacks.map((atk, idx) => {
-                      const parsed = parseThreatAttackDice(atk, selectedThreat);
-                      return (
-                        <div
-                          key={`${atk.name}-${idx}`}
-                          className="flex flex-wrap items-center justify-between gap-3 py-3"
-                        >
-                          <div className="min-w-[200px] flex-1">
-                            <div className="flex flex-wrap items-baseline gap-2.5">
-                              <span className="font-anton text-[16px] uppercase tracking-[0.03em] text-z-paper">
-                                {atk.name}
-                              </span>
-                              <span className="font-mono text-[13px] text-z-app">
-                                {parsed.dice.join(' + ')}
-                              </span>
-                              {parsed.damageFormula ? (
-                                <span className="font-mono text-[13px] text-z-app2">
-                                  · Dano {parsed.damageFormula}
-                                </span>
-                              ) : null}
-                            </div>
-                            <p className="mt-1 text-[14px] leading-relaxed text-z-ink2">
-                              {atk.desc}
-                            </p>
-                          </div>
-
-                          <div className="flex shrink-0 items-center gap-1.5">
-                            <button
-                              type="button"
-                              onClick={() => onRollAttack(selectedThreat, atk, true)}
-                              className="z-btn ctl-md gap-1.5"
-                              title="Rolar ataque em segredo (visível apenas no Escudo do DM)"
-                            >
-                              <EyeOff className="h-3.5 w-3.5 shrink-0 text-z-app" aria-hidden="true" />
-                              <Dices className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                              Secreto
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => onRollAttack(selectedThreat, atk, false)}
-                              className="z-btn ctl-md gap-1.5"
-                              title="Rolar ataque abertamente no histórico público"
-                            >
-                              <Eye className="h-3.5 w-3.5 shrink-0 text-z-app2" aria-hidden="true" />
-                              Público
-                            </button>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
+              <ThreatAttacksSection threat={selectedThreat} onRollAttack={onRollAttack} />
 
               {/* Habilidades e Estratégia lado a lado */}
-              <div className="grid grid-cols-1 divide-y-2 divide-z-rule md:grid-cols-2 md:divide-x-2 md:divide-y-0">
-                <div className="px-5 py-4">
-                  <h3 className="mb-2.5 font-anton text-[16px] uppercase tracking-[0.05em] text-z-paper">
-                    Habilidades
-                  </h3>
-                  {selectedThreat.abilities.length === 0 ? (
-                    <p className="text-[14px] text-z-ink3">Sem habilidades especiais.</p>
-                  ) : (
-                    <ul className="space-y-2.5 text-[14px] leading-relaxed">
-                      {selectedThreat.abilities.map((hab, idx) => (
-                        <li key={idx}>
-                          <span className="font-medium text-z-paper">{hab.name}: </span>
-                          <span className="text-z-ink2">{hab.desc}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-
-                <div className="px-5 py-4">
-                  <h3 className="mb-2.5 font-anton text-[16px] uppercase tracking-[0.05em] text-z-paper">
-                    Estratégia e roteiro por rodada
-                  </h3>
-                  {selectedThreat.strategy.length === 0 ? (
-                    <p className="text-[14px] text-z-ink3">Sem roteiro definido.</p>
-                  ) : (
-                    <ul className="space-y-2.5 text-[14px] leading-relaxed">
-                      {selectedThreat.strategy.map((st, idx) => (
-                        <li key={idx}>
-                          <span className="font-medium text-z-paper">{st.name}: </span>
-                          <span className="text-z-ink2">{st.desc}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-              </div>
+              <ThreatAbilitiesStrategy threat={selectedThreat} />
 
               {/* Lenda & Âncoras / Enigma de Medo */}
               {selectedThreat.legend || selectedThreat.anchors.length > 0 ? (
-                <div className="border-l-[6px] border-l-z-app px-5 py-4">
-                  <h3 className="font-anton text-[16px] uppercase tracking-[0.05em] text-z-app">
-                    Lenda e Âncoras / Enigma de Medo
-                  </h3>
-
-                  {selectedThreat.legend ? (
-                    <p className="mt-2 font-typewriter text-[15px] italic leading-relaxed text-z-ink2">
-                      “{selectedThreat.legend}”
-                    </p>
-                  ) : null}
-
-                  {selectedThreat.anchors.length > 0 ? (
-                    <div className="mt-3 divide-y divide-z-rule border-y-2 border-z-rule">
-                      {selectedThreat.anchors.map((anc, idx) => {
-                        const checked = Boolean(resolvedAnchors[`${selectedThreat.id}::${idx}`]);
-                        return (
-                          <button
-                            key={idx}
-                            type="button"
-                            onClick={() => toggleAnchor(selectedThreat.id, idx)}
-                            className="flex w-full items-start gap-3 py-2.5 text-left hover:bg-[#14110f]"
-                          >
-                            {checked ? (
-                              <CheckSquare
-                                className="mt-0.5 h-4 w-4 shrink-0 text-[#6bbd7a]"
-                                aria-hidden="true"
-                              />
-                            ) : (
-                              <Square
-                                className="mt-0.5 h-4 w-4 shrink-0 text-z-app"
-                                aria-hidden="true"
-                              />
-                            )}
-                            <div className="min-w-0 flex-1 text-[14px]">
-                              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                                <span
-                                  className={`font-medium ${
-                                    checked ? 'line-through text-z-ink3' : 'text-z-paper'
-                                  }`}
-                                >
-                                  {anc.name}
-                                </span>
-                                <span
-                                  className={`font-anton text-[12px] uppercase tracking-[0.05em] ${
-                                    checked ? 'text-[#6bbd7a]' : 'text-z-app'
-                                  }`}
-                                >
-                                  {checked ? 'Destruída' : 'Ativa'}
-                                </span>
-                              </div>
-                              {anc.desc ? (
-                                <p className="mt-0.5 text-z-ink2">{anc.desc}</p>
-                              ) : null}
-                            </div>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  ) : null}
-                </div>
+                <ThreatLegendAnchors
+                  threat={selectedThreat}
+                  resolvedAnchors={resolvedAnchors}
+                  onToggleAnchor={toggleAnchor}
+                />
               ) : null}
 
               {/* Notas do Mestre */}
