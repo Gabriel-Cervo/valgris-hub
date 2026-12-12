@@ -1,3 +1,4 @@
+import { clamp } from '../../../lib/math';
 import React from 'react';
 import { Dices, Footprints, Swords, EyeOff } from 'lucide-react';
 import type { CharacterSheet, EncounterState, SceneMode } from '../../../types';
@@ -242,7 +243,7 @@ export const StealthPanel: React.FC<{ encounter: EncounterState; sheets: Charact
             max={12}
             aria-label="Avanços exigidos pela área"
             value={st.areaNeed}
-            onChange={(e) => patch((s) => ({ ...s, areaNeed: Math.max(1, Math.min(12, Number(e.target.value) || 1)) }))}
+            onChange={(e) => patch((s) => ({ ...s, areaNeed: clamp(Number(e.target.value) || 1, 1, 12) }))}
             className="z-input w-16 px-2 py-1.5 text-[16px] tabular-nums sm:text-[14px]"
           />
         </label>

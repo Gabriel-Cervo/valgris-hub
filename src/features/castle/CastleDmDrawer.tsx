@@ -1,3 +1,4 @@
+import { clamp } from '../../lib/math';
 import React, { useEffect, useState } from 'react';
 import {
   ArrowDown,
@@ -118,8 +119,8 @@ export const CastleDmDrawer: React.FC<CastleDmDrawerProps> = ({
   const nudgePosition = (dx: number, dy: number) => {
     commitPatch({
       position: {
-        x: Math.max(-560, Math.min(560, draft.position.x + dx)),
-        y: Math.max(-290, Math.min(290, draft.position.y + dy)),
+        x: clamp(draft.position.x + dx, -560, 560),
+        y: clamp(draft.position.y + dy, -290, 290),
       },
     });
   };

@@ -1,3 +1,4 @@
+import { clamp } from '../../lib/math';
 import {
   exportCastleStateToMarkdown,
   exportPoiToMarkdown,
@@ -260,7 +261,7 @@ export function addThreatToEncounter(
   threat: ThreatEntry,
   count = 1
 ): EncounterState {
-  const safeCount = Math.max(1, Math.min(12, Math.trunc(count)));
+  const safeCount = clamp(Math.trunc(count), 1, 12);
   const existingForThreat = encounter.combatants.filter(
     (c) => c.kind === 'threat' && c.refId === threat.id
   );
@@ -351,7 +352,7 @@ export function adjustCombatantHp(
     ...encounter,
     combatants: encounter.combatants.map((c) => {
       if (c.id !== combatantId) return c;
-      const nextPv = Math.max(0, Math.min(c.pvMax, c.pvCurrent + delta));
+      const nextPv = clamp(c.pvCurrent + delta, 0, c.pvMax);
       return { ...c, pvCurrent: nextPv };
     }),
   };

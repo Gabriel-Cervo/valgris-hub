@@ -1,3 +1,4 @@
+import { clamp } from '../../lib/math';
 import React, { useEffect, useState } from 'react';
 import { newId } from '../../lib/id';
 import {
@@ -154,7 +155,7 @@ export const SheetBack: React.FC<SheetBackProps> = ({
       title: clockTitle.trim(),
       kind: clockKind,
       filled: 0,
-      total: Math.max(2, Math.min(12, clockTotal)),
+      total: clamp(clockTotal, 2, 12),
     };
     onUpdateOperational({ clocks: [...sheet.clocks, entry] });
     setClockTitle('');

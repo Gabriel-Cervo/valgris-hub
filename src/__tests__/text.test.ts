@@ -18,3 +18,13 @@ describe('lib/id', () => {
     expect([...ids][0]).toMatch(/^x-[a-z0-9]{8}$/);
   });
 });
+
+import { clamp } from '../lib/math';
+
+describe('lib/math', () => {
+  it('clamp', () => {
+    expect(clamp(5, 0, 3)).toBe(3);
+    expect(clamp(-1, 0, 3)).toBe(0);
+    expect(clamp(2, 0, 3)).toBe(2);
+  });
+});

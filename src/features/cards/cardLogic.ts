@@ -1,3 +1,4 @@
+import { clamp } from '../../lib/math';
 import type {
   ArcanaEntry,
   CampaignState,
@@ -149,7 +150,7 @@ export function getCardChargesUsed(
     }
   }
 
-  return Math.max(0, Math.min(total, Math.trunc(raw)));
+  return clamp(Math.trunc(raw), 0, total);
 }
 
 /**
@@ -186,7 +187,7 @@ export function computeNextChargesUsed(
   if (target === currentUsed) {
     return Math.max(0, currentUsed - 1);
   }
-  return Math.max(0, Math.min(total, target));
+  return clamp(target, 0, total);
 }
 
 /**
@@ -272,7 +273,7 @@ export function applyDmCardChargeChange(
   const card = state.cards.find((c) => c.id === cardId);
   if (!card) return state;
   const total = getTotalCharges(card);
-  const clamped = Math.max(0, Math.min(total, Math.trunc(nextUsed)));
+  const clamped = clamp(Math.trunc(nextUsed), 0, total);
 
   const nextCards = state.cards.map((c) =>
     c.id === cardId ? { ...c, cargasUsadas: clamped } : c

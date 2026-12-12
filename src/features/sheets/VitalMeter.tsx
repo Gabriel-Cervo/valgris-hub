@@ -1,3 +1,4 @@
+import { clamp } from '../../lib/math';
 import React, { useEffect, useRef, useState } from 'react';
 import { Minus, Plus, RotateCcw } from 'lucide-react';
 
@@ -83,7 +84,7 @@ export const VitalMeter: React.FC<VitalMeterProps> = ({
   const [hitToggle, setHitToggle] = useState(false);
 
   const safeMax = Math.max(0, max);
-  const safeCurrent = Math.max(0, Math.min(safeMax > 0 ? safeMax + 20 : 20, current));
+  const safeCurrent = clamp(current, 0, safeMax > 0 ? safeMax + 20 : 20);
   const lost = Math.max(0, safeMax - safeCurrent);
   const meta = ZINE_META[variant];
 
@@ -103,7 +104,7 @@ export const VitalMeter: React.FC<VitalMeterProps> = ({
 
   const commitDelta = (delta: number) => {
     if (!editable) return;
-    const nextCurrent = Math.max(0, Math.min(safeMax > 0 ? safeMax : 99, safeCurrent + delta));
+    const nextCurrent = clamp(safeCurrent + delta, 0, safeMax > 0 ? safeMax : 99);
     onChange({ current: nextCurrent, max: safeMax, nonLethal });
   };
 
@@ -118,7 +119,7 @@ export const VitalMeter: React.FC<VitalMeterProps> = ({
     const nextCurrent = isFilled ? idx : idx + 1;
     setHitIdx(idx);
     setHitToggle((t) => !t);
-    onChange({ current: Math.max(0, Math.min(safeMax, nextCurrent)), max: safeMax, nonLethal });
+    onChange({ current: clamp(nextCurrent, 0, safeMax), max: safeMax, nonLethal });
   };
 
   const handleTrackKey = (e: React.KeyboardEvent<HTMLDivElement>) => {

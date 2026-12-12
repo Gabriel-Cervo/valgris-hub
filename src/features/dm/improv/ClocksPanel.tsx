@@ -1,3 +1,4 @@
+import { clamp } from '../../../lib/math';
 import React, { useMemo, useState } from 'react';
 import { Minus, Plus, Trash2 } from 'lucide-react';
 import { restoreAt, useUndoToast } from '../../../components/UndoToast';
@@ -38,7 +39,7 @@ export const ClocksPanel: React.FC<ClocksPanelProps> = ({ dm, onUpdateDm }) => {
   };
 
   const move = (clock: DmClock, next: number) => {
-    const to = Math.max(0, Math.min(clock.max, next));
+    const to = clamp(next, 0, clock.max);
     if (to === clock.current) return;
     let omen = '';
     if (to > clock.current && clock.omensOn) {

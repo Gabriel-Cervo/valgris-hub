@@ -1,3 +1,4 @@
+import { clamp } from '../../lib/math';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { FileText, Minus, Plus, X } from 'lucide-react';
@@ -151,13 +152,10 @@ export const SheetEquipmentSection: React.FC<SheetEquipmentSectionProps> = ({
     const previewWidth = 288;
     const previewHeight = 403;
     const margin = 16;
-    const clampedLeft = Math.max(
-      margin,
-      Math.min(rect.left, window.innerWidth - previewWidth - margin)
-    );
+    const clampedLeft = clamp(window.innerWidth - previewWidth - margin, margin, rect.left);
     const idealBottom = window.innerHeight - rect.top + 10;
     const maxBottom = Math.max(margin, window.innerHeight - previewHeight - margin);
-    const bottom = Math.max(margin, Math.min(idealBottom, maxBottom));
+    const bottom = clamp(maxBottom, margin, idealBottom);
     setHoverPreview({ cardId, left: clampedLeft, bottom });
   };
 

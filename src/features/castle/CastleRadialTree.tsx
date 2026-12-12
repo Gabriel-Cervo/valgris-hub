@@ -1,3 +1,4 @@
+import { clamp } from '../../lib/math';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { EyeOff, List, Lock, Maximize2, ZoomIn, ZoomOut } from 'lucide-react';
 import type { CastleNodeStatus } from '../../types';
@@ -143,7 +144,7 @@ export const CastleRadialTree: React.FC<CastleRadialTreeProps> = ({
   }, []);
 
   const handleZoomBy = useCallback((factor: number) => {
-    setZoom((prev) => Number(Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, prev * factor)).toFixed(2)));
+    setZoom((prev) => Number(clamp(prev * factor, MIN_ZOOM, MAX_ZOOM).toFixed(2)));
   }, []);
 
   const handleWheel = useCallback((event: React.WheelEvent<SVGSVGElement>) => {
@@ -151,7 +152,7 @@ export const CastleRadialTree: React.FC<CastleRadialTreeProps> = ({
     if (event.ctrlKey || event.metaKey) {
       event.preventDefault();
       const factor = event.deltaY < 0 ? 1.12 : 0.89;
-      setZoom((prev) => Number(Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, prev * factor)).toFixed(2)));
+      setZoom((prev) => Number(clamp(prev * factor, MIN_ZOOM, MAX_ZOOM).toFixed(2)));
     }
   }, []);
 
@@ -190,7 +191,7 @@ export const CastleRadialTree: React.FC<CastleRadialTreeProps> = ({
       if (pinch && pointersRef.current.size === 2) {
         const [a, b] = [...pointersRef.current.values()];
         const ratio = Math.hypot(a.x - b.x, a.y - b.y) / pinch.dist;
-        setZoom(Number(Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, pinch.zoom * ratio)).toFixed(2)));
+        setZoom(Number(clamp(pinch.zoom * ratio, MIN_ZOOM, MAX_ZOOM).toFixed(2)));
         return;
       }
       const origin = dragOriginRef.current;

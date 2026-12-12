@@ -1,3 +1,4 @@
+import { clamp } from '../../../lib/math';
 import React from 'react';
 import type { CharacterSheet, PlayerSheetPatch } from '../../../types';
 import { profileAccent } from '../../sheets/sheet-utils';
@@ -11,7 +12,7 @@ interface PartyPanelProps {
 export const PartyPanel: React.FC<PartyPanelProps> = ({ sheets, onUpdateSheet }) => {
   const adjustSheetStat = (sheet: CharacterSheet, stat: 'pv' | 'pd' | 'pa', delta: number) => {
     const cur = sheet[stat];
-    const nextVal = Math.max(0, Math.min(cur.max, cur.current + delta));
+    const nextVal = clamp(cur.current + delta, 0, cur.max);
     onUpdateSheet(sheet.id, {
       [stat]: { ...cur, current: nextVal },
     });

@@ -1,3 +1,4 @@
+import { clamp } from './math';
 /** Espólio em um toque: sorteia um achado e entrega como prata ou carta de item. */
 import type { CampaignState, CardData } from '../types';
 import { allTables, findTable, TABLE_IDS } from './factory-tables';
@@ -50,7 +51,7 @@ export function lootCard(loot: LootResult, sheetId: string): CardData {
   };
 }
 
-const clamp = (n: number) => Math.max(0, Math.min(MAX_SILVER, Math.round(n)));
+const clampSilver = (n: number) => clamp(Math.round(n), 0, MAX_SILVER);
 
 /** Entrega o achado: prata para um PJ ou para o cofre do Castelo; item vira carta do PJ. */
 export function deliverLoot(state: CampaignState, loot: LootResult, target: string): CampaignState {
@@ -61,13 +62,13 @@ export function deliverLoot(state: CampaignState, loot: LootResult, target: stri
 
   if (loot.kind === 'silver') {
     if (target === CASTLE_TARGET) {
-      const total = clamp(state.castle.silver + loot.amount);
+      const total = clampSilver(state.castle.silver + loot.amount);
       next = { ...state, resources: { ...state.resources, silver: total }, castle: { ...state.castle, silver: total } };
       where = 'cofre do Castelo';
     } else if (sheet) {
       next = {
         ...state,
-        sheets: state.sheets.map((s) => (s.id === sheet.id ? { ...s, silver: clamp((s.silver ?? 0) + loot.amount) } : s)),
+        sheets: state.sheets.map((s) => (s.id === sheet.id ? { ...s, silver: clampSilver((s.silver ?? 0) + loot.amount) } : s)),
       };
       where = sheet.name;
     } else return state;

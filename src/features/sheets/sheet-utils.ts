@@ -1,3 +1,4 @@
+import { clamp } from '../../lib/math';
 import {
   ATTRIBUTES,
   DIE_SIDES,
@@ -51,7 +52,7 @@ export function profileAccent(profile: ProfileType | string | undefined): string
 
 /** Converte nível (1..20) para algarismo romano em minúsculas (ex.: 3 → "iii"). */
 export function toRoman(n: number): string {
-  const num = Math.max(1, Math.min(39, Math.floor(n)));
+  const num = clamp(Math.floor(n), 1, 39);
   const table: ReadonlyArray<readonly [number, string]> = [
     [10, 'x'],
     [9, 'ix'],
@@ -268,7 +269,7 @@ export function getRelationPointsRemaining(sheet: CharacterSheet, relationId: st
   const clockId = `${BOND_CLOCK_PREFIX}${relationId}`;
   const clock = sheet.clocks.find((c) => c.id === clockId);
   if (!clock) return MAX_BOND_POINTS;
-  return Math.max(0, Math.min(MAX_BOND_POINTS, MAX_BOND_POINTS - clock.filled));
+  return clamp(MAX_BOND_POINTS - clock.filled, 0, MAX_BOND_POINTS);
 }
 
 export function setRelationPointsRemaining(
@@ -276,7 +277,7 @@ export function setRelationPointsRemaining(
   relation: RelationEntry,
   remaining: number
 ): ClockEntry[] {
-  const clampedRemaining = Math.max(0, Math.min(MAX_BOND_POINTS, remaining));
+  const clampedRemaining = clamp(remaining, 0, MAX_BOND_POINTS);
   const spent = MAX_BOND_POINTS - clampedRemaining;
   const clockId = `${BOND_CLOCK_PREFIX}${relation.id}`;
   const without = clocks.filter((c) => c.id !== clockId);
@@ -362,7 +363,7 @@ export function getCardChargesUsed(sheet: CharacterSheet, card: CardData): numbe
   if (max === 0) return 0;
   const fromSheet = sheet.cardChargesUsed[card.id];
   const raw = typeof fromSheet === 'number' ? fromSheet : card.cargasUsadas ?? 0;
-  return Math.max(0, Math.min(max, raw));
+  return clamp(raw, 0, max);
 }
 
 /** Carta de armadura equipada: item cujo título começa com "Armadura" e que tem cargas (1 carga = 1 PA). */
@@ -398,7 +399,7 @@ export function syncArmorPatch(
     };
   }
   if (patch.pa) {
-    const current = Math.max(0, Math.min(max, patch.pa.current));
+    const current = clamp(patch.pa.current, 0, max);
     return {
       ...patch,
       pa: { ...patch.pa, max, current },
@@ -415,7 +416,7 @@ export function syncArmorPatch(
 export function toggleCardChargePip(currentUsed: number, pipIndex: number, maxCharges: number): number {
   const target = pipIndex + 1;
   const next = currentUsed === target ? pipIndex : target;
-  return Math.max(0, Math.min(maxCharges, next));
+  return clamp(next, 0, maxCharges);
 }
 
 /**
@@ -431,7 +432,7 @@ export function rollLesionOrTraumaTable(
   total: number;
   outcome: TableOutcome;
 } {
-  const d20 = forcedD20 !== undefined ? Math.max(1, Math.min(20, forcedD20)) : rollSingleDie(20);
+  const d20 = forcedD20 !== undefined ? clamp(forcedD20, 1, 20) : rollSingleDie(20);
   const tierBonus = TIER_BONUS[tier]?.tableBonus ?? 0;
   const total = d20 + tierBonus;
   const table = kind === 'lesion' ? LESION_TABLE : TRAUMA_TABLE;
@@ -773,7 +774,7 @@ export function rollSupplyDieCheck(
   const sides = DIE_SIDES[normalized];
   const rolled =
     forcedRoll !== undefined
-      ? Math.max(1, Math.min(sides, Math.round(forcedRoll)))
+      ? clamp(Math.round(forcedRoll), 1, sides)
       : rollSingleDie(sides);
   const steppedDown = rolled <= 2;
 

@@ -1,3 +1,4 @@
+import { clamp } from '../../../lib/math';
 import React from 'react';
 import { Minus, Plus } from 'lucide-react';
 import { MEMBRANE_STATES } from '../../../lib/op2-rules';
@@ -16,7 +17,7 @@ export const MembraneCountdown: React.FC<MembraneCountdownProps> = ({
   const currentMembraneObj =
     MEMBRANE_STATES.find((m) => m.id === encounter.membraneState) ?? MEMBRANE_STATES[1];
   const countdownMax = Math.max(1, encounter.countdownMax ?? 5);
-  const countdownCurrent = Math.max(0, Math.min(countdownMax, encounter.countdownCurrent ?? 0));
+  const countdownCurrent = clamp(encounter.countdownCurrent ?? 0, 0, countdownMax);
 
   return (
   <section

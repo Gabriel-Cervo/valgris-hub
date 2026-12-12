@@ -1,3 +1,4 @@
+import { clamp } from '../../lib/math';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useHotkeys } from '../../lib/hotkeys';
 import type { CampaignState, CardData, CardSize, CardType, ConditionCategory, ElementType, PrintSettings } from '../../types';
@@ -262,13 +263,13 @@ export const CardsPrintStudio: React.FC<CardsPrintStudioProps> = ({
     const availW = Math.max(320, el.clientWidth - 72);
     const availH = Math.max(320, el.clientHeight - (isLandscape ? 140 : 108));
     const fit = Math.min(availW / sheetWpx, availH / sheetHpx);
-    const clamped = Math.max(0.45, Math.min(1.15, Math.round(fit * 100) / 100));
+    const clamped = clamp(Math.round(fit * 100) / 100, 0.45, 1.15);
     setPreviewZoom(clamped);
   }, [activeTab, mesaSubTab]);
 
   const stepZoom = useCallback((delta: number) => {
     setPreviewZoom((z) =>
-      Math.max(0.45, Math.min(1.25, Math.round((z + delta) * 100) / 100))
+      clamp(Math.round((z + delta) * 100) / 100, 0.45, 1.25)
     );
   }, []);
 

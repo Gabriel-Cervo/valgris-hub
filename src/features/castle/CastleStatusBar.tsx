@@ -1,3 +1,4 @@
+import { clamp } from '../../lib/math';
 import React from 'react';
 import { Coins, Dices, Eye, Minus, Plus, PlusCircle } from 'lucide-react';
 import type { DieStep } from '../../types';
@@ -36,7 +37,7 @@ export const CastleStatusBar: React.FC<CastleStatusBarProps> = ({
   onStepSupplyDie,
   onAddNode,
 }) => {
-  const safeAttention = Math.max(0, Math.min(MAX_ATTENTION_LEVEL, attention));
+  const safeAttention = clamp(attention, 0, MAX_ATTENTION_LEVEL);
   const supplyIndex = DIE_STEPS.indexOf(supplyDie);
   const canStepDown = supplyIndex > 0;
   const canStepUp = supplyIndex >= 0 && supplyIndex < DIE_STEPS.length - 1;

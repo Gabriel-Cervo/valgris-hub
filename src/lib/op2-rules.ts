@@ -1,3 +1,4 @@
+import { clamp } from './math';
 import { newId } from './id';
 import type {
   ArcanaEntry,
@@ -40,7 +41,7 @@ export function stepDie(die: DieStep, delta: number, allowParanormal = false): D
   if (currentIdx === -1) return 'd4';
   if (!allowParanormal && die === 'd20' && delta >= 0) return 'd20';
   const maxIdx = ladder.length - 1;
-  const nextIdx = Math.max(0, Math.min(maxIdx, currentIdx + delta));
+  const nextIdx = clamp(currentIdx + delta, 0, maxIdx);
   return DIE_STEPS[nextIdx];
 }
 

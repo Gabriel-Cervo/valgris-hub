@@ -1,3 +1,4 @@
+import { clamp } from '../../../lib/math';
 import React from 'react';
 import { CalendarDays, Dices, Minus, Moon, Plus, RefreshCw, Sunrise, X } from 'lucide-react';
 import {
@@ -106,7 +107,7 @@ export const TravelPanel: React.FC<TravelPanelProps> = ({ state, onUpdateState, 
                     onUpdateState((p) =>
                       setCalendarOnState(p, {
                         ...calendar,
-                        dayOfYear: calendar.dayOfYear - date.day + 1 + Math.max(0, Math.min(30, Number(e.target.value) - 1)),
+                        dayOfYear: calendar.dayOfYear - date.day + 1 + clamp(Number(e.target.value) - 1, 0, 30),
                       })
                     )
                   }

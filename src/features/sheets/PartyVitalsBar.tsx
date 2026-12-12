@@ -1,3 +1,4 @@
+import { clamp } from '../../lib/math';
 import React, { useState } from 'react';
 import { ChevronDown, ChevronUp, Flame, Skull } from 'lucide-react';
 import type { CharacterSheet } from '../../types';
@@ -40,7 +41,7 @@ function getShortName(sheet: CharacterSheet): string {
 
 function getRatioPercent(current: number, max: number): number {
   if (max <= 0) return 0;
-  return Math.max(0, Math.min(100, Math.round((current / max) * 100)));
+  return clamp(Math.round((current / max) * 100), 0, 100);
 }
 
 function buildMarksTooltip(sheet: CharacterSheet): string {

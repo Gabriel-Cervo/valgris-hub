@@ -1,3 +1,4 @@
+import { clamp } from '../../lib/math';
 import React, { useEffect, useMemo } from 'react';
 import { Printer, X } from 'lucide-react';
 import { ATTRIBUTES, DIE_SIDES, ELEMENTS, SKILLS } from '../../lib/op2-rules';
@@ -69,9 +70,9 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
 
   const alforgeCards = [...personalCards, ...partyCards].slice(0, 6);
   const nameFontSize = sheet.name.length > 14 ? '54px' : sheet.name.length > 9 ? '72px' : '92px';
-  const pvCount = Math.max(0, Math.min(20, sheet.pv.max));
-  const pdCount = Math.max(0, Math.min(20, sheet.pd.max));
-  const paCount = Math.max(0, Math.min(10, sheet.pa.max));
+  const pvCount = clamp(sheet.pv.max, 0, 20);
+  const pdCount = clamp(sheet.pd.max, 0, 20);
+  const paCount = clamp(sheet.pa.max, 0, 10);
 
   return (
     <div className="a4-preview-wrapper">

@@ -1,3 +1,4 @@
+import { clamp } from '../../lib/math';
 import React from 'react';
 import { ArrowRight, Minus, Plus, Swords, Timer, Trash2 } from 'lucide-react';
 import { COMBAT_PHASES, MEMBRANE_STATES } from '../../lib/op2-rules';
@@ -22,7 +23,7 @@ export const EncounterSidePanel: React.FC<EncounterSidePanelProps> = ({
   const membraneObj =
     MEMBRANE_STATES.find((m) => m.id === encounter.membraneState) ?? MEMBRANE_STATES[1];
   const countdownMax = Math.max(1, encounter.countdownMax ?? 5);
-  const countdownCurrent = Math.max(0, Math.min(countdownMax, encounter.countdownCurrent ?? 0));
+  const countdownCurrent = clamp(encounter.countdownCurrent ?? 0, 0, countdownMax);
 
   return (
     <aside className="z-panel flex flex-col divide-y-2 divide-z-rule xl:sticky xl:top-20 xl:max-h-[calc(100dvh-6.5rem)] xl:overflow-y-auto">

@@ -1,3 +1,4 @@
+import { clamp } from './math';
 /** Cenas de Perseguição e Furtividade (vault: 06 - Sistema). Lógica pura, rolador injetável. */
 import type { ChaseScene, CharacterSheet, DieStep, StealthScene } from '../types';
 import { rollSingleDie } from './op2-rules';
@@ -8,7 +9,7 @@ const dieSides = (d: DieStep): number => Number(d.slice(1));
 /** Dados de fôlego (d6) = metade do Vigor, em passos: d4→2, d6→3, d8→4, d10→5, d12→6. */
 export function breathDice(vigor: DieStep | undefined): number {
   const sides = vigor ? dieSides(vigor) : 4;
-  return Math.max(2, Math.min(6, sides / 2));
+  return clamp(sides / 2, 2, 6);
 }
 
 export interface ChasePreset {
@@ -81,7 +82,7 @@ export function runnersBelowLimit(chase: ChaseScene) {
 }
 
 export function setRunnerPa(chase: ChaseScene, sheetId: string, pa: number): ChaseScene {
-  const value = Math.max(0, Math.min(999, Math.round(pa)));
+  const value = clamp(Math.round(pa), 0, 999);
   return { ...chase, runners: chase.runners.map((r) => (r.sheetId === sheetId ? { ...r, pa: value } : r)) };
 }
 
@@ -94,7 +95,7 @@ export function spendBreath(
 ): { chase: ChaseScene; rolled: number[] } {
   const runner = chase.runners.find((r) => r.sheetId === sheetId);
   if (!runner) return { chase, rolled: [] };
-  const n = Math.max(0, Math.min(count, runner.breath));
+  const n = clamp(runner.breath, 0, count);
   const rolled = Array.from({ length: n }, () => roller(6));
   return {
     chase: { ...chase, runners: chase.runners.map((r) => (r === runner ? { ...r, breath: r.breath - n } : r)) },
@@ -204,5 +205,5 @@ export function nextStealthPhase(stealth: StealthScene): StealthScene {
 
 export const addProgress = (stealth: StealthScene, delta: number): StealthScene => ({
   ...stealth,
-  areaProgress: Math.max(0, Math.min(stealth.areaNeed, stealth.areaProgress + delta)),
+  areaProgress: clamp(stealth.areaProgress + delta, 0, stealth.areaNeed),
 });

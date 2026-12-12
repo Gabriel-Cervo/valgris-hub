@@ -1,3 +1,4 @@
+import { clamp } from '../../lib/math';
 import { newId } from '../../lib/id';
 import type {
   CastleNode,
@@ -206,8 +207,8 @@ function computeOuterTipPosition(
     y: Math.round(py + dirY * 112),
   };
 
-  candidate.x = Math.max(-530, Math.min(530, candidate.x));
-  candidate.y = Math.max(-255, Math.min(255, candidate.y));
+  candidate.x = clamp(candidate.x, -530, 530);
+  candidate.y = clamp(candidate.y, -255, 255);
 
   for (let attempt = 0; attempt < 6; attempt += 1) {
     const tooClose = existing.some(
@@ -215,8 +216,8 @@ function computeOuterTipPosition(
     );
     if (!tooClose) break;
     candidate = {
-      x: Math.max(-540, Math.min(540, candidate.x + (candidate.x >= 0 ? 34 : -34))),
-      y: Math.max(-265, Math.min(265, candidate.y + (attempt % 2 === 0 ? 48 : -48))),
+      x: clamp(candidate.x + (candidate.x >= 0 ? 34 : -34), -540, 540),
+      y: clamp(candidate.y + (attempt % 2 === 0 ? 48 : -48), -265, 265),
     };
   }
 
@@ -601,13 +602,13 @@ export function clampSilver(value: number): number {
 
 export function clampAttention(value: number): number {
   if (!Number.isFinite(value)) return 0;
-  return Math.max(0, Math.min(MAX_ATTENTION_LEVEL, Math.round(value)));
+  return clamp(Math.round(value), 0, MAX_ATTENTION_LEVEL);
 }
 
 export function stepSupplyDie(current: DieStep, delta: -1 | 1): DieStep {
   const idx = DIE_STEPS.indexOf(current);
   const safeIdx = idx === -1 ? 1 : idx;
-  const nextIdx = Math.max(0, Math.min(DIE_STEPS.length - 1, safeIdx + delta));
+  const nextIdx = clamp(safeIdx + delta, 0, DIE_STEPS.length - 1);
   return DIE_STEPS[nextIdx];
 }
 
