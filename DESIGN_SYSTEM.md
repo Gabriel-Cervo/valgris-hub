@@ -295,7 +295,7 @@ Tudo zera em `prefers-reduced-motion: reduce`. **Proibido `transition: all`** �
 | **Cartas** (`features/cards`) | Moldura A3 (âmbar, filtros `.z-btn`, tiles com borda `3px`); faces, versos e folhas de impressão também em A3 (§3.6). |
 | **Castelo** (`features/castle`) | Árvore radial em blocos de papel colado: ativa = âmbar + texto preto; disponível = borda papel `2px` + preço; trancada = tracejado `z-empty` + `ink-faint`; moradores em rosa. Barra de topo: Prata, 6 quadrados rosa de Atenção, dado de Suprimento. |
 | **Mapa 3D** (`features/hexcrawl`) | Cena 3D intacta. HUD âmbar torto, controles `.z-btn` (40px no celular), `HexCard` preto com borda papel, rumor e notas secretas em rosa tracejado, contadores de revelados/rumores. |
-| **Escudo DM** (`features/dm`) | Título gótico âmbar, abas `.z-btn`, faixa de cena, grupo com losango na cor da atribuição + PV rosa / PD papel, oponentes com borda rosa, Membrana e Contagem Regressiva em quadrados rosa. **Improviso** (`dm/improv`): subabas, chips, atividade por PJ. |
+| **Escudo DM** (`features/dm`) | Título gótico âmbar, abas `.z-btn`, faixa de cena, grupo com losango na cor da atribuição + PV rosa / PD papel, oponentes com borda rosa, Membrana e Contagem Regressiva em quadrados rosa. **Improviso** (`dm/improv`): subabas, chips, atividade por PJ. **NPCs** e **Linha do Tempo** (`dm/chronicle`, só leitura): cartões `.z-panel` com etiqueta de atitude e `details`; linha vertical com marco âmbar (sessão) ou vazado (evento). |
 | **Modo TV** (`?view=display`) | Somente leitura, zero dados do Mestre, botão **Cortina** em um toque (anti-padrão nº 5). |
 
 ---
@@ -308,6 +308,8 @@ Tudo zera em `prefers-reduced-motion: reduce`. **Proibido `transition: all`** �
 | [`a3-ficha.png`](./docs/design/a3-ficha.png) · [`a3-ficha-celular.png`](./docs/design/a3-ficha-celular.png) | Ficha Vigilante, desktop e celular. |
 | [`a3-castelo.png`](./docs/design/a3-castelo.png) | Castelo com nós ativos, disponíveis, trancados e morador. |
 | [`a3-escudo.png`](./docs/design/a3-escudo.png) · [`a3-improviso.png`](./docs/design/a3-improviso.png) | Escudo do Mestre e Improviso. |
+| [`a3-npcs.png`](./docs/design/a3-npcs.png) · [`a3-linha-do-tempo.png`](./docs/design/a3-linha-do-tempo.png) | NPCs e Linha do Tempo (só leitura). |
+| [`a3-npcs-relacoes.png`](./docs/design/a3-npcs-relacoes.png) | NPCs, visão Relações. |
 | [`a3-mapa.png`](./docs/design/a3-mapa.png) | Mapa 3D com `HexCard`. |
 | [`a3-modo-tv.png`](./docs/design/a3-modo-tv.png) | Modo TV. |
 | [`a3-cartas.png`](./docs/design/a3-cartas.png) · [`a3-carta-modal.png`](./docs/design/a3-carta-modal.png) | Galeria de cartas e carta no modal. |

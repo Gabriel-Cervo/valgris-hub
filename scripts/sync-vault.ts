@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
+  applyReputation,
   cleanWikiLinks,
   extractCardsFromMarkdown,
   extractSecretsFromMarkdown,
@@ -9,10 +10,15 @@ import {
   parseCharacterMarkdown,
   parseFrontmatter,
   parseMarkdownTableRows,
+  parseNpcMarkdown,
   parsePointOfInterestMarkdown,
+  parseReputationRows,
   parseThreatMarkdown,
+  parseTimelineMarkdown,
   sliceSection,
   slugify,
+  sortNpcs,
+  sortTimeline,
   stripAccents,
 } from '../src/lib/obsidian-parser';
 import type { PartyResources, VaultSnapshot } from '../src/types/campaign';
@@ -24,7 +30,14 @@ import type {
   CastleResident,
   CastleState,
 } from '../src/types/castle';
-import type { CaseSecret, PointOfInterestEntry, RollTable, ThreatEntry } from '../src/types/dm';
+import type {
+  CaseSecret,
+  NpcEntry,
+  PointOfInterestEntry,
+  RollTable,
+  ThreatEntry,
+  TimelineEntry,
+} from '../src/types/dm';
 import type { CharacterSheet } from '../src/types/sheet';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -1000,6 +1013,8 @@ export function buildVaultSnapshot(vaultPath: string): VaultSnapshot {
   const explicitCards: CardData[] = [];
   const tableList: RollTable[] = [];
   const secretList: CaseSecret[] = [];
+  const npcList: NpcEntry[] = [];
+  const timelineList: TimelineEntry[] = [];
 
   for (const file of allFiles) {
     const content = fs.readFileSync(file, 'utf-8');
@@ -1017,6 +1032,11 @@ export function buildVaultSnapshot(vaultPath: string): VaultSnapshot {
       const parsed = parsePointOfInterestMarkdown(content, rel);
       if (parsed) challenges.push(parsed);
     }
+
+    const npc = parseNpcMarkdown(content, rel);
+    if (npc) npcList.push(npc);
+    const entry = parseTimelineMarkdown(content, rel);
+    if (entry) timelineList.push(entry);
 
     if (content.includes('```tabela')) {
       tableList.push(...extractTablesFromMarkdown(content, rel));
@@ -1086,6 +1106,12 @@ export function buildVaultSnapshot(vaultPath: string): VaultSnapshot {
     sheet.assignedCardIds = Array.from(merged);
   }
 
+  const reputation = parseReputationRows(
+    readSafe(path.join(vaultPath, '01 - O Grupo/Recursos e Relações do Grupo.md'))
+  );
+  const npcs = sortNpcs(applyReputation(uniqueById(npcList), reputation));
+  const timeline = sortTimeline(uniqueById(timelineList));
+
   return {
     generatedAt: new Date().toISOString(),
     vaultPath,
@@ -1096,6 +1122,8 @@ export function buildVaultSnapshot(vaultPath: string): VaultSnapshot {
     challenges,
     tables: uniqueById(tableList),
     secrets: uniqueById(secretList),
+    npcs,
+    timeline,
     resources,
     counts: {
       sheets: sheets.length,
@@ -1140,6 +1168,7 @@ function main() {
   console.log(`  Criaturas: ${snapshot.counts.threats}`);
   console.log(`  Pontos de Interesse: ${snapshot.counts.challenges}`);
   console.log(`  Tabelas: ${snapshot.counts.tables ?? 0} · Segredos soltos: ${snapshot.counts.secrets ?? 0}`);
+  console.log(`  NPCs: ${snapshot.npcs?.length ?? 0} · Linha do tempo: ${snapshot.timeline?.length ?? 0}`);
   console.log(`  Cards: ${snapshot.counts.cards}`, cardsByType);
   console.log(
     `  Castelo: ${snapshot.counts.castleNodes} nós (${snapshot.castle.nodes.filter((n) => n.status === 'active').length} ativos, ${snapshot.castle.nodes.filter((n) => n.status === 'available').length} disponíveis, ${snapshot.castle.nodes.filter((n) => n.status === 'locked').length} bloqueados) · ${snapshot.castle.tarotArcana.length} arcanos · ${snapshot.castle.silver} pratas · Atenção ${snapshot.castle.attention}`

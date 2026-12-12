@@ -23,6 +23,7 @@ import {
 } from './sanitize';
 import { withTableCombat } from './display-view';
 import { createInitialCampaignState, getLoadedVaultSnapshot } from '@campaign-seed';
+import { buildPublicRecap } from './obsidian/chronicle';
 import { IS_PUBLIC_BUILD } from './build-flags';
 import { getRevision } from './supabase';
 import {
@@ -538,7 +539,11 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }
     await updateCampaign((prev) => ({
       ...prev,
-      meta: { ...prev.meta, vaultSyncedAt: snap.generatedAt },
+      meta: {
+        ...prev.meta,
+        vaultSyncedAt: snap.generatedAt,
+        vaultRecap: buildPublicRecap(snap.timeline ?? []),
+      },
       resources: structuredClone(snap.resources),
       sheets: structuredClone(snap.sheets),
       cards: structuredClone(snap.cards),
@@ -548,6 +553,8 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             ...prev.dm,
             threats: structuredClone(snap.threats),
             challenges: structuredClone(snap.challenges),
+            npcs: structuredClone(snap.npcs ?? []),
+            timeline: structuredClone(snap.timeline ?? []),
           }
         : null,
     }));

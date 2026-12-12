@@ -6,7 +6,7 @@ import type {
   DmState,
   PlayerWhisper,
   PlayerWhisperKind,
-  CaseSecret,
+  CaseSecret, NpcEntry, TimelineEntry,
   PointOfInterestEntry,
   RollTable,
   ThreatEntry,
@@ -80,6 +80,8 @@ export interface CampaignMeta {
   recap?: { text: string; updatedAt: string };
   /** Faixa de combate da TV da mesa: só rodada, fase e nº de oponentes, derivados do encontro ativo */
   tableCombat?: TableCombat;
+  /** Recap público derivado das notas do vault marcadas (`[!quote] Na última sessão`) */
+  vaultRecap?: { text: string; date: string };
 }
 
 export interface CampaignState {
@@ -107,6 +109,8 @@ export interface VaultSnapshot {
   tables?: RollTable[];
   /** Segredos e pistas soltos dos casos (opcional em snapshots antigos) */
   secrets?: CaseSecret[];
+  npcs?: NpcEntry[];
+  timeline?: TimelineEntry[];
   resources: PartyResources;
   counts: {
     sheets: number;

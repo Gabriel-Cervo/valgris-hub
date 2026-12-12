@@ -1,5 +1,5 @@
 import React from 'react';
-import { Compass, Dices, Layers, ScrollText, Skull } from 'lucide-react';
+import { Compass, Dices, History, Layers, ScrollText, Skull, Users } from 'lucide-react';
 import { ELEMENTS } from '../../../lib/op2-rules';
 import { pluralizePt, THREAT_ROLE_LABELS } from '../dm-utils';
 import type { PendingImportFile } from './types';
@@ -88,6 +88,30 @@ export const PendingImportRow: React.FC<{ item: PendingImportFile; existingIds: 
           </span>
         </div>
         <StatusLabel isUpdate={isUpdate} update="Atualizará ficha" fresh="Nova ficha" />
+      </div>
+    );
+  }
+
+  if (p.kind === 'npc' || p.kind === 'timeline' || p.kind === 'reputation') {
+    const Icon = p.kind === 'timeline' ? History : Users;
+    return (
+      <div className={ROW_CLASS}>
+        <div className="flex min-w-0 items-center gap-2">
+          <Icon className="h-4 w-4 shrink-0 text-z-app" aria-hidden="true" />
+          <span className="font-medium text-ink">
+            {p.kind === 'npc' ? p.npc.name : p.kind === 'timeline' ? p.entry.title : item.sourceLabel}
+          </span>
+          <span className="text-z-ink3">
+            {p.kind === 'npc'
+              ? 'NPC'
+              : p.kind === 'timeline'
+                ? p.entry.kind === 'sessao'
+                  ? 'Sessão'
+                  : 'Evento'
+                : pluralizePt(p.rows.length, 'vínculo de reputação', 'vínculos de reputação')}
+          </span>
+        </div>
+        <span className="shrink-0 font-medium text-[#6bbd7a]">Crônica</span>
       </div>
     );
   }

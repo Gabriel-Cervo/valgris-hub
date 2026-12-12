@@ -47,6 +47,21 @@ describe('dados de preparo do Mestre nunca chegam ao jogador', () => {
       travel: { days: 3, watch: 1, weather: 'CLIMA-PRIVADO' },
       calendar: { year: 1243, dayOfYear: 350 },
       hexRegions: { '0,0': 'TERRENO-PRIVADO-DO-MESTRE' },
+      npcs: [
+        {
+          id: 'npc-x',
+          name: 'NPC-RECORRENTE-DO-MESTRE',
+          attitude: 'ATITUDE-PRIVADA',
+          relations: [],
+          notes: [],
+          knows: [],
+          quotes: [],
+          history: [],
+        },
+      ],
+      timeline: [
+        { id: 'e1', kind: 'evento', title: 'MARCO-PRIVADO-DA-CAMPANHA', changes: [] },
+      ],
     };
     const full = { ...state, dm: { ...dm, ...extra } };
     const pub = sanitizeCampaignForPlayer(full);
@@ -62,6 +77,9 @@ describe('dados de preparo do Mestre nunca chegam ao jogador', () => {
       'PRESSAGIO-PRIVADO',
       'CLIMA-PRIVADO',
       'TERRENO-PRIVADO-DO-MESTRE',
+      'NPC-RECORRENTE-DO-MESTRE',
+      'ATITUDE-PRIVADA',
+      'MARCO-PRIVADO-DA-CAMPANHA',
     ]) {
       expect(blob).not.toContain(probe);
     }

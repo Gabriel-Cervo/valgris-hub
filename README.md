@@ -16,7 +16,7 @@ App web da mesa da campanha **França Medieval** (Ordem Paranormal 2, Playtest B
 | **Cartas & Ateliê** | `src/features/cards` | Galeria de cartas com verso elemental e cargas ao vivo; para o Mestre, o Ateliê Valgris Press com impressão A4 (Só Frente, Gutter Fold, Duplex). |
 | **Castelo de Valgris** | `src/features/castle` | Árvore radial de melhorias, barra da base (pratas, Atenção `0/6`, Dado de Suprimento) e edição do Mestre. Nós bloqueados mostram só "Necessário desbloquear" ao jogador. |
 | **Mapa 3D** | `src/features/hexcrawl` | Hexcrawl dos Vosges em Three.js/R3F, miniaturas KayKit, atmosferas e Fog of War. |
-| **Escudo do Mestre** | `src/features/dm` | Bestiário, desafios e pontos de interesse, rastreador de encontro (combate, perseguição e furtividade), Membrana, **Improviso** (tabelas, NPC e lugar na hora, segredos, relógios, viagem e calendário, espólio, recap), Resumo da sessão e import/export `.md`. |
+| **Escudo do Mestre** | `src/features/dm` | Bestiário, desafios e pontos de interesse, rastreador de encontro (combate, perseguição e furtividade), Membrana, **Improviso** (tabelas, NPC e lugar na hora, segredos, relógios, viagem e calendário, espólio, recap), **NPCs** e **Linha do Tempo** lidos do vault ([convenção](docs/vault-npcs-e-linha-do-tempo.md)), Resumo da sessão e import/export `.md`. |
 
 Extras do Mestre: **tela da mesa** (`?view=display`, só leitura, com Cortina), paleta de comandos (`Cmd+K` / `Ctrl+K`), sussurros e rolagens secretas para um jogador, barra do grupo com PV/PD dos PJs e tela acesa (Wake Lock).
 
