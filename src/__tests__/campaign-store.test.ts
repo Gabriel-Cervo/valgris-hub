@@ -120,7 +120,7 @@ function whisper(over: Partial<PlayerWhisper> = {}): PlayerWhisper {
   return {
     id: 'w1',
     targetSheetId: 'sheet-a',
-    kind: 'message',
+    kind: 'note',
     text: 'psiu',
     createdAt: '2026-01-01T00:00:00.000Z',
     dismissed: false,
@@ -202,7 +202,7 @@ describe('CampaignProvider · Modo Local', () => {
     await act(async () => {
       created = await dm.current.sendWhisper({
         targetSheetId: ' sheet-a ',
-        kind: 'message',
+        kind: 'note',
         text: '  oi  ',
         skillHint: '  ',
         attrHint: ' Mente ',
@@ -214,14 +214,14 @@ describe('CampaignProvider · Modo Local', () => {
     expect(dm.current.whispers).toHaveLength(1);
 
     await act(async () => {
-      expect(await dm.current.sendWhisper({ targetSheetId: '', kind: 'message', text: 'x' })).toBeNull();
+      expect(await dm.current.sendWhisper({ targetSheetId: '', kind: 'note', text: 'x' })).toBeNull();
     });
     expect(dm.current.error).toBe('Escolha um personagem e informe o texto do sussurro.');
     await dm.unmount();
 
     const player = await mount(makeSession({ role: 'player', gmSecret: null, playerSheetId: 'sheet-a' }));
     await act(async () => {
-      expect(await player.current.sendWhisper({ targetSheetId: 'sheet-a', kind: 'message', text: 'x' })).toBeNull();
+      expect(await player.current.sendWhisper({ targetSheetId: 'sheet-a', kind: 'note', text: 'x' })).toBeNull();
     });
     expect(player.current.error).toBe('Apenas o Mestre pode enviar sussurros.');
     await player.unmount();
@@ -230,7 +230,7 @@ describe('CampaignProvider · Modo Local', () => {
   it('em prévia como jogador, sendWhisper grava mas não mexe na lista visível', async () => {
     const dm = await mount(makeSession({ previewAsPlayer: true }));
     await act(async () => {
-      await dm.current.sendWhisper({ targetSheetId: 'sheet-a', kind: 'message', text: 'oi' });
+      await dm.current.sendWhisper({ targetSheetId: 'sheet-a', kind: 'note', text: 'oi' });
     });
     expect(readStoredWhispers()).toHaveLength(1);
     expect(dm.current.whispers).toEqual([]);
@@ -254,7 +254,7 @@ describe('CampaignProvider · Modo Local', () => {
     seedLocal(stateWithPin('sheet-a', '123456'), [
       whisper({ id: 'w1' }),
       whisper({ id: 'w2', kind: 'blind_roll' }),
-      whisper({ id: 'w3', kind: 'message' }),
+      whisper({ id: 'w3', kind: 'note' }),
     ]);
     const bad = await mount(makeSession({ role: 'player', gmSecret: null, playerSheetId: 'sheet-a', playerPin: 'errado' }));
     expect(bad.current.whispers).toEqual([]);
@@ -406,11 +406,11 @@ describe('CampaignProvider · Supabase (falso)', () => {
     remote.sendWhisper.mockImplementation(async (_s, _k, input) => whisper({ id: 'srv1', text: input.text }));
     const dm = await mount(makeSession({ mode: 'supabase' }));
     await act(async () => {
-      await dm.current.sendWhisper({ targetSheetId: 'sheet-a', kind: 'message', text: ' oi ' });
+      await dm.current.sendWhisper({ targetSheetId: 'sheet-a', kind: 'note', text: ' oi ' });
     });
     expect(remote.sendWhisper).toHaveBeenCalledWith(SLUG, 'segredo-mestre', {
       targetSheetId: 'sheet-a',
-      kind: 'message',
+      kind: 'note',
       text: 'oi',
     });
     expect(dm.current.whispers.map((w) => w.id)).toEqual(['srv1']);
