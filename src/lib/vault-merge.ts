@@ -4,6 +4,15 @@ import type { CaseSecret } from '../types/dm';
 import { buildPublicRecap } from './obsidian/chronicle';
 
 /**
+ * O vault manda no que veio dele (tem `sourceFile`: atualiza ou remove). O que foi criado na tela não
+ * tem arquivo de origem e fica, porque a gravação é automática e não teria volta.
+ */
+function keepAppCreated<T extends { id: string; sourceFile?: string }>(prev: readonly T[], next: T[]): T[] {
+  const ids = new Set(next.map((x) => x.id));
+  return [...next, ...prev.filter((x) => !x.sourceFile && !ids.has(x.id))];
+}
+
+/**
  * Funde o snapshot do vault na campanha viva (usado pelo `push:vault`, sem clique do Mestre).
  *
  * Só toca no que o vault escreve do lado do Mestre: ameaças, pontos de interesse, NPCs, linha do tempo,
@@ -41,12 +50,12 @@ export function mergeVaultIntoCampaign(prev: CampaignState, snap: VaultSnapshot)
     },
     dm: {
       ...prev.dm,
-      threats,
-      challenges: structuredClone(snap.challenges),
-      npcs: structuredClone(snap.npcs ?? []),
-      timeline: structuredClone(snap.timeline ?? []),
+      threats: keepAppCreated(prev.dm.threats, threats),
+      challenges: keepAppCreated(prev.dm.challenges, structuredClone(snap.challenges)),
+      npcs: keepAppCreated(prev.dm.npcs ?? [], structuredClone(snap.npcs ?? [])),
+      timeline: keepAppCreated(prev.dm.timeline ?? [], structuredClone(snap.timeline ?? [])),
       tables,
-      secrets,
+      secrets: keepAppCreated(prev.dm.secrets ?? [], secrets),
     },
   };
 }
@@ -54,7 +63,8 @@ export function mergeVaultIntoCampaign(prev: CampaignState, snap: VaultSnapshot)
 /** Conteúdo que o vault controla, sem a data da sincronização; serve para não gravar quando nada mudou. */
 export function vaultFingerprint(state: CampaignState): string {
   const { dm, meta } = state;
-  return JSON.stringify([
+  // O jsonb do Postgres devolve as chaves em outra ordem; ordena antes de comparar.
+  return stableStringify([
     dm?.threats,
     dm?.challenges,
     dm?.npcs,
@@ -63,4 +73,12 @@ export function vaultFingerprint(state: CampaignState): string {
     dm?.secrets,
     meta.vaultRecap,
   ]);
+}
+
+function stableStringify(value: unknown): string {
+  return JSON.stringify(value, (_key, v: unknown) =>
+    v && typeof v === 'object' && !Array.isArray(v)
+      ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => a.localeCompare(b)))
+      : v
+  );
 }
