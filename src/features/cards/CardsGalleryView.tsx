@@ -155,7 +155,7 @@ export const CardsGalleryView: React.FC<CardsGalleryViewProps> = ({
             ref={tabStripRef}
             role="tablist"
             aria-label="Filtrar cartas por categoria"
-            className="scroll-strip flex max-w-full items-center gap-1.5 overflow-x-auto"
+            className="scroll-strip flex max-w-full items-center gap-1.5 overflow-x-auto max-sm:flex-wrap max-sm:overflow-visible"
           >
             {GALLERY_TABS.map((tab) => {
               const active = activeTab === tab.id;
@@ -191,7 +191,7 @@ export const CardsGalleryView: React.FC<CardsGalleryViewProps> = ({
                 onChange={(e) => setSearch(e.target.value)}
                 aria-label="Buscar carta"
                 aria-keyshortcuts="/"
-                placeholder="Buscar carta, regra ou origem…"
+                placeholder="Buscar carta ou regra…"
                 className="z-input w-full pl-8 pr-7 py-1.5 text-[14px]"
               />
               {search ? (
