@@ -26,7 +26,7 @@ Tudo em pt-BR, Zine v5, só do Mestre (nada vai para o build público; `dm-prep-
 - **Espólio em 1 toque** (`lib/loot.ts`): rola `fab-achados` e entrega prata ao PJ ou ao cofre do Castelo (`castle.silver` e `resources.silver` juntos) ou uma carta de item.
 - **Encontro:** `EncounterTrackerTab` virou orquestrador de `features/dm/encounter/*`; agora tem os modos **Combate**, **Perseguição** (limites de PA, fôlego) e **Furtividade** (dados de esconderijo, fase das criaturas), regras de `06 - Sistema/Cenas de Perseguição.md` e `Cenas de Furtividade.md` (`lib/scenes.ts`).
 - **Recap público:** `meta.recap` ("Na última sessão…") aparece no verso da ficha; jogadores escrevem `Hipótese: …` nas notas e isso entra no Resumo. `updateCampaign` agora respeita mudanças de `meta` feitas pelo atualizador.
-- **Modo TV:** `?view=display` (botão "Tela da mesa" no mapa do Mestre): só leitura, mapa sanitizado, atmosfera e faixa de combate (rodada e fase, só na janela do Mestre), Cortina/Tela Calma em 1 clique ou tecla `C` (`lib/display-view.ts`).
+- **Modo TV:** `?view=display` (botão "Tela da mesa" no mapa do Mestre): só leitura, mapa sanitizado, atmosfera e faixa de combate (rodada, fase e nº de oponentes; o Mestre publica em `meta.tableCombat` a cada gravação, então aparece também na TV em outro aparelho), Cortina/Tela Calma em 1 clique ou tecla `C` (`lib/display-view.ts`).
 - **Atividade por PJ:** rolagens, acertos, críticos, descansos, marcas, itens e prata (`lib/pc-activity.ts`). Cada descanso aplicado entra em `rollHistory` com `kind: 'rest'` (fora das estatísticas de rolagem) e aparece também no histórico de rolagens.
 
 ---

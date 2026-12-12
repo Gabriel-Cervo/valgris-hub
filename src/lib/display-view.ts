@@ -1,5 +1,7 @@
 /** Modo TV (?view=display): só leitura, só o que a mesa toda pode ver. */
 import type { AtmospherePreset, CampaignState, HexMapData } from '../types';
+import type { TableCombat } from '../types/campaign';
+import type { EncounterState } from '../types/dm';
 import { COMBAT_PHASES } from './op2-rules';
 import { sanitizeCampaignForPlayer } from './sanitize';
 
@@ -24,6 +26,27 @@ export const ATMOSPHERE_LABEL: Record<AtmospherePreset, string> = {
   twilight: 'Crepúsculo',
 };
 
+/** O único recorte do encontro que sai do estado do Mestre: nada de nomes, PV ou notas. */
+function tableCombatOf(enc: EncounterState | undefined): TableCombat | undefined {
+  if (!enc?.active) return undefined;
+  return {
+    round: enc.round,
+    phase: COMBAT_PHASES.find((p) => p.id === enc.currentPhase)?.label ?? '',
+    foes: enc.combatants.filter((c) => c.kind === 'threat').length,
+  };
+}
+
+/**
+ * Publica a faixa de combate em `meta` (parte pública do estado) a cada gravação do Mestre,
+ * para a TV em outro aparelho, que recebe `dm = null`.
+ */
+export function withTableCombat(state: CampaignState): CampaignState {
+  if (!state.dm) return state;
+  const { tableCombat: _previous, ...meta } = state.meta;
+  const tableCombat = tableCombatOf(state.dm.encounter);
+  return { ...state, meta: tableCombat ? { ...meta, tableCombat } : meta };
+}
+
 export interface DisplayModel {
   title: string;
   atmosphere: AtmospherePreset;
@@ -31,14 +54,12 @@ export interface DisplayModel {
   /** Mapa já sanitizado (hexes ocultos e segredos fora) */
   map: HexMapData;
   party: Array<{ id: string; name: string; pv: number; pvMax: number; pd: number; pdMax: number }>;
-  /** Presente só enquanto há um encontro ativo e esta tela enxerga o estado do Mestre */
-  combat: { round: number; phase: string; foes: number } | null;
+  /** Presente só enquanto há um encontro ativo */
+  combat: TableCombat | null;
 }
 
 export function buildDisplayModel(state: CampaignState): DisplayModel {
   const pub = sanitizeCampaignForPlayer(state);
-  const enc = state.dm?.encounter;
-  const phase = enc ? COMBAT_PHASES.find((p) => p.id === enc.currentPhase)?.label : undefined;
   return {
     title: pub.meta.title,
     atmosphere: pub.hexcrawl.atmosphere,
@@ -52,9 +73,7 @@ export function buildDisplayModel(state: CampaignState): DisplayModel {
       pd: s.pd.current,
       pdMax: s.pd.max,
     })),
-    combat:
-      enc?.active
-        ? { round: enc.round, phase: phase ?? '', foes: enc.combatants.filter((c) => c.kind === 'threat').length }
-        : null,
+    // Com o estado do Mestre, vale o encontro ao vivo; sem ele, o que foi publicado em `meta`
+    combat: (state.dm ? tableCombatOf(state.dm.encounter) : pub.meta.tableCombat) ?? null,
   };
 }

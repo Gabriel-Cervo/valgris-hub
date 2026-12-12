@@ -60,6 +60,12 @@ export interface PartyResources {
   notes: string;
 }
 
+export interface TableCombat {
+  round: number;
+  phase: string;
+  foes: number;
+}
+
 export interface CampaignMeta {
   slug: string;
   title: string;
@@ -72,6 +78,8 @@ export interface CampaignMeta {
   vaultSyncedAt?: string;
   /** "Na última sessão…": recap público escrito pelo Mestre, mostrado no verso das fichas */
   recap?: { text: string; updatedAt: string };
+  /** Faixa de combate da TV da mesa: só rodada, fase e nº de oponentes, derivados do encontro ativo */
+  tableCombat?: TableCombat;
 }
 
 export interface CampaignState {

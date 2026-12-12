@@ -21,6 +21,7 @@ import {
   sanitizeCampaignForPlayer,
   sanitizePublicRollEntry,
 } from './sanitize';
+import { withTableCombat } from './display-view';
 import { createInitialCampaignState, getLoadedVaultSnapshot } from '@campaign-seed';
 import { IS_PUBLIC_BUILD } from './build-flags';
 import { getRevision } from './supabase';
@@ -366,13 +367,13 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     const queue = gmQueueRef.current;
     if (resolveRepository(cur).kind === 'supabase' && queue) {
       queue.enqueue((prev) => {
-        const out = updater(prev);
+        const out = withTableCombat(updater(prev));
         return { ...out, meta: { ...out.meta, revision: prev.meta.revision, updatedAt: new Date().toISOString() } };
       });
       return;
     }
 
-    const updated = updater(rawStateRef.current);
+    const updated = withTableCombat(updater(rawStateRef.current));
     const next: CampaignState = {
       ...updated,
       meta: {

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { buildDisplayModel, isDisplayUrl } from '../lib/display-view';
+import { buildDisplayModel, isDisplayUrl, withTableCombat } from '../lib/display-view';
+import { sanitizeCampaignForPlayer } from '../lib/sanitize';
 import { createInitialCampaignState } from '../lib/seed-campaign';
 
 describe('modo TV (C1)', () => {
@@ -28,5 +29,31 @@ describe('modo TV (C1)', () => {
     for (const probe of ['NOTA-SECRETA-DO-MESTRE', 'ENCONTRO-SECRETO', 'AMEACA-SECRETA']) expect(blob).not.toContain(probe);
     expect(model.combat).toMatchObject({ foes: 1 });
     expect(buildDisplayModel({ ...state, dm: null }).combat).toBeNull();
+  });
+
+  it('a TV de outro aparelho vê a faixa de combate, sem nomes nem notas', () => {
+    const state = createInitialCampaignState();
+    const dm = state.dm!;
+    const active = withTableCombat({
+      ...state,
+      dm: {
+        ...dm,
+        encounter: {
+          ...dm.encounter,
+          active: true,
+          round: 3,
+          dmNotes: 'ENCONTRO-SECRETO',
+          combatants: [
+            { id: 'c1', kind: 'threat', refId: 't', name: 'AMEACA-SECRETA', pvCurrent: 5, pvMax: 5, declaredPhase: null, actedThisRound: false, conditions: [] },
+          ],
+        },
+      },
+    });
+    const pub = sanitizeCampaignForPlayer(active);
+    expect(buildDisplayModel(pub).combat).toMatchObject({ round: 3, foes: 1 });
+    expect(JSON.stringify(pub.meta)).not.toMatch(/SECRET/);
+
+    const ended = withTableCombat({ ...active, dm: { ...active.dm!, encounter: { ...active.dm!.encounter, active: false } } });
+    expect(ended.meta).not.toHaveProperty('tableCombat');
   });
 });
