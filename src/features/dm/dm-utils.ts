@@ -96,31 +96,31 @@ export const ELEMENT_STYLE_MAP: Record<
   sangue: {
     badge: 'border-crimson-line bg-crimson-wash text-crimson-text',
     border: 'border-crimson-line',
-    accent: '#C92A33',
+    accent: '#d65a6e',
     text: 'text-crimson-text',
   },
   morte: {
     badge: 'border-line-strong bg-canvas text-ink-secondary',
     border: 'border-line-strong',
-    accent: '#A6A099',
+    accent: '#bfb3a0',
     text: 'text-ink-secondary',
   },
   conhecimento: {
     badge: 'border-brass-line bg-brass-wash text-brass',
     border: 'border-brass-line',
-    accent: '#C49B48',
+    accent: '#e8b83c',
     text: 'text-brass',
   },
   energia: {
     badge: 'border-valgris-line bg-valgris-wash text-valgris-bright',
     border: 'border-valgris-line',
-    accent: '#3A96E8',
+    accent: '#5a9ec4',
     text: 'text-valgris-bright',
   },
   medo: {
     badge: 'border-line-strong bg-canvas text-ink',
     border: 'border-line-strong',
-    accent: '#ECE6DA',
+    accent: '#eee4d2',
     text: 'text-ink',
   },
 };

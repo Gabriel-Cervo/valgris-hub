@@ -117,7 +117,7 @@ export const ELEMENT_PALETTES: Record<ElementType, ElementPalette> = {
     uiAccent: '#bfb3a0',
     uiBadgeBg: 'rgba(166, 160, 153, 0.14)',
     uiBadgeBorder: 'rgba(166, 160, 153, 0.36)',
-    uiBadgeText: '#ECE6DA',
+    uiBadgeText: '#eee4d2',
   },
   conhecimento: {
     id: 'conhecimento',
@@ -142,7 +142,7 @@ export const ELEMENT_PALETTES: Record<ElementType, ElementPalette> = {
     uiAccent: '#e8b83c',
     uiBadgeBg: 'rgba(196, 155, 72, 0.13)',
     uiBadgeBorder: 'rgba(196, 155, 72, 0.38)',
-    uiBadgeText: '#C49B48',
+    uiBadgeText: '#e8b83c',
   },
   energia: {
     id: 'energia',
@@ -167,7 +167,7 @@ export const ELEMENT_PALETTES: Record<ElementType, ElementPalette> = {
     uiAccent: '#5a9ec4',
     uiBadgeBg: 'rgba(40, 100, 230, 0.13)',
     uiBadgeBorder: 'rgba(96, 150, 255, 0.45)',
-    uiBadgeText: '#6096FF',
+    uiBadgeText: '#5a9ec4',
   },
   medo: {
     id: 'medo',
@@ -192,7 +192,7 @@ export const ELEMENT_PALETTES: Record<ElementType, ElementPalette> = {
     uiAccent: '#eee4d2',
     uiBadgeBg: 'rgba(236, 230, 218, 0.12)',
     uiBadgeBorder: 'rgba(236, 230, 218, 0.32)',
-    uiBadgeText: '#ECE6DA',
+    uiBadgeText: '#eee4d2',
   },
 };
 
