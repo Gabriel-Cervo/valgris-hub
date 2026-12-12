@@ -114,6 +114,8 @@ export const SheetHeader: React.FC<SheetHeaderProps> = ({
                 {sheet.avatarUrl ? (
                   <img
                     src={sheet.avatarUrl}
+                    decoding="async"
+                    loading="lazy"
                     alt={`Retrato de ${sheet.name}`}
                     className="zine-portrait-img"
                   />

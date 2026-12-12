@@ -312,6 +312,8 @@ export const ThreatBestiaryTab: React.FC<ThreatBestiaryTabProps> = ({
                 {selectedThreat.imageUrl ? (
                   <img
                     src={selectedThreat.imageUrl}
+                    decoding="async"
+                    loading="lazy"
                     alt={`Imagem de ${selectedThreat.name}`}
                     className="h-28 w-24 shrink-0 border-2 border-z-paper object-cover object-top"
                   />

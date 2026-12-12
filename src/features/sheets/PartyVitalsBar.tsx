@@ -116,6 +116,8 @@ export const PartyVitalsBar: React.FC<PartyVitalsBarProps> = ({
           {sheet.avatarUrl ? (
             <img
               src={sheet.avatarUrl}
+              decoding="async"
+              loading="lazy"
               alt=""
               aria-hidden="true"
               className={`h-full w-full object-cover object-top ${
@@ -182,6 +184,8 @@ export const PartyVitalsBar: React.FC<PartyVitalsBarProps> = ({
           {sheet.avatarUrl ? (
             <img
               src={sheet.avatarUrl}
+              decoding="async"
+              loading="lazy"
               alt=""
               aria-hidden="true"
               className="h-full w-full object-cover object-top"
@@ -307,6 +311,8 @@ export const PartyVitalsBar: React.FC<PartyVitalsBarProps> = ({
               {activeSheet.avatarUrl ? (
                 <img
                   src={activeSheet.avatarUrl}
+                  decoding="async"
+                  loading="lazy"
                   alt=""
                   aria-hidden="true"
                   className="h-full w-full object-cover object-top"

@@ -200,6 +200,8 @@ export const WelcomeGate: React.FC<WelcomeGateProps> = ({ open, dismissible, onC
                   {sheet.avatarUrl ? (
                     <img
                       src={sheet.avatarUrl}
+                      decoding="async"
+                      loading="lazy"
                       alt=""
                       className="img-outline h-11 w-11 shrink-0 object-cover object-top"
                     />
