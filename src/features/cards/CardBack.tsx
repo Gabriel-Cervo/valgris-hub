@@ -48,7 +48,7 @@ export const CardBack: React.FC<CardBackProps> = ({
   if (card.tipo === 'boato') {
     return (
       <div
-        className="w-full h-full relative flex flex-col items-center justify-center overflow-hidden select-none"
+        className="texto-fixo w-full h-full relative flex flex-col items-center justify-center overflow-hidden select-none"
         style={{
           backgroundColor: '#14110f',
           color: '#eee4d2',
@@ -110,7 +110,7 @@ export const CardBack: React.FC<CardBackProps> = ({
   const zineLine = card.elemento === 'medo' ? '#eee4d2' : '#e8b83c';
   return (
     <div
-      className="w-full h-full relative flex flex-col items-center justify-center overflow-hidden select-none"
+      className="texto-fixo w-full h-full relative flex flex-col items-center justify-center overflow-hidden select-none"
       style={{
         backgroundColor: '#14110f',
         color: '#eee4d2',

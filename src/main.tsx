@@ -7,6 +7,10 @@ import '@fontsource/special-elite/latin-400.css';
 import './styles/theme.css';
 import './styles/print.css';
 import { App } from './App';
+import { applyLegibility, loadLegibility } from './lib/legibility';
+
+// Antes da primeira pintura, para o texto não "pular" de tamanho
+applyLegibility(loadLegibility());
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
