@@ -309,6 +309,7 @@ Tudo zera em `prefers-reduced-motion: reduce`. **Proibido `transition: all`** 鈥
 | [`a3-castelo.png`](./docs/design/a3-castelo.png) | Castelo com n贸s ativos, dispon铆veis, trancados e morador. |
 | [`a3-escudo.png`](./docs/design/a3-escudo.png) 路 [`a3-improviso.png`](./docs/design/a3-improviso.png) | Escudo do Mestre e Improviso. |
 | [`a3-npcs.png`](./docs/design/a3-npcs.png) 路 [`a3-linha-do-tempo.png`](./docs/design/a3-linha-do-tempo.png) | NPCs e Linha do Tempo (s贸 leitura). |
+| [`a3-npcs-relacoes.png`](./docs/design/a3-npcs-relacoes.png) | NPCs, vis茫o Rela莽玫es. |
 | [`a3-mapa.png`](./docs/design/a3-mapa.png) | Mapa 3D com `HexCard`. |
 | [`a3-modo-tv.png`](./docs/design/a3-modo-tv.png) | Modo TV. |
 | [`a3-cartas.png`](./docs/design/a3-cartas.png) 路 [`a3-carta-modal.png`](./docs/design/a3-carta-modal.png) | Galeria de cartas e carta no modal. |

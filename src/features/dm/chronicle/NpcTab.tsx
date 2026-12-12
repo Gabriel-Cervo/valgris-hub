@@ -4,6 +4,7 @@ import { stripAccents } from '../../../lib/text';
 import type { NpcEntry } from '../../../types';
 import { RichText } from '../../cards/RichText';
 import { ChronicleEmpty, ChronicleHeader } from './ChronicleHeader';
+import { RelationMap } from './RelationMap';
 
 const Field: React.FC<{ label: string; value?: string }> = ({ label, value }) =>
   value ? (
@@ -99,6 +100,7 @@ export const NpcTab: React.FC<{ npcs: NpcEntry[]; onRefresh?: () => void }> = ({
   onRefresh,
 }) => {
   const [query, setQuery] = useState('');
+  const [view, setView] = useState<'cartoes' | 'relacoes'>('cartoes');
   const filtered = useMemo(() => {
     const q = stripAccents(query.trim().toLowerCase());
     if (!q) return npcs;
@@ -114,6 +116,24 @@ export const NpcTab: React.FC<{ npcs: NpcEntry[]; onRefresh?: () => void }> = ({
   return (
     <section aria-label="NPCs recorrentes" className="space-y-4">
       <ChronicleHeader title={`NPCs (${filtered.length})`} onRefresh={onRefresh}>
+        <div role="group" aria-label="Visão dos NPCs" className="inline-flex gap-1">
+          {(
+            [
+              ['cartoes', 'Cartões'],
+              ['relacoes', 'Relações'],
+            ] as const
+          ).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={view === id}
+              onClick={() => setView(id)}
+              className={`z-btn ctl-md ${view === id ? 'is-active' : ''}`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
         <div className="relative">
           <Search
             className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-z-ink3"
@@ -132,6 +152,8 @@ export const NpcTab: React.FC<{ npcs: NpcEntry[]; onRefresh?: () => void }> = ({
 
       {npcs.length === 0 ? (
         <ChronicleEmpty hint="Nenhum NPC ainda. Eles vêm das notas com tipo: npc do vault." />
+      ) : view === 'relacoes' ? (
+        <RelationMap npcs={filtered} />
       ) : (
         <div className="grid items-start gap-4 md:grid-cols-2 2xl:grid-cols-3">
           {filtered.map((npc) => (
