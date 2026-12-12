@@ -1,20 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import {
-  AlertTriangle,
-  Check,
-  CheckSquare,
-  ChevronDown,
-  ChevronRight,
-  Copy,
-  Download,
-  Edit3,
-  Lock,
-  Plus,
-  Search,
-  Square,
-  Trash2,
-  Unlock,
-} from 'lucide-react';
+import { Check, Copy, Download, Edit3, Plus, Search, Trash2 } from 'lucide-react';
 import { exportPoiToMarkdown } from '../../lib/obsidian-exporter';
 import type { PointOfInterestEntry } from '../../types';
 import { ChallengeEditorModal } from './ChallengeEditorModal';
@@ -28,6 +13,11 @@ import {
   readChecklistRecord,
   writeChecklistRecord,
 } from './dm-utils';
+import { PoiAccessChallenges } from './challenges-poi/PoiAccessChallenges';
+import { PoiInformationBoard } from './challenges-poi/PoiInformationBoard';
+import { PoiInteractionsResources } from './challenges-poi/PoiInteractionsResources';
+import { PoiListItem } from './challenges-poi/PoiListItem';
+import { PoiSecretContext } from './challenges-poi/PoiSecretContext';
 
 interface ChallengesPoiTabProps {
   slug: string;
@@ -35,12 +25,6 @@ interface ChallengesPoiTabProps {
   onSaveChallenge: (poi: PointOfInterestEntry, isNew: boolean) => void;
   onDeleteChallenge: (poiId: string) => void;
 }
-
-const STATE_TEXT_CLASS: Record<string, string> = {
-  Intacto: 'text-z-ink2',
-  Investigado: 'text-z-app',
-  Esgotado: 'text-[#6bbd7a]',
-};
 
 export const ChallengesPoiTab: React.FC<ChallengesPoiTabProps> = ({
   slug,
@@ -261,47 +245,14 @@ export const ChallengesPoiTab: React.FC<ChallengesPoiTabProps> = ({
               Nenhum ponto de interesse encontrado.
             </div>
           ) : (
-            filteredChallenges.map((poi) => {
-              const active = selectedPoi?.id === poi.id;
-              const normState = normalizePoiState(poi.state);
-              const revealedCount = poi.information.filter((i) => i.revealed).length;
-              const totalInfo = poi.information.length;
-              return (
-                <button
-                  key={poi.id}
-                  type="button"
-                  onClick={() => selectFromList(poi.id)}
-                  className={`w-full border-l-4 px-3 py-2.5 text-left ${
-                    active
-                      ? 'border-l-z-app bg-z-black text-z-paper'
-                      : 'border-l-transparent text-z-ink2 hover:bg-z-black/60 hover:text-z-paper'
-                  }`}
-                >
-                  <div className="flex items-baseline justify-between gap-2">
-                    <span className="min-w-0 truncate font-anton text-[15px] uppercase tracking-[0.03em] text-z-paper">
-                      {poi.name}
-                    </span>
-                    <span
-                      className={`shrink-0 font-typewriter text-[12px] ${
-                        STATE_TEXT_CLASS[normState] ?? 'text-z-ink3'
-                      }`}
-                    >
-                      {normState}
-                    </span>
-                  </div>
-                  <div className="mt-0.5 flex items-center justify-between gap-2 text-[12px] text-z-ink3">
-                    <span className="min-w-0 truncate">
-                      {[poi.caseName, poi.scene].filter(Boolean).join(' · ') || 'Avulso'}
-                    </span>
-                    {totalInfo > 0 ? (
-                      <span className="shrink-0 font-mono tabular-nums text-z-ink2">
-                        {revealedCount}/{totalInfo}
-                      </span>
-                    ) : null}
-                  </div>
-                </button>
-              );
-            })
+            filteredChallenges.map((poi) => (
+              <PoiListItem
+                key={poi.id}
+                poi={poi}
+                active={selectedPoi?.id === poi.id}
+                onSelect={selectFromList}
+              />
+            ))
           )}
         </div>
       </aside>
@@ -460,252 +411,37 @@ export const ChallengesPoiTab: React.FC<ChallengesPoiTabProps> = ({
               </div>
 
               {/* Quadro de Informações agrupado por Perícia e DT */}
-              <div className="px-5 py-4">
-                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-baseline gap-2.5">
-                    <h3 className="font-anton text-[16px] uppercase tracking-[0.05em] text-z-paper">
-                      Quadro de Informações
-                    </h3>
-                    <span className="font-mono text-[13px] tabular-nums text-z-ink3">
-                      {selectedPoi.information.filter((i) => i.revealed).length}/
-                      {selectedPoi.information.length} entregues
-                    </span>
-                  </div>
-                  {selectedPoi.information.length > 0 ? (
-                    <div className="flex items-center gap-2 text-[13px]">
-                      <button
-                        type="button"
-                        onClick={() => setAllInfoRevealed(selectedPoi, true)}
-                        className="z-btn ctl-sm"
-                      >
-                        Marcar todas
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setAllInfoRevealed(selectedPoi, false)}
-                        className="z-btn-ghost ctl-sm"
-                      >
-                        Resetar
-                      </button>
-                    </div>
-                  ) : null}
-                </div>
-
-                {groupedInfo.length === 0 ? (
-                  <p className="text-[14px] text-z-ink3">
-                    Nenhuma pista cadastrada neste ponto.
-                  </p>
-                ) : (
-                  <div className="space-y-4">
-                    {groupedInfo.map((group) => (
-                      <div key={group.skill}>
-                        <div className="mb-1.5 font-anton text-[13px] uppercase tracking-[0.05em] text-z-ink3">
-                          {group.skill}
-                        </div>
-                        <div className="divide-y divide-z-rule border-y-2 border-z-rule">
-                          {group.entries.map(({ entry, index, dt }) => {
-                            const revealed = Boolean(entry.revealed);
-                            return (
-                              <button
-                                key={index}
-                                type="button"
-                                onClick={() => toggleInfoRevealed(selectedPoi, index)}
-                                className="flex w-full items-start gap-3 py-2.5 text-left hover:bg-[#14110f]"
-                              >
-                                {revealed ? (
-                                  <CheckSquare
-                                    className="mt-0.5 h-4 w-4 shrink-0 text-[#6bbd7a]"
-                                    aria-hidden="true"
-                                  />
-                                ) : (
-                                  <Square
-                                    className="mt-0.5 h-4 w-4 shrink-0 text-z-ink3"
-                                    aria-hidden="true"
-                                  />
-                                )}
-                                <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-2.5">
-                                  {dt !== null ? (
-                                    <span className="shrink-0 font-mono text-[13px] tabular-nums text-z-app">
-                                      DT {dt}
-                                    </span>
-                                  ) : null}
-                                  <span
-                                    className={`text-[14px] leading-relaxed ${
-                                      revealed ? 'line-through text-z-ink3' : 'text-z-paper'
-                                    }`}
-                                  >
-                                    {entry.desc}
-                                  </span>
-                                </div>
-                                <span
-                                  className={`shrink-0 font-anton text-[12px] uppercase tracking-[0.04em] ${
-                                    revealed ? 'text-[#6bbd7a]' : 'text-z-ink3'
-                                  }`}
-                                >
-                                  {revealed ? 'Entregue' : 'Oculta'}
-                                </span>
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
+              <PoiInformationBoard
+                poi={selectedPoi}
+                groupedInfo={groupedInfo}
+                onToggleRevealed={toggleInfoRevealed}
+                onSetAllRevealed={setAllInfoRevealed}
+              />
 
               {/* Desafios de Acesso */}
               {selectedPoi.challenges.length > 0 ? (
-                <div className="px-5 py-4">
-                  <h3 className="mb-2.5 font-anton text-[16px] uppercase tracking-[0.05em] text-z-paper">
-                    Desafios de Acesso
-                  </h3>
-                  <div className="divide-y divide-z-rule border-y-2 border-z-rule">
-                    {selectedPoi.challenges.map((ch, idx) => {
-                      const solved = Boolean(resolvedAccess[`${selectedPoi.id}::${idx}`]);
-                      return (
-                        <button
-                          key={idx}
-                          type="button"
-                          onClick={() => toggleAccessChallenge(selectedPoi.id, idx)}
-                          className="flex w-full items-start justify-between gap-3 py-2.5 text-left hover:bg-[#14110f]"
-                        >
-                          <div className="flex min-w-0 items-start gap-3">
-                            {solved ? (
-                              <Unlock
-                                className="mt-0.5 h-4 w-4 shrink-0 text-[#6bbd7a]"
-                                aria-hidden="true"
-                              />
-                            ) : (
-                              <Lock
-                                className="mt-0.5 h-4 w-4 shrink-0 text-z-app"
-                                aria-hidden="true"
-                              />
-                            )}
-                            <div className="min-w-0">
-                              <div
-                                className={`text-[14px] font-medium ${
-                                  solved ? 'line-through text-z-ink3' : 'text-z-paper'
-                                }`}
-                              >
-                                {ch.name}
-                              </div>
-                              {ch.desc ? (
-                                <p className="mt-0.5 text-[14px] text-z-ink2">{ch.desc}</p>
-                              ) : null}
-                            </div>
-                          </div>
-                          <span
-                            className={`shrink-0 font-anton text-[12px] uppercase tracking-[0.04em] ${
-                              solved ? 'text-[#6bbd7a]' : 'text-z-app'
-                            }`}
-                          >
-                            {solved ? 'Resolvido' : 'Bloqueado'}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
+                <PoiAccessChallenges
+                  poi={selectedPoi}
+                  resolvedAccess={resolvedAccess}
+                  onToggle={toggleAccessChallenge}
+                />
               ) : null}
 
               {/* Interações & Recursos */}
               {selectedPoi.interactions.length > 0 || selectedPoi.resources.length > 0 ? (
-                <div className="grid grid-cols-1 divide-y-2 divide-z-rule md:grid-cols-2 md:divide-x-2 md:divide-y-0">
-                  {selectedPoi.interactions.length > 0 ? (
-                    <div className="px-5 py-4">
-                      <h3 className="mb-2.5 font-anton text-[16px] uppercase tracking-[0.05em] text-z-paper">
-                        Interações e ferramentas
-                      </h3>
-                      <ul className="space-y-2.5 text-[14px] leading-relaxed">
-                        {selectedPoi.interactions.map((it, idx) => (
-                          <li key={idx}>
-                            <span className="font-medium text-z-paper">{it.name}: </span>
-                            <span className="text-z-ink2">{it.desc}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  ) : null}
-
-                  {selectedPoi.resources.length > 0 ? (
-                    <div className="px-5 py-4">
-                      <h3 className="mb-2.5 font-anton text-[16px] uppercase tracking-[0.05em] text-z-paper">
-                        Recursos coletáveis
-                      </h3>
-                      <div className="divide-y divide-z-rule border-y-2 border-z-rule">
-                        {selectedPoi.resources.map((res, idx) => {
-                          const taken = Boolean(res.taken);
-                          return (
-                            <button
-                              key={idx}
-                              type="button"
-                              onClick={() => toggleResourceTaken(selectedPoi, idx)}
-                              className="flex w-full items-start gap-2.5 py-2.5 text-left text-[14px] hover:bg-[#14110f]"
-                            >
-                              {taken ? (
-                                <CheckSquare
-                                  className="mt-0.5 h-4 w-4 shrink-0 text-[#6bbd7a]"
-                                  aria-hidden="true"
-                                />
-                              ) : (
-                                <Square
-                                  className="mt-0.5 h-4 w-4 shrink-0 text-z-ink3"
-                                  aria-hidden="true"
-                                />
-                              )}
-                              <div className="min-w-0 flex-1">
-                                <span
-                                  className={`font-medium ${
-                                    taken ? 'line-through text-z-ink3' : 'text-z-paper'
-                                  }`}
-                                >
-                                  {res.name}
-                                </span>
-                                {res.desc ? (
-                                  <p className="mt-0.5 text-z-ink2">{res.desc}</p>
-                                ) : null}
-                              </div>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  ) : null}
-                </div>
+                <PoiInteractionsResources
+                  poi={selectedPoi}
+                  onToggleResourceTaken={toggleResourceTaken}
+                />
               ) : null}
 
               {/* Callout recolhido de Contexto Secreto do Mestre */}
               {selectedPoi.context ? (
-                <div className="border-l-[6px] border-l-z-app2 bg-[#140a10]">
-                  <button
-                    type="button"
-                    onClick={() => setContextOpen((v) => !v)}
-                    aria-expanded={contextOpen}
-                    className="flex w-full items-center justify-between gap-2 px-5 py-3 text-left font-anton text-[14px] uppercase tracking-[0.04em] text-z-app2 hover:bg-[#1c0e17]"
-                  >
-                    <span className="inline-flex items-center gap-2">
-                      <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
-                      Contexto secreto do Mestre (recolhido por padrão)
-                    </span>
-                    {contextOpen ? (
-                      <ChevronDown className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    ) : (
-                      <ChevronRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    )}
-                  </button>
-                  {contextOpen ? (
-                    <div className="border-t-2 border-z-app2/40 px-5 py-3.5 text-[14px] leading-relaxed text-z-paper">
-                      <p className="whitespace-pre-wrap">{selectedPoi.context}</p>
-                      {selectedPoi.persistentState ? (
-                        <div className="mt-3 border-t border-z-rule pt-2.5 text-z-ink2">
-                          <span className="font-medium text-z-paper">Estado persistente: </span>
-                          {selectedPoi.persistentState}
-                        </div>
-                      ) : null}
-                    </div>
-                  ) : null}
-                </div>
+                <PoiSecretContext
+                  poi={selectedPoi}
+                  open={contextOpen}
+                  onToggle={() => setContextOpen((v) => !v)}
+                />
               ) : null}
             </div>
           </article>
