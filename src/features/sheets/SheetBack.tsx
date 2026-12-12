@@ -18,6 +18,7 @@ import type {
   RelationEntry,
 } from '../../types';
 import { InlineMarkdown } from './InlineMarkdown';
+import { PrivateDiarySection } from './PrivateDiarySection';
 import {
   MAX_BOND_POINTS,
   getRelationPointsRemaining,
@@ -37,6 +38,8 @@ interface SheetBackProps {
   onOpenRoller: (draft: DiceRollDraft) => void;
   /** "Na última sessão…" escrito pelo Mestre */
   recap?: string;
+  /** Campanha do diário privado; só vem quando quem olha é o jogador dono da ficha. */
+  privateDiarySlug?: string;
 }
 
 export const SheetBack: React.FC<SheetBackProps> = ({
@@ -47,6 +50,7 @@ export const SheetBack: React.FC<SheetBackProps> = ({
   onUpdateFullSheet,
   onOpenRoller,
   recap,
+  privateDiarySlug,
 }) => {
   const [notesDraft, setNotesDraft] = useState(sheet.publicNotes);
   const [notesDirty, setNotesDirty] = useState(false);
@@ -225,6 +229,14 @@ export const SheetBack: React.FC<SheetBackProps> = ({
             )}
           </div>
         </section>
+
+        {privateDiarySlug ? (
+          <PrivateDiarySection
+            key={`${privateDiarySlug}:${sheet.id}`}
+            slug={privateDiarySlug}
+            sheetId={sheet.id}
+          />
+        ) : null}
 
         {/* Bloco colapsável exclusivo do Mestre (NUNCA renderizado para Jogador) */}
         {isDm ? (

@@ -367,6 +367,12 @@ export const SheetsPage: React.FC = () => {
             onUpdateFullSheet={handleUpdateFullSheet}
             onOpenRoller={handleOpenRoller}
             recap={state.meta.recap?.text}
+            privateDiarySlug={
+              // Só o jogador dono da ficha: nem o Mestre, nem a prévia dele
+              session.role === 'player' && session.playerSheetId === activeSheet.id
+                ? session.slug
+                : undefined
+            }
           />
         )}
       </div>
