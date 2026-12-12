@@ -172,6 +172,11 @@ export function HexcrawlPage() {
     setSelectedKey('0,0');
   }, [isGmView, updateCampaign]);
 
+  const handleSelectHex = useCallback(
+    (h: HexTile | null) => setSelectedKey(h ? hexKey(h.q, h.r) : null),
+    []
+  );
+
   if (!map) {
     return (
       <div className="flex h-[calc(100dvh-var(--app-top-h)-var(--mobile-nav-h))] w-full items-center justify-center bg-z-black p-6">
@@ -212,7 +217,7 @@ export function HexcrawlPage() {
         showLabels={showLabels}
         suppressHtml={managerOpen}
         cameraResetTick={cameraResetTick}
-        onSelectHex={(h) => setSelectedKey(h ? hexKey(h.q, h.r) : null)}
+        onSelectHex={handleSelectHex}
       />
 
       {/* Rodapé esquerdo Zine: Centralizar + etiquetas de revelados e rumores */}

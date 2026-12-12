@@ -214,7 +214,7 @@ export function HexMapScene({
                   showLabels={showLabels}
                   suppressHtml={suppressHtml}
                   atmosphere={map.atmosphere}
-                  onSelect={(clicked) => onSelectHex(clicked)}
+                  onSelect={onSelectHex}
                 />
               );
             })}

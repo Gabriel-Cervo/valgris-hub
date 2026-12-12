@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, memo, useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, type ThreeEvent } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import * as THREE from 'three';
@@ -69,7 +69,7 @@ function HiddenBaseCylinder({ y }: { y: number }) {
   );
 }
 
-export function HexCell3D({
+function HexCell3DImpl({
   hex,
   isGmView,
   isSelected,
@@ -303,3 +303,6 @@ export function HexCell3D({
     </group>
   );
 }
+
+// Só re-renderiza as células cujas props mudaram (selecionar um hex não refaz o mapa inteiro)
+export const HexCell3D = memo(HexCell3DImpl);
