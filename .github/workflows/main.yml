@@ -33,7 +33,10 @@ jobs:
         run: npm run build
 
       - name: Navegador para o teste de fumaça
-        run: npx playwright install --with-deps chromium
+        # O repositório apt da Microsoft às vezes responde 403 no runner e derruba o apt-get update; o chromium não depende dele.
+        run: |
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.* /etc/apt/sources.list.d/*microsoft*
+          npx playwright install --with-deps chromium
 
       - name: Teste de fumaça das 5 abas (mestre e jogador, desktop e celular)
         run: npm run e2e
