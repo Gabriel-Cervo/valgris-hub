@@ -462,8 +462,13 @@ textarea:focus-visible,
   }
 }
 
-/* ── Etiquetas tortas Zine (.z-tag) ── */
-.z-tag {
+/* ── Etiquetas tortas Zine (.z-tag) ──
+   As variantes também funcionam sozinhas (sem .z-tag), como já são usadas no Escudo. */
+.z-tag,
+.z-tag--paper,
+.z-tag--pink,
+.z-tag--outline,
+.z-tag--muted {
   display: inline-block;
   padding: 2px 10px;
   font-family: var(--font-anton);
