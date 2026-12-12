@@ -1,4 +1,5 @@
 /** Utilitários comuns do leitor de notas do Obsidian: YAML, frontmatter, statblocks, tabelas e seções. */
+import { slugify, stripAccents } from '../text';
 import type { CardSize, CardType, ElementType } from '../../types/cards';
 import type { NamedDescription } from '../../types/dm';
 import type { DieStep, SkillId } from '../../types/sheet';
@@ -156,16 +157,7 @@ export const SKILL_NAME_MAP: Record<string, SkillId> = {
   vigor: 'vigor',
 };
 
-export function stripAccents(value: string): string {
-  return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-}
-
-export function slugify(value: string): string {
-  return stripAccents(value)
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
-}
+export { stripAccents, slugify };
 
 export function cleanWikiLinks(text: string): string {
   return text

@@ -6,6 +6,7 @@ import {
   exportTableToMarkdown,
   exportThreatToMarkdown,
 } from '../../lib/obsidian-exporter';
+import { normalizeText } from '../../lib/text';
 import {
   parseObsidianMarkdown,
   slugify,
@@ -131,13 +132,7 @@ export function pluralizePt(count: number, singular: string, plural: string): st
 
 export const POI_STATES = ['Intacto', 'Investigado', 'Esgotado'] as const;
 
-export function normalizeText(value: string): string {
-  return value
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .trim();
-}
+export { normalizeText };
 
 export function normalizePoiState(raw: string): string {
   const norm = normalizeText(raw);

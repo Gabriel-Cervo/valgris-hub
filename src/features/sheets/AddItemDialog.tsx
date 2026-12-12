@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { slugify } from '../../lib/text';
 import { createPortal } from 'react-dom';
 import { ArrowLeft, PackagePlus, Search, X } from 'lucide-react';
 import type { CardData, CharacterSheet, PlayerSheetPatch, QuickCardInput } from '../../types';
@@ -14,13 +15,7 @@ type Step = 'choose' | 'existing' | 'new';
 
 /** Gera um id seguro (minúsculas, números e hífens) para a carta rápida. */
 function makeQuickCardId(title: string): string {
-  const slug = title
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 28);
+  const slug = slugify(title).slice(0, 28);
   const rand = Math.random().toString(36).slice(2, 7);
   return `${slug || 'item'}-${Date.now().toString(36)}${rand}`;
 }

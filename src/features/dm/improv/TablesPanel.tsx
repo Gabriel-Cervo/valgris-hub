@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { normalizeText } from '../../../lib/text';
 import { Copy, Dices, Edit3, Pin, Plus, RefreshCw, Search, Trash2 } from 'lucide-react';
 import { restoreAt, useUndoToast } from '../../../components/UndoToast';
 import { allTables, FACTORY_TABLE_IDS } from '../../../lib/factory-tables';
@@ -17,9 +18,7 @@ interface TablesPanelProps {
   onOpened?: () => void;
 }
 
-function normalize(s: string): string {
-  return s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-}
+const normalize = normalizeText;
 
 export const TablesPanel: React.FC<TablesPanelProps> = ({ dm, onUpdateDm, openTableId, onOpened }) => {
   const offerUndo = useUndoToast();

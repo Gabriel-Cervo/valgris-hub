@@ -2,6 +2,7 @@
  * Tabelas roláveis do Mestre (oráculo, nomes, rumores, clima, espólio…).
  * Lógica pura: o sorteio recebe a função de dado, então os testes ficam determinísticos.
  */
+import { normalizeText } from './text';
 import type { RollTable, RollTableDice, RollTableEntry } from '../types/dm';
 import { rollSingleDie } from './op2-rules';
 
@@ -179,12 +180,7 @@ export function tablesMatching(
   tables: readonly RollTable[],
   filter: { category?: string; element?: string; region?: string }
 ): RollTable[] {
-  const norm = (s?: string) =>
-    (s ?? '')
-      .normalize('NFD')
-      .replace(/[̀-ͯ]/g, '')
-      .toLowerCase()
-      .trim();
+  const norm = (s?: string) => normalizeText(s ?? '');
   return tables.filter((t) => {
     if (filter.category && norm(t.category) !== norm(filter.category)) return false;
     if (filter.element && norm(t.element) !== norm(filter.element)) return false;

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { normalizeSearchText } from '../lib/text';
 import { createPortal } from 'react-dom';
 import {
   ArrowLeft,
@@ -150,14 +151,7 @@ const POI_TYPE_LABELS: Record<PointOfInterestEntry['type'], string> = {
 };
 
 /** Remove acentos, converte para minúsculas e colapsa espaços para busca instantânea em pt-BR. */
-export function normalizeSearchText(input: string): string {
-  return input
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/\s+/g, ' ')
-    .trim();
-}
+export { normalizeSearchText };
 
 /**
  * Pontua correspondência de subsequência fuzzy dentro de um texto normalizado.

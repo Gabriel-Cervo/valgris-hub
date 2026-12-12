@@ -1,4 +1,5 @@
 import { useId, useRef, useState } from 'react';
+import { slugify } from '../../../lib/text';
 import { Download, Plus, RotateCcw, Upload, X } from 'lucide-react';
 import type { AtmospherePreset, HexMapData, HexTile } from '../../../types';
 import { generateHexDisk } from '../hexMath';
@@ -106,12 +107,7 @@ export function MapManagerModal({
     setError(null);
     setBusy(true);
     try {
-      const slug = newTitle
-        .toLowerCase()
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-|-$/g, '');
+      const slug = slugify(newTitle);
 
       const coords = generateHexDisk(newRadius);
       const hexes: HexTile[] = coords.map((c) => {
