@@ -1,20 +1,6 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useEscapeKey } from '../../lib/useEscapeKey';
-import {
-  Castle,
-  Check,
-  Compass,
-  Copy,
-  Dices,
-  Download,
-  FileCode2,
-  FileText,
-  Layers,
-  ScrollText,
-  Skull,
-  Upload,
-  X,
-} from 'lucide-react';
+import { Castle, Compass, Download, FileCode2, ScrollText, Skull, Upload, X } from 'lucide-react';
 import {
   exportCastleStateToMarkdown,
   exportPoiToMarkdown,
@@ -30,20 +16,19 @@ import {
   mergeImportedNotesIntoCampaign,
   parseObsidianInput,
   pluralizePt,
-  THREAT_ROLE_LABELS,
 } from './dm-utils';
+import { ExportItemRow } from './obsidian-sync/ExportItemRow';
+import { ExportMarkdownPreview } from './obsidian-sync/ExportMarkdownPreview';
+import { buildImportSuccessMessage } from './obsidian-sync/import-message';
+import { ImportDropZone } from './obsidian-sync/ImportDropZone';
+import { PendingImportRow } from './obsidian-sync/PendingImportRow';
+import type { ExportSection, PendingImportFile } from './obsidian-sync/types';
 
 interface ObsidianSyncModalProps {
   open: boolean;
   state: CampaignState;
   onImportNotes: (parsedItems: ParsedObsidianNote[]) => void;
   onClose: () => void;
-}
-
-interface PendingImportFile {
-  id: string;
-  sourceLabel: string;
-  parsed: ParsedObsidianNote;
 }
 
 export const ObsidianSyncModal: React.FC<ObsidianSyncModalProps> = ({
@@ -55,15 +40,11 @@ export const ObsidianSyncModal: React.FC<ObsidianSyncModalProps> = ({
   const [mode, setMode] = useState<'import' | 'export'>('import');
   const [pastedText, setPastedText] = useState('');
   const [uploadedFiles, setUploadedFiles] = useState<PendingImportFile[]>([]);
-  const [dragActive, setDragActive] = useState(false);
   const [importMessage, setImportMessage] = useState<string | null>(null);
-  const [exportSection, setExportSection] = useState<'threats' | 'challenges' | 'sheets' | 'castle'>(
-    'threats'
-  );
+  const [exportSection, setExportSection] = useState<ExportSection>('threats');
   const [previewMarkdown, setPreviewMarkdown] = useState<string>('');
   const [previewTitle, setPreviewTitle] = useState<string>('');
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   useEscapeKey(onClose, open);
 
@@ -121,33 +102,12 @@ export const ObsidianSyncModal: React.FC<ObsidianSyncModalProps> = ({
     setImportMessage(null);
   };
 
-  const handleDrop = (e: React.DragEvent) => {
-    e.preventDefault();
-    setDragActive(false);
-    if (e.dataTransfer.files?.length) {
-      void readFiles(e.dataTransfer.files);
-    }
-  };
-
   const handleConfirmImport = () => {
     if (validPending.length === 0) return;
     const notes = validPending.map((item) => item.parsed);
     const { summary } = mergeImportedNotesIntoCampaign(state, notes);
     onImportNotes(notes);
-    const parts: string[] = [];
-    const threatTotal = summary.threatsAdded + summary.threatsUpdated;
-    const challengeTotal = summary.challengesAdded + summary.challengesUpdated;
-    const sheetTotal = summary.sheetsAdded + summary.sheetsUpdated;
-    const cardTotal = summary.cardsAdded + summary.cardsUpdated;
-    const tableTotal = summary.tablesAdded + summary.tablesUpdated;
-    const secretTotal = summary.secretsAdded + summary.secretsUpdated;
-    if (threatTotal > 0) parts.push(pluralizePt(threatTotal, 'ameaça', 'ameaças'));
-    if (challengeTotal > 0) parts.push(pluralizePt(challengeTotal, 'desafio', 'desafios'));
-    if (sheetTotal > 0) parts.push(pluralizePt(sheetTotal, 'ficha de PJ', 'fichas de PJ'));
-    if (cardTotal > 0) parts.push(pluralizePt(cardTotal, 'carta', 'cartas'));
-    if (tableTotal > 0) parts.push(pluralizePt(tableTotal, 'tabela', 'tabelas'));
-    if (secretTotal > 0) parts.push(pluralizePt(secretTotal, 'segredo', 'segredos'));
-    setImportMessage(`Importado com sucesso: ${parts.join(', ')}.`);
+    setImportMessage(buildImportSuccessMessage(summary));
     setUploadedFiles([]);
     setPastedText('');
   };
@@ -160,6 +120,11 @@ export const ObsidianSyncModal: React.FC<ObsidianSyncModalProps> = ({
     } catch {
       downloadMarkdownFile(`${key}.md`, md);
     }
+  };
+
+  const showPreview = (title: string, md: string) => {
+    setPreviewTitle(title);
+    setPreviewMarkdown(md);
   };
 
   const threats = state.dm?.threats ?? [];
@@ -244,47 +209,7 @@ export const ObsidianSyncModal: React.FC<ObsidianSyncModalProps> = ({
                 </div>
               ) : null}
 
-              {/* Zona de soltar arquivos */}
-              <div
-                onDragOver={(e) => {
-                  e.preventDefault();
-                  setDragActive(true);
-                }}
-                onDragLeave={() => setDragActive(false)}
-                onDrop={handleDrop}
-                className={`border-2 border-dashed p-5 text-center ${
-                  dragActive
-                    ? 'border-z-app bg-z-black'
-                    : 'border-z-rule bg-[#1d1915] hover:border-z-paper'
-                }`}
-              >
-                <Upload className="mx-auto mb-2 h-5 w-5 text-z-app" aria-hidden="true" />
-                <p className="text-[14px] font-medium text-ink">
-                  Arraste arquivos <code className="font-mono text-z-app">.md</code> do Obsidian aqui
-                </p>
-                <p className="mt-1 text-[13px] text-z-ink3">
-                  Detecta automaticamente Criaturas, Pontos de Interesse, Fichas de PJ e Cartas.
-                </p>
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  multiple
-                  accept=".md,.markdown,.txt"
-                  onChange={(e) => {
-                    if (e.target.files?.length) void readFiles(e.target.files);
-                    e.target.value = '';
-                  }}
-                  className="hidden"
-                />
-                <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  className="z-btn ctl-md mt-3 gap-1.5"
-                >
-                  <FileText className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  Selecionar arquivos (.md)
-                </button>
-              </div>
+              <ImportDropZone onFiles={(files) => void readFiles(files)} />
 
               {/* Colar Markdown */}
               <div>
@@ -304,7 +229,6 @@ export const ObsidianSyncModal: React.FC<ObsidianSyncModalProps> = ({
                 </label>
               </div>
 
-              {/* Pré-visualização */}
               {allPending.length > 0 ? (
                 <div className="border-t border-z-rule pt-4">
                   <div className="mb-2.5 flex items-center justify-between gap-2">
@@ -324,143 +248,9 @@ export const ObsidianSyncModal: React.FC<ObsidianSyncModalProps> = ({
                   </div>
 
                   <div className="divide-y divide-z-rule border-y border-z-rule bg-[#1d1915]">
-                    {allPending.map((item) => {
-                      const p = item.parsed;
-                      if (p.kind === 'unknown') {
-                        return (
-                          <div
-                            key={item.id}
-                            className="px-3.5 py-2.5 text-[13px] text-z-app2"
-                          >
-                            <span className="font-medium">{item.sourceLabel}</span> — formato não
-                            reconhecido (precisa de frontmatter <code>tipo</code>, bloco{' '}
-                            <code>statblock</code>, <code>card</code>, <code>tabela</code> ou a seção Segredos e Pistas).
-                          </div>
-                        );
-                      }
-
-                      if (p.kind === 'threat') {
-                        const isUpdate = existingIds.threats.has(p.threat.id);
-                        return (
-                          <div
-                            key={item.id}
-                            className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 text-[13px]"
-                          >
-                            <div className="flex min-w-0 items-center gap-2">
-                              <Skull className="h-4 w-4 shrink-0 text-z-app2" aria-hidden="true" />
-                              <span className="font-medium text-ink">{p.threat.name}</span>
-                              <span className="text-z-ink3">
-                                Ameaça · {ELEMENTS[p.threat.element].label} ·{' '}
-                                {THREAT_ROLE_LABELS[p.threat.role]} · PV {p.threat.pv}
-                              </span>
-                            </div>
-                            <span
-                              className={`shrink-0 font-medium ${
-                                isUpdate ? 'text-z-app' : 'text-[#6bbd7a]'
-                              }`}
-                            >
-                              {isUpdate ? 'Atualizará existente' : 'Nova ameaça'}
-                            </span>
-                          </div>
-                        );
-                      }
-
-                      if (p.kind === 'poi') {
-                        const isUpdate = existingIds.challenges.has(p.poi.id);
-                        return (
-                          <div
-                            key={item.id}
-                            className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 text-[13px]"
-                          >
-                            <div className="flex min-w-0 items-center gap-2">
-                              <Compass className="h-4 w-4 shrink-0 text-z-app" aria-hidden="true" />
-                              <span className="font-medium text-ink">{p.poi.name}</span>
-                              <span className="text-z-ink3">
-                                Ponto de Interesse ·{' '}
-                                {pluralizePt(p.poi.information.length, 'pista', 'pistas')} ·{' '}
-                                {pluralizePt(p.poi.challenges.length, 'bloqueio', 'bloqueios')}
-                              </span>
-                            </div>
-                            <span
-                              className={`shrink-0 font-medium ${
-                                isUpdate ? 'text-z-app' : 'text-[#6bbd7a]'
-                              }`}
-                            >
-                              {isUpdate ? 'Atualizará existente' : 'Novo desafio'}
-                            </span>
-                          </div>
-                        );
-                      }
-
-                      if (p.kind === 'sheet') {
-                        const isUpdate = existingIds.sheets.has(p.sheet.id);
-                        return (
-                          <div
-                            key={item.id}
-                            className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 text-[13px]"
-                          >
-                            <div className="flex min-w-0 items-center gap-2">
-                              <ScrollText
-                                className="h-4 w-4 shrink-0 text-z-ink2"
-                                aria-hidden="true"
-                              />
-                              <span className="font-medium text-ink">{p.sheet.name}</span>
-                              <span className="text-z-ink3">
-                                Ficha PJ · {p.sheet.profile} ({p.sheet.vocation}) Nv.{p.sheet.level}
-                                {p.cards.length > 0
-                                  ? ` · +${pluralizePt(p.cards.length, 'carta', 'cartas')}`
-                                  : ''}
-                              </span>
-                            </div>
-                            <span
-                              className={`shrink-0 font-medium ${
-                                isUpdate ? 'text-z-app' : 'text-[#6bbd7a]'
-                              }`}
-                            >
-                              {isUpdate ? 'Atualizará ficha' : 'Nova ficha'}
-                            </span>
-                          </div>
-                        );
-                      }
-
-                      if (p.kind === 'prep') {
-                        return (
-                          <div
-                            key={item.id}
-                            className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 text-[13px]"
-                          >
-                            <div className="flex min-w-0 items-center gap-2">
-                              <Dices className="h-4 w-4 shrink-0 text-z-app" aria-hidden="true" />
-                              <span className="font-medium text-ink">{item.sourceLabel}</span>
-                              <span className="text-z-ink3">
-                                {pluralizePt(p.tables.length, 'tabela', 'tabelas')} ·{' '}
-                                {pluralizePt(p.secrets.length, 'segredo', 'segredos')}
-                              </span>
-                            </div>
-                            <span className="shrink-0 font-medium text-[#6bbd7a]">Improviso</span>
-                          </div>
-                        );
-                      }
-
-                      return (
-                        <div
-                          key={item.id}
-                          className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 text-[13px]"
-                        >
-                          <div className="flex min-w-0 items-center gap-2">
-                            <Layers className="h-4 w-4 shrink-0 text-z-app" aria-hidden="true" />
-                            <span className="font-medium text-ink">
-                              {pluralizePt(p.cards.length, 'carta', 'cartas')}
-                            </span>
-                            <span className="truncate text-z-ink3">
-                              ({p.cards.map((c) => c.titulo).slice(0, 3).join(', ')}
-                              {p.cards.length > 3 ? '…' : ''})
-                            </span>
-                          </div>
-                          <span className="shrink-0 font-medium text-[#6bbd7a]">Baralho</span>
-                        </div>
-                      );
-                    })}
+                    {allPending.map((item) => (
+                      <PendingImportRow key={item.id} item={item} existingIds={existingIds} />
+                    ))}
                   </div>
 
                   <div className="mt-4 flex justify-end">
@@ -528,46 +318,17 @@ export const ObsidianSyncModal: React.FC<ObsidianSyncModalProps> = ({
                     threats.map((t) => {
                       const md = exportThreatToMarkdown(t);
                       return (
-                        <div
+                        <ExportItemRow
                           key={t.id}
-                          className="flex items-center justify-between gap-2 px-3 py-2.5 text-[13px]"
-                        >
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setPreviewTitle(`${t.name}.md`);
-                              setPreviewMarkdown(md);
-                            }}
-                            className="min-w-0 flex-1 text-left"
-                          >
-                            <div className="truncate font-medium text-ink">{t.name}</div>
-                            <div className="text-z-ink3">
-                              {ELEMENTS[t.element].label} · PV {t.pv}
-                            </div>
-                          </button>
-                          <div className="flex shrink-0 items-center gap-1">
-                            <button
-                              type="button"
-                              onClick={() => void copyMarkdown(t.id, md)}
-                              className="z-btn p-1.5"
-                              aria-label={`Copiar ${t.name}`}
-                            >
-                              {copiedKey === t.id ? (
-                                <Check className="h-3.5 w-3.5 text-[#6bbd7a]" aria-hidden="true" />
-                              ) : (
-                                <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                              )}
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => downloadMarkdownFile(`${t.name}.md`, md)}
-                              className="z-btn p-1.5"
-                              aria-label={`Baixar ${t.name}`}
-                            >
-                              <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                            </button>
-                          </div>
-                        </div>
+                          title={t.name}
+                          subtitle={`${ELEMENTS[t.element].label} · PV ${t.pv}`}
+                          copied={copiedKey === t.id}
+                          copyLabel={`Copiar ${t.name}`}
+                          downloadLabel={`Baixar ${t.name}`}
+                          onPreview={() => showPreview(`${t.name}.md`, md)}
+                          onCopy={() => void copyMarkdown(t.id, md)}
+                          onDownload={() => downloadMarkdownFile(`${t.name}.md`, md)}
+                        />
                       );
                     })}
 
@@ -575,100 +336,39 @@ export const ObsidianSyncModal: React.FC<ObsidianSyncModalProps> = ({
                     challenges.map((poi) => {
                       const md = exportPoiToMarkdown(poi);
                       return (
-                        <div
+                        <ExportItemRow
                           key={poi.id}
-                          className="flex items-center justify-between gap-2 px-3 py-2.5 text-[13px]"
-                        >
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setPreviewTitle(`${poi.name}.md`);
-                              setPreviewMarkdown(md);
-                            }}
-                            className="min-w-0 flex-1 text-left"
-                          >
-                            <div className="truncate font-medium text-ink">{poi.name}</div>
-                            <div className="truncate text-z-ink3">
-                              {poi.caseName || 'Avulso'} {poi.scene ? `· ${poi.scene}` : ''}
-                            </div>
-                          </button>
-                          <div className="flex shrink-0 items-center gap-1">
-                            <button
-                              type="button"
-                              onClick={() => void copyMarkdown(poi.id, md)}
-                              className="z-btn p-1.5"
-                              aria-label={`Copiar ${poi.name}`}
-                            >
-                              {copiedKey === poi.id ? (
-                                <Check className="h-3.5 w-3.5 text-[#6bbd7a]" aria-hidden="true" />
-                              ) : (
-                                <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                              )}
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => downloadMarkdownFile(`${poi.name}.md`, md)}
-                              className="z-btn p-1.5"
-                              aria-label={`Baixar ${poi.name}`}
-                            >
-                              <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                            </button>
-                          </div>
-                        </div>
+                          title={poi.name}
+                          subtitle={`${poi.caseName || 'Avulso'} ${poi.scene ? `· ${poi.scene}` : ''}`}
+                          truncateSubtitle
+                          copied={copiedKey === poi.id}
+                          copyLabel={`Copiar ${poi.name}`}
+                          downloadLabel={`Baixar ${poi.name}`}
+                          onPreview={() => showPreview(`${poi.name}.md`, md)}
+                          onCopy={() => void copyMarkdown(poi.id, md)}
+                          onDownload={() => downloadMarkdownFile(`${poi.name}.md`, md)}
+                        />
                       );
                     })}
 
                   {exportSection === 'sheets' &&
                     state.sheets.map((sheet) => {
                       const assigned = state.cards.filter(
-                        (c) =>
-                          c.ownerSheetId === sheet.id || sheet.assignedCardIds.includes(c.id)
+                        (c) => c.ownerSheetId === sheet.id || sheet.assignedCardIds.includes(c.id)
                       );
                       const md = exportSheetToMarkdown(sheet, assigned);
                       return (
-                        <div
+                        <ExportItemRow
                           key={sheet.id}
-                          className="flex items-center justify-between gap-2 px-3 py-2.5 text-[13px]"
-                        >
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setPreviewTitle(`${sheet.name}.md`);
-                              setPreviewMarkdown(md);
-                            }}
-                            className="min-w-0 flex-1 text-left"
-                          >
-                            <div className="truncate font-medium text-ink">
-                              {sheet.alias ? `${sheet.name} (${sheet.alias})` : sheet.name}
-                            </div>
-                            <div className="text-z-ink3">
-                              {sheet.profile} · {sheet.vocation} · PV {sheet.pv.current}/
-                              {sheet.pv.max}
-                            </div>
-                          </button>
-                          <div className="flex shrink-0 items-center gap-1">
-                            <button
-                              type="button"
-                              onClick={() => void copyMarkdown(sheet.id, md)}
-                              className="z-btn p-1.5"
-                              aria-label={`Copiar ${sheet.name}`}
-                            >
-                              {copiedKey === sheet.id ? (
-                                <Check className="h-3.5 w-3.5 text-[#6bbd7a]" aria-hidden="true" />
-                              ) : (
-                                <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                              )}
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => downloadMarkdownFile(`${sheet.name}.md`, md)}
-                              className="z-btn p-1.5"
-                              aria-label={`Baixar ${sheet.name}`}
-                            >
-                              <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                            </button>
-                          </div>
-                        </div>
+                          title={sheet.alias ? `${sheet.name} (${sheet.alias})` : sheet.name}
+                          subtitle={`${sheet.profile} · ${sheet.vocation} · PV ${sheet.pv.current}/${sheet.pv.max}`}
+                          copied={copiedKey === sheet.id}
+                          copyLabel={`Copiar ${sheet.name}`}
+                          downloadLabel={`Baixar ${sheet.name}`}
+                          onPreview={() => showPreview(`${sheet.name}.md`, md)}
+                          onCopy={() => void copyMarkdown(sheet.id, md)}
+                          onDownload={() => downloadMarkdownFile(`${sheet.name}.md`, md)}
+                        />
                       );
                     })}
 
@@ -676,82 +376,30 @@ export const ObsidianSyncModal: React.FC<ObsidianSyncModalProps> = ({
                     (() => {
                       const md = exportCastleStateToMarkdown(state.castle);
                       return (
-                        <div className="flex items-center justify-between gap-2 px-3 py-2.5 text-[13px]">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setPreviewTitle(`${state.castle.name}.md`);
-                              setPreviewMarkdown(md);
-                            }}
-                            className="min-w-0 flex-1 text-left"
-                          >
-                            <div className="font-medium text-ink">{state.castle.name}</div>
-                            <div className="text-z-ink3">
-                              {state.castle.silver} pratas · Atenção {state.castle.attention} ·{' '}
-                              {state.castle.nodes.filter((n) => n.status === 'active').length} alas
-                              ativas
-                            </div>
-                          </button>
-                          <div className="flex shrink-0 items-center gap-1">
-                            <button
-                              type="button"
-                              onClick={() => void copyMarkdown('castle', md)}
-                              className="z-btn p-1.5"
-                              aria-label="Copiar Castelo de Valgris"
-                            >
-                              {copiedKey === 'castle' ? (
-                                <Check className="h-3.5 w-3.5 text-[#6bbd7a]" aria-hidden="true" />
-                              ) : (
-                                <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                              )}
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() =>
-                                downloadMarkdownFile(`${state.castle.name}.md`, md)
-                              }
-                              className="z-btn p-1.5"
-                              aria-label="Baixar Castelo de Valgris"
-                            >
-                              <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                            </button>
-                          </div>
-                        </div>
+                        <ExportItemRow
+                          title={state.castle.name}
+                          truncateTitle={false}
+                          subtitle={`${state.castle.silver} pratas · Atenção ${state.castle.attention} · ${
+                            state.castle.nodes.filter((n) => n.status === 'active').length
+                          } alas ativas`}
+                          copied={copiedKey === 'castle'}
+                          copyLabel="Copiar Castelo de Valgris"
+                          downloadLabel="Baixar Castelo de Valgris"
+                          onPreview={() => showPreview(`${state.castle.name}.md`, md)}
+                          onCopy={() => void copyMarkdown('castle', md)}
+                          onDownload={() => downloadMarkdownFile(`${state.castle.name}.md`, md)}
+                        />
                       );
                     })()}
                 </div>
 
                 {/* Prévia do Markdown */}
-                <div className="flex flex-col border border-z-rule bg-[#1d1915] p-3">
-                  <div className="mb-2 flex items-center justify-between gap-2 text-[13px]">
-                    <span className="truncate font-medium text-ink">
-                      {previewTitle || 'Prévia do Markdown Obsidian'}
-                    </span>
-                    {previewMarkdown ? (
-                      <button
-                        type="button"
-                        onClick={() => void copyMarkdown('preview', previewMarkdown)}
-                        className="z-btn-ghost ctl-sm shrink-0 gap-1"
-                      >
-                        {copiedKey === 'preview' ? (
-                          <Check className="h-3.5 w-3.5 text-[#6bbd7a]" aria-hidden="true" />
-                        ) : (
-                          <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                        )}
-                        <span className="btn-swap-label">
-                          <span className={copiedKey === 'preview' ? 'invisible' : ''}>Copiar</span>
-                          <span className={copiedKey === 'preview' ? '' : 'invisible'}>
-                            Copiado
-                          </span>
-                        </span>
-                      </button>
-                    ) : null}
-                  </div>
-                  <pre className="max-h-[350px] flex-1 overflow-auto whitespace-pre-wrap bg-z-black p-3 font-mono text-[13px] leading-relaxed text-z-ink2">
-                    {previewMarkdown ||
-                      'Clique em qualquer item à esquerda para inspecionar o Markdown pronto para o vault.'}
-                  </pre>
-                </div>
+                <ExportMarkdownPreview
+                  title={previewTitle}
+                  markdown={previewMarkdown}
+                  copied={copiedKey === 'preview'}
+                  onCopy={() => void copyMarkdown('preview', previewMarkdown)}
+                />
               </div>
             </div>
           )}
