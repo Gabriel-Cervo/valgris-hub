@@ -42,7 +42,7 @@ O Mestre nos testes entra com a senha da mesa (veja `e2e/helpers.ts`). O `.env` 
 - `print.css`: preserve o isolamento entre `PrintableSheetA4` e o Ateliê.
 - Store: o `CampaignProvider` só fala com `CampaignRepository` (`src/lib/campaign-repository.ts`; `resolveRepository(session)` escolhe local ou Supabase). Estado em `useCampaignState()`, ações estáveis em `useCampaignActions()`; `useCampaign()` junta os dois. Em teste com `vi.spyOn`, espione os três.
 - `vite.config.ts` usa `manualChunks` em forma de função; confira que `dist/index.html` não referencia `three-vendor` nem `supabase-vendor`.
-- Vault Obsidian (`/Users/gabrielcervo/local-documents/Obsidian/RPG/Ordem-2`): siga o `AGENTS.md` **do vault** (não inventar fatos canônicos; segredos em `> [!danger]-`). Os projetos `hexcrawl-3d` e `valgris-press` são backup, não altere.
+- Vault Obsidian (`/Users/gabrielcervo/local-documents/Obsidian/RPG/Ordem-2`): siga o `AGENTS.md` **do vault** (não inventar fatos canônicos; segredos em `> [!danger]-`). Para ler ou escrever no vault, use o plugin `obsidian` do Claude Code (skills `obsidian:obsidian-cli`, `obsidian:obsidian-markdown`, `obsidian:obsidian-bases`, `obsidian:json-canvas`) e o CLI `obsidian vault=Ordem-2 …` com o app aberto; mover e renomear só por `obsidian move`/`rename`, nunca `mv`. Comandos e cuidados na seção "Ferramentas do Obsidian" do `AGENTS.md` do vault. Os projetos `hexcrawl-3d` e `valgris-press` são backup, não altere.
 
 ## Git
 
