@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { ATTRIBUTES } from '../../../lib/op2-rules';
 import type { AttributeKey, CardData, CharacterSheet, DieStep } from '../../../types';
 import { DieSeal } from '../DieSeal';
@@ -19,11 +19,50 @@ interface AttributesColumnProps {
   pvCount: number;
   pdCount: number;
   paCount: number;
+  /** Quantos itens do alforge cabem na frente; o resto vai para o verso. `null` = ainda não medido. */
+  alforgeFit: number | null;
+  /** Informa quantos itens cabem inteiros na lista (medido no navegador). */
+  onAlforgeFit: (count: number) => void;
 }
 
 /** Coluna 2: atributos, vida, determinação, ataques, pavor e alforje, nas cores de zona da ficha. */
-export const AttributesColumn: React.FC<AttributesColumnProps> = ({ sheet, accent, alforgeCards, pvCount, pdCount, paCount }) => (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '9px', minWidth: 0 }}>
+export const AttributesColumn: React.FC<AttributesColumnProps> = ({
+  sheet,
+  accent,
+  alforgeCards,
+  pvCount,
+  pdCount,
+  paCount,
+  alforgeFit,
+  onAlforgeFit,
+}) => {
+  const listRef = useRef<HTMLDivElement>(null);
+
+  // Mede quais itens cabem inteiros na sobra da coluna. Todos são sempre renderizados (os que não
+  // cabem ficam invisíveis), então a medida não depende do resultado e não oscila.
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    const measure = () => {
+      const limit = list.clientHeight;
+      const rows = Array.from(list.querySelectorAll<HTMLElement>('[data-alforge-item]'));
+      let fit = 0;
+      while (fit < rows.length && rows[fit].offsetTop + rows[fit].offsetHeight <= limit) fit += 1;
+      onAlforgeFit(fit);
+    };
+    measure();
+    void document.fonts?.ready.then(measure);
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
+    observer?.observe(list);
+    return () => observer?.disconnect();
+  }, [alforgeCards, sheet, onAlforgeFit]);
+
+  const spilled = alforgeFit === null ? 0 : alforgeCards.length - alforgeFit;
+
+  return (
+    <div
+      style={{ display: 'flex', flexDirection: 'column', gap: '9px', minWidth: 0, minHeight: 0, overflow: 'hidden' }}
+    >
       {/* Atributos com dados poligonais */}
       <div>
         {(['fisico', 'mente', 'emocao'] as AttributeKey[]).map((key) => {
@@ -282,7 +321,17 @@ export const AttributesColumn: React.FC<AttributesColumnProps> = ({ sheet, accen
       </div>
 
       {/* Alforge (pratas e itens com caixinhas de carga vazadas; bálsamos entram como cartas de item) */}
-      <div style={{ borderTop: '3px solid #342d26', paddingTop: '7px' }}>
+      <div
+        style={{
+          borderTop: '3px solid #342d26',
+          paddingTop: '7px',
+          flex: 1,
+          minHeight: 0,
+          display: 'flex',
+          flexDirection: 'column',
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
         <span
           style={{
             display: 'inline-block',
@@ -298,6 +347,12 @@ export const AttributesColumn: React.FC<AttributesColumnProps> = ({ sheet, accen
         >
           alforge
         </span>
+          {spilled > 0 ? (
+            <span style={{ fontSize: '11px', color: ZONE_GEAR }}>
+              +{spilled} {spilled === 1 ? 'item' : 'itens'} no verso
+            </span>
+          ) : null}
+        </div>
         <div
           style={{
             fontSize: '12px',
@@ -319,12 +374,16 @@ export const AttributesColumn: React.FC<AttributesColumnProps> = ({ sheet, accen
           />
         </div>
 
-        {alforgeCards.map((card) => {
+        <div ref={listRef} style={{ position: 'relative', flex: 1, minHeight: 0, overflow: 'hidden' }}>
+        {alforgeCards.map((card, idx) => {
           const maxCharges = Math.min(4, Math.max(1, getCardMaxCharges(card)));
           return (
             <div
               key={card.id}
+              data-alforge-item=""
+              aria-hidden={alforgeFit !== null && idx >= alforgeFit ? true : undefined}
               style={{
+                visibility: alforgeFit !== null && idx >= alforgeFit ? 'hidden' : undefined,
                 fontSize: '12px',
                 color: '#bfb3a0',
                 display: 'flex',
@@ -360,7 +419,11 @@ export const AttributesColumn: React.FC<AttributesColumnProps> = ({ sheet, accen
           );
         })}
 
-        <div style={{ height: '16px', borderBottom: '2px solid #9b8f7b', marginTop: '3px' }} />
+        {spilled > 0 ? null : (
+          <div style={{ height: '16px', borderBottom: '2px solid #9b8f7b', marginTop: '3px' }} />
+        )}
+        </div>
       </div>
     </div>
-);
+  );
+};

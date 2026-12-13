@@ -1,8 +1,9 @@
 import React from 'react';
-import type { CharacterSheet } from '../../../types';
+import type { CardData, CharacterSheet } from '../../../types';
 import { InlineMarkdown } from '../InlineMarkdown';
 import {
   MAX_BOND_POINTS,
+  getCardMaxCharges,
   getVisiblePersonalClocks,
   isRelationNegative,
 } from '../sheet-utils';
@@ -10,6 +11,8 @@ import {
 interface BackPageProps {
   sheet: CharacterSheet;
   accent: string;
+  /** Itens do alforge que não couberam na frente. */
+  alforgeSpill?: CardData[];
 }
 
 const PAPER = '#eee4d2';
@@ -17,6 +20,7 @@ const INK2 = '#bfb3a0';
 const LINE = '#9b8f7b';
 const RULE = '#342d26';
 const ROSE = '#d65a6e';
+const GEAR = '#e8b83c';
 
 /** Vínculos e relógios em branco para anotar à mão: completa até um mínimo, sempre deixando 1. */
 const MIN_BOND_ROWS = 5;
@@ -51,7 +55,7 @@ const Box: React.FC<{ color: string; size?: number }> = ({ color, size = 14 }) =
  * vínculos com os 3 pontos vazados e relógios pessoais vazados, mais linhas em branco.
  * NUNCA inclui `dmNotes`, `secretNotes` nem o diário privado.
  */
-export const BackPage: React.FC<BackPageProps> = ({ sheet, accent }) => {
+export const BackPage: React.FC<BackPageProps> = ({ sheet, accent, alforgeSpill = [] }) => {
   const clocks = getVisiblePersonalClocks(sheet.clocks);
   const notes = sheet.publicNotes?.trim() ?? '';
   const blankBonds = Math.max(1, MIN_BOND_ROWS - sheet.relations.length);
@@ -125,6 +129,58 @@ export const BackPage: React.FC<BackPageProps> = ({ sheet, accent }) => {
               }}
             >
               <InlineMarkdown text={notes} variant="screen" />
+            </div>
+          ) : null}
+          {alforgeSpill.length > 0 ? (
+            <div style={{ marginTop: '10px', borderTop: `3px solid ${RULE}`, paddingTop: '7px' }}>
+              <span
+                style={{
+                  display: 'inline-block',
+                  padding: '2px 9px',
+                  backgroundColor: GEAR,
+                  color: '#14110f',
+                  fontFamily: 'var(--font-anton)',
+                  fontSize: '15px',
+                  textTransform: 'uppercase',
+                  transform: 'rotate(-1.5deg)',
+                  lineHeight: 1.2,
+                }}
+              >
+                alforge · continuação
+              </span>
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: '1fr 1fr',
+                  columnGap: '24px',
+                  rowGap: '3px',
+                  marginTop: '6px',
+                }}
+              >
+                {alforgeSpill.map((card) => (
+                  <div
+                    key={card.id}
+                    style={{
+                      fontSize: '12px',
+                      color: INK2,
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      gap: '8px',
+                      minWidth: 0,
+                    }}
+                  >
+                    <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      {card.titulo}
+                    </span>
+                    <span style={{ display: 'inline-flex', gap: '3px' }}>
+                      {Array.from({ length: Math.min(4, Math.max(1, getCardMaxCharges(card))) }, (_, i) => (
+                        <Box key={i} color={GEAR} size={13} />
+                      ))}
+                    </span>
+                  </div>
+                ))}
+              </div>
             </div>
           ) : null}
           <div

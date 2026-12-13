@@ -1,6 +1,6 @@
 import { clamp } from '../../lib/math';
 import { useEscapeKey } from '../../lib/useEscapeKey';
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Printer, X } from 'lucide-react';
 import { DIE_SIDES, SKILLS } from '../../lib/op2-rules';
 import type { CardData, CharacterSheet } from '../../types';
@@ -62,7 +62,9 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
     return rows;
   }, [sheet.skills, sheet.attributes, sheet.aptitudes, sheet.crafts]);
 
-  const alforgeCards = personalCards.slice(0, 6);
+  // O alforge da frente mostra o que couber na sobra da coluna; o resto continua no verso.
+  const [alforgeFit, setAlforgeFit] = useState<number | null>(null);
+  const alforgeSpill = alforgeFit === null ? [] : personalCards.slice(alforgeFit);
   const nameFontSize = sheet.name.length > 14 ? '54px' : sheet.name.length > 9 ? '72px' : '92px';
   const pvCount = clamp(sheet.pv.max, 0, 20);
   const pdCount = clamp(sheet.pd.max, 0, 20);
@@ -84,6 +86,7 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
             style={{
               display: 'grid',
               gridTemplateColumns: '296px 330px 1fr',
+              gridTemplateRows: 'minmax(0, 1fr)',
               gap: '24px',
               flex: 1,
               minHeight: 0,
@@ -93,7 +96,9 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
             <AttributesColumn
               sheet={sheet}
               accent={accent}
-              alforgeCards={alforgeCards}
+              alforgeCards={personalCards}
+              alforgeFit={alforgeFit}
+              onAlforgeFit={setAlforgeFit}
               pvCount={pvCount}
               pdCount={pdCount}
               paCount={paCount}
@@ -110,7 +115,7 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
         </article>
       </div>
       <div className="a4-scale-box">
-        <BackPage sheet={sheet} accent={accent} />
+        <BackPage sheet={sheet} accent={accent} alforgeSpill={alforgeSpill} />
       </div>
     </div>
   );
