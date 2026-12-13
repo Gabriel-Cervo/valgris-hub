@@ -13,9 +13,12 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
+import { REQUIREMENT_KIND_LABELS } from '../../lib/castle-requirements';
 import type {
   CastleNode,
   CastleNodeBranch,
+  CastleRequirement,
+  CastleRequirementKind,
   CastleNodeStatus,
   ElementType,
 } from '../../types';
@@ -35,6 +38,8 @@ export interface CastleDmDrawerProps {
   onSaveNode: (updated: CastleNode) => void;
   onAddChildNode: (parentNode: DisplayCastleNode) => void;
   onDeleteNode: (node: DisplayCastleNode) => void;
+  /** Marca ou desmarca um requisito (com a mesma regra de estado da lâmina) */
+  onToggleRequirement?: (node: DisplayCastleNode, requirementId: string) => void;
 }
 
 const STATUSES: readonly CastleNodeStatus[] = STATUS_ORDER;
@@ -68,6 +73,9 @@ function toDraftNode(node: DisplayCastleNode | null): CastleNode | null {
     resident: node.resident ?? '',
     element: node.element ?? 'mundano',
     secretNotes: node.secretNotes ?? '',
+    requirements: node.requirements ? node.requirements.map((r) => ({ ...r })) : undefined,
+    upkeep: node.upkeep ?? '',
+    stalled: node.stalled,
   };
 }
 
@@ -78,9 +86,15 @@ export const CastleDmDrawer: React.FC<CastleDmDrawerProps> = ({
   onSaveNode,
   onAddChildNode,
   onDeleteNode,
+  onToggleRequirement,
 }) => {
   const [draft, setDraft] = useState<CastleNode | null>(() => toDraftNode(node));
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [newReq, setNewReq] = useState<{ kind: CastleRequirementKind; label: string; silver: string }>({
+    kind: 'material',
+    label: '',
+    silver: '',
+  });
 
   useEffect(() => {
     setDraft(toDraftNode(node));
@@ -100,14 +114,34 @@ export const CastleDmDrawer: React.FC<CastleDmDrawerProps> = ({
       resident: (patch.resident !== undefined ? patch.resident : draft.resident) || undefined,
       secretNotes:
         (patch.secretNotes !== undefined ? patch.secretNotes : draft.secretNotes) || undefined,
+      upkeep: (patch.upkeep !== undefined ? patch.upkeep : draft.upkeep) || undefined,
+      stalled: (patch.stalled !== undefined ? patch.stalled : draft.stalled) || undefined,
     };
+    if (next.requirements && next.requirements.length === 0) next.requirements = undefined;
     setDraft({
       ...next,
       subtitle: next.subtitle ?? '',
       resident: next.resident ?? '',
       secretNotes: next.secretNotes ?? '',
+      upkeep: next.upkeep ?? '',
     });
     onSaveNode(next);
+  };
+
+  const requirements = draft.requirements ?? [];
+  const metById = new Map((node.requirementView?.items ?? []).map((r) => [r.id, r.met]));
+
+  const addRequirement = () => {
+    const label = newReq.label.trim();
+    if (!label) return;
+    const silver = Number.parseInt(newReq.silver, 10);
+    const used = new Set(requirements.map((r) => r.id));
+    let n = requirements.length + 1;
+    while (used.has(`req-${n}`)) n += 1;
+    const req: CastleRequirement = { id: `req-${n}`, kind: newReq.kind, label };
+    if (Number.isFinite(silver) && silver >= 0) req.silver = silver;
+    commitPatch({ requirements: [...requirements, req] });
+    setNewReq({ kind: newReq.kind, label: '', silver: '' });
   };
 
   const handleToggleParent = (parentId: string) => {
@@ -335,6 +369,123 @@ export const CastleDmDrawer: React.FC<CastleDmDrawerProps> = ({
               onBlur={() => commitPatch({})}
               className="z-input mt-1 w-full px-2.5 py-2 text-[14px]"
             />
+          </label>
+        </div>
+
+        {/* Requisitos da obra */}
+        <div className="border-t border-line-subtle pt-3.5" data-testid="dm-requirements">
+          <span className="block text-[13px] font-medium text-ink-muted">Requisitos da obra</span>
+          {requirements.length > 0 ? (
+            <ul className="mt-1.5 space-y-1">
+              {requirements.map((req) => {
+                const met = metById.get(req.id) ?? Boolean(req.done);
+                return (
+                  <li key={req.id} className="flex items-start gap-2">
+                    <input
+                      type="checkbox"
+                      checked={met}
+                      disabled={req.kind === 'ala' || !onToggleRequirement}
+                      onChange={() => onToggleRequirement?.(node, req.id)}
+                      aria-label={`${req.label}: ${met ? 'pronto' : 'falta'}`}
+                      className="mt-1 h-4 w-4 shrink-0 accent-z-app"
+                    />
+                    <span className="min-w-0 flex-1 text-[13px] text-z-paper">
+                      {req.label}
+                      <span className="text-z-ink3">
+                        {' · '}
+                        {REQUIREMENT_KIND_LABELS[req.kind]}
+                        {req.kind === 'ala'
+                          ? ''
+                          : typeof req.silver === 'number'
+                            ? ` · ${req.silver} ${req.silver === 1 ? 'prata' : 'pratas'}`
+                            : ' · não se compra'}
+                      </span>
+                    </span>
+                    <button
+                      type="button"
+                      aria-label={`Tirar requisito ${req.label}`}
+                      onClick={() => commitPatch({ requirements: requirements.filter((r) => r.id !== req.id) })}
+                      className="z-btn-ghost inline-flex h-6 w-6 shrink-0 items-center justify-center p-0"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p className="mt-1 text-[13px] text-z-ink3">Sem requisitos: a ala sai só pela prata.</p>
+          )}
+          <div className="mt-2 grid grid-cols-[auto_1fr_4rem_auto] items-end gap-1.5">
+            <label className="block">
+              <span className="sr-only">Tipo do requisito</span>
+              <select
+                value={newReq.kind}
+                onChange={(e) => setNewReq({ ...newReq, kind: e.target.value as CastleRequirementKind })}
+                className="z-input px-1.5 py-1.5 text-[13px]"
+              >
+                {(['ferramenta', 'material', 'mao-de-obra'] as const).map((k) => (
+                  <option key={k} value={k}>
+                    {REQUIREMENT_KIND_LABELS[k]}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="block">
+              <span className="sr-only">Nome do requisito</span>
+              <input
+                type="text"
+                value={newReq.label}
+                onChange={(e) => setNewReq({ ...newReq, label: e.target.value })}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    addRequirement();
+                  }
+                }}
+                placeholder="Ex.: Sementes"
+                className="z-input w-full px-2 py-1.5 text-[13px]"
+              />
+            </label>
+            <label className="block">
+              <span className="sr-only">Preço em prata (vazio: não se compra)</span>
+              <input
+                type="number"
+                inputMode="numeric"
+                min={0}
+                value={newReq.silver}
+                onChange={(e) => setNewReq({ ...newReq, silver: e.target.value })}
+                placeholder="prata"
+                className="z-input w-full px-2 py-1.5 text-[13px] tabular-nums"
+              />
+            </label>
+            <button type="button" onClick={addRequirement} className="z-btn ctl-sm">
+              Pôr
+            </button>
+          </div>
+        </div>
+
+        {/* Reposição e parada */}
+        <div className="space-y-2">
+          <label className="block">
+            <span className="text-[13px] font-medium text-ink-muted">Reposição (o que gasta ao usar)</span>
+            <input
+              type="text"
+              value={draft.upkeep ?? ''}
+              onChange={(e) => setDraft({ ...draft, upkeep: e.target.value })}
+              onBlur={() => commitPatch({})}
+              placeholder="Ex.: sementes depois de cada colheita"
+              className="z-input mt-1 w-full px-2.5 py-2 text-[14px]"
+            />
+          </label>
+          <label className="flex items-center gap-2 text-[13px] text-z-paper">
+            <input
+              type="checkbox"
+              checked={Boolean(draft.stalled)}
+              onChange={(e) => commitPatch({ stalled: e.target.checked })}
+              className="h-4 w-4 accent-z-app2"
+            />
+            Parada: falta repor (sem benefício nem Preparo)
           </label>
         </div>
 

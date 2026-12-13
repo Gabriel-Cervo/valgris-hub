@@ -11,6 +11,8 @@ export const CASTLE_ICON_OPTIONS: readonly CastleIconOption[] = [
   { id: 'utensils', label: 'Cozinha / Lareira' },
   { id: 'book-open', label: 'Biblioteca Infinita' },
   { id: 'sprout', label: 'Horta e Colheita' },
+  { id: 'hen', label: 'Galinheiro' },
+  { id: 'well', label: 'Poço' },
   { id: 'compass', label: 'Estábulo / Montarias' },
   { id: 'hammer', label: 'Forja e Bigorna' },
   { id: 'heart-pulse', label: 'Enfermaria / Boticário' },
@@ -273,6 +275,50 @@ function renderWoodcutGlyph(key: string, p: WoodcutPalette): React.ReactNode {
           />
           <path d="M 0 19 V -18" stroke={p.ink} strokeWidth="2.4" strokeLinecap="round" />
           <path d="M -14 18 Q 0 13 14 18" fill="none" stroke={p.ivory} strokeWidth="2.4" strokeLinecap="round" />
+        </g>
+      );
+
+    case 'well':
+      return (
+        <g>
+          {/* Poço de pedra com trave e balde */}
+          <path d="M -14 18 V -14 M 14 18 V -14" stroke={p.ink} strokeWidth="5" strokeLinecap="round" />
+          <path d="M -14 18 V -14 M 14 18 V -14" stroke={p.ivory} strokeWidth="2.6" strokeLinecap="round" />
+          <path d="M -18 -15 H 18" stroke={p.ivory} strokeWidth="3.2" strokeLinecap="round" />
+          <path d="M 0 -15 V -2" stroke={p.ivory} strokeWidth="1.6" />
+          <path d="M -4 -3 H 4 L 3 4 H -3 Z" fill={p.royal} stroke={p.ivory} strokeWidth="1.4" strokeLinejoin="round" />
+          <path
+            d="M -19 6 H 19 V 20 H -19 Z"
+            fill={p.ivory}
+            stroke={p.ink}
+            strokeWidth="2.2"
+            strokeLinejoin="round"
+          />
+          <path d="M -19 13 H 19 M -9 6 V 13 M 6 6 V 13 M -2 13 V 20 M 12 13 V 20" stroke={p.ink} strokeWidth="1.8" />
+        </g>
+      );
+
+    case 'hen':
+    case 'egg':
+      return (
+        <g>
+          {/* Galinha talhada: corpo marfim, asa azul-real, crista */}
+          <path
+            d="M -16 2 C -16 -6 -10 -10 -4 -9 L 2 -15 C 6 -19 13 -17 13 -11 L 18 -8 L 13 -6 C 14 6 6 16 -4 16 C -12 16 -17 10 -16 2 Z"
+            fill={p.ivory}
+            stroke={p.ink}
+            strokeWidth="2.2"
+            strokeLinejoin="round"
+          />
+          <path d="M 4 -17 L 6 -22 L 9 -18 L 12 -21 L 12 -15" fill={p.royal} stroke={p.ink} strokeWidth="1.4" strokeLinejoin="round" />
+          <circle cx="8.5" cy="-11" r="1.6" fill={p.ink} />
+          <path
+            d="M -12 2 C -6 -3 3 -2 6 4 C 2 10 -6 11 -12 2 Z"
+            fill={p.royal}
+            stroke={p.ink}
+            strokeWidth="1.6"
+          />
+          <path d="M -3 16 V 21 M 3 15 V 21 M -6 21 H 6" stroke={p.ivory} strokeWidth="2" strokeLinecap="round" />
         </g>
       );
 

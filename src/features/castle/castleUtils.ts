@@ -1,9 +1,11 @@
 import { clamp } from '../../lib/math';
 import { newId } from '../../lib/id';
+import { isRequirementMet } from '../../lib/castle-requirements';
 import type {
   CastleNode,
   CastleNodeBranch,
   CastleNodeStatus,
+  CastleRequirement,
   CastleResident,
   CastleState,
   DieStep,
@@ -66,6 +68,33 @@ export interface DisplayCastleNode extends CastleNode {
   resolvedIcon: string;
   /** Posição escalada em coordenadas do canvas SVG (centro em 0, 0) */
   canvasPos: { x: number; y: number };
+  /** Requisitos já avaliados contra a árvore (some quando o nó está oculto para quem vê) */
+  requirementView?: RequirementView;
+}
+
+export interface RequirementView {
+  items: Array<CastleRequirement & { met: boolean }>;
+  met: number;
+  total: number;
+  /** Alas pedidas que ainda não estão ativas: enquanto houver, não se restaura pela prata */
+  pendingAla: string[];
+}
+
+/** Avalia os requisitos do nó contra a árvore inteira (ala pedida = ala ativa). */
+export function buildRequirementView(
+  node: CastleNode,
+  allNodes: readonly CastleNode[]
+): RequirementView | undefined {
+  const reqs = node.requirements ?? [];
+  if (reqs.length === 0) return undefined;
+  const complete = node.status === 'active';
+  const items = reqs.map((r) => ({ ...r, met: complete || isRequirementMet(r, allNodes) }));
+  return {
+    items,
+    met: items.filter((r) => r.met).length,
+    total: items.length,
+    pendingAla: items.filter((r) => r.kind === 'ala' && !r.met).map((r) => r.label),
+  };
 }
 
 export interface FiligreeEdge {
@@ -255,7 +284,8 @@ function buildExtremityResidentNodes(
   const occupied: CastleNode[] = [...baseNodes];
 
   const rootNode = baseNodes.find((n) => n.parentIds.length === 0) ?? baseNodes[0];
-  const hortaNode = findNodeByKeywords(baseNodes, ['horta', 'cozinha']);
+  const hortaNode =
+    findNodeByKeywords(baseNodes, ['horta']) ?? findNodeByKeywords(baseNodes, ['cozinha']);
   const forjaNode = findNodeByKeywords(baseNodes, ['forja']);
   const enfermariaNode = findNodeByKeywords(baseNodes, ['enfermaria', 'botic']);
 
@@ -412,7 +442,12 @@ export function buildTreeDisplayNodes(
   isDm: boolean,
   dismissedVirtualIds?: ReadonlySet<string>
 ): DisplayCastleNode[] {
-  const persisted = castle.nodes.map((node) => projectNodeForViewer(node, isDm));
+  const persisted = castle.nodes.map((node) => {
+    const shown = projectNodeForViewer(node, isDm);
+    if (shown.isHiddenFromViewer) return shown;
+    const requirementView = buildRequirementView(node, castle.nodes);
+    return requirementView ? { ...shown, requirementView } : shown;
+  });
   const virtualResidents = buildExtremityResidentNodes(castle, dismissedVirtualIds).map((node) =>
     projectNodeForViewer(node, isDm, { isVirtualResident: true, isResidentNode: true })
   );

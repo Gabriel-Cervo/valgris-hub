@@ -1,5 +1,6 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import { restoreCastleNode } from '../../lib/sanitize';
+import { toggleCastleRequirement, withRequirementCost } from '../../lib/castle-requirements';
 import { useCampaignState, useCampaignActions } from '../../lib/store';
 import type { CastleNode, CastleNodeStatus, CastleState } from '../../types';
 import { CastleDmDrawer } from './CastleDmDrawer';
@@ -13,6 +14,20 @@ import {
   type DisplayCastleNode,
 } from './castleUtils';
 
+/** Tira os campos só de tela (`DisplayCastleNode`) antes de gravar o nó. */
+function toStoredNode(node: DisplayCastleNode): CastleNode {
+  const {
+    isHiddenFromViewer: _hidden,
+    isVirtualResident: _virtual,
+    isResidentNode: _resNode,
+    resolvedIcon: _resolvedIcon,
+    canvasPos: _canvasPos,
+    requirementView: _reqView,
+    ...rawNode
+  } = node;
+  return rawNode;
+}
+
 export interface CastleWorkspaceViewProps {
   castle: CastleState;
   isDm: boolean;
@@ -23,6 +38,8 @@ export interface CastleWorkspaceViewProps {
   onSaveNode?: (updated: CastleNode) => void;
   /** Restaura um nó disponível gastando prata do cofre (Mestre e jogadores com ficha) */
   onRestoreNode?: (node: DisplayCastleNode) => void;
+  /** Só o Mestre: marca ou desmarca um requisito de obra */
+  onToggleRequirement?: (node: DisplayCastleNode, requirementId: string) => void;
   onAddNode?: (parentId?: string) => string | void;
   onDeleteNode?: (node: DisplayCastleNode) => void;
 }
@@ -35,6 +52,7 @@ export const CastleWorkspaceView: React.FC<CastleWorkspaceViewProps> = ({
   onStepSupplyDie,
   onSaveNode,
   onRestoreNode,
+  onToggleRequirement,
   onAddNode,
   onDeleteNode,
 }) => {
@@ -81,15 +99,18 @@ export const CastleWorkspaceView: React.FC<CastleWorkspaceViewProps> = ({
   const handleQuickStatusChange = useCallback(
     (node: DisplayCastleNode, status: CastleNodeStatus) => {
       if (!isDm || !onSaveNode) return;
-      const {
-        isHiddenFromViewer: _hidden,
-        isVirtualResident: _virtual,
-        isResidentNode: _resNode,
-        resolvedIcon: _resolvedIcon,
-        canvasPos: _canvasPos,
-        ...rawNode
-      } = node;
-      onSaveNode({ ...rawNode, status });
+      onSaveNode({ ...toStoredNode(node), status });
+    },
+    [isDm, onSaveNode]
+  );
+
+  const handleToggleStalled = useCallback(
+    (node: DisplayCastleNode) => {
+      if (!isDm || !onSaveNode) return;
+      const stored = toStoredNode(node);
+      if (stored.stalled) delete stored.stalled;
+      else stored.stalled = true;
+      onSaveNode(stored);
     },
     [isDm, onSaveNode]
   );
@@ -149,6 +170,8 @@ export const CastleWorkspaceView: React.FC<CastleWorkspaceViewProps> = ({
           onSelectNode={handleSelectNode}
           onQuickStatusChange={isDm ? handleQuickStatusChange : undefined}
           onRestoreNode={onRestoreNode}
+          onToggleRequirement={isDm ? onToggleRequirement : undefined}
+          onToggleStalled={isDm && onSaveNode ? handleToggleStalled : undefined}
           onOpenDmEditor={isDm ? handleOpenDmEditor : undefined}
         />
 
@@ -160,6 +183,7 @@ export const CastleWorkspaceView: React.FC<CastleWorkspaceViewProps> = ({
             onSaveNode={(updated) => onSaveNode?.(updated)}
             onAddChildNode={(parent) => handleAddRootOrChild(parent.id)}
             onDeleteNode={handleDeleteNode}
+            onToggleRequirement={onToggleRequirement}
           />
         )}
       </div>
@@ -181,9 +205,17 @@ export const CastlePage: React.FC = () => {
         void updatePlayerSheet(playerSheetId, { restoreNodeId: node.id });
         return;
       }
-      void updateCampaign((prev) => restoreCastleNode(prev, node.id));
+      void updateCampaign((prev) => restoreCastleNode(prev, node.id, { allowBuilding: true }));
     },
     [isDm, playerSheetId, updatePlayerSheet, updateCampaign]
+  );
+
+  const handleToggleRequirement = useCallback(
+    (node: DisplayCastleNode, requirementId: string) => {
+      if (!isDm) return;
+      void updateCampaign((prev) => toggleCastleRequirement(prev, node.id, requirementId));
+    },
+    [isDm, updateCampaign]
   );
 
   const handleAdjustSilver = useCallback(
@@ -232,9 +264,10 @@ export const CastlePage: React.FC = () => {
       if (!isDm) return;
       void updateCampaign((prev) => {
         const exists = prev.castle.nodes.some((n) => n.id === updated.id);
+        const saved = withRequirementCost(updated);
         const nextNodes = exists
-          ? prev.castle.nodes.map((n) => (n.id === updated.id ? updated : n))
-          : [...prev.castle.nodes, updated];
+          ? prev.castle.nodes.map((n) => (n.id === updated.id ? saved : n))
+          : [...prev.castle.nodes, saved];
         return {
           ...prev,
           castle: {
@@ -290,6 +323,7 @@ export const CastlePage: React.FC = () => {
       onStepSupplyDie={handleStepSupplyDie}
       onSaveNode={handleSaveNode}
       onRestoreNode={isDm || playerSheetId ? handleRestoreNode : undefined}
+      onToggleRequirement={isDm ? handleToggleRequirement : undefined}
       onAddNode={handleAddNode}
       onDeleteNode={handleDeleteNode}
     />

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { EyeOff, HelpCircle, Lock, Pencil, UserRound, X } from 'lucide-react';
 import type { CastleNodeStatus } from '../../types';
+import { REQUIREMENT_KIND_LABELS } from '../../lib/castle-requirements';
 import {
   BRANCH_LABELS,
   LOCKED_TOOLTIP_TEXT,
@@ -25,6 +26,10 @@ export interface CastleNodeTooltipProps {
   onQuickStatusChange?: (node: DisplayCastleNode, status: CastleNodeStatus) => void;
   /** Restaura o nó gastando prata do cofre (Mestre e jogadores com ficha vinculada) */
   onRestoreNode?: (node: DisplayCastleNode) => void;
+  /** Só o Mestre: marca ou desmarca um requisito da obra */
+  onToggleRequirement?: (node: DisplayCastleNode, requirementId: string) => void;
+  /** Só o Mestre: ala ativa parada (ou não) por falta de reposição */
+  onToggleStalled?: (node: DisplayCastleNode) => void;
 }
 
 const INLINE_TOKEN_RE = /`([^`]+)`|\*\*([\s\S]+?)\*\*|\*([^*]+)\*|\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g;
@@ -175,6 +180,8 @@ export const CastleNodeTooltip: React.FC<CastleNodeTooltipProps> = ({
   onEditNode,
   onQuickStatusChange,
   onRestoreNode,
+  onToggleRequirement,
+  onToggleStalled,
 }) => {
   if (!node) return null;
 
@@ -221,6 +228,9 @@ export const CastleNodeTooltip: React.FC<CastleNodeTooltipProps> = ({
   const isBuilding = node.status === 'building';
   const isLockedDm = isDm && isHiddenStatus(node.status);
   const isMorador = node.isResidentNode;
+  const reqView = node.requirementView;
+  const pendingAla = reqView?.pendingAla ?? [];
+  const isStalled = isActive && Boolean(node.stalled);
 
   const panelBorderClass = isActive
     ? isMorador
@@ -303,20 +313,32 @@ export const CastleNodeTooltip: React.FC<CastleNodeTooltipProps> = ({
         ) : null}
 
         {/* Custo de Restauração */}
-        {(isAvailable || isDm) && (node.costText || node.costSilver !== undefined) ? (
+        {(isAvailable || isBuilding || isDm) &&
+        (node.costText || node.costSilver !== undefined) &&
+        !(isActive && reqView) ? (
           <div className="border-t-[3px] border-z-rule py-2.5">
             <div className="flex items-baseline justify-between gap-2">
-              <span className="font-anton text-[16px] text-z-app">Custo de Restauração</span>
+              <span className="font-anton text-[16px] text-z-app">
+                {reqView && isBuilding ? 'Falta comprar' : 'Custo de Restauração'}
+              </span>
               {typeof node.costSilver === 'number' && node.costSilver > 0 ? (
                 <span className="tabular-nums font-anton text-[20px] text-z-app">
                   {node.costSilver} {node.costSilver === 1 ? 'prata' : 'pratas'}
                 </span>
               ) : null}
             </div>
-            {node.costText ? (
+            {node.costText && !(reqView && isBuilding) ? (
               <p className="mt-1 text-z-ink2">{renderInlineMarkdown(node.costText)}</p>
             ) : null}
-            {isAvailable &&
+            {pendingAla.length > 0 && (isAvailable || isBuilding) ? (
+              <p data-testid="castle-pending-ala" className="mt-1.5 text-[13px] text-z-ink3">
+                Antes, {pendingAla.length === 1 ? 'a ala' : 'as alas'} {pendingAla.join(', ')}{' '}
+                {pendingAla.length === 1 ? 'precisa' : 'precisam'} estar ativa
+                {pendingAla.length === 1 ? '' : 's'}.
+              </p>
+            ) : null}
+            {(isAvailable || (isDm && isBuilding)) &&
+            pendingAla.length === 0 &&
             typeof node.costSilver === 'number' &&
             node.costSilver > 0 &&
             typeof partySilver === 'number' ? (
@@ -328,6 +350,77 @@ export const CastleNodeTooltip: React.FC<CastleNodeTooltipProps> = ({
               />
             ) : null}
           </div>
+        ) : null}
+
+        {/* Requisitos da obra (checklist; o Mestre marca) */}
+        {reqView && (!isActive || isDm) ? (
+          <div data-testid="castle-requirements" className="border-t-[3px] border-z-rule py-2.5">
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="font-anton text-[16px] text-z-app">Requisitos</span>
+              <span className="tabular-nums font-anton text-[15px] text-z-paper">
+                {reqView.met} / {reqView.total}
+              </span>
+            </div>
+            <ul className="mt-1.5 space-y-1.5">
+              {reqView.items.map((req) => {
+                const canToggle = isDm && Boolean(onToggleRequirement) && req.kind !== 'ala' && !isActive;
+                const box = (
+                  <span
+                    aria-hidden="true"
+                    className={`mt-[3px] inline-block h-3.5 w-3.5 shrink-0 border-[2px] ${
+                      req.met ? 'border-z-app bg-z-app' : 'border-z-ink2 bg-z-black'
+                    }`}
+                  />
+                );
+                const body = (
+                  <span className="min-w-0">
+                    <span className={req.met ? 'text-z-ink2' : 'text-z-paper'}>{req.label}</span>
+                    <span className="text-z-ink3"> · {REQUIREMENT_KIND_LABELS[req.kind]}</span>
+                    {req.kind === 'ala' ? (
+                      <span className="block text-[13px] text-z-ink3">
+                        {req.met ? 'Ativa.' : 'Fica pronto quando a ala estiver ativa.'}
+                      </span>
+                    ) : req.ways ? (
+                      <span className="block text-[13px] text-z-ink3">{renderInlineMarkdown(req.ways)}</span>
+                    ) : null}
+                  </span>
+                );
+                return (
+                  <li key={req.id}>
+                    {canToggle ? (
+                      <button
+                        type="button"
+                        aria-pressed={req.met}
+                        data-testid={`castle-req-${req.id}`}
+                        onClick={() => onToggleRequirement?.(node, req.id)}
+                        className="flex w-full items-start gap-2 text-left hover:bg-z-rule/30"
+                      >
+                        {box}
+                        {body}
+                      </button>
+                    ) : (
+                      <div className="flex items-start gap-2">
+                        <span className="sr-only">{req.met ? 'Pronto: ' : 'Falta: '}</span>
+                        {box}
+                        {body}
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ) : null}
+
+        {/* Parada por falta de reposição */}
+        {isStalled ? (
+          <p
+            data-testid="castle-stalled"
+            className="border-t-[3px] border-z-rule py-2.5 text-[13px] text-z-paper"
+          >
+            <span className="font-anton text-z-app2">Parada.</span> Falta repor: sem benefício nem Preparo
+            até chegar o material.
+          </p>
         ) : null}
 
         {/* Benefício Permanente */}
@@ -347,6 +440,27 @@ export const CastleNodeTooltip: React.FC<CastleNodeTooltipProps> = ({
               Vantagem de Preparação (1x/jornada)
             </div>
             <p className="mt-1 text-z-ink2">{renderInlineMarkdown(node.prepAdvantage)}</p>
+          </div>
+        ) : null}
+
+        {/* Reposição */}
+        {node.upkeep ? (
+          <div className="border-t-[3px] border-z-rule py-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-anton text-[15px] text-z-paper">Reposição</span>
+              {isDm && isActive && onToggleStalled ? (
+                <button
+                  type="button"
+                  aria-pressed={isStalled}
+                  data-testid="castle-stalled-toggle"
+                  onClick={() => onToggleStalled(node)}
+                  className="z-btn-ghost ctl-sm px-2"
+                >
+                  {isStalled ? 'Reposta' : 'Marcar parada'}
+                </button>
+              ) : null}
+            </div>
+            <p className="mt-1 text-z-ink2">{renderInlineMarkdown(node.upkeep)}</p>
           </div>
         ) : null}
 

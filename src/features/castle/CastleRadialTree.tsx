@@ -26,6 +26,8 @@ export interface CastleRadialTreeProps {
   onSelectNode: (node: DisplayCastleNode | null) => void;
   onQuickStatusChange?: (node: DisplayCastleNode, status: CastleNodeStatus) => void;
   onRestoreNode?: (node: DisplayCastleNode) => void;
+  onToggleRequirement?: (node: DisplayCastleNode, requirementId: string) => void;
+  onToggleStalled?: (node: DisplayCastleNode) => void;
   onOpenDmEditor?: (node: DisplayCastleNode) => void;
 }
 
@@ -107,6 +109,8 @@ export const CastleRadialTree: React.FC<CastleRadialTreeProps> = ({
   onSelectNode,
   onQuickStatusChange,
   onRestoreNode,
+  onToggleRequirement,
+  onToggleStalled,
   onOpenDmEditor,
 }) => {
   const [hoveredId, setHoveredId] = useState<string | null>(null);
@@ -490,6 +494,7 @@ export const CastleRadialTree: React.FC<CastleRadialTreeProps> = ({
                   ? [node.title.toLowerCase()]
                   : splitLabelLines(node.title, 18);
 
+              const reqView = node.requirementView;
               const shortHint = isHiddenLocked
                 ? ''
                 : isRoot
@@ -498,11 +503,19 @@ export const CastleRadialTree: React.FC<CastleRadialTreeProps> = ({
                     ? 'trancada'
                     : isUnknown
                       ? 'desconhecida'
-                      : isBuilding
-                        ? 'em obra'
-                        : isAvailable && node.costSilver
-                      ? `${node.costSilver} ${node.costSilver === 1 ? 'prata' : 'pratas'}`
-                      : (node.subtitle ?? '').toLowerCase();
+                      : isActive && node.stalled
+                        ? 'parada'
+                        : isBuilding
+                          ? reqView
+                            ? `em obra · ${reqView.met}/${reqView.total}`
+                            : 'em obra'
+                          : isAvailable && reqView
+                            ? node.costSilver
+                              ? `${reqView.met}/${reqView.total} · ${node.costSilver} ${node.costSilver === 1 ? 'prata' : 'pratas'}`
+                              : `requisitos ${reqView.met}/${reqView.total}`
+                            : isAvailable && node.costSilver
+                              ? `${node.costSilver} ${node.costSilver === 1 ? 'prata' : 'pratas'}`
+                              : (node.subtitle ?? '').toLowerCase();
 
               const hintText = shortHint && shortHint.length > 24 ? `${shortHint.slice(0, 23)}…` : shortHint;
               const ariaLabel = isHiddenLocked
@@ -699,6 +712,8 @@ export const CastleRadialTree: React.FC<CastleRadialTreeProps> = ({
             onClose={() => onSelectNode(null)}
             onQuickStatusChange={onQuickStatusChange}
             onRestoreNode={onRestoreNode}
+            onToggleRequirement={onToggleRequirement}
+            onToggleStalled={onToggleStalled}
             onEditNode={onOpenDmEditor}
           />
         </div>
