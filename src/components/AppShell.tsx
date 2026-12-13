@@ -696,7 +696,7 @@ export const AppShell: React.FC<AppShellProps> = ({
               }}
             >
               <ALargeSmall className="h-5 w-5 shrink-0" aria-hidden={true} />
-              Legibilidade
+              Acessibilidade
             </button>
             <button
               type="button"

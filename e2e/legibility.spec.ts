@@ -12,10 +12,8 @@ test('legibilidade aumenta o texto, persiste e não estoura a largura', async ({
 
   if ((page.viewportSize()?.width ?? 1280) < 768) {
     await page.getByRole('button', { name: 'Mais', exact: true }).click();
-    await page.getByRole('button', { name: 'Legibilidade' }).click();
-  } else {
-    await page.getByRole('button', { name: 'Acessibilidade' }).click();
   }
+  await page.getByRole('button', { name: 'Acessibilidade' }).click();
   const dialog = page.getByRole('dialog', { name: 'legibilidade' });
   await dialog.getByRole('group', { name: 'Tamanho do texto' }).getByRole('button', { name: 'Maior' }).click();
   await dialog.getByRole('group', { name: 'Contraste' }).getByRole('button', { name: 'Alto' }).click();
