@@ -2,7 +2,7 @@
 
 > **Status: CONCLUÍDA (2026-12-11).** Todos os 8 passos da Fase 2 (reescrita do `DESIGN_SYSTEM.md` para v5 + arquivamento do v4 R3, Verso & modais globais, Cartas/Ateliê, Castelo de Valgris, Mapa 3D HUD, Escudo do Mestre, Folha A4 Zine paisagem e limpeza total do legado R3 + fontes antigas) foram implementados, validados (`lint`, `137` Vitest, `build` + `check:dist`, `27` Playwright/axe WCAG 2.2 AA) e enviados para `origin/main`.
 >
-> Leia também [`docs/HANDOFF_ZINE.md`](./HANDOFF_ZINE.md) (especificação completa e decisões do mestre) e [`HANDOFF.md`](../HANDOFF.md).
+> Leia também [`docs/HANDOFF_ZINE.md`](./HANDOFF_ZINE.md) (especificação completa e decisões do mestre) (o antigo `HANDOFF.md` foi substituído por [`docs/DECISOES.md`](../DECISOES.md) e pelo `git log`).
 
 ---
 
@@ -98,7 +98,7 @@ Conforme `HANDOFF_ZINE.md` §4.7:
 
 ## 4. Protótipos aprovados da Fase 2 (2026-12-11)
 
-O mestre validou **todos** os protótipos abaixo; a Fase 2 está liberada para implementação. Estão em [`docs/prototypes/zine/fase2/`](./prototypes/zine/fase2/) (abra os `.dc.html` direto no navegador; `support.js` é só para visualizar). Eles substituem as descrições em texto dos Passos 4, 5, 6 e 7 onde houver diferença.
+O mestre validou **todos** os protótipos abaixo; a Fase 2 está liberada para implementação. Estão em [`docs/prototypes/zine/fase2/`](../prototypes/zine/fase2/) (abra os `.dc.html` direto no navegador; `support.js` é só para visualizar). Eles substituem as descrições em texto dos Passos 4, 5, 6 e 7 onde houver diferença.
 
 | Tela | Protótipo | Print | Pontos principais |
 | --- | --- | --- | --- |

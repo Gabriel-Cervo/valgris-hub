@@ -1,10 +1,10 @@
 # AGENTS.md — Valgris Hub
 
-Regras operacionais para agentes de IA e contribuidores. Para o estado do projeto, leia [`HANDOFF.md`](./HANDOFF.md); para qualquer UI, [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md) (v5.1, paleta A3). Tudo em **português do Brasil** (UI, commits, docs).
+Regras operacionais para agentes de IA e contribuidores. Para o porquê das escolhas e onde cada dado mora, leia [`docs/DECISOES.md`](./docs/DECISOES.md); para qualquer UI, [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md) (v5.1, paleta A3). Tudo em **português do Brasil** (UI, commits, docs).
 
 ## Antes de mexer
 
-1. `HANDOFF.md` §0 (estado atual) e §4 (notas técnicas).
+1. `docs/DECISOES.md` (decisões e onde mora cada dado) e `git log` recente (o que mudou). Não existe mais arquivo de "estado atual": não crie um; o histórico fica nos commits.
 2. `DESIGN_SYSTEM.md` §0 (resumo), §3 (guia de cores) e §11 (checklist) se a mudança toca UI.
 3. Tokens reais: `src/styles/theme.css`, `tailwind.config.js`, `src/features/sheets/sheet-utils.ts` (`PROFILE_ACCENTS`). **Código vence documento**; se divergirem, corrija o documento no mesmo commit.
 
@@ -40,11 +40,13 @@ O Mestre nos testes entra com a senha da mesa (veja `e2e/helpers.ts`). O `.env` 
 - Tailwind v3: modificadores de opacidade só em múltiplos de 5 (`/85`, `/90`) ou `/[0.88]`.
 - `theme.css`: não coloque `position`/`z-index` unlayered em `.dossier-backdrop > *` ou `.dossier-frame`; overlays usam `createPortal(..., document.body)`.
 - `print.css`: preserve o isolamento entre `PrintableSheetA4` e o Ateliê.
+- Store: o `CampaignProvider` só fala com `CampaignRepository` (`src/lib/campaign-repository.ts`; `resolveRepository(session)` escolhe local ou Supabase). Estado em `useCampaignState()`, ações estáveis em `useCampaignActions()`; `useCampaign()` junta os dois. Em teste com `vi.spyOn`, espione os três.
 - `vite.config.ts` usa `manualChunks` em forma de função; confira que `dist/index.html` não referencia `three-vendor` nem `supabase-vendor`.
-- Vault Obsidian (`/Users/gabrielcervo/Documents/Obsidian/RPG/Ordem-2`): siga o `AGENTS.md` **do vault** (não inventar fatos canônicos; segredos em `> [!danger]-`). Os projetos `hexcrawl-3d` e `valgris-press` são backup, não altere.
+- Vault Obsidian (`/Users/gabrielcervo/local-documents/Obsidian/RPG/Ordem-2`): siga o `AGENTS.md` **do vault** (não inventar fatos canônicos; segredos em `> [!danger]-`). Os projetos `hexcrawl-3d` e `valgris-press` são backup, não altere.
 
 ## Git
 
 - Commits **pequenos**, um assunto cada, mensagem em português com prefixo de trilha (`D1: …`, `B3: …`).
 - Empurre na `main` (o Vercel publica a cada push). Não force-push. Não commite `.env` nem o snapshot completo do vault em artefatos públicos.
 - Atualizou uma tela? Regenere o print em `docs/design/` (`DESIGN_SYSTEM.md` §9) e a linha do módulo em §8.
+- Mudou uma decisão ou criou um lugar novo para guardar dado? Atualize `docs/DECISOES.md` no mesmo commit.

@@ -1,0 +1,55 @@
+# Decisões — Valgris Hub
+
+O **porquê** do projeto: escolhas fechadas com o Mestre e onde cada dado mora. Só muda quando uma decisão muda.
+
+- **O que já foi feito:** `git log` (commits pequenos com prefixo de trilha).
+- **Como está cada tela:** [`DESIGN_SYSTEM.md`](../DESIGN_SYSTEM.md) §8 e os prints em [`docs/design/`](./design/).
+- **Como rodar, sincronizar e publicar:** [`README.md`](../README.md).
+- **Regras para mexer no código:** [`AGENTS.md`](../AGENTS.md).
+- Histórico da migração visual para a v5: [`docs/archive/`](./archive/).
+
+---
+
+## 1. Produto
+
+App web único para a campanha *França Medieval* (Ordem Paranormal 2, Playtest Beta 1.2 + homebrews do vault), feito para **mesa presencial**: celulares dos jogadores e o notebook do Mestre na mesma mesa.
+
+1. **Um app só.** `hexcrawl-3d` (mapa) e `valgris-press` (cartas) foram absorvidos como páginas nativas, com estado, papéis e tema em comum. Os projetos originais ficam como backup e não são alterados.
+2. **Sem cadastro.** Jogador entra por link/PIN da própria ficha; Mestre, pela chave secreta. A senha da mesa na tela de boas-vindas (`2001`) é só um portão: no Supabase o Mestre ainda precisa da chave real, e a proteção de verdade é chave + RLS.
+3. **Anti-spoiler no banco, não só na tela.** RLS e RPCs `security definer` (`supabase/schema.sql`), espelhadas no cliente em `src/lib/sanitize.ts`. O build publicado leva só a semente pública, e o `check:dist` falha se algum trecho do Mestre aparecer em `dist/`.
+4. **Modo Local de reserva.** Sem `.env`, tudo funciona com `localStorage` + `BroadcastChannel` (é assim que rodam os testes e o e2e).
+5. **O vault é a fonte.** `sync:vault` lê o Obsidian, `push:vault` funde o vault na campanha viva e o app exporta `.md` de volta. Quando o vault e o app divergem em dado do vault (ex.: pontos de interesse esgotados), vale o vault.
+6. **Fichas OP2 Beta 1.2:** Físico/Mente/Emoção de d4 a d20, PV/PD/PA, 20 perícias + aptidões, dons, rituais, cartas com cargas, rolador com RA/RB, Pavor, lesões e traumas, PDF A4 que é um "print" da ficha digital.
+7. **Visual "Zine do Fim" v5.1, paleta fosca A3.** Escolhida por cansar menos a vista em horas de mesa que a paleta néon anterior. Detalhes e regras em `DESIGN_SYSTEM.md`. Dentro da ficha, a cor da atribuição divide espaço com zonas de cor por bloco (§3.7), para a ficha não ficar de um tom só.
+
+## 2. Fora de escopo (decisão da mesa)
+
+Handouts digitais, mesa de Tarot digital, mural de pistas digital, SoundPad/áudio embutido, HUD de viagem ou régua no mapa para jogadores, relógios públicos e estado qualitativo de inimigos por hora. Na mesa, isso é papel, voz ou o Mestre (veja os anti-padrões em `DESIGN_SYSTEM.md` §12). Não há roadmap priorizado.
+
+## 3. Onde mora cada dado (e por quê)
+
+Regra geral: **evitar mudar o schema do Supabase.** Dado novo entra num campo JSON que já existe e que a sanitização já cobre.
+
+| Dado | Onde | Por quê |
+| --- | --- | --- |
+| Tudo que é só do Mestre (tabelas, segredos, relógios, diário da sessão, NPCs, linha do tempo, regiões do mapa…) | `dm` (JSON) | A visão do jogador zera `dm` inteiro. Campo novo do Mestre: cubra em `sanitize.ts` e nos testes (veja `AGENTS.md`). |
+| Recap "Na última sessão", próxima sessão, combate na TV | `meta.recap`, `meta.vaultRecap`, `meta.nextSession`, `meta.tableCombat` | `meta` já passa pelo `sanitize_campaign_data`; nada de migração. |
+| Presença na próxima sessão | `sheets[].nextSessionRsvp` | Única exceção que pediu migração (`supabase/migrations-2026-12-12-presenca-na-sessao.sql`, aplicada). |
+| Diário secreto e objetivos do jogador | `localStorage` do aparelho (`lib/private-diary.ts`) | Privado por construção: não vai ao Supabase, ao Resumo, ao `.md` nem ao PDF. Não sincroniza entre aparelhos. |
+| Preenchimento das barras de dons (ex.: Ímpeto) | `cardChargesUsed['dom:<id>']`; o tamanho em `AbilityEntry.trackMax` | O RPC do jogador já aceita esse mapa. O vault declara o tamanho no nome (`Ímpeto (Perfil — 5 espaços)`). |
+| Estrelas e Desejos | Canal privado dos sussurros (`blind_roll` com `skillHint` `estrela-desejo`) | Reaproveita um canal privado que já existe, sem schema novo. Janela de 16 h. |
+| Descansos | `rollHistory` com `kind: 'rest'` | Aparecem no histórico e na atividade do PJ sem entrar nas estatísticas de rolagem. |
+| Prata do grupo | `castle.silver` e `resources.silver`, juntos | A ficha guarda só a prata pessoal (`silver`). |
+
+## 4. Decisões de comportamento
+
+- **Ferramentas** é o nome do antigo Escudo DM, mas o endereço continua `?aba=escudo` para não quebrar links salvos.
+- **Sync do Mestre:** `GmSyncQueue` agrupa cliques e manda a revisão-base. Se um jogador gravou no meio, o servidor recusa e a fila relê e reaplica. O selo de sync só aparece quando há problema.
+- **Interlúdios** (Fogueira, Tempo no Castelo) seguem o homebrew do vault, mas o app não controla os limites de 1× por viagem/abrigo e 1 atividade por fase: isso fica com o Mestre.
+- **Legibilidade** (tamanho de texto e contraste) é por aparelho. Cartas, folhas A4 e rótulos SVG do Castelo não crescem.
+
+## 5. Produção
+
+- App: `https://valgris-hub.vercel.app`. Publica a cada push na `main`; as prévias ficam atrás do SSO da Vercel.
+- Supabase: projeto `valgris-hub` (`dmzsiihbyzofeepaoibe`, `sa-east-1`). Para atualizar um banco que já existe, rode o `supabase/schema.sql` inteiro de novo (é idempotente).
+- CI: GitHub Actions (`.github/workflows/main.yml`) roda lint, testes, build e e2e a cada push.

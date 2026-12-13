@@ -1,5 +1,7 @@
 # Handoff — Design "Zine do Fim" (v5)
 
+> **Arquivado:** a migração para a v5 terminou; o estado vivo está no código, em `DESIGN_SYSTEM.md` e em `docs/DECISOES.md`.
+>
 > **Para o agente que vai implementar.** Este documento descreve a nova direção visual aprovada pelo mestre em **2026-12-11** e como levar o app inteiro do design `v4 · R3` (névoa cinza, Cinzel, carmesim) para o padrão **Zine do Fim**. Leia também `HANDOFF.md`, `DESIGN_SYSTEM.md` e `AGENTS.md`/`CLAUDE.md` do vault antes de mexer no código.
 >
 > **Status:** **Fase 1 concluída em 2026-12-11** (tokens, fontes, ficha desktop + celular + animações + carimbo + rodapé de etiquetas, Shell, WelcomeGate e SyncStatusBadge — tudo verde no lint, Vitest, build/`check:dist` e Playwright/axe). **Próximo passo:** atualizar `DESIGN_SYSTEM.md` para v5 e migrar as páginas restantes — ver [`docs/HANDOFF_ZINE_FASE2.md`](./HANDOFF_ZINE_FASE2.md).
@@ -8,7 +10,7 @@
 
 ## 0. Material de referência
 
-Tudo em [`docs/prototypes/zine/`](./prototypes/zine/):
+Tudo em [`docs/prototypes/zine/`](../prototypes/zine/):
 
 | Arquivo | O que é |
 | --- | --- |
@@ -26,8 +28,8 @@ Tudo em [`docs/prototypes/zine/`](./prototypes/zine/):
 
 O mesmo protótipo também existe no canvas de design do mestre (artifact "fichas3", boards `Ficha-Zine2` e `Ficha-Zine2-Celular`), mas os arquivos acima são a fonte para implementação.
 
-![Desktop Vigilante](./prototypes/zine/01-desktop-vigilante.png)
-![Celular](./prototypes/zine/04-celular-vigilante.png)
+![Desktop Vigilante](../prototypes/zine/01-desktop-vigilante.png)
+![Celular](../prototypes/zine/04-celular-vigilante.png)
 
 ---
 

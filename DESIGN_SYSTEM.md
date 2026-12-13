@@ -386,7 +386,7 @@ Entre como Mestre (senha da mesa nos testes `e2e/helpers.ts`) e capture `1440×9
 4. **Mudou o visual de uma tela?** Atualize o print correspondente em `docs/design/` e a linha da §8.
 5. **Commits pequenos** (um assunto por commit), mensagem em português: `D1: …`. Rode o checklist (§11) antes de empurrar.
 6. **Cartas e impressão** seguem a mesma paleta (§3.6); só a tipografia (EB Garamond) é própria delas.
-7. **Agentes de IA:** além disto, leia [`AGENTS.md`](./AGENTS.md) (regras operacionais) e [`HANDOFF.md`](./HANDOFF.md) (estado do projeto).
+7. **Agentes de IA:** além disto, leia [`AGENTS.md`](./AGENTS.md) (regras operacionais) e [`docs/DECISOES.md`](./docs/DECISOES.md) (decisões do projeto).
 
 ---
 

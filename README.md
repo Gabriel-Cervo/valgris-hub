@@ -1,12 +1,12 @@
 # Valgris Hub
 
-App web da mesa da campanha **França Medieval** (Ordem Paranormal 2, Playtest Beta 1.2 + homebrews). Reúne fichas, cartas e Ateliê de impressão, Castelo de Valgris, Mapa 3D e Escudo do Mestre num só lugar, alimentado pelo vault Obsidian em `/Users/gabrielcervo/Documents/Obsidian/RPG/Ordem-2`.
+App web da mesa da campanha **França Medieval** (Ordem Paranormal 2, Playtest Beta 1.2 + homebrews). Reúne fichas, cartas e Ateliê de impressão, Castelo de Valgris, Mapa 3D e Escudo do Mestre num só lugar, alimentado pelo vault Obsidian em `/Users/gabrielcervo/local-documents/Obsidian/RPG/Ordem-2`.
 
 - **Produção:** https://valgris-hub.vercel.app (deploy automático a cada push na `main`)
 - **Supabase:** projeto `valgris-hub` (`dmzsiihbyzofeepaoibe`, região `sa-east-1`)
 - **CI:** https://github.com/Gabriel-Cervo/valgris-hub/actions (lint, testes, build e e2e a cada push)
 
-> Antes de mexer no app, leia [`HANDOFF.md`](HANDOFF.md) (estado, decisões e notas técnicas), [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md) (sistema visual v5.1 "Zine do Fim", paleta A3: guia de cores, componentes e prints; obrigatório para qualquer UI), [`AGENTS.md`](AGENTS.md) (regras para agentes e contribuidores) e [`docs/skills-taste-digest.md`](docs/skills-taste-digest.md) (regras de acabamento e movimento).
+> Antes de mexer no app, leia [`docs/DECISOES.md`](docs/DECISOES.md) (decisões e onde cada dado mora), [`AGENTS.md`](AGENTS.md) (regras e armadilhas), [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md) (sistema visual v5.1 "Zine do Fim", paleta A3: guia de cores, componentes e prints; obrigatório para qualquer UI) e [`docs/skills-taste-digest.md`](docs/skills-taste-digest.md) (regras de acabamento e movimento).
 
 ## Módulos
 
