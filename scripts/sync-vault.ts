@@ -437,8 +437,24 @@ interface CastleNodeLayoutConfig {
   element?: ElementType;
   level?: number;
   resident?: string;
-  secretNotes?: string;
   description: string;
+}
+
+/**
+ * Notas do Mestre por ala: callout `> [!danger]- Notas do Mestre por instalação` logo depois do
+ * catálogo, uma linha `> - **Nome da ala:** texto` por ala. Chave: slug do nome.
+ */
+function parseCastleSecretNotes(catalogSection: string): Map<string, string> {
+  const notes = new Map<string, string>();
+  const lines = catalogSection.split('\n');
+  const start = lines.findIndex((l) => /^>\s*\[!danger\]-?\s*Notas do Mestre por instala/i.test(l));
+  if (start === -1) return notes;
+  for (const line of lines.slice(start + 1)) {
+    if (!line.startsWith('>')) break;
+    const m = line.match(/^>\s*-\s*\*\*([^*]+?):?\*\*:?\s*(.+)$/);
+    if (m) notes.set(slugify(m[1].trim()), cleanWikiLinks(m[2].trim()));
+  }
+  return notes;
 }
 
 const CASTLE_LAYOUT_BY_SLUG: Record<string, CastleNodeLayoutConfig> = {
@@ -467,8 +483,6 @@ const CASTLE_LAYOUT_BY_SLUG: Record<string, CastleNodeLayoutConfig> = {
     parentIds: ['ala-cozinha-e-despensa'],
     position: { x: -380, y: 120 },
     icon: 'bandage',
-    secretNotes:
-      'Pode ser adiantada com as Ervas Medicinais do Priorado de Saint-Laurent (Sessão 3).',
     description:
       'Bancada de unguentos, bandagens limpas e leitos secos para tratar lesões e febres.',
   },
@@ -478,8 +492,6 @@ const CASTLE_LAYOUT_BY_SLUG: Record<string, CastleNodeLayoutConfig> = {
     parentIds: ['castelo-coracao'],
     position: { x: 0, y: 165 },
     icon: 'crown',
-    secretNotes:
-      'Enfeites de solstício e o Ramo de Visco de Yule reduzem o custo em –4 pratas.',
     description:
       'Grande mesa restaurada, lareira comunal e quartos secos para abrigar até 6 moradores.',
   },
@@ -509,8 +521,6 @@ const CASTLE_LAYOUT_BY_SLUG: Record<string, CastleNodeLayoutConfig> = {
     parentIds: ['ala-estabulo-nv-1'],
     position: { x: 390, y: 95 },
     icon: 'hammer',
-    secretNotes:
-      'Ferramentas de Forja de Monet ou limpar a Mina Velha de Ferro (-1, -3) oferecem grande desconto.',
     description:
       'Bigorna, fole e fornalha capazes de reparar armaduras e forjar aço nos Vosges.',
   },
@@ -652,12 +662,11 @@ function parseAlasAndCastle(vaultPath: string): {
     benefit: bibliotecaBenefit,
     prepAdvantage: bibliotecaPrep,
     element: 'conhecimento',
-    secretNotes:
-      'Aberta brevemente por Louis e Jacques na Sessão 2. Guarda os mistérios da criação do Castelo e pistas para o segredo de Céline e Espectro.',
   });
 
   // Parse catalog installations from Gerenciamento de Base (Homebrew).md
   const catSec = sliceSection(baseMd, /### Catálogo de instalações\n/, /\n### Moradores/);
+  const secretNotesByTitle = parseCastleSecretNotes(catSec);
   const rows = parseMarkdownTableRows(catSec);
 
   for (const row of rows) {
@@ -721,8 +730,12 @@ function parseAlasAndCastle(vaultPath: string): {
       prepAdvantage: preparo,
       resident: layout.resident,
       element: layout.element,
-      secretNotes: layout.secretNotes,
     });
+  }
+
+  for (const node of nodes) {
+    const note = secretNotesByTitle.get(slugify(node.title));
+    if (note) node.secretNotes = note;
   }
 
   // Parse 22 Major Arcana

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T01:18:25.755Z",
+  "generatedAt": "2026-12-13T01:27:08.003Z",
   "vaultPath": "/Users/gabrielcervo/local-documents/Obsidian/RPG/Ordem-2",
   "sheets": [
     {
@@ -1979,7 +1979,7 @@
         "description": "Bigorna, fole e fornalha capazes de reparar armaduras e forjar aço nos Vosges.",
         "benefit": "Recupera **Pontos de Armadura (PA)** no descanso do Castelo; permite `Ofício (Metalurgia)` no Tempo no Castelo",
         "prepAdvantage": "**Aço afiado / reforçado:** `+1` de dano no 1º combate da jornada **ou** `+1 PA` temporário até o 1º uso",
-        "secretNotes": "Ferramentas de Forja de Monet ou limpar a Mina Velha de Ferro (-1, -3) oferecem grande desconto."
+        "secretNotes": "Retomar dos bandidos a Mina Velha de Ferro (-1, -3) rende minério e ferramentas: grande desconto em pratas."
       },
       {
         "id": "ala-enfermaria-boticario",
@@ -2000,7 +2000,7 @@
         "description": "Bancada de unguentos, bandagens limpas e leitos secos para tratar lesões e febres.",
         "benefit": "`+1 passo` em `Medicina` para tratar lesões e doenças no abrigo; acelera recuperação de sequelas",
         "prepAdvantage": "**1 bálsamo cicatrizante (`2d4 PV`):** uso único, 1 ação na jornada",
-        "secretNotes": "Pode ser adiantada com as Ervas Medicinais do Priorado de Saint-Laurent (Sessão 3)."
+        "secretNotes": "Pode ser adiantada trazendo ervas, frascos e a ajuda de uma erveira ou abadia, no lugar das 10 pratas."
       },
       {
         "id": "ala-capela",
@@ -2042,7 +2042,7 @@
         "description": "Grande mesa restaurada, lareira comunal e quartos secos para abrigar até 6 moradores.",
         "benefit": "Permite abrigar até 6 moradores/convidados com conforto; `+1 passo` ao **Fortalecer relação**",
         "prepAdvantage": "**Moral do grupo:** `+d4` em 1 teste de `Ajuda` ou `Persuasão` durante a jornada",
-        "secretNotes": "Enfeites de solstício e o Ramo de Visco de Yule reduzem o custo em –4 pratas."
+        "secretNotes": "Limpar o salão e montar as Guirlandas de Yule reduz o custo em –4 pratas (de 10 para 6)."
       },
       {
         "id": "ala-oficina-estudio",
