@@ -32,6 +32,34 @@ import {
   Zap,
 } from 'lucide-react';
 
+/** Arco e flecha (armas à distância). O lucide-react instalado não traz um arco. */
+const Bow: React.FC<{ size: number; color?: string; className?: string; strokeWidth: number }> = ({
+  size,
+  color = 'currentColor',
+  className,
+  strokeWidth,
+}) => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke={color}
+    strokeWidth={strokeWidth}
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className={className}
+    aria-hidden="true"
+  >
+    <path d="M8 3c6 3 6 15 0 18" />
+    <path d="M8 3v18" />
+    <path d="M3 12h18" />
+    <path d="M18 9l3 3-3 3" />
+    <path d="M3 10l2 2-2 2" />
+  </svg>
+);
+
 interface CardIconProps {
   name: string;
   size?: number;
@@ -75,6 +103,8 @@ export const CardIcon: React.FC<CardIconProps> = ({
       return <Castle {...props} />;
     case 'feather':
       return <Feather {...props} />;
+    case 'bow':
+      return <Bow {...props} />;
     case 'coins':
       return <Coins {...props} />;
     case 'alert':

@@ -44,8 +44,9 @@ function makeCard(overrides: Partial<CardData> = {}): CardData {
 }
 
 describe('Valgris Press — Paletas, Ícones & Versos Elementais Reais', () => {
-  it('expõe exatamente 30 ícones vetoriais e 6 elementos OP2', () => {
-    expect(AVAILABLE_ICONS).toHaveLength(30);
+  it('expõe exatamente 31 ícones vetoriais e 6 elementos OP2', () => {
+    expect(AVAILABLE_ICONS).toHaveLength(31);
+    expect(AVAILABLE_ICONS).toContain('bow');
     expect(Object.keys(ELEMENT_PALETTES)).toEqual([
       'mundano',
       'sangue',

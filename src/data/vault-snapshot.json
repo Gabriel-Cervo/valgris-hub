@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T00:55:37.699Z",
+  "generatedAt": "2026-12-13T01:13:00.858Z",
   "vaultPath": "/Users/gabrielcervo/local-documents/Obsidian/RPG/Ordem-2",
   "sheets": [
     {
@@ -1549,7 +1549,7 @@
       "titulo": "Arco de Céline",
       "subtitulo": "Arma à Distância · Céline",
       "elemento": "mundano",
-      "icone": "feather",
+      "icone": "bow",
       "custo": "1 ação (Fase Distância)",
       "efeito": "Ataque à distância com **Físico + Pontaria** (`d6 + d8`). Dano **`RA + 1`**.",
       "flavor": "Madeira curva e bem cuidada, corda encerada contra a neve.",
