@@ -208,3 +208,34 @@ test('PV mantém o rosa da ficha nas duas larguras da barra lateral', async ({ p
     await expect(fichas).toHaveCount(total);
   }
 });
+
+test('realçar e rolar uma perícia mantém o nome e os dados no lugar', async ({ page }, info) => {
+  test.skip(info.project.name === 'celular', 'A passagem do mouse exige um ponteiro.');
+  await page.goto('/?view=player&sheet=pj-louis');
+  const pericia = page.locator('.zine-skill-btn').first();
+  await pericia.waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  // A entrada da ficha também transforma a posição de todos os seus filhos.
+  const aguardarAnimacoes = () =>
+    pericia.evaluate(async (el) => {
+      const animacoes = document.getAnimations().filter((animacao) => {
+        const efeito = animacao.effect;
+        return efeito instanceof KeyframeEffect && efeito.target?.contains(el) &&
+          efeito.getTiming().iterations !== Infinity;
+      });
+      await Promise.all(animacoes.map((animacao) => animacao.finished));
+    });
+  await aguardarAnimacoes();
+  const posicoes = () =>
+    pericia.locator(':scope > span').evaluateAll((itens) =>
+      itens.map((item) => item.getBoundingClientRect().toJSON())
+    );
+  const antes = await posicoes();
+  await pericia.hover();
+  await aguardarAnimacoes();
+  expect(await posicoes()).toEqual(antes);
+  await page.mouse.down();
+  expect(await posicoes()).toEqual(antes);
+  await page.mouse.up();
+  expect(await posicoes()).toEqual(antes);
+});
