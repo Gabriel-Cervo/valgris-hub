@@ -587,7 +587,8 @@ export function exportSecretsToMarkdown(secrets: readonly CaseSecret[], caseName
   if (caseName) lines.splice(1, 0, `<!-- Caso: ${caseName} -->`);
   for (const secret of secrets) {
     const who = secret.revealedTo.length > 0 ? ` *(revelado a ${secret.revealedTo.join(', ')})*` : '';
-    lines.push(`- [${secret.revealed ? 'x' : ' '}] ${secret.text.replace(/\n+/g, ' ')}${who}`);
+    const label = secret.title ? `**${secret.title}:** ` : '';
+    lines.push(`- [${secret.revealed ? 'x' : ' '}] ${label}${secret.text.replace(/\n+/g, ' ')}${who}`);
   }
   return lines.join('\n');
 }

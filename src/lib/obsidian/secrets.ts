@@ -31,6 +31,12 @@ export function secretId(caseName: string | undefined, text: string): string {
   return `segredo-${slugify(caseName || 'caso')}-${shortHash(text)}`;
 }
 
+/** Separa o rótulo opcional `**Título:**` do começo da linha. */
+export function splitSecretLabel(line: string): { title?: string; text: string } {
+  const m = line.match(/^\*\*([^*]+?):\*\*\s+(.+)$/) ?? line.match(/^\*\*([^*]+?)\*\*:\s+(.+)$/);
+  return m ? { title: m[1].trim(), text: m[2].trim() } : { text: line };
+}
+
 export function extractSecretsFromMarkdown(markdown: string, sourceFile?: string): CaseSecret[] {
   const text = markdown.replace(/\r\n/g, '\n');
   const lines = text.split('\n');
@@ -54,11 +60,13 @@ export function extractSecretsFromMarkdown(markdown: string, sourceFile?: string
     if (!inSection) continue;
     const item = line.match(/^\s*[-*]\s+\[([ xX])\]\s+(.+?)\s*$/);
     if (!item) continue;
-    const cleaned = cleanWikiLinks(item[2]);
+    const { title, text: body } = splitSecretLabel(item[2]);
+    const cleaned = cleanWikiLinks(body);
     if (!cleaned || /^\*?\(.*\)\*?$/.test(cleaned)) continue; // linhas-modelo do template
     const revealed = item[1].toLowerCase() === 'x';
     secrets.push({
       id: secretId(caseName, cleaned),
+      ...(title ? { title } : {}),
       text: cleaned,
       caseName,
       revealed,

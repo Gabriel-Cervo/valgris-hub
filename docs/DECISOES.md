@@ -40,7 +40,9 @@ Regra geral: **evitar mudar o schema do Supabase.** Dado novo entra num campo JS
 | Estrelas e Desejos | Canal privado dos sussurros (`blind_roll` com `skillHint` `estrela-desejo`) | Reaproveita um canal privado que já existe, sem schema novo. Janela de 16 h. |
 | Descansos | `rollHistory` com `kind: 'rest'` | Aparecem no histórico e na atividade do PJ sem entrar nas estatísticas de rolagem. |
 | Prata do grupo | `castle.silver` e `resources.silver`, juntos | A ficha guarda só a prata pessoal (`silver`). |
-| Notas do Mestre das alas do Castelo | Vault: callout `> [!danger]- Notas do Mestre por instalação` logo depois do catálogo em `Gerenciamento de Base (Homebrew).md`, uma linha `> - **Ala:** texto`; no app, `castle.nodes[].secretNotes` | O vault é a fonte do conteúdo. O `sync:vault` não guarda mais notas fixas; posição, ramo e ícone das alas continuam no layout do script. |
+| Textos das alas do Castelo (descrição, subtítulo, custo/benefício/preparo do núcleo e da Biblioteca, morador, frase da carta) | Vault, `Gerenciamento de Base (Homebrew).md`: seção `#### Textos das alas no Valgris Hub` (`- **Ala:** descrição` + subitens `  - Campo: valor`) | O vault é a fonte do conteúdo. No `sync:vault` (`CASTLE_LAYOUT_BY_SLUG`) ficam só posição, ramo, ícone, elemento e estado inicial: aparência da árvore. |
+| Notas do Mestre das alas do Castelo | Vault, mesmo arquivo: callout `> [!danger]- Notas do Mestre por instalação`, uma linha `> - **Ala:** texto`; no app, `castle.nodes[].secretNotes` | Segredo fica no callout recolhido, como manda o vault. |
+| Títulos das pistas e dos boatos | Pistas: rótulo no começo da linha (`- [ ] **Título:** texto`), lido também como `dm.secrets[].title`, fora do id. Boatos: coluna `Título` da tabela em `Tabela de Encontros.md` | Títulos fixos no script se desalinharam quando a lista do vault mudou. Elemento e ícone das cartas de pista e boato continuam no script, por título. |
 
 ## 4. Decisões de comportamento
 

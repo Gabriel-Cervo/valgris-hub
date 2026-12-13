@@ -6,8 +6,8 @@
     "subtitle": "Ordem Paranormal 2 · Playtest Beta 1.2 + Homebrews",
     "system": "OP2 Beta 1.2",
     "sessionCount": 2,
-    "updatedAt": "2026-12-13T01:27:08.003Z",
-    "vaultSyncedAt": "2026-12-13T01:27:08.003Z"
+    "updatedAt": "2026-12-13T01:31:32.487Z",
+    "vaultSyncedAt": "2026-12-13T01:31:32.487Z"
   },
   "resources": {
     "silver": 10,
@@ -1120,10 +1120,10 @@
       "id": "ala-biblioteca-infinita",
       "tipo": "ala",
       "titulo": "A Biblioteca Infinita",
-      "subtitulo": "Torre Pequena · Ala Descoberta",
+      "subtitulo": "Torre Pequena · Manifestação de Conhecimento",
       "elemento": "conhecimento",
       "icone": "book",
-      "custo": "Descoberta · Ativa",
+      "custo": "Descoberta · Ativa (Sessão 2)",
       "ativa": true,
       "beneficio": "Consulta de **Tarot (22 Arcanos Maiores · Push Your Luck)** limitada pelo passo de **Bruxaria** (`d4: 1 · d6: 2 · d8: 3 · d10: 4 · d12: 5`). Guarda verdades sobre o Castelo, o Outro Lado e os Vosges.",
       "preparo": "Consulta rápida antes da jornada: revela 1 pista, atalho ou perigo no mapa (sujeita à Escalada de Preço nas cartas de Perda).",

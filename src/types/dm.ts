@@ -219,6 +219,8 @@ export interface SessionNpc {
 /** Segredo ou pista solta de um caso, não preso a uma cena. Só o Mestre vê. */
 export interface CaseSecret {
   id: string;
+  /** Rótulo opcional do vault (`- [ ] **Título:** texto`); não entra no id */
+  title?: string;
   text: string;
   caseName?: string;
   revealed: boolean;

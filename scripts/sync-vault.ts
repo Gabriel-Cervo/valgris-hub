@@ -18,6 +18,7 @@ import {
   sliceSection,
   slugify,
   sortNpcs,
+  splitSecretLabel,
   sortTimeline,
   stripAccents,
 } from '../src/lib/obsidian-parser';
@@ -436,8 +437,6 @@ interface CastleNodeLayoutConfig {
   icon: string;
   element?: ElementType;
   level?: number;
-  resident?: string;
-  description: string;
 }
 
 /**
@@ -457,6 +456,46 @@ function parseCastleSecretNotes(catalogSection: string): Map<string, string> {
   return notes;
 }
 
+interface CastleText {
+  description?: string;
+  fields: Partial<Record<'subtitulo' | 'custo' | 'beneficio' | 'preparo' | 'efeito' | 'morador' | 'frase', string>>;
+}
+
+const CASTLE_TEXT_FIELDS: Record<string, keyof CastleText['fields']> = {
+  subtitulo: 'subtitulo',
+  custo: 'custo',
+  beneficio: 'beneficio',
+  preparo: 'preparo',
+  efeito: 'efeito',
+  morador: 'morador',
+  frase: 'frase',
+};
+
+/**
+ * Textos das alas: seção `#### Textos das alas no Valgris Hub` do catálogo. Cada ala é
+ * `- **Nome:** descrição curta`, com subitens opcionais `  - Campo: valor` (veja `CASTLE_TEXT_FIELDS`).
+ * Posição, ramo, ícone e estado inicial ficam no `CASTLE_LAYOUT_BY_SLUG` (aparência da árvore).
+ */
+function parseCastleTexts(catalogSection: string): Map<string, CastleText> {
+  const texts = new Map<string, CastleText>();
+  const sec = sliceSection(catalogSection, /#### Textos das alas[^\n]*\n/, /\n>|\n#/);
+  let current: CastleText | null = null;
+  for (const line of sec.split('\n')) {
+    const top = line.match(/^-\s*\*\*([^*]+?):?\*\*:?\s*(.*)$/);
+    if (top) {
+      current = { description: cleanWikiLinks(top[2].trim()) || undefined, fields: {} };
+      texts.set(slugify(top[1].trim()), current);
+      continue;
+    }
+    const sub = line.match(/^\s+-\s*([^:]+):\s*(.+)$/);
+    if (sub && current) {
+      const key = CASTLE_TEXT_FIELDS[stripAccents(sub[1].trim().toLowerCase())];
+      if (key) current.fields[key] = cleanWikiLinks(sub[2].trim());
+    }
+  }
+  return texts;
+}
+
 const CASTLE_LAYOUT_BY_SLUG: Record<string, CastleNodeLayoutConfig> = {
   'cozinha-e-despensa': {
     branch: 'sustento',
@@ -464,9 +503,6 @@ const CASTLE_LAYOUT_BY_SLUG: Record<string, CastleNodeLayoutConfig> = {
     parentIds: ['castelo-coracao'],
     position: { x: -200, y: 20 },
     icon: 'flame',
-    resident: 'Arrumada por Pierre (Sessão 2)',
-    description:
-      'Lareira acesa, despensa limpa e caldeirões prontos no coração das ruínas.',
   },
   'horta-e-galinheiro': {
     branch: 'sustento',
@@ -474,8 +510,6 @@ const CASTLE_LAYOUT_BY_SLUG: Record<string, CastleNodeLayoutConfig> = {
     parentIds: ['ala-cozinha-e-despensa'],
     position: { x: -390, y: -35 },
     icon: 'wheat',
-    description:
-      'Canteiros cercados e aves domésticas para sustentar moradores sem gastar prata.',
   },
   'enfermaria-boticario': {
     branch: 'sustento',
@@ -483,8 +517,6 @@ const CASTLE_LAYOUT_BY_SLUG: Record<string, CastleNodeLayoutConfig> = {
     parentIds: ['ala-cozinha-e-despensa'],
     position: { x: -380, y: 120 },
     icon: 'bandage',
-    description:
-      'Bancada de unguentos, bandagens limpas e leitos secos para tratar lesões e febres.',
   },
   'salao-comunal-e-alojamentos': {
     branch: 'abrigo',
@@ -492,8 +524,6 @@ const CASTLE_LAYOUT_BY_SLUG: Record<string, CastleNodeLayoutConfig> = {
     parentIds: ['castelo-coracao'],
     position: { x: 0, y: 165 },
     icon: 'crown',
-    description:
-      'Grande mesa restaurada, lareira comunal e quartos secos para abrigar até 6 moradores.',
   },
   'estabulo-nv-1': {
     branch: 'guerra',
@@ -502,8 +532,6 @@ const CASTLE_LAYOUT_BY_SLUG: Record<string, CastleNodeLayoutConfig> = {
     position: { x: 200, y: 20 },
     icon: 'paw',
     level: 1,
-    description:
-      'Telhado firme e baias secas para montarias comuns que encurtam qualquer jornada.',
   },
   'estabulo-nv-2': {
     branch: 'guerra',
@@ -512,8 +540,6 @@ const CASTLE_LAYOUT_BY_SLUG: Record<string, CastleNodeLayoutConfig> = {
     position: { x: 400, y: -40 },
     icon: 'paw',
     level: 2,
-    description:
-      'Cavalos velozes de linhagem e cavalariço dedicado para atravessar os vales em metade do tempo.',
   },
   forja: {
     branch: 'guerra',
@@ -521,8 +547,6 @@ const CASTLE_LAYOUT_BY_SLUG: Record<string, CastleNodeLayoutConfig> = {
     parentIds: ['ala-estabulo-nv-1'],
     position: { x: 390, y: 95 },
     icon: 'hammer',
-    description:
-      'Bigorna, fole e fornalha capazes de reparar armaduras e forjar aço nos Vosges.',
   },
   capela: {
     branch: 'arcano',
@@ -531,8 +555,6 @@ const CASTLE_LAYOUT_BY_SLUG: Record<string, CastleNodeLayoutConfig> = {
     position: { x: 160, y: -130 },
     icon: 'sun',
     element: 'medo',
-    description:
-      'Altar limpo onde Arnaud e Marguerite foram libertos — refúgio de paz para a mente cansada.',
   },
   'oficina-estudio': {
     branch: 'arcano',
@@ -541,8 +563,6 @@ const CASTLE_LAYOUT_BY_SLUG: Record<string, CastleNodeLayoutConfig> = {
     position: { x: -340, y: -185 },
     icon: 'compass',
     element: 'conhecimento',
-    description:
-      'Bancada de carpintaria, alquimia, pergaminho e tinta para manter ferramentas e copiar rituais.',
   },
   'muralha-e-portao': {
     branch: 'guerra',
@@ -550,8 +570,6 @@ const CASTLE_LAYOUT_BY_SLUG: Record<string, CastleNodeLayoutConfig> = {
     parentIds: ['ala-capela', 'ala-estabulo-nv-1'],
     position: { x: 320, y: -195 },
     icon: 'shield',
-    description:
-      'Ameias reparadas e portão de ferro reforçado contra salteadores, feras e olhos hostis.',
   },
 };
 
@@ -599,47 +617,46 @@ function parseAlasAndCastle(vaultPath: string): {
   const alaCards: CardData[] = [];
   const nodes: CastleNode[] = [];
 
-  // Core Node (Castelo de Valgris)
+  const catSec = sliceSection(baseMd, /### Catálogo de instalações\n/, /\n### Moradores/);
+  const secretNotesByTitle = parseCastleSecretNotes(catSec);
+  const textsBySlug = parseCastleTexts(catSec);
+  const textOf = (titulo: string): CastleText => textsBySlug.get(slugify(titulo)) ?? { fields: {} };
+
+  // Núcleo: textos em "#### Textos das alas no Valgris Hub" (Gerenciamento de Base)
+  const castelo = textOf('Castelo de Valgris');
   nodes.push({
     id: 'castelo-coracao',
     title: 'Castelo de Valgris',
-    subtitle: 'Sede do Grupo · Chaves de Ferro',
+    subtitle: castelo.fields.subtitulo,
     branch: 'nucleo',
     icon: 'castle',
     status: 'active',
     parentIds: [],
     position: { x: 0, y: 0 },
     costSilver: 0,
-    costText: 'Conquistado (Sessão 2)',
-    description:
-      'Ruína empoleirada nos Vosges do Norte, entregue ao grupo por Mestre Henri após a libertação de Arnaud e Marguerite.',
-    benefit:
-      'Abrigo seguro entre jornadas. Membrana Estável fora da Torre Pequena; ponto de partida para reconstrução e Tempo no Castelo.',
-    prepAdvantage: 'Base ativa: cada PJ escolhe 1 Vantagem de Preparação de uma ala ativa.',
-    resident: 'Grupo (Céline, Jacques, Louis, Pierre)',
+    costText: castelo.fields.custo ?? '',
+    description: castelo.description ?? '',
+    benefit: castelo.fields.beneficio ?? '',
+    prepAdvantage: castelo.fields.preparo ?? '',
+    resident: castelo.fields.morador,
   });
 
-  // Special active wing: A Biblioteca Infinita
-  const bibliotecaBenefit =
-    'Consulta de **Tarot (22 Arcanos Maiores · Push Your Luck)** limitada pelo passo de **Bruxaria** (`d4: 1 · d6: 2 · d8: 3 · d10: 4 · d12: 5`). Guarda verdades sobre o Castelo, o Outro Lado e os Vosges.';
-  const bibliotecaPrep =
-    'Consulta rápida antes da jornada: revela 1 pista, atalho ou perigo no mapa (sujeita à Escalada de Preço nas cartas de Perda).';
-
+  // Ala especial fora da tabela do catálogo: A Biblioteca Infinita
+  const biblioteca = textOf('A Biblioteca Infinita');
   alaCards.push({
     id: 'ala-biblioteca-infinita',
     tipo: 'ala',
     titulo: 'A Biblioteca Infinita',
-    subtitulo: 'Torre Pequena · Ala Descoberta',
+    subtitulo: biblioteca.fields.subtitulo,
     elemento: 'conhecimento',
     icone: 'book',
-    custo: 'Descoberta · Ativa',
+    custo: biblioteca.fields.custo,
     ativa: true,
-    beneficio: bibliotecaBenefit,
-    preparo: bibliotecaPrep,
+    beneficio: biblioteca.fields.beneficio,
+    preparo: biblioteca.fields.preparo,
     relogio: 4,
-    efeito:
-      'Manifestação de Conhecimento ligada ao Castelo de Valgris. Quanto mais fundo se entra, maior o preço cobrado.',
-    flavor: '"Saber tudo é perder tudo."',
+    efeito: biblioteca.fields.efeito ?? biblioteca.description ?? '',
+    flavor: biblioteca.fields.frase,
     tamanho: 'tarot',
     visibility: 'public',
     origem: 'Gerenciamento de Base (Homebrew)',
@@ -649,24 +666,21 @@ function parseAlasAndCastle(vaultPath: string): {
   nodes.push({
     id: 'ala-biblioteca-infinita',
     title: 'A Biblioteca Infinita',
-    subtitle: 'Torre Pequena · Manifestação de Conhecimento',
+    subtitle: biblioteca.fields.subtitulo,
     branch: 'arcano',
     icon: 'book',
     status: 'active',
     parentIds: ['castelo-coracao'],
     position: { x: -160, y: -130 },
     costSilver: 0,
-    costText: 'Descoberta · Ativa (Sessão 2)',
-    description:
-      'Corredores de estantes de carvalho muito maiores por dentro do que a torre permite por fora. Um volume aberto no atril se escreve sozinho em tinta dourada.',
-    benefit: bibliotecaBenefit,
-    prepAdvantage: bibliotecaPrep,
+    costText: biblioteca.fields.custo ?? '',
+    description: biblioteca.description ?? '',
+    benefit: biblioteca.fields.beneficio ?? '',
+    prepAdvantage: biblioteca.fields.preparo ?? '',
     element: 'conhecimento',
   });
 
-  // Parse catalog installations from Gerenciamento de Base (Homebrew).md
-  const catSec = sliceSection(baseMd, /### Catálogo de instalações\n/, /\n### Moradores/);
-  const secretNotesByTitle = parseCastleSecretNotes(catSec);
+  // Instalações da tabela do catálogo
   const rows = parseMarkdownTableRows(catSec);
 
   for (const row of rows) {
@@ -678,6 +692,7 @@ function parseAlasAndCastle(vaultPath: string): {
     const custo = cleanWikiLinks(row[1]);
     const beneficio = cleanWikiLinks(row[2]);
     const preparo = cleanWikiLinks(row[3]);
+    const text = textOf(titulo);
 
     const layout = CASTLE_LAYOUT_BY_SLUG[slug] ?? {
       branch: 'abrigo' as CastleNodeBranch,
@@ -685,28 +700,22 @@ function parseAlasAndCastle(vaultPath: string): {
       parentIds: ['castelo-coracao'],
       position: { x: 0, y: 220 },
       icon: 'castle',
-      description: beneficio,
     };
-
-    const isCozinha = slug === 'cozinha-e-despensa';
-    const isActive = layout.status === 'active';
 
     alaCards.push({
       id: `ala-${slug}`,
       tipo: 'ala',
       titulo,
-      subtitulo: isCozinha ? 'Ala Restaurada (Pierre)' : 'Instalação do Castelo',
+      subtitulo: text.fields.subtitulo ?? 'Instalação do Castelo',
       elemento: layout.element ?? 'mundano',
       icone: layout.icon,
       custo,
-      ativa: isActive,
+      ativa: layout.status === 'active',
       beneficio,
       preparo,
       relogio: 4,
-      efeito: beneficio,
-      flavor: isCozinha
-        ? 'Fogo aceso, caldo quente e cheiro de pão de mel no coração das ruínas.'
-        : undefined,
+      efeito: text.fields.efeito ?? beneficio,
+      flavor: text.fields.frase,
       tamanho: 'tarot',
       visibility: layout.status === 'locked' ? 'dm_only' : 'public',
       origem: 'Gerenciamento de Base (Homebrew)',
@@ -716,7 +725,7 @@ function parseAlasAndCastle(vaultPath: string): {
     nodes.push({
       id: `ala-${slug}`,
       title: titulo,
-      subtitle: isCozinha ? 'Ala Restaurada (Pierre)' : 'Instalação de Valgris',
+      subtitle: text.fields.subtitulo ?? 'Instalação de Valgris',
       branch: layout.branch,
       icon: layout.icon,
       status: layout.status,
@@ -725,10 +734,10 @@ function parseAlasAndCastle(vaultPath: string): {
       position: layout.position,
       costSilver: extractNumericSilver(custo),
       costText: custo,
-      description: layout.description,
+      description: text.description ?? beneficio,
       benefit: beneficio,
       prepAdvantage: preparo,
-      resident: layout.resident,
+      resident: text.fields.morador,
       element: layout.element,
     });
   }
@@ -837,26 +846,23 @@ function parseBoatos(vaultPath: string): CardData[] {
     /\n\^boatos|\n---/
   );
   const boatoRows = parseMarkdownTableRows(boatosSec);
-  const rumorTitles = [
-    'O Cobrador Sumido',
-    'Sinos Calados',
-    'Água Escura na Encosta',
-    'Moedas Velhas Demais',
-    'Carga Selada de Estrasburgo',
-    'A Cantiga do Juramento',
-  ];
+  // Colunas: d6 | Título | Sujeito | Reviravolta. Elemento e ícone são aparência da carta.
+  const rumorLook: Record<string, ElementType> = {
+    'agua-escura-na-encosta': 'morte',
+    'a-cantiga-do-juramento': 'conhecimento',
+  };
 
   boatoRows.forEach((row, idx) => {
-    if (row.length < 3) return;
-    const sujeito = cleanWikiLinks(row[1]).replace(/\.{3}$/, '').trim();
-    const reviravolta = cleanWikiLinks(row[2]).replace(/^\.{3}/, '').trim();
-    const titulo = rumorTitles[idx] ?? `Boato da Estrada #${idx + 1}`;
+    if (row.length < 4) return;
+    const titulo = cleanWikiLinks(row[1]).trim() || `Boato da Estrada #${idx + 1}`;
+    const sujeito = cleanWikiLinks(row[2]).replace(/\.{3}$/, '').trim();
+    const reviravolta = cleanWikiLinks(row[3]).replace(/^\.{3}/, '').trim();
     cards.push({
       id: `boato-estrada-${idx + 1}`,
       tipo: 'boato',
       titulo,
       subtitulo: 'Boato dos Vosges',
-      elemento: idx === 2 ? 'morte' : idx === 5 ? 'conhecimento' : 'mundano',
+      elemento: rumorLook[slugify(titulo)] ?? 'mundano',
       icone: 'scroll',
       efeito: `${sujeito} ${reviravolta}`,
       flavor: 'Ouvido entre taças e carvoeiros — metade superstição, metade aviso.',
@@ -874,33 +880,33 @@ function parseBoatos(vaultPath: string): CardData[] {
     /## 5\. Segredos e Pistas Flutuantes[^\n]*\n/,
     /> \[!tip\] Regra de ouro|\n---/
   );
-  // Uma entrada por linha de "## 5. Segredos e Pistas Flutuantes", na mesma ordem do vault.
-  const yulePistas: { titulo: string; elemento: ElementType; icone: string }[] = [
-    { titulo: 'A Linha na Torre', elemento: 'conhecimento', icone: 'book' },
-    { titulo: 'A Guirlanda dos Vosges', elemento: 'sangue', icone: 'leaf' },
-    { titulo: 'O Escambo de Gautier', elemento: 'mundano', icone: 'coins' },
-    { titulo: 'Laranjas e Especiarias', elemento: 'mundano', icone: 'sun' },
-    { titulo: 'Contar às Abelhas', elemento: 'mundano', icone: 'wheat' },
-    { titulo: 'O Olhar dos Animais', elemento: 'conhecimento', icone: 'paw' },
-    { titulo: 'O Nicho da Cachoeira', elemento: 'mundano', icone: 'droplet' },
-    { titulo: 'Carvalho de Raio', elemento: 'mundano', icone: 'zap' },
-    { titulo: 'Fumaça na Mina Velha', elemento: 'sangue', icone: 'flame' },
-    { titulo: 'O Sino de Monet', elemento: 'morte', icone: 'skull' },
-  ];
+  // Título vem do vault (`- [ ] **Título:** texto`); elemento e ícone são aparência da carta.
+  const pistaLook: Record<string, { elemento: ElementType; icone: string }> = {
+    'a-linha-na-torre': { elemento: 'conhecimento', icone: 'book' },
+    'a-guirlanda-dos-vosges': { elemento: 'sangue', icone: 'leaf' },
+    'o-escambo-de-gautier': { elemento: 'mundano', icone: 'coins' },
+    'laranjas-e-especiarias': { elemento: 'mundano', icone: 'sun' },
+    'contar-as-abelhas': { elemento: 'mundano', icone: 'wheat' },
+    'o-olhar-dos-animais': { elemento: 'conhecimento', icone: 'paw' },
+    'o-nicho-da-cachoeira': { elemento: 'mundano', icone: 'droplet' },
+    'carvalho-de-raio': { elemento: 'mundano', icone: 'zap' },
+    'fumaca-na-mina-velha': { elemento: 'sangue', icone: 'flame' },
+    'o-sino-de-monet': { elemento: 'morte', icone: 'skull' },
+  };
 
-  const pistaLines = [...pistasSec.matchAll(/^- \[ \]\s*(.+)$/gm)];
+  const pistaLines = [...pistasSec.matchAll(/^- \[[ xX]\]\s*(.+)$/gm)];
   pistaLines.forEach((m, idx) => {
-    const efeito = cleanWikiLinks(m[1]);
-    const pista = yulePistas[idx];
-    const titulo = pista?.titulo ?? `Pista de Yule #${idx + 1}`;
+    const { title, text } = splitSecretLabel(m[1].trim());
+    const titulo = title ?? `Pista de Yule #${idx + 1}`;
+    const look = pistaLook[slugify(titulo)];
     cards.push({
       id: `boato-yule-${idx + 1}`,
       tipo: 'boato',
       titulo,
       subtitulo: 'A Noite de Yule · Pista',
-      elemento: pista?.elemento ?? 'mundano',
-      icone: pista?.icone ?? 'scroll',
-      efeito,
+      elemento: look?.elemento ?? 'mundano',
+      icone: look?.icone ?? 'scroll',
+      efeito: cleanWikiLinks(text),
       flavor: 'Solstício de Inverno · 21 de dezembro.',
       tamanho: 'mini',
       visibility: 'dm_only',

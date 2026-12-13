@@ -19,7 +19,13 @@ describe('dados de preparo do Mestre nunca chegam ao jogador', () => {
         },
       ],
       secrets: [
-        { id: 's1', text: 'SEGREDO-SOLTO-QUE-SO-O-MESTRE-SABE', revealed: false, revealedTo: [] },
+        {
+          id: 's1',
+          title: 'TITULO-DO-SEGREDO-SOLTO',
+          text: 'SEGREDO-SOLTO-QUE-SO-O-MESTRE-SABE',
+          revealed: false,
+          revealedTo: [],
+        },
       ],
       sessionNpcs: [
         {
@@ -71,6 +77,7 @@ describe('dados de preparo do Mestre nunca chegam ao jogador', () => {
       'TABELA-SECRETA-DO-MESTRE',
       'RESULTADO-SECRETO-DA-TABELA',
       'SEGREDO-SOLTO-QUE-SO-O-MESTRE-SABE',
+      'TITULO-DO-SEGREDO-SOLTO',
       'ESCONDE-SECRETO',
       'DIARIO-PRIVADO-DA-SESSAO',
       'RELOGIO-PRIVADO',

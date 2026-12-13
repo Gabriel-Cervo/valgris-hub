@@ -137,6 +137,19 @@ describe('segredos e pistas soltos', () => {
     expect(list[0].id).toMatch(/^segredo-a-noite-de-yule-/);
   });
 
+  it('rótulo **Título:** vira title e não muda texto nem id', () => {
+    const plain = extractSecretsFromMarkdown(note, 'Caso.md')[0];
+    const labeled = extractSecretsFromMarkdown(
+      note.replace('- [ ] O livro', '- [ ] **A Linha na Torre:** O livro'),
+      'Caso.md'
+    )[0];
+    expect(labeled).toMatchObject({ title: 'A Linha na Torre', text: plain.text, id: plain.id });
+    expect(plain.title).toBeUndefined();
+    expect(exportSecretsToMarkdown([labeled])).toContain(
+      '- [ ] **A Linha na Torre:** O livro da torre escreveu uma linha nova.'
+    );
+  });
+
   it('o merge preserva o que o Mestre revelou no app', () => {
     const [a] = extractSecretsFromMarkdown(note, 'Caso.md');
     const revealed = { ...a, revealed: true, revealedTo: ['Céline'], revealedAt: '2026-12-13' };

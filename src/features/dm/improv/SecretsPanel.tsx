@@ -117,6 +117,11 @@ export const SecretsPanel: React.FC<SecretsPanelProps> = ({ dm, sheets, onUpdate
               <li key={s.id} className="space-y-2 py-3">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0 font-typewriter text-[15px] leading-snug text-z-paper">
+                    {s.title ? (
+                      <span className="mb-0.5 block font-anton text-[13px] uppercase tracking-[0.06em] text-z-app">
+                        {s.title}
+                      </span>
+                    ) : null}
                     <InlineMarkdown text={s.text} />
                     {s.caseName ? <span className="ml-2 text-[13px] text-z-ink3">· {s.caseName}</span> : null}
                   </div>
@@ -158,6 +163,7 @@ export const SecretsPanel: React.FC<SecretsPanelProps> = ({ dm, sheets, onUpdate
             {done.map((s) => (
               <li key={s.id} className="flex flex-wrap items-start justify-between gap-3 py-2.5">
                 <div className="min-w-0 font-typewriter text-[14px] leading-snug text-z-ink2">
+                  {s.title ? <span className="text-z-paper">{s.title}: </span> : null}
                   <InlineMarkdown text={s.text} />
                   <span className="ml-2 text-[13px] text-z-ink3">
                     · revelado a {s.revealedTo.length > 0 ? s.revealedTo.join(', ') : 'o grupo'}

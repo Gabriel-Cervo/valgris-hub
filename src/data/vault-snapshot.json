@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T01:27:08.003Z",
+  "generatedAt": "2026-12-13T01:31:32.487Z",
   "vaultPath": "/Users/gabrielcervo/local-documents/Obsidian/RPG/Ordem-2",
   "sheets": [
     {
@@ -1107,10 +1107,10 @@
       "id": "ala-biblioteca-infinita",
       "tipo": "ala",
       "titulo": "A Biblioteca Infinita",
-      "subtitulo": "Torre Pequena · Ala Descoberta",
+      "subtitulo": "Torre Pequena · Manifestação de Conhecimento",
       "elemento": "conhecimento",
       "icone": "book",
-      "custo": "Descoberta · Ativa",
+      "custo": "Descoberta · Ativa (Sessão 2)",
       "ativa": true,
       "beneficio": "Consulta de **Tarot (22 Arcanos Maiores · Push Your Luck)** limitada pelo passo de **Bruxaria** (`d4: 1 · d6: 2 · d8: 3 · d10: 4 · d12: 5`). Guarda verdades sobre o Castelo, o Outro Lado e os Vosges.",
       "preparo": "Consulta rápida antes da jornada: revela 1 pista, atalho ou perigo no mapa (sujeita à Escalada de Preço nas cartas de Perda).",
@@ -3714,6 +3714,7 @@
   "secrets": [
     {
       "id": "segredo-a-noite-de-yule-av0odb",
+      "title": "A Linha na Torre",
       "text": "No Castelo de Valgris, o livro aberto na Torre Pequena escreveu hoje uma linha nova sobre *\"a quarta hóspede\"* e *\"um lobo de dois corações\"*.",
       "caseName": "A Noite de Yule",
       "revealed": false,
@@ -3722,6 +3723,7 @@
     },
     {
       "id": "segredo-a-noite-de-yule-gawjcl",
+      "title": "A Guirlanda dos Vosges",
       "text": "A guirlanda de solstício dos Vosges exige **matinho verde** *(visco sem tocar o chão)* e **fio tingido de vermelho** — os aldeões usam **frutinhas vermelhas** esmagadas, mas os velhos dizem que **sangue** *(de caça ou juramento)* sela a casa com mais força.",
       "caseName": "A Noite de Yule",
       "revealed": false,
@@ -3730,6 +3732,7 @@
     },
     {
       "id": "segredo-a-noite-de-yule-vs0yje",
+      "title": "O Escambo de Gautier",
       "text": "Gautier guarda um raro **pão de açúcar** e **barbante cru** para escambo *(e deixa tirar **leite** direto das suas vacas/ovelhas no cercado)* — também ouviu rodas rangendo e pragas vindo da **Encruzilhada** logo cedo.",
       "caseName": "A Noite de Yule",
       "revealed": false,
@@ -3738,6 +3741,7 @@
     },
     {
       "id": "segredo-a-noite-de-yule-1prv05x",
+      "title": "Laranjas e Especiarias",
       "text": "A carroça do **Mascate Benoît** atolou na neve na **Encruzilhada** carregando **laranjas** raras do sul e **incenso de canela**; se não negociar antes do entardecer, a fruta congela.",
       "caseName": "A Noite de Yule",
       "revealed": false,
@@ -3746,6 +3750,7 @@
     },
     {
       "id": "segredo-a-noite-de-yule-z3ip85",
+      "title": "Contar às Abelhas",
       "text": "No **Pomar Velho**, as abelhas ainda zumbem no frio — é preciso *\"contar as notícias da casa às abelhas\"* pelo **mel**; junto ao muro quente, sob a palha, há um canteiro inteiro de **amendoins** para colher.",
       "caseName": "A Noite de Yule",
       "revealed": false,
@@ -3754,6 +3759,7 @@
     },
     {
       "id": "segredo-a-noite-de-yule-2fjys4",
+      "title": "O Olhar dos Animais",
       "text": "Quando **Espectro** se aproxima de abelhas, vacas/ovelhas ou do cervo na cachoeira, os animais não recuam como diante de um lobo selvagem — ficam parados, olhando-o nos olhos.",
       "caseName": "A Noite de Yule",
       "revealed": false,
@@ -3762,6 +3768,7 @@
     },
     {
       "id": "segredo-a-noite-de-yule-xokg8s",
+      "title": "O Nicho da Cachoeira",
       "text": "Atrás da queda que não congela na **Cachoeira**, além de **frutinhas vermelhas** e da **Água do Solstício** para o chá, um antigo eremita deixou um nicho seco com **incenso de canela**.",
       "caseName": "A Noite de Yule",
       "revealed": false,
@@ -3770,6 +3777,7 @@
     },
     {
       "id": "segredo-a-noite-de-yule-1blbeb1",
+      "title": "Carvalho de Raio",
       "text": "O verdadeiro **Tronco de Yule** vem de um carvalho atingido por raio no **Bosque do Visco** — lá também nascem os cipós das **guirlandas**, o **matinho** e as **frutinhas**.",
       "caseName": "A Noite de Yule",
       "revealed": false,
@@ -3778,6 +3786,7 @@
     },
     {
       "id": "segredo-a-noite-de-yule-3bq31c",
+      "title": "Fumaça na Mina Velha",
       "text": "Fumaça recente sai da **Mina Velha de Ferro** *(longe, a noroeste)* — homens armados tomaram o lugar *(gancho futuro)*.",
       "caseName": "A Noite de Yule",
       "revealed": false,
@@ -3786,6 +3795,7 @@
     },
     {
       "id": "segredo-a-noite-de-yule-1slcmcc",
+      "title": "O Sino de Monet",
       "text": "Todos nos bosques baixam a voz ao falar das **Ruínas de Monet** *(longe, a sudeste)*: queimou há 40 anos sem toque de finados e ninguém deve ir lá antes de estar preparado *(gancho futuro)*.",
       "caseName": "A Noite de Yule",
       "revealed": false,
