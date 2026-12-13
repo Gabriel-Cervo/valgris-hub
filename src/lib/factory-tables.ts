@@ -433,7 +433,43 @@ export function tableType(table: Pick<RollTable, 'category'>): { type: string; l
   const known = TABLE_TYPES.find((t) => t.categories.includes(key));
   if (known) return { type: known.type, label: known.label };
   const raw = (table.category ?? '').trim();
-  return { type: `cat:${key}`, label: raw.charAt(0).toLocaleUpperCase('pt-BR') + raw.slice(1) };
+  return { type: `cat:${key}`, label: capitalize(raw) };
+}
+
+// Compara rótulos ignorando acento, caixa e plural ("Lugar" ~ "Lugares", "Complicação paranormal" ~ "Complicações paranormais")
+function sameLabel(a: string, b: string): boolean {
+  const words = (s: string) => normalizeText(s.trim()).split(/\s+/).filter(Boolean);
+  const wa = words(a);
+  const wb = words(b);
+  return wa.length > 0 && wa.length === wb.length && wa.every((w, i) => w.slice(0, 5) === wb[i].slice(0, 5));
+}
+
+function capitalize(text: string): string {
+  return text.charAt(0).toLocaleUpperCase('pt-BR') + text.slice(1);
+}
+
+/**
+ * Nome da tabela dentro do seu tipo, sem repetir o tipo: no grupo Clima, "Clima — primavera" vira
+ * "Primavera"; no NPC, "Reação de NPC" vira "Reação"; no Oráculo, "Oráculo sim ou não" vira "Sim ou não".
+ * Só para a lista do Improviso, onde o tipo já aparece; o resumo da sessão e o Cmd+K usam o nome inteiro.
+ */
+export function tableShortName(table: Pick<RollTable, 'name' | 'category'>): string {
+  const name = table.name.trim();
+  const { label } = tableType(table);
+  const matches = (part: string) =>
+    sameLabel(part, label) || (table.category ? sameLabel(part, table.category) : false);
+
+  const dash = name.match(/^(.+?)\s+[—–-]\s+(.+)$/);
+  if (dash && matches(dash[1])) return capitalize(dash[2]);
+
+  const suffix = name.match(/^(.+?)\s+(?:de|do|da|dos|das)\s+(\S+)$/i);
+  if (suffix && sameLabel(suffix[2], label)) return capitalize(suffix[1]);
+
+  const prefix = name.match(/^(\S+)\s+(.+)$/);
+  if (prefix && matches(prefix[1]) && !/^(?:de|do|da|dos|das|e)\s/i.test(prefix[2])) {
+    return capitalize(prefix[2]);
+  }
+  return name;
 }
 
 export interface TableGroup {

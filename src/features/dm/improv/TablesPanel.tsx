@@ -3,7 +3,7 @@ import { newId } from '../../../lib/id';
 import { normalizeText } from '../../../lib/text';
 import { Copy, Dices, Edit3, Pin, Plus, RefreshCw, Search, Trash2 } from 'lucide-react';
 import { restoreAt, useUndoToast } from '../../../components/UndoToast';
-import { allTables, FACTORY_TABLE_IDS, groupTablesByType, tableType } from '../../../lib/factory-tables';
+import { allTables, FACTORY_TABLE_IDS, groupTablesByType, tableShortName, tableType } from '../../../lib/factory-tables';
 import { exportTableToMarkdown } from '../../../lib/obsidian-exporter';
 import { diceLabel, rollTable, type TableRollResult } from '../../../lib/roll-tables';
 import { appendLog } from '../../../lib/session-log';
@@ -20,6 +20,12 @@ interface TablesPanelProps {
 }
 
 const normalize = normalizeText;
+
+// Região que já é o nome curto ("Primavera" · primavera) não se repete na linha de baixo
+function extraRegion(table: RollTable): string {
+  if (!table.region) return '';
+  return normalize(table.region) === normalize(tableShortName(table)) ? '' : ` · ${table.region}`;
+}
 
 export const TablesPanel: React.FC<TablesPanelProps> = ({ dm, onUpdateDm, openTableId, onOpened }) => {
   const offerUndo = useUndoToast();
@@ -184,10 +190,10 @@ export const TablesPanel: React.FC<TablesPanelProps> = ({ dm, onUpdateDm, openTa
                       }`}
                     >
                       <span className="min-w-0">
-                        <span className="block truncate font-anton text-[16px] uppercase tracking-[0.03em] text-z-paper">{t.name}</span>
+                        <span className="block truncate font-anton text-[16px] uppercase tracking-[0.03em] text-z-paper">{tableShortName(t)}</span>
                         <span className="block truncate font-typewriter text-[13px] text-z-ink3">
                           {t.origin === 'fabrica' ? 'de fábrica' : t.origin === 'vault' ? 'do Obsidian' : 'sua'}
-                          {t.region ? ` · ${t.region}` : ''}
+                          {extraRegion(t)}
                         </span>
                       </span>
                       <span className="z-tag--outline shrink-0 tabular-nums">{diceLabel(t.dice)}</span>
@@ -208,11 +214,10 @@ export const TablesPanel: React.FC<TablesPanelProps> = ({ dm, onUpdateDm, openTa
           <div className="space-y-4">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="min-w-0">
-                <h2 className="z-title text-[28px] leading-none text-z-paper">{selected.name}</h2>
+                <h2 className="z-title text-[28px] leading-none text-z-paper">{tableShortName(selected)}</h2>
                 <p className="mt-1 font-typewriter text-[13px] text-z-ink3">
-                  {diceLabel(selected.dice)}
-                  {` · ${tableType(selected).label}`}
-                  {selected.region ? ` · ${selected.region}` : ''}
+                  {`${tableType(selected).label} · ${diceLabel(selected.dice)}`}
+                  {extraRegion(selected)}
                   {selected.element ? ` · ${selected.element}` : ''}
                 </p>
               </div>

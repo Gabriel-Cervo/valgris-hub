@@ -6,7 +6,7 @@ import {
   parseObsidianMarkdown,
   parseTableBlock,
 } from '../lib/obsidian-parser';
-import { FACTORY_TABLES, groupTablesByType, tableType } from '../lib/factory-tables';
+import { FACTORY_TABLES, groupTablesByType, tableShortName, tableType } from '../lib/factory-tables';
 import { mergeSecrets, mergeTables } from '../lib/prep-merge';
 import {
   diceRange,
@@ -197,5 +197,27 @@ describe('tipos de tabela (agrupamento do Improviso)', () => {
       { ...base, id: 'c', category: 'clima' },
     ]);
     expect(groups.map((g) => g.label)).toEqual(['Clima', 'Feras', 'Outras']);
+  });
+});
+
+describe('nome curto da tabela (sem repetir o tipo)', () => {
+  it('tira o tipo do começo, do fim ou antes do travessão', () => {
+    expect(tableShortName({ name: 'Clima — primavera', category: 'clima' })).toBe('Primavera');
+    expect(tableShortName({ name: 'Lugar — detalhes marcantes', category: 'lugar' })).toBe('Detalhes marcantes');
+    expect(tableShortName({ name: 'Complicação paranormal — Sangue', category: 'complicacao' })).toBe('Sangue');
+    expect(tableShortName({ name: 'Reação de NPC', category: 'reacao' })).toBe('Reação');
+    expect(tableShortName({ name: 'Nomes masculinos', category: 'nomes' })).toBe('Masculinos');
+    expect(tableShortName({ name: 'Oráculo sim ou não', category: 'oraculo' })).toBe('Sim ou não');
+  });
+
+  it('mantém o nome quando cortar perderia o sentido ou o tipo não se repete', () => {
+    expect(tableShortName({ name: 'Rumores de estalagem', category: 'rumores' })).toBe('Rumores de estalagem');
+    expect(tableShortName({ name: 'Presságios de relógio', category: 'relogio' })).toBe('Presságios de relógio');
+    expect(tableShortName({ name: 'Achados e espólio', category: 'achados' })).toBe('Achados e espólio');
+    expect(tableShortName({ name: 'Feras — lobos', category: 'clima' })).toBe('Feras — lobos');
+  });
+
+  it('toda tabela de fábrica tem nome curto não vazio', () => {
+    for (const t of FACTORY_TABLES) expect(tableShortName(t).length).toBeGreaterThan(0);
   });
 });

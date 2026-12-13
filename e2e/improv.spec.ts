@@ -58,7 +58,7 @@ async function semRolagemHorizontal(page: Page) {
 
 test('Improviso: rola uma tabela com um toque, rerrola e fixa no resumo', async ({ page }) => {
   await abrirImproviso(page);
-  await page.getByRole('button', { name: /Reação de NPC/ }).click();
+  await page.getByRole('button', { name: /^Reação/ }).click();
   const resultado = page.getByRole('status').filter({ hasText: /2d6 = \d+/ });
   await expect(resultado).toBeVisible();
   await page.getByRole('button', { name: 'Rerrolar' }).click();
