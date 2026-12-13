@@ -265,3 +265,23 @@ test('o Alforge acompanha a identidade no computador e os ataques no celular', a
   const coluna = page.locator('.sheet-columns > div').filter({ has: alforge });
   await expect(coluna.locator(info.project.name === 'celular' ? '#section-attacks' : 'h1')).toHaveCount(1);
 });
+
+test('o modo sessão oculta edição e exportação e mantém os recursos em jogo', async ({ page }, info) => {
+  await page.goto('/?aba=fichas');
+  await entrarComoMestre(page);
+  const modo = page.getByRole('button', { name: 'Modo sessão', exact: true });
+  const editar = page.getByRole('button', { name: 'Editar identidade' });
+  await expect(editar).toBeVisible();
+  if (info.project.name === 'celular') {
+    await expect(modo).toHaveCount(0);
+    return;
+  }
+  await modo.click();
+  await expect(editar).toHaveCount(0);
+  await expect(page.getByTitle(/Abrir folha A4/)).toHaveCount(0);
+  await expect(page.getByRole('slider', { name: 'Pontos de Vida' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Rolar dados', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Sair do modo sessão' }).click();
+  await expect(editar).toBeVisible();
+  await expect(page.getByTitle(/Abrir folha A4/)).toBeVisible();
+});

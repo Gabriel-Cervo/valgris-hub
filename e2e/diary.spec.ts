@@ -49,3 +49,17 @@ test('o Mestre não vê o diário de nenhuma ficha', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'história e notas' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'diário secreto' })).toHaveCount(0);
 });
+
+test('recolher o diário mantém a anotação em edição', async ({ page }, info) => {
+  test.skip(info.project.name === 'celular', 'No celular o diário continua aberto.');
+  await page.goto('/?view=player&sheet=pj-louis');
+  await page.getByRole('tab', { name: 'Verso' }).click();
+  await page.getByRole('button', { name: 'Nova anotação' }).click();
+  const titulo = page.getByLabel('Título da anotação');
+  await titulo.fill('Na biblioteca');
+  const diario = page.getByRole('button', { name: /diário secreto/i });
+  await diario.click();
+  await expect(titulo).toBeHidden();
+  await diario.click();
+  await expect(titulo).toHaveValue('Na biblioteca');
+});

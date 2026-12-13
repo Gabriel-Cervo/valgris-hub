@@ -13,6 +13,7 @@ interface SheetEquipmentSectionProps {
   allCards: CardData[];
   personalCards: CardData[];
   canEditOperational: boolean;
+  inSession?: boolean;
   canEditStructural: boolean;
   /** Lista do alforge aberta (o estado é lembrado por aparelho na `SheetFront`). */
   open?: boolean;
@@ -60,6 +61,7 @@ export const SheetEquipmentSection: React.FC<SheetEquipmentSectionProps> = ({
   allCards,
   personalCards,
   canEditOperational,
+  inSession = false,
   canEditStructural,
   open = true,
   onToggleOpen,
@@ -190,7 +192,7 @@ export const SheetEquipmentSection: React.FC<SheetEquipmentSectionProps> = ({
           ) : null}
         </button>
 
-        {open ? (
+        {open && !inSession ? (
           <div className="flex items-center gap-1.5">
             {canEditStructural ? (
               <button
@@ -397,7 +399,7 @@ export const SheetEquipmentSection: React.FC<SheetEquipmentSectionProps> = ({
           )
         : null}
 
-      {addingItem && !canEditStructural ? (
+      {addingItem && !canEditStructural && !inSession ? (
         <AddItemDialog
           sheet={sheet}
           allCards={allCards}

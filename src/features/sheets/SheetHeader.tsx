@@ -15,6 +15,7 @@ import {
 interface SheetHeaderProps {
   sheet: CharacterSheet;
   canEditOperational: boolean;
+  inSession?: boolean;
   canEditStructural: boolean;
   onUpdateOperational: (patch: PlayerSheetPatch) => void;
   onUpdateFullSheet: (updater: (prev: CharacterSheet) => CharacterSheet) => void;
@@ -28,6 +29,7 @@ interface SheetHeaderProps {
 export const SheetHeader: React.FC<SheetHeaderProps> = ({
   sheet,
   canEditOperational,
+  inSession = false,
   canEditStructural,
   onUpdateOperational,
   onUpdateFullSheet,
@@ -123,7 +125,7 @@ export const SheetHeader: React.FC<SheetHeaderProps> = ({
                   <div aria-hidden="true" className="zine-portrait-placeholder" />
                 )}
 
-                {canEditOperational ? (
+                {canEditOperational && !inSession ? (
                   <div className="absolute bottom-2 right-2 z-10 flex items-center gap-1">
                     {imgBusy ? (
                       <span className="bg-z-black px-1.5 py-0.5 font-typewriter text-[13px] text-z-paper">
@@ -155,7 +157,7 @@ export const SheetHeader: React.FC<SheetHeaderProps> = ({
                 ) : null}
               </div>
 
-              {canEditOperational ? (
+              {canEditOperational && !inSession ? (
                 <input
                   id={inputId}
                   type="file"
@@ -300,7 +302,11 @@ export const SheetHeader: React.FC<SheetHeaderProps> = ({
                 setPrepDraft(sheet.prepAdvantage ?? '');
                 setEditingPrep(true);
               }}
-              className="bg-transparent p-0 text-left text-z-ink2 hover:text-z-paper hover:underline disabled:cursor-default disabled:no-underline"
+              className={`bg-transparent p-0 text-left text-z-ink2 hover:underline disabled:cursor-default disabled:no-underline ${
+                sheet.prepAdvantage?.trim()
+                  ? 'md:border-l-[3px] md:border-[var(--main)] md:bg-[var(--main-wash)] md:px-2 md:py-1 md:text-z-paper md:[overflow-wrap:anywhere]'
+                  : 'hover:text-z-paper'
+              }`}
             >
               {sheet.prepAdvantage || (canEditOperational ? 'definir…' : 'nenhuma')}
             </button>

@@ -1,3 +1,4 @@
+import { BackSection } from './BackSection';
 import { clamp } from '../../lib/math';
 import React, { useEffect, useState } from 'react';
 import { newId } from '../../lib/id';
@@ -196,12 +197,11 @@ export const SheetBack: React.FC<SheetBackProps> = ({
           </section>
         ) : null}
 
-        <section aria-labelledby="section-lore">
-          <div className="flex min-h-9 flex-wrap items-center justify-between gap-2">
-            <h2 id="section-lore" className="z-title text-[36px] lg:text-[42px]">
-              história e notas
-            </h2>
-            {canEditOperational && notesDirty ? (
+        <BackSection
+          id="section-lore"
+          title="história e notas"
+          actions={
+            canEditOperational && notesDirty ? (
               <button
                 type="button"
                 onClick={handleSavePublicNotes}
@@ -209,8 +209,9 @@ export const SheetBack: React.FC<SheetBackProps> = ({
               >
                 Salvar notas
               </button>
-            ) : null}
-          </div>
+            ) : null
+          }
+        >
 
           <div className="mt-3">
             {canEditOperational ? (
@@ -238,7 +239,7 @@ export const SheetBack: React.FC<SheetBackProps> = ({
               </div>
             )}
           </div>
-        </section>
+        </BackSection>
 
         {privateDiarySlug ? (
           <PrivateDiarySection
@@ -339,12 +340,10 @@ export const SheetBack: React.FC<SheetBackProps> = ({
 
       {/* Direita (5 col): Relações (3 pontos + Invocar + Reset) & Relógios Pessoais */}
       <div className="min-w-0 space-y-8 lg:col-span-5 lg:border-l-[3px] lg:border-z-rule lg:pl-6">
-        <section aria-labelledby="section-relations">
-          <div className="flex min-h-9 flex-wrap items-center justify-between gap-2">
-            <h2 id="section-relations" className="z-title text-[36px] lg:text-[42px]">
-              relações e vínculos
-            </h2>
-
+        <BackSection
+          id="section-relations"
+          title="relações e vínculos"
+          actions={
             <div className="flex items-center gap-1.5">
               {canEditOperational && sheet.relations.length > 0 ? (
                 <button
@@ -367,7 +366,8 @@ export const SheetBack: React.FC<SheetBackProps> = ({
                 </button>
               ) : null}
             </div>
-          </div>
+          }
+        >
 
           <p className="mt-1 text-[13px] text-z-ink3">
             3 pontos por missão. Invoque para somar +d6 ou +d8: na positiva, para ajudar a pessoa;
@@ -553,15 +553,15 @@ export const SheetBack: React.FC<SheetBackProps> = ({
               </div>
             </form>
           ) : null}
-        </section>
+        </BackSection>
 
         {/* Relógios pessoais */}
-        <section aria-labelledby="section-clocks" className="border-t-[3px] border-z-rule pt-6">
-          <div className="flex min-h-9 items-center justify-between gap-2">
-            <h2 id="section-clocks" className="z-title text-[36px] lg:text-[42px]">
-              relógios pessoais
-            </h2>
-            {canEditOperational ? (
+        <BackSection
+          id="section-clocks"
+          title="relógios pessoais"
+          className="border-t-[3px] border-z-rule pt-6"
+          actions={
+            canEditOperational ? (
               <button
                 type="button"
                 onClick={() => setAddingClock((v) => !v)}
@@ -569,8 +569,9 @@ export const SheetBack: React.FC<SheetBackProps> = ({
               >
                 <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Novo relógio
               </button>
-            ) : null}
-          </div>
+            ) : null
+          }
+        >
 
           <div className="mt-2 divide-y-[2px] divide-z-rule">
             {personalClocks.length === 0 ? (
@@ -678,7 +679,7 @@ export const SheetBack: React.FC<SheetBackProps> = ({
               </div>
             </form>
           ) : null}
-        </section>
+        </BackSection>
       </div>
     </div>
   );

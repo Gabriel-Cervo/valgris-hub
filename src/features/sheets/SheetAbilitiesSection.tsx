@@ -1,3 +1,4 @@
+import { useDesktopSheet } from './useDesktopSheet';
 import React, { useEffect, useState } from 'react';
 import { newId } from '../../lib/id';
 import { BookOpen, Dices, Droplet, Plus, Sparkles, Trash2 } from 'lucide-react';
@@ -32,6 +33,20 @@ interface SheetAbilitiesSectionProps {
   onOpenRoller: (draft: DiceRollDraft) => void;
   handleSpendPd: (cost: number) => void;
   handleSpendPv?: (cost: number) => void;
+}
+
+function AbilityCost({ cost, life, available }: { cost: number; life: boolean; available: boolean }) {
+  if (!cost) return null;
+  return (
+    <span
+      className={`shrink-0 font-anton text-[15px] tabular-nums ${
+        available ? 'text-z-paper' : 'text-z-app2'
+      }`}
+    >
+      {cost} {life ? 'PV' : 'PD'}
+      {!available && <span className="block text-[13px]">Insuficiente</span>}
+    </span>
+  );
 }
 
 interface AbilityTrackProps {
@@ -122,6 +137,7 @@ export const SheetAbilitiesSection: React.FC<SheetAbilitiesSectionProps> = ({
   handleSpendPv,
 }) => {
   const offerUndo = useUndoToast();
+  const desktop = useDesktopSheet();
   const [addingAbility, setAddingAbility] = useState(false);
   const [newAbilityName, setNewAbilityName] = useState('');
   const [newAbilitySource, setNewAbilitySource] = useState<'outro' | 'ritual'>('outro');
@@ -256,6 +272,7 @@ export const SheetAbilitiesSection: React.FC<SheetAbilitiesSectionProps> = ({
             const rollHint = parseAbilityRollHint(sheet, ab);
             const ritual = isRitualAbility(ab);
             const ritualCost = ritual ? extractRitualCostPd(ab) : 0;
+            const displayCost = ritual ? ritualCost : ab.costPd ?? 0;
             const ritualDt = ritual ? extractRitualDt(ab.desc, 7) : 7;
             const payWithLife = Boolean(payWithLifeMap[itemKey]);
             const insufficientResource =
@@ -275,7 +292,13 @@ export const SheetAbilitiesSection: React.FC<SheetAbilitiesSectionProps> = ({
                     <span className="font-anton text-[19px] leading-tight text-z-paper lg:text-[20px]">
                       {ab.trackMax ? abilityDisplayName(ab.name) : ab.name}
                     </span>
-                    {ab.costPd && ab.costPd > 0 ? (
+                    {desktop ? (
+                      <AbilityCost
+                        cost={displayCost}
+                        life={ritual && payWithLife}
+                        available={ritual && payWithLife ? sheet.pv.current > 0 : sheet.pd.current >= displayCost}
+                      />
+                    ) : ab.costPd && ab.costPd > 0 ? (
                       <span
                         className="font-typewriter tabular-nums shrink-0 text-[13px] lg:text-[14px]"
                         style={{ color: 'var(--main)' }}
@@ -437,7 +460,13 @@ export const SheetAbilitiesSection: React.FC<SheetAbilitiesSectionProps> = ({
                       <BookOpen className="h-4 w-4 shrink-0" style={{ color: 'var(--main)' }} aria-hidden="true" />
                       <span className="truncate">{card.titulo}</span>
                     </span>
-                    {pdCost > 0 ? (
+                    {desktop ? (
+                      <AbilityCost
+                        cost={pdCost}
+                        life={payWithLife}
+                        available={payWithLife ? sheet.pv.current > 0 : sheet.pd.current >= pdCost}
+                      />
+                    ) : pdCost > 0 ? (
                       <span
                         className="font-typewriter tabular-nums shrink-0 text-[13px] lg:text-[14px]"
                         style={{ color: 'var(--main)' }}

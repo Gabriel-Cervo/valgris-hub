@@ -12,6 +12,7 @@ import { PartyVitalsBar } from './PartyVitalsBar';
 import { PrintPreviewModal, PrintableSheetA4 } from './PrintableSheetA4';
 import { RestInterludeModal } from './RestInterludeModal';
 import { RollHistoryDrawer } from './RollHistoryDrawer';
+import { useDesktopSheet } from './useDesktopSheet';
 import { SheetBack } from './SheetBack';
 import { SheetFront } from './SheetFront';
 import {
@@ -61,6 +62,9 @@ export const SheetsPage: React.FC = () => {
     window.addEventListener(SELECT_SHEET_EVENT, onSelect);
     return () => window.removeEventListener(SELECT_SHEET_EVENT, onSelect);
   }, []);
+  const desktop = useDesktopSheet();
+  const [sessionMode, setSessionMode] = useState(false);
+  const inSession = desktop && sessionMode;
   const [side, setSide] = useState<SheetSide>('front');
   const [rollerOpen, setRollerOpen] = useState(false);
   const [rollDraft, setRollDraft] = useState<DiceRollDraft | null>(null);
@@ -98,7 +102,7 @@ export const SheetsPage: React.FC = () => {
   const canEditOperational = activeSheet
     ? canEditOperationalSheet(activeSheet.id, effectiveRole, session)
     : false;
-  const canEditStructural = canEditStructuralSheet(effectiveRole);
+  const canEditStructural = canEditStructuralSheet(effectiveRole) && !inSession;
 
   const { personalCards, ritualCards } = useMemo(() => {
     if (!activeSheet) return { personalCards: [], ritualCards: [] };
@@ -228,7 +232,7 @@ export const SheetsPage: React.FC = () => {
           }}
         />
 
-        <NextSessionCard />
+        {!inSession && <NextSessionCard />}
 
         {/* Barra de ações enxuta abaixo do grupo: Frente/Verso + Estado + Descanso + Rolar */}
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b-[3px] border-z-rule px-2 py-2 lg:px-0">
@@ -301,6 +305,17 @@ export const SheetsPage: React.FC = () => {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            {desktop && (
+              <button
+                type="button"
+                aria-pressed={inSession}
+                className={`z-btn ctl-md ${inSession ? 'is-active' : ''}`}
+                title="Ocultar agendamento, exportação e edição estrutural durante a sessão"
+                onClick={() => setSessionMode((enabled) => !enabled)}
+              >
+                {inSession ? 'Sair do modo sessão' : 'Modo sessão'}
+              </button>
+            )}
             <button
               type="button"
               onClick={() => handleOpenRoller()}
@@ -327,25 +342,29 @@ export const SheetsPage: React.FC = () => {
               ) : null}
             </button>
 
-            <button
-              type="button"
-              onClick={() => setPrintPreviewOpen(true)}
-              className="z-btn ctl-md gap-1.5"
-              title="Abrir folha A4 pronta para imprimir ou salvar em PDF"
-            >
-              <Printer className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span className="sr-only md:not-sr-only">PDF A4</span>
-            </button>
+            {!inSession && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setPrintPreviewOpen(true)}
+                  className="z-btn ctl-md gap-1.5"
+                  title="Abrir folha A4 pronta para imprimir ou salvar em PDF"
+                >
+                  <Printer className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span className="sr-only md:not-sr-only">PDF A4</span>
+                </button>
 
-            <button
-              type="button"
-              onClick={handleExportMarkdown}
-              className="z-btn-ghost ctl-md gap-1.5"
-              title="Baixar ficha em Markdown (.md) compatível com Obsidian"
-            >
-              <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span className="sr-only xl:not-sr-only">.md</span>
-            </button>
+                <button
+                  type="button"
+                  onClick={handleExportMarkdown}
+                  className="z-btn-ghost ctl-md gap-1.5"
+                  title="Baixar ficha em Markdown (.md) compatível com Obsidian"
+                >
+                  <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span className="sr-only xl:not-sr-only">.md</span>
+                </button>
+              </>
+            )}
           </div>
         </div>
 
@@ -353,6 +372,7 @@ export const SheetsPage: React.FC = () => {
         {side === 'front' ? (
           <SheetFront
             key={activeSheet.id}
+            inSession={inSession}
             sheet={activeSheet}
             allCards={state.cards}
             personalCards={personalCards}

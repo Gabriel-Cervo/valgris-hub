@@ -1,3 +1,4 @@
+import { BackSection } from './BackSection';
 import React, { useEffect, useState } from 'react';
 import { Pencil, Plus, Trash2 } from 'lucide-react';
 import {
@@ -270,11 +271,10 @@ export const PrivateDiarySection: React.FC<PrivateDiarySectionProps> = ({ slug, 
         ) : null}
       </div>
 
-      <section aria-labelledby="section-diary">
-        <div className="flex min-h-9 flex-wrap items-center justify-between gap-2">
-          <h2 id="section-diary" className="z-title text-[36px] lg:text-[42px]">
-            diário secreto
-          </h2>
+      <BackSection
+        id="section-diary"
+        title="diário secreto"
+        actions={
           <button
             type="button"
             disabled={!diary}
@@ -283,7 +283,8 @@ export const PrivateDiarySection: React.FC<PrivateDiarySectionProps> = ({ slug, 
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Nova anotação
           </button>
-        </div>
+        }
+      >
         {entryDraft && !entryDraft.id ? entryForm : null}
         <div className="mt-2 divide-y-[2px] divide-z-rule">
           {entries.length === 0 ? (
@@ -292,13 +293,12 @@ export const PrivateDiarySection: React.FC<PrivateDiarySectionProps> = ({ slug, 
             sortEntries(entries).map(renderEntry)
           )}
         </div>
-      </section>
+      </BackSection>
 
-      <section aria-labelledby="section-goals">
-        <div className="flex min-h-9 flex-wrap items-center justify-between gap-2">
-          <h2 id="section-goals" className="z-title text-[36px] lg:text-[42px]">
-            objetivos pessoais
-          </h2>
+      <BackSection
+        id="section-goals"
+        title="objetivos pessoais"
+        actions={
           <button
             type="button"
             disabled={!diary}
@@ -307,7 +307,8 @@ export const PrivateDiarySection: React.FC<PrivateDiarySectionProps> = ({ slug, 
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Novo objetivo
           </button>
-        </div>
+        }
+      >
         {goalDraft && !goalDraft.id ? goalForm : null}
         <div className="mt-2 divide-y-[2px] divide-z-rule">
           {goals.length === 0 ? (
@@ -316,7 +317,7 @@ export const PrivateDiarySection: React.FC<PrivateDiarySectionProps> = ({ slug, 
             sortGoals(goals).map(renderGoal)
           )}
         </div>
-      </section>
+      </BackSection>
     </div>
   );
 };

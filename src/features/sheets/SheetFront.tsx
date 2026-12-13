@@ -86,6 +86,7 @@ interface SheetFrontProps {
   personalCards: CardData[];
   ritualCards: CardData[];
   canEditOperational: boolean;
+  inSession?: boolean;
   canEditStructural: boolean;
   latestRoll?: RollResult | null;
   onUpdateOperational: (patch: PlayerSheetPatch) => void;
@@ -103,6 +104,7 @@ export const SheetFront: React.FC<SheetFrontProps> = ({
   personalCards,
   ritualCards,
   canEditOperational,
+  inSession = false,
   canEditStructural,
   latestRoll,
   onUpdateOperational,
@@ -207,8 +209,18 @@ export const SheetFront: React.FC<SheetFrontProps> = ({
   };
 
   const desktop = useDesktopSheet();
+  const marks = (
+    <SheetMarksSection
+      sheet={sheet}
+      canEditOperational={canEditOperational}
+      onUpdateOperational={onUpdateOperational}
+      onOpenOp2Modal={onOpenOp2Modal}
+      onCycleDread={onCycleDread}
+    />
+  );
   const equipment = (
     <SheetEquipmentSection
+      inSession={inSession}
       sheet={sheet}
       allCards={allCards}
       personalCards={personalCards}
@@ -300,12 +312,14 @@ export const SheetFront: React.FC<SheetFrontProps> = ({
         {/* Coluna 1 — Identidade (bloco --main torto + retrato em retícula + nome gótico) */}
         <div className={`min-w-0 md:flex md:flex-col md:gap-5 ${slamClass}`}>
           <SheetHeader
+            inSession={inSession}
             sheet={sheet}
             canEditOperational={canEditOperational}
             canEditStructural={canEditStructural}
             onUpdateOperational={onUpdateOperational}
             onUpdateFullSheet={onUpdateFullSheet}
           />
+          {desktop && marks}
           {desktop && equipment}
         </div>
 
@@ -336,7 +350,7 @@ export const SheetFront: React.FC<SheetFrontProps> = ({
                 max={sheet.pv.max}
                 nonLethal={sheet.pv.nonLethal}
                 editable={canEditOperational}
-                canEditMax={canEditOperational}
+                canEditMax={canEditOperational && !inSession}
                 onChange={(pv) => onUpdateOperational({ pv })}
                 onTriggerZero={() => onOpenOp2Modal('lesion')}
                 zeroActionLabel="Rolar lesão"
@@ -350,7 +364,7 @@ export const SheetFront: React.FC<SheetFrontProps> = ({
               current={sheet.pd.current}
               max={sheet.pd.max}
               editable={canEditOperational}
-              canEditMax={canEditOperational}
+              canEditMax={canEditOperational && !inSession}
               onChange={(pd) => onUpdateOperational({ pd })}
               onTriggerZero={() => onOpenOp2Modal('trauma')}
               zeroActionLabel="Rolar trauma"
@@ -364,7 +378,7 @@ export const SheetFront: React.FC<SheetFrontProps> = ({
                 current={sheet.pa.current}
                 max={sheet.pa.max}
                 editable={canEditOperational}
-                canEditMax={canEditOperational}
+                canEditMax={canEditOperational && !inSession}
                 onChange={(pa) => onUpdateOperational({ pa })}
               />
             ) : null}
@@ -414,16 +428,7 @@ export const SheetFront: React.FC<SheetFrontProps> = ({
           />
         </div>
 
-        {/* Rodapé de etiquetas (condições, lesões, traumas + botões de ação) */}
-        <div className="col-span-full">
-          <SheetMarksSection
-            sheet={sheet}
-            canEditOperational={canEditOperational}
-            onUpdateOperational={onUpdateOperational}
-            onOpenOp2Modal={onOpenOp2Modal}
-            onCycleDread={onCycleDread}
-          />
-        </div>
+        {!desktop && marks}
       </div>
     </div>
   );

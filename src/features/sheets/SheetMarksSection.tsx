@@ -12,7 +12,7 @@ interface SheetMarksSectionProps {
 }
 
 /**
- * Rodapé de etiquetas Zine (§3.1 / §8.4):
+ * Etiquetas abaixo do retrato no computador e no rodapé no celular (§3.1 / §8.4):
  * condição em --main, lesão em branco, trauma só com borda, seguidos por + Pavor / + Lesão / + Trauma / + Condição.
  */
 export const SheetMarksSection: React.FC<SheetMarksSectionProps> = ({
@@ -124,6 +124,14 @@ export const SheetMarksSection: React.FC<SheetMarksSectionProps> = ({
           ) : null}
         </span>
       ))}
+
+      {[...sheet.conditions, ...sheet.lesions, ...sheet.traumas].map((mark) =>
+        mark.effect ? (
+          <p key={mark.id} className="hidden w-full break-words text-[14px] text-z-ink2 md:block">
+            <span className="font-anton text-z-paper">{mark.name}</span> · {mark.effect}
+          </p>
+        ) : null
+      )}
 
       {/* Ações no fim da fileira */}
       <div
