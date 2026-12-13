@@ -163,13 +163,21 @@
   }
 
   /* Folha A4 paisagem Zine do Fim (isolada das folhas retrato do Ateliê) */
+  /* Frente e verso: os contêineres crescem com as páginas; só cada página tem 210mm */
   html:has(.a4-sheet-zine),
   body:has(.a4-sheet-zine),
   div:has(> .a4-preview-wrapper .a4-sheet-zine),
-  .a4-preview-wrapper:has(.a4-sheet-zine),
+  .a4-preview-wrapper:has(.a4-sheet-zine) {
+    width: 297mm !important;
+    height: auto !important;
+    background: #14110f !important;
+    color: #eee4d2 !important;
+  }
+
   .a4-scale-box:has(.a4-sheet-zine) {
     width: 297mm !important;
     height: 210mm !important;
+    overflow: hidden !important;
     background: #14110f !important;
     color: #eee4d2 !important;
   }

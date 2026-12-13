@@ -5,6 +5,7 @@ import { Printer, X } from 'lucide-react';
 import { DIE_SIDES, SKILLS } from '../../lib/op2-rules';
 import type { CardData, CharacterSheet } from '../../types';
 import { AttributesColumn } from './printable-a4/AttributesColumn';
+import { BackPage } from './printable-a4/BackPage';
 import { FooterStrip } from './printable-a4/FooterStrip';
 import { IdentityColumn } from './printable-a4/IdentityColumn';
 import { SkillsColumn } from './printable-a4/SkillsColumn';
@@ -18,7 +19,8 @@ interface PrintableSheetA4Props {
 }
 
 /**
- * Folha A4 paisagem Zine do Fim (297mm × 210mm, fundo #14110f, 3 colunas).
+ * Folha A4 paisagem Zine do Fim (297mm × 210mm, fundo #14110f): frente em 3 colunas e verso
+ * (história, vínculos e relógios), para imprimir frente e verso.
  * Campos preenchíveis à mão usam apenas linha sublinhada ou quadrados vazados (zero caixas brancas).
  * NUNCA inclui `dmNotes` nem `secretNotes` para evitar vazamento na mesa física.
  */
@@ -107,6 +109,9 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
           <FooterStrip sheet={sheet} accent={accent} />
         </article>
       </div>
+      <div className="a4-scale-box">
+        <BackPage sheet={sheet} accent={accent} />
+      </div>
     </div>
   );
 };
@@ -143,7 +148,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
             Folha A4 Zine — {sheet.name}
           </h2>
           <p className="font-typewriter text-[12px] text-z-ink3">
-            A4 paisagem em 1 página (ativa “Gráficos de segundo plano” no diálogo de impressão; sem notas secretas do Mestre).
+            A4 paisagem em 2 páginas, frente e verso (ativa “Gráficos de segundo plano” no diálogo de impressão; sem notas secretas do Mestre).
           </p>
         </div>
         <div className="flex items-center gap-2">

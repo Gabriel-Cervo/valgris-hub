@@ -291,6 +291,32 @@ describe('Formatação de rolagem, exportação Markdown e folha A4 imprimível'
     expect(html).not.toContain('`');
   });
 
+  it('folha A4 imprime o verso com história, vínculos e relógios, sem segredos nem os pontos internos dos vínculos', () => {
+    const sheetWithBack: CharacterSheet = {
+      ...celine,
+      publicNotes: 'HISTORIA_PUBLICA_DO_VERSO',
+      dmNotes: 'SEGREDO_DM_NAO_IMPRIMIR',
+      secretNotes: 'SEGREDO_OCULTO_NAO_IMPRIMIR',
+      relations: [{ id: 'rel-1', target: 'Vidente Odile', bond: 'Deve um favor', bonus: '+d6' }],
+      clocks: [
+        { id: 'clk-1', title: 'Treino com o arco', kind: 'treino', filled: 1, total: 4 },
+        { id: 'bond-pips:rel-1', title: 'RELOGIO_INTERNO_DO_VINCULO', kind: 'outro', filled: 3, total: 3 },
+      ],
+    };
+    const html = renderToStaticMarkup(
+      React.createElement(PrintableSheetA4, { sheet: sheetWithBack, personalCards: [], ritualCards: [] })
+    );
+
+    expect(html.match(/class="a4-sheet-zine"/g)).toHaveLength(2);
+    expect(html).toContain('história e notas');
+    expect(html).toContain('HISTORIA_PUBLICA_DO_VERSO');
+    expect(html).toContain('Vidente Odile');
+    expect(html).toContain('Treino com o arco');
+    expect(html).not.toContain('RELOGIO_INTERNO_DO_VINCULO');
+    expect(html).not.toContain('SEGREDO_DM_NAO_IMPRIMIR');
+    expect(html).not.toContain('SEGREDO_OCULTO_NAO_IMPRIMIR');
+  });
+
   it('formata inline Markdown (**negrito**, *itálico*, `código`, [[link|alias]]) sem deixar marcadores crus', () => {
     const sample = 'Arco (`RA + 1`), concede **`+d6`** com *Espectro* e [[Vidente Odile|Odile]].';
     const tokens = parseInlineMarkdown(sample);
