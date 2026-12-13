@@ -25,7 +25,8 @@ export interface DmWhisperDrawerProps {
 export interface DmWhisperButtonProps {
   /** Opcional: se informado, delega a abertura ao componente pai em vez de renderizar a gaveta internamente */
   onClick?: () => void;
-  className?: string;
+  /** Menu lateral recolhido: só o ícone (o nome fica no aria-label e no title). */
+  collapsed?: boolean;
 }
 
 const BLIND_ROLL_PRESETS: readonly { label: string; skill: SkillId; attr: AttributeKey }[] = [
@@ -528,7 +529,7 @@ export const DmWhisperDrawer: React.FC<DmWhisperDrawerProps> = ({
   );
 };
 
-export const DmWhisperButton: React.FC<DmWhisperButtonProps> = ({ onClick, className = '' }) => {
+export const DmWhisperButton: React.FC<DmWhisperButtonProps> = ({ onClick, collapsed = false }) => {
   const { effectiveRole, whispers } = useCampaignState();
   const [open, setOpen] = useState(false);
   const [seenResultCount, setSeenResultCount] = useState(0);
@@ -569,12 +570,16 @@ export const DmWhisperButton: React.FC<DmWhisperButtonProps> = ({ onClick, class
             : 'Abrir sussurros privados do Mestre'
         }
         title="Sussurros privados e rolagens cegas (Só DM)"
-        className={`z-btn-ghost relative inline-flex h-8 items-center gap-1.5 px-2.5 text-[13px] text-z-ink2 ${className}`.trim()}
+        className="side-sub-btn relative"
       >
-        <EyeOff className="h-3.5 w-3.5 shrink-0 text-z-app2" aria-hidden="true" />
-        <span className="hidden lg:inline">Sussurros</span>
+        <MessageSquare className="h-4 w-4 shrink-0 text-z-app2" aria-hidden="true" />
+        {!collapsed ? <span className="truncate">Sussurros</span> : null}
         {unreadResults > 0 ? (
-          <span className="inline-flex h-4 min-w-[16px] items-center justify-center bg-z-app2 px-1 font-anton text-[13px] leading-none text-z-black tabular-nums">
+          <span
+            className={`inline-flex h-4 min-w-[16px] items-center justify-center bg-z-app2 px-1 font-anton text-[13px] leading-none text-z-black tabular-nums ${
+              collapsed ? 'absolute right-0 top-0' : 'ml-auto'
+            }`}
+          >
             {unreadResults}
           </span>
         ) : null}

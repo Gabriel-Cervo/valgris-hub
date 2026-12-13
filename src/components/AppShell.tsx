@@ -1,12 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { readString, writeString } from '../lib/storage';
+import { readJson, readString, writeJson, writeString } from '../lib/storage';
 import {
   ALargeSmall,
   Castle,
+  ChevronDown,
   Compass,
+  DoorOpen,
   Eye,
   EyeOff,
   KeyRound,
+  Link2,
   Menu,
   PanelLeftClose,
   PanelLeftOpen,
@@ -32,7 +35,7 @@ import {
 } from '../lib/hotkeys';
 import { PartyVitalsBar } from '../features/sheets/PartyVitalsBar';
 import { resolveInitialSheetId } from '../features/sheets/sheet-utils';
-import { SyncStatusBadge } from './SyncStatusBadge';
+import { SyncStatusBadge, describeSync } from './SyncStatusBadge';
 import { useCampaign } from '../lib/store';
 import type { AppTab } from '../types';
 import { AccessGate } from './AccessGate';
@@ -64,11 +67,23 @@ const NAV_ITEMS: readonly NavItem[] = [
   // Jogadores veem só as cartas da própria ficha (no Alforge), sem o baralho inteiro
   { id: 'cards', label: 'Cartas', icon: Layers, dmOnly: true },
   { id: 'castle', label: 'Castelo', icon: Castle },
-  { id: 'hexcrawl', label: 'Mapa 3D', icon: Compass },
+  { id: 'hexcrawl', label: 'Mapa', icon: Compass },
   { id: 'dm', label: 'Ferramentas', icon: ShieldAlert, dmOnly: true },
 ] as const;
 
 const SIDEBAR_KEY = 'valgris-hub:sidebar-collapsed:v2';
+
+/** Itens do menu lateral que têm subitens e podem ser mostrados/escondidos. */
+type SideGroup = 'sheets' | 'dm' | 'access';
+const SIDE_GROUPS_KEY = 'valgris-hub:sidebar-groups-closed:v1';
+const SIDE_GROUP_OF: Partial<Record<AppTab, SideGroup>> = { sheets: 'sheets', dm: 'dm' };
+
+function readClosedGroups(): SideGroup[] {
+  const raw = readJson<unknown>(SIDE_GROUPS_KEY, []);
+  return Array.isArray(raw)
+    ? raw.filter((g): g is SideGroup => g === 'sheets' || g === 'dm' || g === 'access')
+    : [];
+}
 
 export const AppShell: React.FC<AppShellProps> = ({
   activeTab,
@@ -100,6 +115,18 @@ export const AppShell: React.FC<AppShellProps> = ({
     // Recolhido por padrão; só abre se a pessoa já tiver aberto antes neste aparelho
     return readString(SIDEBAR_KEY) !== '0';
   });
+  // Grupos com subitens (Fichas, Ferramentas, Acessos): abertos por padrão, lembrados no aparelho
+  const [closedGroups, setClosedGroups] = useState<SideGroup[]>(readClosedGroups);
+  const isGroupOpen = (group: SideGroup) => !closedGroups.includes(group);
+  const toggleGroup = (group: SideGroup) => {
+    setClosedGroups((prev) => {
+      const next = prev.includes(group) ? prev.filter((g) => g !== group) : [...prev, group];
+      writeJson(SIDE_GROUPS_KEY, next);
+      return next;
+    });
+  };
+  const syncProblem = describeSync(sync, saving)?.urgent ?? false;
+
   const toggleCollapsed = () => {
     setCollapsed((prev) => {
       const next = !prev;
@@ -241,80 +268,178 @@ export const AppShell: React.FC<AppShellProps> = ({
           {visibleNavItems.map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.id && !(item.id === 'dm' && improvOpen);
+            const group = SIDE_GROUP_OF[item.id];
+            const hasSubitems =
+              group === 'dm' || (group === 'sheets' && state.sheets.length > 0);
+            const groupOpen = group ? isGroupOpen(group) : false;
             return (
               <div key={item.id} className="flex flex-col">
-                <button
-                  type="button"
-                  onClick={() => {
-                    // Ferramentas abre a última seção que não seja o Improviso (ele tem item próprio)
-                    if (item.id === 'dm' && dmSubTab === 'improv') {
-                      requestDmSubTab('encounter');
-                      setDmSubTab('encounter');
-                    }
-                    onSelectTab(item.id);
-                  }}
-                  onPointerEnter={() => preloadTab(item.id)}
-                  onFocus={() => preloadTab(item.id)}
-                  aria-current={active ? 'page' : undefined}
-                  aria-label={collapsed ? item.label : undefined}
-                  title={collapsed ? item.label : undefined}
-                  className={`side-nav-btn ${active ? 'is-active' : ''}`}
-                >
-                  <span aria-hidden="true" className="side-nav-bar" />
-                  <Icon aria-hidden={true} className="h-[18px] w-[18px] shrink-0" />
-                  {!collapsed ? <span className="truncate">{item.label}</span> : null}
-                </button>
-
-                {item.id === 'dm' ? (
+                <div className="flex items-stretch">
                   <button
                     type="button"
-                    onClick={openImprov}
-                    onPointerEnter={() => preloadTab('dm')}
-                    onFocus={() => preloadTab('dm')}
-                    aria-current={improvOpen ? 'page' : undefined}
-                    aria-label={collapsed ? 'Improviso' : undefined}
-                    title={collapsed ? 'Improviso' : 'Tabelas, NPC na hora, viagem, relógios…'}
-                    className={`side-sub-btn ${improvOpen ? 'is-active' : ''}`}
-                  >
-                    <Sparkles aria-hidden={true} className="h-4 w-4 shrink-0" />
-                    {!collapsed ? <span className="truncate">Improviso</span> : null}
-                  </button>
-                ) : null}
-
-                {item.id === 'sheets' && state.sheets.length > 0 ? (
-                  <PartyVitalsBar
-                    variant="sidebar"
-                    collapsed={collapsed}
-                    sheets={state.sheets}
-                    activeSheetId={currentSheetId}
-                    ownSheetId={session.playerSheetId}
-                    isDmView={effectiveRole === 'dm'}
-                    canSwitch
-                    onSelectSheet={(sheetId) => {
-                      setActiveSheetId(sheetId);
-                      requestSheetSelection(sheetId);
-                      onSelectTab('sheets');
+                    onClick={() => {
+                      // Ferramentas abre a última seção que não seja o Improviso (ele tem item próprio)
+                      if (item.id === 'dm' && dmSubTab === 'improv') {
+                        requestDmSubTab('encounter');
+                        setDmSubTab('encounter');
+                      }
+                      onSelectTab(item.id);
                     }}
-                  />
+                    onPointerEnter={() => preloadTab(item.id)}
+                    onFocus={() => preloadTab(item.id)}
+                    aria-current={active ? 'page' : undefined}
+                    aria-label={collapsed ? item.label : undefined}
+                    title={collapsed ? item.label : undefined}
+                    className={`side-nav-btn min-w-0 flex-1 ${active ? 'is-active' : ''}`}
+                  >
+                    <span aria-hidden="true" className="side-nav-bar" />
+                    <Icon aria-hidden={true} className="h-[18px] w-[18px] shrink-0" />
+                    {!collapsed ? <span className="truncate">{item.label}</span> : null}
+                  </button>
+                  {group && hasSubitems && !collapsed ? (
+                    <button
+                      type="button"
+                      onClick={() => toggleGroup(group)}
+                      aria-expanded={groupOpen}
+                      aria-controls={`side-group-${group}`}
+                      aria-label={`Subitens de ${item.label}`}
+                      title={groupOpen ? `Esconder itens de ${item.label}` : `Mostrar itens de ${item.label}`}
+                      className="side-group-toggle"
+                    >
+                      <ChevronDown
+                        aria-hidden={true}
+                        className={`h-4 w-4 ${groupOpen ? '' : '-rotate-90'}`}
+                      />
+                    </button>
+                  ) : null}
+                </div>
+
+                {group && hasSubitems ? (
+                  <div id={`side-group-${group}`} className="flex flex-col">
+                    {groupOpen && item.id === 'dm' ? (
+                      <button
+                        type="button"
+                        onClick={openImprov}
+                        onPointerEnter={() => preloadTab('dm')}
+                        onFocus={() => preloadTab('dm')}
+                        aria-current={improvOpen ? 'page' : undefined}
+                        aria-label={collapsed ? 'Improviso' : undefined}
+                        title={collapsed ? 'Improviso' : 'Tabelas, NPC na hora, viagem, relógios…'}
+                        className={`side-sub-btn ${improvOpen ? 'is-active' : ''}`}
+                      >
+                        <Sparkles aria-hidden={true} className="h-4 w-4 shrink-0" />
+                        {!collapsed ? <span className="truncate">Improviso</span> : null}
+                      </button>
+                    ) : null}
+
+                    {groupOpen && item.id === 'sheets' ? (
+                      <PartyVitalsBar
+                        variant="sidebar"
+                        collapsed={collapsed}
+                        sheets={state.sheets}
+                        activeSheetId={currentSheetId}
+                        ownSheetId={session.playerSheetId}
+                        isDmView={effectiveRole === 'dm'}
+                        canSwitch
+                        onSelectSheet={(sheetId) => {
+                          setActiveSheetId(sheetId);
+                          requestSheetSelection(sheetId);
+                          onSelectTab('sheets');
+                        }}
+                      />
+                    ) : null}
+                  </div>
                 ) : null}
               </div>
             );
           })}
         </nav>
 
+        {isDm ? (
+          <div role="group" aria-label="Acessos" className="flex flex-col">
+            <button
+              type="button"
+              onClick={() => toggleGroup('access')}
+              aria-expanded={isGroupOpen('access')}
+              aria-controls="side-group-access"
+              aria-label={collapsed ? 'Acessos' : undefined}
+              title={
+                isGroupOpen('access')
+                  ? 'Esconder sussurros, links e PINs e prévia do jogador'
+                  : 'Mostrar sussurros, links e PINs e prévia do jogador'
+              }
+              className="side-nav-btn"
+            >
+              <span aria-hidden="true" className="side-nav-bar" />
+              <DoorOpen aria-hidden={true} className="h-[18px] w-[18px] shrink-0" />
+              {!collapsed ? (
+                <>
+                  <span className="truncate">Acessos</span>
+                  <ChevronDown
+                    aria-hidden={true}
+                    className={`ml-auto h-4 w-4 shrink-0 ${isGroupOpen('access') ? '' : '-rotate-90'}`}
+                  />
+                </>
+              ) : null}
+            </button>
+            <div id="side-group-access" className="flex flex-col">
+              {isGroupOpen('access') ? (
+                <>
+                  <DmWhisperButton collapsed={collapsed} />
+                  <button
+                    type="button"
+                    onClick={() => setAccessOpen(true)}
+                    aria-label={collapsed ? 'Links e PINs' : undefined}
+                    title="Links da mesa e PINs dos jogadores"
+                    className="side-sub-btn"
+                  >
+                    <Link2 className="h-4 w-4 shrink-0" aria-hidden={true} />
+                    {!collapsed ? <span className="truncate">Links e PINs</span> : null}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={togglePreviewAsPlayer}
+                    aria-pressed={session.previewAsPlayer}
+                    aria-label={
+                      collapsed ? (session.previewAsPlayer ? 'Voltar DM' : 'Ver Jogador') : undefined
+                    }
+                    title={
+                      session.previewAsPlayer
+                        ? 'Sair da prévia e voltar à visão de Mestre'
+                        : 'Pré-visualizar a mesa como Jogador (sem spoilers)'
+                    }
+                    className={`side-sub-btn ${session.previewAsPlayer ? 'text-brass' : ''}`}
+                  >
+                    {session.previewAsPlayer ? (
+                      <EyeOff className="h-4 w-4 shrink-0" aria-hidden={true} />
+                    ) : (
+                      <Eye className="h-4 w-4 shrink-0" aria-hidden={true} />
+                    )}
+                    {!collapsed ? (
+                      <span className="truncate">
+                        {session.previewAsPlayer ? 'Voltar DM' : 'Ver Jogador'}
+                      </span>
+                    ) : null}
+                  </button>
+                </>
+              ) : null}
+            </div>
+          </div>
+        ) : null}
+
         <div className="mt-auto flex flex-col gap-1 border-t border-line-subtle pt-3">
           {effectiveRole === 'dm' && onOpenCommandPalette ? (
             <button
               type="button"
               onClick={onOpenCommandPalette}
-              aria-label="Paleta de comandos ⌘K"
-              title="Paleta de comandos do Mestre (Cmd+K / Ctrl+K)"
+              aria-label="Buscar ⌘K"
+              title="Buscar ameaças, cartas, regras, hexes… (Cmd+K / Ctrl+K)"
               className="side-tool"
             >
               <Search className="h-4 w-4 shrink-0 text-brass" aria-hidden={true} />
               {!collapsed ? (
                 <>
-                  <span>Comandos</span>
+                  <span>Buscar</span>
                   <kbd className="ml-auto font-ui text-[13px] text-ink-muted">⌘K</kbd>
                 </>
               ) : null}
@@ -351,51 +476,13 @@ export const AppShell: React.FC<AppShellProps> = ({
             {!collapsed ? <span>Legibilidade</span> : null}
           </button>
 
-          {isDm ? (
-            <button
-              type="button"
-              onClick={togglePreviewAsPlayer}
-              aria-pressed={session.previewAsPlayer}
-              aria-label={collapsed ? (session.previewAsPlayer ? 'Voltar DM' : 'Ver Jogador') : undefined}
-              title={
-                session.previewAsPlayer
-                  ? 'Sair da prévia e voltar à visão de Mestre'
-                  : 'Pré-visualizar a mesa como Jogador (sem spoilers)'
-              }
-              className={`side-tool ${session.previewAsPlayer ? 'text-brass' : ''}`}
-            >
-              {session.previewAsPlayer ? (
-                <EyeOff className="h-4 w-4 shrink-0" aria-hidden={true} />
-              ) : (
-                <Eye className="h-4 w-4 shrink-0" aria-hidden={true} />
-              )}
-              {!collapsed ? (
-                <span>{session.previewAsPlayer ? 'Voltar DM' : 'Ver Jogador'}</span>
-              ) : null}
-            </button>
-          ) : null}
-
-          {isDm ? (
-            <button
-              type="button"
-              onClick={() => setAccessOpen(true)}
-              aria-label={collapsed ? 'Links e PINs' : undefined}
-              title="Links da mesa e PINs dos jogadores"
-              className="side-tool"
-            >
-              <KeyRound className="h-4 w-4 shrink-0" aria-hidden={true} />
-              {!collapsed ? <span>Links e PINs</span> : null}
-            </button>
-          ) : null}
-
-          {effectiveRole === 'dm' ? (
-            <div className={collapsed ? 'flex justify-center' : 'px-1'}>
-              <DmWhisperButton className={collapsed ? 'side-whisper-collapsed px-2' : 'w-full justify-start px-3'} />
-            </div>
-          ) : null}
-
-          <div className={`flex h-10 items-center ${collapsed ? 'justify-center' : 'px-2'}`}>
-            <SyncStatusBadge sync={sync} saving={saving} compact={collapsed} />
+          {/* Estado do sync só aparece quando há problema (sem internet, erro, desconectado) */}
+          <div
+            className={
+              syncProblem ? `flex h-10 items-center ${collapsed ? 'justify-center' : 'px-2'}` : 'sr-only'
+            }
+          >
+            <SyncStatusBadge sync={sync} saving={saving} compact={collapsed} problemsOnly />
           </div>
 
           <button
@@ -450,7 +537,7 @@ export const AppShell: React.FC<AppShellProps> = ({
             {brandMark(22)}
             <span className="app-brand text-[22px] leading-none text-z-paper">Valgris</span>
           </div>
-          <SyncStatusBadge sync={sync} saving={saving} />
+          <SyncStatusBadge sync={sync} saving={saving} problemsOnly />
         </div>
       </header>
 
@@ -587,7 +674,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                 }}
               >
                 <Search className="h-5 w-5 shrink-0 text-brass" aria-hidden={true} />
-                Comandos
+                Buscar
               </button>
             ) : null}
             {wakeLock.supported ? (

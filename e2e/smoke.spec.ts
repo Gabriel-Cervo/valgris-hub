@@ -39,7 +39,7 @@ test('mestre abre as 5 abas sem erro', async ({ page }) => {
   await openTab(page, 'Cartas');
   await expect(page).toHaveURL(/aba=cartas/);
   await openTab(page, 'Castelo');
-  await openTab(page, 'Mapa 3D');
+  await openTab(page, 'Mapa');
   await expect(page.locator('canvas').first()).toBeVisible({ timeout: 30_000 });
   await openTab(page, 'Ferramentas');
   await expect(page.getByRole('button', { name: /Resumo da sessão/ })).toBeVisible();
@@ -63,7 +63,7 @@ test('jogador não vê as Ferramentas do mestre nem o baralho de Cartas', async 
   await expect(page.getByRole('button', { name: 'Cartas', exact: true })).toHaveCount(0);
 
   await openTab(page, 'Castelo');
-  await openTab(page, 'Mapa 3D');
+  await openTab(page, 'Mapa');
   await openTab(page, 'Fichas');
 
   // Escudo pedido pelo endereço cai na ficha

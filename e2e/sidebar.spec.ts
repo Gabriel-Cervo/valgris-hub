@@ -1,0 +1,80 @@
+import { test, expect } from '@playwright/test';
+import { entrarComoMestre } from './helpers';
+
+test.describe('menu lateral (desktop)', () => {
+  test.beforeEach(async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'menu lateral só existe no desktop');
+    await page.goto('/');
+    await entrarComoMestre(page);
+    const expand = page.getByRole('button', { name: 'Expandir menu' });
+    if (await expand.count()) await expand.click();
+  });
+
+  test('Acessos agrupa Sussurros, Links e PINs e Ver Jogador, e esconde/mostra', async ({
+    page,
+  }) => {
+    const menu = page.getByRole('complementary', { name: 'Menu do app' });
+    const acessos = menu.getByRole('button', { name: 'Acessos', exact: true });
+    await expect(acessos).toHaveAttribute('aria-expanded', 'true');
+    const grupo = menu.getByRole('group', { name: 'Acessos' });
+    await expect(grupo.getByRole('button', { name: /sussurros/i })).toBeVisible();
+    await expect(grupo.getByRole('button', { name: 'Links e PINs' })).toBeVisible();
+    await expect(grupo.getByRole('button', { name: 'Ver Jogador' })).toBeVisible();
+
+    await acessos.click();
+    await expect(acessos).toHaveAttribute('aria-expanded', 'false');
+    await expect(grupo.getByRole('button', { name: 'Links e PINs' })).toHaveCount(0);
+
+    // Fichas também esconde a lista de personagens
+    const fichas = menu.getByRole('button', { name: 'Subitens de Fichas' });
+    await expect(menu.getByRole('tablist', { name: 'Selecionar personagem' })).toBeVisible();
+    await fichas.click();
+    await expect(fichas).toHaveAttribute('aria-expanded', 'false');
+    await expect(menu.getByRole('tablist', { name: 'Selecionar personagem' })).toHaveCount(0);
+
+    // Lembrado depois de recarregar
+    await page.reload();
+    await expect(page.getByRole('button', { name: 'Subitens de Fichas' })).toHaveAttribute(
+      'aria-expanded',
+      'false'
+    );
+    await expect(page.getByRole('button', { name: 'Acessos', exact: true })).toHaveAttribute(
+      'aria-expanded',
+      'false'
+    );
+  });
+
+  test('sem "Salvo" fixo; Buscar e Mapa com o nome novo', async ({ page }) => {
+    const menu = page.getByRole('complementary', { name: 'Menu do app' });
+    await expect(menu.getByText('Salvo', { exact: true })).toHaveCount(0);
+    await expect(menu.getByRole('button', { name: 'Buscar ⌘K' })).toBeVisible();
+    await expect(menu.getByRole('button', { name: 'Mapa', exact: true })).toBeVisible();
+  });
+
+  test('Buscar: setas seguem navegando depois de trocar de categoria', async ({ page }) => {
+    await page.getByRole('button', { name: 'Buscar ⌘K' }).click();
+    const dlg = page.getByRole('dialog', { name: 'Buscar (só Mestre)' });
+    await expect(dlg).toBeVisible();
+    const selecionado = dlg.locator('[role=option][aria-selected=true]');
+
+    await dlg.getByRole('tab', { name: /Cartas/ }).click();
+    await expect(dlg.getByRole('combobox')).toBeFocused();
+    const opcoes = dlg.getByRole('option');
+    await expect(opcoes.first()).toHaveAttribute('aria-selected', 'true');
+
+    // Mouse parado sobre a lista enquanto as setas rolam
+    const box = await dlg.getByRole('listbox').boundingBox();
+    await page.mouse.move(box!.x + 40, box!.y + box!.height / 2);
+    const ids = await opcoes.evaluateAll((els) => els.map((el) => el.id));
+    const inicio = ids.indexOf((await selecionado.getAttribute('id')) ?? '');
+    for (let i = 0; i < 12; i++) await page.keyboard.press('ArrowDown');
+    await expect(opcoes.nth(inicio + 12)).toHaveAttribute('aria-selected', 'true');
+    await page.keyboard.press('ArrowUp');
+    await expect(opcoes.nth(inicio + 11)).toHaveAttribute('aria-selected', 'true');
+    await expect(selecionado).toHaveCount(1);
+
+    await page.keyboard.press('Enter');
+    await expect(dlg).toHaveCount(0);
+    await expect(page).toHaveURL(/aba=/);
+  });
+});

@@ -74,7 +74,7 @@ export const COMMAND_CATEGORIES: readonly CategoryMeta[] = [
   { id: 'sheet', label: 'Fichas dos PJs', shortLabel: 'PJs', icon: ScrollText, priority: 3 },
   { id: 'rule', label: 'Regras OP2', shortLabel: 'Regras', icon: BookOpen, priority: 4 },
   { id: 'castle', label: 'Alas do Castelo', shortLabel: 'Castelo', icon: Castle, priority: 5 },
-  { id: 'hex', label: 'Hexes do Mapa 3D', shortLabel: 'Mapa 3D', icon: Compass, priority: 6 },
+  { id: 'hex', label: 'Hexes do Mapa', shortLabel: 'Mapa', icon: Compass, priority: 6 },
   { id: 'card', label: 'Cartas', shortLabel: 'Cartas', icon: Layers, priority: 7 },
   { id: 'improv', label: 'Improviso', shortLabel: 'Improviso', icon: Dices, priority: 8 },
 ] as const;
@@ -414,7 +414,7 @@ export function buildCommandPaletteItems(
     });
   }
 
-  // 6. Hexes do Mapa 3D (apenas hexes com título ou título de boato)
+  // 6. Hexes do Mapa (apenas hexes com título ou título de boato)
   for (const hex of rawState.hexcrawl.hexes) {
     const hasTitle = Boolean(hex.title?.trim());
     const hasRumor = Boolean(hex.rumorTitle?.trim());
@@ -446,7 +446,7 @@ export function buildCommandPaletteItems(
         hex.secretNotes ?? '',
       ].join(' '),
       targetTab: 'hexcrawl',
-      targetTabLabel: 'Ir para Mapa 3D',
+      targetTabLabel: 'Ir para o Mapa',
       payload: { kind: 'hex', data: hex },
     });
   }

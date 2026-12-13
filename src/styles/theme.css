@@ -1132,8 +1132,22 @@ textarea:focus-visible,
   color: var(--z-black);
 }
 
-.side-whisper-collapsed > span:not([class*='bg-brass-wash']) {
-  display: none;
+/* Mostrar/esconder os subitens de um item do menu lateral (Fichas, Ferramentas) */
+.side-group-toggle {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  flex-shrink: 0;
+  border: 2px solid transparent;
+  color: var(--z-ink-3);
+  transition:
+    color 140ms ease,
+    border-color 140ms ease;
+}
+
+.side-group-toggle:hover {
+  color: var(--z-paper);
+  border-color: var(--z-rule);
 }
 
 /* ==========================================================================

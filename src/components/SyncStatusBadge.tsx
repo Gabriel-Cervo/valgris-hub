@@ -6,6 +6,8 @@ interface SyncStatusBadgeProps {
   saving: boolean;
   /** Só o quadrado (menu lateral recolhido); o texto fica no title e no leitor de tela. */
   compact?: boolean;
+  /** Só aparece quando há problema (sem internet, erro, desconectado); "Salvo"/"Salvando" somem. */
+  problemsOnly?: boolean;
 }
 
 interface BadgeView {
@@ -80,8 +82,16 @@ export function describeSync(sync: SyncIndicator, saving: boolean): BadgeView | 
   };
 }
 
-export const SyncStatusBadge: React.FC<SyncStatusBadgeProps> = ({ sync, saving, compact = false }) => {
-  const view = describeSync(sync, saving);
+export const SyncStatusBadge: React.FC<SyncStatusBadgeProps> = ({
+  sync,
+  saving,
+  compact = false,
+  problemsOnly = false,
+}) => {
+  const described = describeSync(sync, saving);
+  const view = problemsOnly && !described?.urgent ? null : described;
+  // A região ao vivo continua montada (vazia) para o leitor de tela anunciar quando um erro aparece
+  if (problemsOnly && !view) return <span role="status" aria-live="polite" className="sr-only" />;
   return (
     <span
       role="status"

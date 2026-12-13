@@ -12,7 +12,7 @@
 ## 0. Estado atual (2026-12-11)
 
 - **Visual:** Design System **v5.1 "Zine do Fim", paleta fosca A3** em todo o app: fundo `#14110f`, tinta de papel `#eee4d2`, cor única `--main` por atribuição na ficha (Vigilante `#6bbd7a`, Executor `#d65a6e`, Analista `#5a9ec4`), âmbar `#e8b83c` e rosa-queimado `#d65a6e` fora dela, fontes locais UnifrakturCook + Anton + Special Elite, EB Garamond só nas cartas.  Cartas, versos e folhas de impressão (`CardFace`, `CardBack`, `print.css`, Pocketmod, Tenda, Tabuleiro da base) também migraram para a A3. Guia de cores, quando usar cada componente, prints e como contribuir: [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md) (galeria em [`docs/design/`](./docs/design/)); histórico em [`docs/HANDOFF_ZINE.md`](./docs/HANDOFF_ZINE.md), [`docs/HANDOFF_ZINE_FASE2.md`](./docs/HANDOFF_ZINE_FASE2.md) e `docs/archive/` (v4 R3). Regras operacionais para agentes: [`AGENTS.md`](./AGENTS.md).
-- **Validação:** lint limpo, **198 testes (18 suites)**, build com `check:dist` verde e e2e com **52 passando** (axe WCAG 2.2 AA e sem rolagem horizontal, desktop e Pixel 7).
+- **Validação:** lint limpo, **293 testes (31 suites)**, build com `check:dist` verde e e2e com **75 passando** (axe WCAG 2.2 AA e sem rolagem horizontal, desktop e Pixel 7).
 - **Legibilidade ajustável (2026-12-12):** botão **Legibilidade** (menu lateral e **Mais** no celular) com texto Padrão/Grande/Maior e contraste Padrão/Alto, por aparelho. Detalhes e limites em `DESIGN_SYSTEM.md` §5.2 (cartas, folhas A4 e rótulos SVG do Castelo não crescem).
 - **Banco Supabase (`valgris-hub` / `dmzsiihbyzofeepaoibe`):** `supabase/schema.sql` aplicado em produção. As funcionalidades abaixo **não mudaram o schema**: todo dado novo do Mestre mora em `dm` (JSON), que a visão do jogador zera por inteiro.
 
@@ -48,6 +48,14 @@ Tudo em pt-BR, Zine v5, só do Mestre (nada vai para o build público; `dm-prep-
 - **Tabelas por tipo:** `tableType` / `groupTablesByType` em `lib/factory-tables.ts` dão rótulo e ordem às categorias (Clima, NPC + Reação, Nomes, Viagem, Lugares, Complicações paranormais, Rumores, Ganchos, Presságios, Espólio, Oráculo; categorias novas do Mestre depois, "Outras" por último). A lista agrupa com cabeçalho e o seletor **Tipo** filtra.
 - **Pontos das sessões 1 e 2:** os 16 pontos de *A Canção da Montanha* e *O Castelo Sem Nome* ficaram `esgotado` no vault (frontmatter e `statblock`), que é a fonte: o `push:vault` sobrescreve o estado marcado só no app.
 - **Prettier:** `.prettierrc.json` (aspas simples, `es5`, 100 colunas) e `.prettierignore`; o código antigo ainda não foi formatado (veja `AGENTS.md`).
+
+### Menu lateral: Acessos, grupos recolhíveis e Buscar (2026-12-12)
+
+- **Acessos** (só Mestre, também na prévia de jogador) agrupa **Sussurros**, **Links e PINs** e **Ver Jogador / Voltar DM** como subitens (`.side-sub-btn`). O cabeçalho do grupo é o próprio botão de mostrar/esconder.
+- **Fichas** e **Ferramentas** ganharam a seta `.side-group-toggle` ("Subitens de …", `aria-expanded`) que esconde a lista de personagens e o Improviso. O que ficou fechado é lembrado por aparelho (`valgris-hub:sidebar-groups-closed:v1`); com o menu recolhido a seta some e vale o último estado.
+- **Sync** só aparece quando há problema (sem internet, erro ao salvar, desconectado): `SyncStatusBadge` com `problemsOnly`, no menu e no topo do celular. A região ao vivo fica montada e vazia para o leitor de tela anunciar o erro.
+- **Comandos** virou **Buscar** (menu, gaveta Mais, lista de atalhos e título do diálogo); **Mapa 3D** virou **Mapa** no menu, nas abas do celular, na busca e nos atalhos. O Resumo da sessão em `.md` mantém o título "Mapa 3D dos Vosges".
+- **Correção na busca:** clicar numa categoria devolvia o foco ao botão da aba, então Enter reativava a aba (volta ao 1º resultado) em vez de abrir o item; agora o foco volta ao campo. E o destaque só segue o mouse quando ele se move de verdade (`pointermove`), não quando a lista rola sob o cursor parado. Coberto por `e2e/sidebar.spec.ts`.
 
 ### Próxima sessão (2026-12-12)
 
@@ -104,7 +112,7 @@ App web único unificado em **React 18 + Vite 6 + TypeScript + Tailwind 3 + Thre
 ## 3. Estado Atual e Validação (100% Verde, dez/2026)
 
 - `npm run lint` (ESLint + react-hooks): **0 erros, 0 avisos**. `npx tsc --noEmit`: **0 erros**.
-- `npm test`: **18 suites, 198 testes**. Inclui `schema-sql.test.ts`, que roda o `supabase/schema.sql` de verdade num Postgres em memória (PGlite) e testa PIN com bloqueio, conflito de versão, `append_roll_log` com PIN e `create_campaign` com `creation_key`.
+- `npm test`: **31 suites, 293 testes**. Inclui `schema-sql.test.ts`, que roda o `supabase/schema.sql` de verdade num Postgres em memória (PGlite) e testa PIN com bloqueio, conflito de versão, `append_roll_log` com PIN e `create_campaign` com `creation_key`.
 - `npm run build` = semente pública + tsc + `vite build --mode public` + `check:dist`. **O pacote publicado não leva nada do mestre**: usa `src/data/public-seed.json` (gerado por `npm run seed:public`) no lugar do snapshot completo, e o `check:dist` falha se algum dos 340 trechos só do mestre aparecer em `dist/`. `npm run build:full` gera o build com o snapshot inteiro, só para uso local.
 - `npm run e2e` (Playwright): abre as 5 abas como mestre e como jogador, desktop e celular, sem erro de console. Rodar depois de `npm run build`.
 - CI no GitHub Actions (`.github/workflows/main.yml`): lint, testes, build e e2e a cada push. Resultados: https://github.com/Gabriel-Cervo/valgris-hub/actions
@@ -121,8 +129,8 @@ App web único unificado em **React 18 + Vite 6 + TypeScript + Tailwind 3 + Thre
 
 ### Navegação lateral (2026-12-11)
 
-- **Desktop (≥768px):** a barra do topo saiu. `AppShell` tem um `aside.app-sidebar` fixo à esquerda (248px aberto, 72px recolhido; estado em `localStorage` `valgris-hub:sidebar-collapsed`). Contém marca, módulos (`nav.app-nav` "Módulos da campanha", classe `.side-nav-btn` com fio na cor do módulo), lista "Grupo" (só Mestre; clica e abre a ficha via `requestSheetSelection` em `lib/hotkeys.ts`, que dispara o evento `valgris:select-sheet` ouvido pela `SheetsPage`) e, embaixo, Comandos, Sussurros, Tela acesa, Ver Jogador, Links e PINs, status de sync, quem está jogando (trocar) e Recolher.
-- **Celular (<768px):** topo enxuto só com marca e status. Abas embaixo: Fichas, Cartas, Castelo, Mapa 3D e **Mais**, que abre a gaveta "Mais opções" (Escudo DM, Comandos, tela acesa, prévia, links, trocar).
+- **Desktop (≥768px):** a barra do topo saiu. `AppShell` tem um `aside.app-sidebar` fixo à esquerda (248px aberto, 72px recolhido; estado em `localStorage` `valgris-hub:sidebar-collapsed`). Contém marca, módulos (`nav.app-nav` "Módulos da campanha", classe `.side-nav-btn` com fio na cor do módulo), lista "Grupo" (só Mestre; clica e abre a ficha via `requestSheetSelection` em `lib/hotkeys.ts`, que dispara o evento `valgris:select-sheet` ouvido pela `SheetsPage`) o grupo **Acessos** (Sussurros, Links e PINs, Ver Jogador) e, embaixo, Buscar, Tela acesa, Legibilidade, aviso de sync (só com problema), quem está jogando (trocar) e Recolher.
+- **Celular (<768px):** topo enxuto só com marca e status. Abas embaixo: Fichas, Cartas, Castelo, Mapa e **Mais**, que abre a gaveta "Mais opções" (Ferramentas, Improviso, Buscar, tela acesa, prévia, links, legibilidade, trocar).
 - Alturas de tela cheia usam `--app-top-h` (0 no desktop, 3.5rem + borda no celular) em vez de `3.5rem` fixo.
 - Recolhido, os botões ganham `aria-label`; aberto, o nome visível é o nome acessível (axe `label-content-name-mismatch`).
 
@@ -181,7 +189,7 @@ cd /Users/gabrielcervo/Documents/Projetos/valgris-hub
 npm run sync:vault   # re-sincroniza PJs, criaturas, POIs, cards e Castelo do Obsidian
 npm run dev          # abre localmente (Vite)
 npm run lint         # ESLint (typescript-eslint + react-hooks)
-npm test             # 198 testes (18 suites Vitest, inclui o schema SQL no PGlite)
+npm test             # 293 testes (31 suites Vitest, inclui o schema SQL no PGlite)
 npm run build        # semente pública + tsc + build publicado + check:dist (nada do mestre no pacote)
 npm run e2e          # Playwright: 5 abas, mestre e jogador, desktop e celular (depois do build)
 npm run build:full   # build com o snapshot completo, só para uso local
