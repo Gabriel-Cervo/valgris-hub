@@ -257,3 +257,11 @@ test('a ficha cabe com o menu aberto e a rolagem aparece na tela', async ({ page
   await resultado.click();
   await expect(page.getByRole('dialog')).toBeVisible();
 });
+
+test('o Alforge acompanha a identidade no computador e os ataques no celular', async ({ page }, info) => {
+  await page.goto('/?view=player&sheet=pj-louis');
+  const alforge = page.locator('#section-equipment');
+  await expect(alforge).toHaveCount(1);
+  const coluna = page.locator('.sheet-columns > div').filter({ has: alforge });
+  await expect(coluna.locator(info.project.name === 'celular' ? '#section-attacks' : 'h1')).toHaveCount(1);
+});

@@ -14,6 +14,7 @@ import { SheetEquipmentSection } from './SheetEquipmentSection';
 import { SheetAbilitiesSection } from './SheetAbilitiesSection';
 import { SheetAttacksSection } from './SheetAttacksSection';
 import { SheetMarksSection } from './SheetMarksSection';
+import { useDesktopSheet } from './useDesktopSheet';
 import { SheetHeader } from './SheetHeader';
 import { SheetSkillsSection } from './SheetSkillsSection';
 import { VitalMeter } from './VitalMeter';
@@ -205,6 +206,22 @@ export const SheetFront: React.FC<SheetFrontProps> = ({
     onUpdateOperational({ pv: { ...sheet.pv, current: nextCurrent } });
   };
 
+  const desktop = useDesktopSheet();
+  const equipment = (
+    <SheetEquipmentSection
+      sheet={sheet}
+      allCards={allCards}
+      personalCards={personalCards}
+      canEditOperational={canEditOperational}
+      canEditStructural={canEditStructural}
+      open={collapsed.equipment}
+      onToggleOpen={() => toggleSection('equipment')}
+      onUpdateOperational={onUpdateOperational}
+      onUpdateFullSheet={onUpdateFullSheet}
+      handleToggleCardCharge={handleToggleCardCharge}
+    />
+  );
+
   const accent = profileAccent(sheet.profile);
   const stampAnimClass =
     stamp && rollTick > 0 ? (rollTick % 2 === 1 ? 'zine-stamp-a' : 'zine-stamp-b') : '';
@@ -281,7 +298,7 @@ export const SheetFront: React.FC<SheetFrontProps> = ({
 
       <div className="sheet-columns grid grid-cols-1 gap-7 px-4 pt-6 lg:px-6 lg:pt-8">
         {/* Coluna 1 — Identidade (bloco --main torto + retrato em retícula + nome gótico) */}
-        <div className={`min-w-0 ${slamClass}`}>
+        <div className={`min-w-0 md:flex md:flex-col md:gap-5 ${slamClass}`}>
           <SheetHeader
             sheet={sheet}
             canEditOperational={canEditOperational}
@@ -289,9 +306,10 @@ export const SheetFront: React.FC<SheetFrontProps> = ({
             onUpdateOperational={onUpdateOperational}
             onUpdateFullSheet={onUpdateFullSheet}
           />
+          {desktop && equipment}
         </div>
 
-        {/* Coluna 2 — Mecânica (Atributos, PV, PD, PA, Ataques + Pavor/DT, Alforge) */}
+        {/* Coluna 2 — Mecânica (Atributos, PV, PD, PA, Ataques + Pavor/DT) */}
         <div
           className={`flex min-w-0 flex-col gap-5 ${slamClass}`}
           style={shouldSlam ? { animationDelay: '120ms' } : undefined}
@@ -363,18 +381,7 @@ export const SheetFront: React.FC<SheetFrontProps> = ({
             onCycleDread={onCycleDread}
           />
 
-          <SheetEquipmentSection
-            sheet={sheet}
-            allCards={allCards}
-            personalCards={personalCards}
-            canEditOperational={canEditOperational}
-            canEditStructural={canEditStructural}
-            open={collapsed.equipment}
-            onToggleOpen={() => toggleSection('equipment')}
-            onUpdateOperational={onUpdateOperational}
-            onUpdateFullSheet={onUpdateFullSheet}
-            handleToggleCardCharge={handleToggleCardCharge}
-          />
+          {!desktop && equipment}
         </div>
 
         {/* Coluna 3 — Perícias e Dons */}
