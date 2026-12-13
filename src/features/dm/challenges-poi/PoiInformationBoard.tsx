@@ -1,7 +1,7 @@
 import React from 'react';
-import { CheckSquare, Square } from 'lucide-react';
 import type { PointOfInterestEntry } from '../../../types';
 import type { groupPoiInformationBySkill } from '../dm-utils';
+import { PoiInfoRow } from './PoiInfoRow';
 
 interface PoiInformationBoardProps {
   poi: PointOfInterestEntry;
@@ -10,7 +10,7 @@ interface PoiInformationBoardProps {
   onSetAllRevealed: (poi: PointOfInterestEntry, revealed: boolean) => void;
 }
 
-/** Quadro de Informações agrupado por Perícia e DT. */
+/** Quadro de Informações agrupado por Perícia e DT (só as pistas livres; as trancadas ficam sob o desafio). */
 export const PoiInformationBoard: React.FC<PoiInformationBoardProps> = ({
   poi: selectedPoi,
   groupedInfo,
@@ -50,7 +50,9 @@ export const PoiInformationBoard: React.FC<PoiInformationBoardProps> = ({
 
       {groupedInfo.length === 0 ? (
         <p className="text-[14px] text-z-ink3">
-          Nenhuma pista cadastrada neste ponto.
+          {selectedPoi.information.length > 0
+            ? 'Todas as pistas estão atrás de desafios de acesso.'
+            : 'Nenhuma pista cadastrada neste ponto.'}
         </p>
       ) : (
         <div className="space-y-4">
@@ -60,50 +62,14 @@ export const PoiInformationBoard: React.FC<PoiInformationBoardProps> = ({
                 {group.skill}
               </div>
               <div className="divide-y divide-z-rule border-y-2 border-z-rule">
-                {group.entries.map(({ entry, index, dt }) => {
-                  const revealed = Boolean(entry.revealed);
-                  return (
-                    <button
-                      key={index}
-                      type="button"
-                      onClick={() => toggleInfoRevealed(selectedPoi, index)}
-                      className="flex w-full items-start gap-3 py-2.5 text-left hover:bg-[#14110f]"
-                    >
-                      {revealed ? (
-                        <CheckSquare
-                          className="mt-0.5 h-4 w-4 shrink-0 text-[#6bbd7a]"
-                          aria-hidden="true"
-                        />
-                      ) : (
-                        <Square
-                          className="mt-0.5 h-4 w-4 shrink-0 text-z-ink3"
-                          aria-hidden="true"
-                        />
-                      )}
-                      <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-2.5">
-                        {dt !== null ? (
-                          <span className="shrink-0 font-mono text-[13px] tabular-nums text-z-app">
-                            DT {dt}
-                          </span>
-                        ) : null}
-                        <span
-                          className={`text-[14px] leading-relaxed ${
-                            revealed ? 'line-through text-z-ink3' : 'text-z-paper'
-                          }`}
-                        >
-                          {entry.desc}
-                        </span>
-                      </div>
-                      <span
-                        className={`shrink-0 font-anton text-[12px] uppercase tracking-[0.04em] ${
-                          revealed ? 'text-[#6bbd7a]' : 'text-z-ink3'
-                        }`}
-                      >
-                        {revealed ? 'Entregue' : 'Oculta'}
-                      </span>
-                    </button>
-                  );
-                })}
+                {group.entries.map(({ entry, index, dt }) => (
+                  <PoiInfoRow
+                    key={index}
+                    entry={entry}
+                    dt={dt}
+                    onToggle={() => toggleInfoRevealed(selectedPoi, index)}
+                  />
+                ))}
               </div>
             </div>
           ))}

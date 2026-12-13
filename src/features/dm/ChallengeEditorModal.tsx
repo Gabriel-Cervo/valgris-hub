@@ -38,11 +38,53 @@ export const ChallengeEditorModal: React.FC<ChallengeEditorModalProps> = ({
     setDraft((prev) => ({ ...prev, [key]: value }));
   };
 
+  const lockOptions = Array.from(
+    new Set(draft.challenges.map((c) => c.name.trim()).filter(Boolean))
+  );
+
+  // A pista guarda o nome do desafio que a tranca: renomear ou apagar o desafio leva as pistas junto
+  const renameChallenge = (idx: number, name: string) => {
+    setDraft((prev) => {
+      const oldName = prev.challenges[idx]?.name.trim() ?? '';
+      const newName = name.trim();
+      return {
+        ...prev,
+        challenges: prev.challenges.map((entry, i) => (i === idx ? { ...entry, name } : entry)),
+        information:
+          oldName && newName && oldName !== newName
+            ? prev.information.map((info) =>
+                info.lockedBy?.trim() === oldName ? { ...info, lockedBy: newName } : info
+              )
+            : prev.information,
+      };
+    });
+  };
+
+  const removeChallenge = (idx: number) => {
+    setDraft((prev) => {
+      const name = prev.challenges[idx]?.name.trim() ?? '';
+      const stillUsed = prev.challenges.some((c, i) => i !== idx && c.name.trim() === name);
+      return {
+        ...prev,
+        challenges: prev.challenges.filter((_, i) => i !== idx),
+        information:
+          name && !stillUsed
+            ? prev.information.map((info) =>
+                info.lockedBy?.trim() === name ? { ...info, lockedBy: undefined } : info
+              )
+            : prev.information,
+      };
+    });
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const cleanName = draft.name.trim();
     if (!cleanName) return;
 
+    const challengeNames = new Set(
+      draft.challenges.map((c) => c.name.trim()).filter(Boolean)
+    );
     const finalPoi: PointOfInterestEntry = {
       ...draft,
       id: isNew
@@ -50,7 +92,12 @@ export const ChallengeEditorModal: React.FC<ChallengeEditorModalProps> = ({
         : draft.id,
       name: cleanName,
       challenges: draft.challenges.filter((c) => c.name.trim() || c.desc.trim()),
-      information: draft.information.filter((i) => i.name.trim() || i.desc.trim()),
+      information: draft.information
+        .filter((i) => i.name.trim() || i.desc.trim())
+        .map(({ lockedBy, ...info }) => {
+          const lock = lockedBy?.trim();
+          return lock && challengeNames.has(lock) ? { ...info, lockedBy: lock } : info;
+        }),
       interactions: draft.interactions.filter((i) => i.name.trim() || i.desc.trim()),
       resources: draft.resources.filter((r) => r.name.trim() || r.desc.trim()),
     };
@@ -187,6 +234,67 @@ export const ChallengeEditorModal: React.FC<ChallengeEditorModalProps> = ({
           </label>
         </div>
 
+        {/* Desafios de Acesso (antes das pistas, que podem ficar atrás deles) */}
+        <div className="border-t border-z-rule pt-4">
+          <div className="mb-2.5 flex items-center justify-between gap-2">
+            <span className="text-[14px] font-medium text-ink">Desafios de Acesso</span>
+            <button
+              type="button"
+              onClick={() =>
+                setDraft((prev) => ({
+                  ...prev,
+                  challenges: [...prev.challenges, { name: '', desc: '' }],
+                }))
+              }
+              className="z-btn ctl-sm gap-1"
+            >
+              <Plus className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              Adicionar
+            </button>
+          </div>
+          {draft.challenges.length === 0 ? (
+            <p className="text-[13px] text-z-ink3">Nenhum item configurado.</p>
+          ) : (
+            <div className="space-y-2">
+              {draft.challenges.map((item, idx) => (
+                <div key={idx} className="flex flex-col gap-2 sm:flex-row">
+                  <input
+                    type="text"
+                    value={item.name}
+                    onChange={(e) => renameChallenge(idx, e.target.value)}
+                    placeholder="Bloqueio — Método (DT / PA / senha)…"
+                    aria-label="Nome do desafio de acesso"
+                    className="z-input px-2.5 py-1.5 text-[13px] sm:w-2/5"
+                  />
+                  <input
+                    type="text"
+                    value={item.desc}
+                    onChange={(e) =>
+                      setDraft((prev) => ({
+                        ...prev,
+                        challenges: prev.challenges.map((entry, i) =>
+                          i === idx ? { ...entry, desc: e.target.value } : entry
+                        ),
+                      }))
+                    }
+                    placeholder="Limite · Falha/risco · Resultado…"
+                    aria-label="Descrição do desafio de acesso"
+                    className="z-input flex-1 px-2.5 py-1.5 text-[13px]"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => removeChallenge(idx)}
+                    className="z-btn-ghost self-end p-1.5 text-z-ink3 hover:text-z-app2 sm:self-center"
+                    aria-label="Remover desafio de acesso"
+                  >
+                    <Trash2 className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
         {/* Quadro de Informações */}
         <div className="border-t border-z-rule pt-4">
           <div className="mb-2.5 flex items-center justify-between gap-2">
@@ -241,6 +349,32 @@ export const ChallengeEditorModal: React.FC<ChallengeEditorModalProps> = ({
                   placeholder="Informação objetiva entregue aos jogadores…"
                   className="z-input flex-1 px-2.5 py-1.5 text-[13px]"
                 />
+                {lockOptions.length > 0 ? (
+                  <select
+                    value={
+                      info.lockedBy && lockOptions.includes(info.lockedBy.trim())
+                        ? info.lockedBy.trim()
+                        : ''
+                    }
+                    onChange={(e) =>
+                      setDraft((prev) => ({
+                        ...prev,
+                        information: prev.information.map((item, i) =>
+                          i === idx ? { ...item, lockedBy: e.target.value || undefined } : item
+                        ),
+                      }))
+                    }
+                    aria-label="Desafio de acesso que tranca esta pista"
+                    className="z-input px-2 py-1.5 text-[13px] sm:w-44"
+                  >
+                    <option value="">Livre</option>
+                    {lockOptions.map((name) => (
+                      <option key={name} value={name}>
+                        Atrás de: {name}
+                      </option>
+                    ))}
+                  </select>
+                ) : null}
                 <button
                   type="button"
                   onClick={() =>
@@ -259,15 +393,9 @@ export const ChallengeEditorModal: React.FC<ChallengeEditorModalProps> = ({
           </div>
         </div>
 
-        {/* Desafios de Acesso & Interações */}
+        {/* Interações */}
         {(
           [
-            {
-              key: 'challenges',
-              title: 'Desafios de Acesso',
-              namePlaceholder: 'Bloqueio — Método (DT / PA / senha)…',
-              descPlaceholder: 'Limite · Falha/risco · Resultado…',
-            },
             {
               key: 'interactions',
               title: 'Interações e ferramentas',

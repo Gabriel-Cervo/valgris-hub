@@ -422,6 +422,12 @@ describe('obsidian-exporter round-trip', () => {
       information: [
         { name: 'Percepção 6', desc: 'Ninguém chegou a comer.', revealed: false },
         { name: 'Bruxaria 8', desc: 'Sigilos dourados no brasão.', revealed: false },
+        {
+          name: 'Inspecionar 6',
+          desc: 'Cartas de dívida dentro do cofre.',
+          revealed: false,
+          lockedBy: 'Cofre — Destrancar',
+        },
       ],
       interactions: [{ name: 'Abrir o cofre', desc: 'Contém o anel e 4 pratas.' }],
       resources: [{ name: '4 moedas de prata', desc: 'No fundo do cofre.', taken: false }],
@@ -431,6 +437,7 @@ describe('obsidian-exporter round-trip', () => {
 
     const md = exportPoiToMarkdown(poi);
     expect(md).toContain('layout: OP2 - Ponto de Interesse');
+    expect(md).toContain('bloqueada_por: "Cofre — Destrancar"');
     const reparsed = parsePointOfInterestMarkdown(md);
     expect(reparsed).not.toBeNull();
     expect(reparsed!.name).toBe(poi.name);

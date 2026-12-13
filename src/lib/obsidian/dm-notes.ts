@@ -204,10 +204,27 @@ export function parsePointOfInterestMarkdown(
   const caseName = asString(frontmatter.caso) || undefined;
 
   if (sb) {
-    const information: PoiInfoEntry[] = asNamedList(sb.informacoes).map((e) => ({
+    // `bloqueada_por` liga a pista a um desafio de acesso; o asNamedList descarta campos extras
+    const lockedByList = (Array.isArray(sb.informacoes) ? sb.informacoes : [])
+      .filter((item) => {
+        if (typeof item === 'string') return Boolean(item.trim());
+        if (!item || typeof item !== 'object') return false;
+        const rec = item as Record<string, unknown>;
+        return Boolean(
+          asString(rec.name || rec.nome || rec.title) ||
+            asString(rec.desc || rec.descricao || rec.description)
+        );
+      })
+      .map((item) =>
+        item && typeof item === 'object'
+          ? asString((item as Record<string, unknown>).bloqueada_por)
+          : ''
+      );
+    const information: PoiInfoEntry[] = asNamedList(sb.informacoes).map((e, i) => ({
       name: e.name,
       desc: cleanWikiLinks(e.desc),
       revealed: false,
+      ...(lockedByList[i] ? { lockedBy: lockedByList[i] } : {}),
     }));
     const resources: PoiResourceEntry[] = asNamedList(sb.recursos).map((e) => ({
       name: e.name,

@@ -14,6 +14,8 @@ import {
   mergeImportedNotesIntoCampaign,
   parseObsidianInput,
   parseThreatAttackDice,
+  poiFreeInformation,
+  poiInfoLockedBy,
   rollThreatAttack,
   toggleCombatantCondition,
 } from '../features/dm';
@@ -276,6 +278,26 @@ describe('DM Screen — Pontos de Interesse & Quadro de Informações', () => {
     const percepcao = grouped.find((g) => g.skill === 'Percepção');
     expect(percepcao?.entries.map((e) => e.dt)).toEqual([6]);
     expect(percepcao?.entries[0].index).toBe(1);
+  });
+
+  it('separa as pistas trancadas por desafio de acesso das pistas livres', () => {
+    const poi = makePoi({
+      challenges: [
+        { name: 'Porta selada', desc: '' },
+        { name: 'Guarda', desc: '' },
+      ],
+      information: [
+        { name: 'Bruxaria 10', desc: 'Atrás da porta', lockedBy: 'Porta selada' },
+        { name: 'Percepção 6', desc: 'Livre' },
+        { name: 'Bruxaria 6', desc: 'Desafio apagado volta a ser livre', lockedBy: 'Cofre' },
+      ],
+    });
+    const free = poiFreeInformation(poi).flatMap((g) => g.entries.map((e) => e.index));
+    expect(free.sort()).toEqual([1, 2]);
+    const locked = poiInfoLockedBy(poi, 'Porta selada').flatMap((g) => g.entries);
+    expect(locked.map((e) => e.index)).toEqual([0]);
+    expect(locked[0].dt).toBe(10);
+    expect(poiInfoLockedBy(poi, 'Guarda')).toEqual([]);
   });
 
   it('filtra Pontos de Interesse por caso, cena, estado normalizado e texto', () => {

@@ -461,6 +461,7 @@ export function exportPoiToMarkdown(poi: PointOfInterestEntry): string {
     for (const info of poi.information) {
       lines.push(`  - name: ${quoteYaml(info.name)}`);
       lines.push(`    desc: ${quoteYaml(info.desc)}`);
+      if (info.lockedBy) lines.push(`    bloqueada_por: ${quoteYaml(info.lockedBy)}`);
     }
   }
 

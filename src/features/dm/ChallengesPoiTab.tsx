@@ -22,8 +22,8 @@ import {
   filterChallenges,
   groupChallengesByScene,
   type SceneTarget,
-  groupPoiInformationBySkill,
   normalizePoiState,
+  poiFreeInformation,
   POI_STATES,
   readChecklistRecord,
   writeChecklistRecord,
@@ -164,7 +164,7 @@ export const ChallengesPoiTab: React.FC<ChallengesPoiTabProps> = ({
     : [];
 
   const groupedInfo = useMemo(
-    () => (selectedPoi ? groupPoiInformationBySkill(selectedPoi.information) : []),
+    () => (selectedPoi ? poiFreeInformation(selectedPoi) : []),
     [selectedPoi]
   );
 
@@ -604,22 +604,23 @@ export const ChallengesPoiTab: React.FC<ChallengesPoiTabProps> = ({
                 </div>
               </div>
 
-              {/* Quadro de Informações agrupado por Perícia e DT */}
+              {/* Desafios de Acesso, com as pistas que cada um tranca */}
+              {selectedPoi.challenges.length > 0 ? (
+                <PoiAccessChallenges
+                  poi={selectedPoi}
+                  resolvedAccess={resolvedAccess}
+                  onToggle={toggleAccessChallenge}
+                  onToggleInfoRevealed={toggleInfoRevealed}
+                />
+              ) : null}
+
+              {/* Quadro de Informações (pistas livres) agrupado por Perícia e DT */}
               <PoiInformationBoard
                 poi={selectedPoi}
                 groupedInfo={groupedInfo}
                 onToggleRevealed={toggleInfoRevealed}
                 onSetAllRevealed={setAllInfoRevealed}
               />
-
-              {/* Desafios de Acesso */}
-              {selectedPoi.challenges.length > 0 ? (
-                <PoiAccessChallenges
-                  poi={selectedPoi}
-                  resolvedAccess={resolvedAccess}
-                  onToggle={toggleAccessChallenge}
-                />
-              ) : null}
 
               {/* Interações & Recursos */}
               {selectedPoi.interactions.length > 0 || selectedPoi.resources.length > 0 ? (

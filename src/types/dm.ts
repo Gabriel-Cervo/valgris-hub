@@ -51,6 +51,8 @@ export interface PoiInfoEntry {
   name: string;
   desc: string;
   revealed?: boolean;
+  /** Nome do desafio de acesso que tranca esta pista (vazio: pista livre) */
+  lockedBy?: string;
 }
 
 export interface PoiResourceEntry {
