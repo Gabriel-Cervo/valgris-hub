@@ -19,9 +19,9 @@ const GROUPS: { title: string; items: Shortcut[] }[] = [
   {
     title: 'Em qualquer aba',
     items: [
-      { keys: ['⌘/Ctrl', 'K'], label: 'Paleta de comandos e busca global', dmOnly: true },
-      { keys: ['Alt', '1…4'], label: 'Fichas, Cartas, Castelo, Mapa 3D', dmOnly: true },
-      { keys: ['Alt', '1', '3', '4'], label: 'Fichas, Castelo, Mapa 3D', playerOnly: true },
+      { keys: ['⌘/Ctrl', 'K'], label: 'Buscar (ameaças, cartas, regras, hexes…)', dmOnly: true },
+      { keys: ['Alt', '1…4'], label: 'Fichas, Cartas, Castelo, Mapa', dmOnly: true },
+      { keys: ['Alt', '1', '3', '4'], label: 'Fichas, Castelo, Mapa', playerOnly: true },
       { keys: ['Alt', '5'], label: 'Ferramentas do mestre', dmOnly: true },
       { keys: ['?'], label: 'Esta lista' },
     ],

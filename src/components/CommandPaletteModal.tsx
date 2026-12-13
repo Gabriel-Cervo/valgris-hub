@@ -106,6 +106,24 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
     [onSelectTab, onClose]
   );
 
+  // Trocar de categoria devolve o foco à busca: setas, Enter e digitação continuam valendo
+  const pickCategory = (next: CommandCategoryFilter) => {
+    setCategory(next);
+    setActiveIndex(0);
+    setMobileShowPreview(false);
+    inputRef.current?.focus();
+  };
+
+  // Ao rolar a lista pelas setas, o item sob o mouse parado recebe mouseenter: só o
+  // movimento real do mouse muda o destaque, senão as setas "voltam" ao item do cursor
+  const lastPointer = useRef<{ x: number; y: number } | null>(null);
+  const handleOptionPointerMove = (e: React.PointerEvent, idx: number) => {
+    const prev = lastPointer.current;
+    lastPointer.current = { x: e.clientX, y: e.clientY };
+    if (prev && prev.x === e.clientX && prev.y === e.clientY) return;
+    if (idx !== clampedIndex) setActiveIndex(idx);
+  };
+
   // Atalhos de teclado dentro da paleta
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
@@ -158,7 +176,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
         className="z-panel z-panel--shadow flex h-[min(86dvh,700px)] w-full max-w-5xl flex-col overflow-hidden text-z-paper"
       >
         <h2 id="cmd-palette-title" className="sr-only">
-          Paleta de comandos do Mestre
+          Buscar (só Mestre)
         </h2>
 
         {/* Barra de busca */}
@@ -219,10 +237,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
             type="button"
             role="tab"
             aria-selected={category === 'all'}
-            onClick={() => {
-              setCategory('all');
-              setActiveIndex(0);
-            }}
+            onClick={() => pickCategory('all')}
             className={`z-btn ctl-sm shrink-0 tabular-nums ${
               category === 'all' ? 'is-active' : ''
             }`}
@@ -241,10 +256,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
                 type="button"
                 role="tab"
                 aria-selected={active}
-                onClick={() => {
-                  setCategory(cat.id);
-                  setActiveIndex(0);
-                }}
+                onClick={() => pickCategory(cat.id)}
                 className={`z-btn ctl-sm shrink-0 tabular-nums ${
                   active ? 'is-active' : ''
                 } ${count === 0 && !active ? 'opacity-50' : ''}`}
@@ -291,7 +303,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
                       type="button"
                       role="option"
                       aria-selected={active}
-                      onMouseEnter={() => setActiveIndex(idx)}
+                      onPointerMove={(e) => handleOptionPointerMove(e, idx)}
                       onClick={() => {
                         setActiveIndex(idx);
                         if (window.innerWidth < 768) {

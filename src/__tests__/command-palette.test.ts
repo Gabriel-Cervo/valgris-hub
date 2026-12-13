@@ -395,7 +395,7 @@ describe('Paleta de Comandos — Guarda Anti-Spoiler (DM-only)', () => {
         onSelectTab: vi.fn(),
       })
     );
-    expect(dmHtml).toContain('Paleta de comandos do Mestre');
+    expect(dmHtml).toContain('Buscar (só Mestre)');
     expect(dmHtml).toContain('O Flautista');
     expect(dmHtml).toContain('Lobo Rubro');
     expect(dmHtml).toContain('SEGREDO_AMEACA_LOBO_RUBRO');
@@ -470,12 +470,12 @@ describe('Paleta de Comandos — Guarda Anti-Spoiler (DM-only)', () => {
     const playerShortcuts = renderToStaticMarkup(
       React.createElement(ShortcutsDialog, { isDm: false, onClose: vi.fn() })
     );
-    expect(playerShortcuts).not.toContain('Paleta de comandos');
+    expect(playerShortcuts).not.toContain('Buscar (ameaças');
 
     const dmShortcuts = renderToStaticMarkup(
       React.createElement(ShortcutsDialog, { isDm: true, onClose: vi.fn() })
     );
-    expect(dmShortcuts).toContain('Paleta de comandos');
+    expect(dmShortcuts).toContain('Buscar (ameaças');
     expect(dmShortcuts).toContain('⌘/Ctrl');
 
     spy.mockRestore();
