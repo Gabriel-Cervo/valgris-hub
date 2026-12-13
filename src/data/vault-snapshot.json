@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T01:31:32.487Z",
+  "generatedAt": "2026-12-13T01:39:25.347Z",
   "vaultPath": "/Users/gabrielcervo/local-documents/Obsidian/RPG/Ordem-2",
   "sheets": [
     {
@@ -1853,7 +1853,7 @@
         "description": "Ruína empoleirada nos Vosges do Norte, entregue ao grupo por Mestre Henri após a libertação de Arnaud e Marguerite.",
         "benefit": "Abrigo seguro entre jornadas. Membrana Estável fora da Torre Pequena; ponto de partida para reconstrução e Tempo no Castelo.",
         "prepAdvantage": "Base ativa: cada PJ escolhe 1 Vantagem de Preparação de uma ala ativa.",
-        "resident": "Grupo (Céline, Jacques, Louis, Pierre)"
+        "resident": "Grupo (Céline, Louis, Menino, Pierre) e Jacques como NPC"
       },
       {
         "id": "ala-biblioteca-infinita",

@@ -6,8 +6,8 @@
     "subtitle": "Ordem Paranormal 2 · Playtest Beta 1.2 + Homebrews",
     "system": "OP2 Beta 1.2",
     "sessionCount": 2,
-    "updatedAt": "2026-12-13T01:31:32.487Z",
-    "vaultSyncedAt": "2026-12-13T01:31:32.487Z"
+    "updatedAt": "2026-12-13T01:39:25.347Z",
+    "vaultSyncedAt": "2026-12-13T01:39:25.347Z"
   },
   "resources": {
     "silver": 10,
@@ -1528,7 +1528,7 @@
         "description": "Ruína empoleirada nos Vosges do Norte, entregue ao grupo por Mestre Henri após a libertação de Arnaud e Marguerite.",
         "benefit": "Abrigo seguro entre jornadas. Membrana Estável fora da Torre Pequena; ponto de partida para reconstrução e Tempo no Castelo.",
         "prepAdvantage": "Base ativa: cada PJ escolhe 1 Vantagem de Preparação de uma ala ativa.",
-        "resident": "Grupo (Céline, Jacques, Louis, Pierre)"
+        "resident": "Grupo (Céline, Louis, Menino, Pierre) e Jacques como NPC"
       },
       {
         "id": "ala-biblioteca-infinita",
