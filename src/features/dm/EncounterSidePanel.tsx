@@ -2,12 +2,13 @@ import { clamp } from '../../lib/math';
 import React from 'react';
 import { ArrowRight, Minus, Plus, Swords, Timer, Trash2 } from 'lucide-react';
 import { COMBAT_PHASES, MEMBRANE_STATES } from '../../lib/op2-rules';
-import type { CharacterSheet, EncounterState } from '../../types';
+import type { CharacterSheet, EncounterState, PointOfInterestEntry } from '../../types';
 import { adjustCombatantHp, advanceEncounterPhase } from './dm-utils';
 
 interface EncounterSidePanelProps {
   encounter: EncounterState;
   sheets: CharacterSheet[];
+  challenges: PointOfInterestEntry[];
   onUpdateEncounter: (updater: (prev: EncounterState) => EncounterState) => void;
   onOpenFullEncounter: () => void;
 }
@@ -15,9 +16,13 @@ interface EncounterSidePanelProps {
 export const EncounterSidePanel: React.FC<EncounterSidePanelProps> = ({
   encounter,
   sheets,
+  challenges,
   onUpdateEncounter,
   onOpenFullEncounter,
 }) => {
+  const scenePois = (encounter.poiIds ?? [])
+    .map((id) => challenges.find((c) => c.id === id))
+    .filter((c): c is PointOfInterestEntry => !!c);
   const phaseObj =
     COMBAT_PHASES.find((p) => p.id === encounter.currentPhase) ?? COMBAT_PHASES[0];
   const membraneObj =
@@ -168,6 +173,30 @@ export const EncounterSidePanel: React.FC<EncounterSidePanelProps> = ({
           </div>
         )}
       </div>
+
+      {/* Desafios na cena */}
+      {scenePois.length > 0 ? (
+        <div className="px-4 py-3">
+          <div className="mb-2">
+            <span className="z-tag">Desafios ({scenePois.length})</span>
+          </div>
+          <ul className="divide-y divide-z-rule">
+            {scenePois.map((poi) => (
+              <li
+                key={poi.id}
+                className="flex items-baseline justify-between gap-2 py-1.5 first:pt-0 last:pb-0"
+              >
+                <span className="min-w-0 truncate font-anton text-[14px] uppercase tracking-[0.03em] text-z-paper">
+                  {poi.name}
+                </span>
+                <span className="shrink-0 font-mono text-[12px] tabular-nums text-z-ink2">
+                  {poi.information.filter((i) => i.revealed).length}/{poi.information.length}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
 
       {/* Grupo compacto */}
       <div className="px-4 py-3">

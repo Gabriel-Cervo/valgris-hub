@@ -37,6 +37,8 @@ import type {
 import { ChallengesPoiTab } from './ChallengesPoiTab';
 import {
   addThreatToEncounter,
+  sceneTargets,
+  togglePoiInTarget,
   mergeImportedNotesIntoCampaign,
   pluralizePt,
   rollThreatAttack,
@@ -139,6 +141,8 @@ export const DmScreenPage: React.FC = () => {
     window.dispatchEvent(new CustomEvent<string>(DM_SUBTAB_CHANGED_EVENT, { detail: activeSubTab }));
   }, [activeSubTab]);
   const [splitEncounterOpen, setSplitEncounterOpen] = useState<boolean>(false);
+  // Desafio a abrir quando o Mestre vem da cena ("Abrir")
+  const [focusChallengeId, setFocusChallengeId] = useState<string | null>(null);
   const [obsidianOpen, setObsidianOpen] = useState<boolean>(false);
   const [pinsOpen, setPinsOpen] = useState<boolean>(false);
   const [lastRoll, setLastRoll] = useState<RollResult | null>(null);
@@ -552,6 +556,12 @@ export const DmScreenPage: React.FC = () => {
               challenges={dm.challenges}
               onSaveChallenge={handleSaveChallenge}
               onDeleteChallenge={handleDeleteChallenge}
+              scenes={sceneTargets(dm)}
+              onToggleInScene={(sceneId, poiId) =>
+                handleUpdateDm((prev) => togglePoiInTarget(prev, sceneId, poiId))
+              }
+              onOpenScene={() => setActiveSubTab('encounter')}
+              focusId={focusChallengeId}
             />
           )}
 
@@ -569,12 +579,19 @@ export const DmScreenPage: React.FC = () => {
 
           {activeSubTab === 'encounter' && (
             <EncounterTrackerTab
+              dm={dm}
               encounter={dm.encounter}
               sheets={state.sheets}
               threats={dm.threats}
               rollHistory={state.rollHistory}
               onUpdateEncounter={handleUpdateEncounter}
               onUpdateSheet={(sheetId, patch) => void updatePlayerSheet(sheetId, patch)}
+              onUpdateDm={handleUpdateDm}
+              onSaveChallenge={handleSaveChallenge}
+              onOpenChallenge={(poiId) => {
+                setFocusChallengeId(poiId);
+                setActiveSubTab('challenges');
+              }}
               onRollAttack={handleRollAttack}
             />
           )}
@@ -584,6 +601,7 @@ export const DmScreenPage: React.FC = () => {
           <EncounterSidePanel
             encounter={dm.encounter}
             sheets={state.sheets}
+            challenges={dm.challenges}
             onUpdateEncounter={handleUpdateEncounter}
             onOpenFullEncounter={() => setActiveSubTab('encounter')}
           />
