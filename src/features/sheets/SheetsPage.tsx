@@ -352,6 +352,7 @@ export const SheetsPage: React.FC = () => {
         {/* Conteúdo Frente ou Verso */}
         {side === 'front' ? (
           <SheetFront
+            key={activeSheet.id}
             sheet={activeSheet}
             allCards={state.cards}
             personalCards={personalCards}

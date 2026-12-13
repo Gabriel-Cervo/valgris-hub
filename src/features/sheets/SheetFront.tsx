@@ -55,6 +55,8 @@ function saveCollapsedState(next: CollapsedState): void {
 interface StampDisplay {
   total: string;
   label: string;
+  roll: RollResult;
+  outcome: string;
 }
 
 function formatRollForStamp(roll: RollResult): StampDisplay {
@@ -70,6 +72,8 @@ function formatRollForStamp(roll: RollResult): StampDisplay {
           ? ' · falhou'
           : '';
   return {
+    roll,
+    outcome: suffix.slice(3),
     total: String(roll.total),
     label: `${roll.label} (${values})${suffix}`,
   };
@@ -116,6 +120,14 @@ export const SheetFront: React.FC<SheetFrontProps> = ({
   const lastStampedRollIdRef = useRef<string | null>(latestRoll?.id ?? null);
   // No celular o carimbo some com um toque; reaparece na próxima rolagem
   const [mobileStampHidden, setMobileStampHidden] = useState(false);
+  const [desktopStampOpen, setDesktopStampOpen] = useState(false);
+  useEffect(() => {
+    if (!rollTick) return;
+    setDesktopStampOpen(true);
+    const timeout = window.setTimeout(() => setDesktopStampOpen(false), 6000);
+    return () => window.clearTimeout(timeout);
+  }, [rollTick]);
+
   const [lastRolledKey, setLastRolledKey] = useState('');
   const [shouldSlam, setShouldSlam] = useState(() => !slammedSheetIds.has(sheet.id));
 
@@ -207,7 +219,7 @@ export const SheetFront: React.FC<SheetFrontProps> = ({
           (dentro das colunas animadas, `fixed` seguia a coluna e aparecia no fim da página). Um toque dispensa. */}
       {!mobileStampHidden && stamp && typeof document !== 'undefined'
         ? createPortal(
-            <div className="no-print fixed bottom-[76px] right-3.5 z-30 lg:hidden" style={{ '--main': accent } as React.CSSProperties}>
+            <div className="no-print fixed bottom-[76px] right-3.5 z-30 md:hidden" style={{ '--main': accent } as React.CSSProperties}>
               <button
                 type="button"
                 onClick={() => setMobileStampHidden(true)}
@@ -227,8 +239,47 @@ export const SheetFront: React.FC<SheetFrontProps> = ({
           )
         : null}
 
-      {/* Grade Zine: 3 colunas no desktop (330px | 380px | 1fr), 1 coluna no celular */}
-      <div className="grid grid-cols-1 gap-7 px-4 pt-6 lg:grid-cols-[280px_330px_minmax(0,1fr)] lg:gap-7 lg:px-6 lg:pt-8 2xl:grid-cols-[330px_380px_minmax(0,1fr)] 2xl:gap-9 xl:px-10">
+      {stamp && desktopStampOpen && typeof document !== 'undefined'
+        ? createPortal(
+            <div
+              className="no-print fixed bottom-6 right-6 z-30 hidden md:block"
+              style={{ '--main': accent } as React.CSSProperties}
+              role="status"
+            >
+              <button
+                type="button"
+                className={`zine-stamp max-w-[336px] px-4 py-2 ${stampAnimClass}`}
+                title="Abrir histórico de rolagens"
+                onClick={() => {
+                  setDesktopStampOpen(false);
+                  onOpenHistory?.();
+                }}
+              >
+                <span className="font-anton text-[52px] leading-none tabular-nums">{stamp.total}</span>
+                <span className="min-w-0">
+                  <span className="block font-anton text-[19px] uppercase">
+                    {stamp.outcome || 'Resultado'}
+                  </span>
+                  <span className="block truncate font-typewriter text-[14px]">{stamp.roll.label}</span>
+                  <span className="flex flex-wrap gap-1">
+                    {stamp.roll.dice.map((die, index) => (
+                      <span
+                        key={index}
+                        className={`border border-z-black px-1 font-anton text-[15px] ${die.dropped || die.cancelled ? 'line-through' : ''}`}
+                      >
+                        {die.kind === 'dread' ? 'Pavor ' : ''}d{die.sides} · {die.value}
+                      </span>
+                    ))}
+                  </span>
+                </span>
+                <span className="sr-only">Abrir histórico de rolagens</span>
+              </button>
+            </div>,
+            document.body
+          )
+        : null}
+
+      <div className="sheet-columns grid grid-cols-1 gap-7 px-4 pt-6 lg:px-6 lg:pt-8">
         {/* Coluna 1 — Identidade (bloco --main torto + retrato em retícula + nome gótico) */}
         <div className={`min-w-0 ${slamClass}`}>
           <SheetHeader
@@ -326,9 +377,9 @@ export const SheetFront: React.FC<SheetFrontProps> = ({
           />
         </div>
 
-        {/* Coluna 3 — Perícias, Dons e Carimbo de Rolagem */}
+        {/* Coluna 3 — Perícias e Dons */}
         <div
-          className={`flex min-w-0 flex-col gap-4 ${slamClass}`}
+          className={`flex min-w-0 flex-col gap-4 sheet-actions ${slamClass}`}
           style={shouldSlam ? { animationDelay: '240ms' } : undefined}
         >
           <SheetSkillsSection
@@ -354,28 +405,10 @@ export const SheetFront: React.FC<SheetFrontProps> = ({
             handleSpendPd={handleSpendPd}
             handleSpendPv={handleSpendPv}
           />
-
-          {/* Carimbo de rolagem (desktop): canto inferior direito da coluna */}
-          <div className="no-print hidden lg:static lg:mt-auto lg:block lg:self-end lg:pt-4">
-            <button
-              type="button"
-              onClick={() => onOpenHistory?.()}
-              title="Abrir histórico de rolagens"
-              className={`zine-stamp px-4 py-2 ${stampAnimClass}`}
-            >
-              <span className="font-anton tabular-nums text-[56px] leading-none">
-                {stamp ? stamp.total : '?'}
-              </span>
-              <span className="max-w-[220px] font-typewriter text-[16px] leading-snug">
-                {stamp ? stamp.label : 'clique num dado ou perícia'}
-              </span>
-              <span className="sr-only"> — abrir histórico</span>
-            </button>
-          </div>
         </div>
 
         {/* Rodapé de etiquetas (condições, lesões, traumas + botões de ação) */}
-        <div className="lg:col-span-3">
+        <div className="col-span-full">
           <SheetMarksSection
             sheet={sheet}
             canEditOperational={canEditOperational}

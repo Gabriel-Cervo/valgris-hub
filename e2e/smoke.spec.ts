@@ -239,3 +239,21 @@ test('realçar e rolar uma perícia mantém o nome e os dados no lugar', async (
   await page.mouse.up();
   expect(await posicoes()).toEqual(antes);
 });
+
+test('a ficha cabe com o menu aberto e a rolagem aparece na tela', async ({ page }, info) => {
+  test.skip(info.project.name === 'celular', 'Menu lateral do computador');
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.goto('/?view=player&sheet=pj-louis');
+  await page.getByTitle('Expandir menu').click();
+  const pericias = page.locator('.zine-skill-btn');
+  await pericias.first().waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  expect(await pericias.evaluateAll((items) =>
+    items.every((item) => item.firstElementChild!.clientWidth === item.firstElementChild!.scrollWidth)
+  )).toBe(true);
+  await pericias.first().click();
+  const resultado = page.locator('.zine-stamp:visible');
+  await expect(resultado).toBeInViewport();
+  await resultado.click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+});

@@ -170,7 +170,7 @@ export const SheetSkillsSection: React.FC<SheetSkillsSectionProps> = ({
       {open ? (
         <div className="zine-drop">
           {/* Leitura da esquerda para a direita, em linhas (a ordem por passo segue por linha) */}
-          <div className="grid grid-cols-2 gap-x-3 lg:max-xl:grid-cols-1 lg:gap-x-[18px]">
+          <div className="sheet-skills grid grid-cols-2 gap-x-3 lg:gap-x-[18px]">
             {sortedRows.map((row) => {
               const sides = DIE_SIDES[row.die];
               const isTrained = sides > 4;

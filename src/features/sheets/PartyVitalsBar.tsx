@@ -385,7 +385,7 @@ export const PartyVitalsBar: React.FC<PartyVitalsBarProps> = ({
       className={
         collapsed
           ? 'mt-1.5 flex flex-col gap-1.5'
-          : 'ml-2.5 mt-1.5 flex flex-col gap-1 border-l-[3px] border-z-rule pl-2'
+          : 'ml-2.5 mt-1.5 flex flex-col gap-1 pl-2'
       }
     >
       {sheets.map((sheet) => renderMemberButton(sheet))}

@@ -751,6 +751,7 @@ textarea:focus-visible,
    ========================================================================== */
 
 .zine-sheet {
+  container: ficha / inline-size;
   position: relative;
   isolation: isolate;
   background-color: var(--z-black);
@@ -775,6 +776,39 @@ textarea:focus-visible,
 .zine-zone-paper {
   --main: var(--z-paper);
   --main-wash: color-mix(in srgb, var(--z-paper) 8%, transparent);
+}
+
+/* A largura útil já desconta o menu lateral, aberto ou recolhido. */
+@container ficha (min-width: 660px) {
+  .sheet-columns {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  }
+
+  .sheet-actions {
+    grid-column: 1 / -1;
+  }
+}
+
+@container ficha (min-width: 980px) {
+  .sheet-columns {
+    grid-template-columns: minmax(248px, 25%) minmax(298px, 30%) minmax(0, 1fr);
+  }
+
+  .sheet-actions {
+    grid-column: auto;
+  }
+}
+
+@media (min-width: 768px) {
+  .sheet-actions {
+    container: acoes / inline-size;
+  }
+}
+
+@container acoes (max-width: 446px) {
+  .sheet-skills {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* Retrato (cores originais) + moldura preta + fita adesiva; só o placeholder vazio é cinza */
