@@ -1301,16 +1301,16 @@
     {
       "id": "ala-oficina-estudio",
       "tipo": "ala",
-      "titulo": "Oficina / Estúdio",
-      "subtitulo": "Instalação do Castelo",
-      "elemento": "conhecimento",
-      "icone": "compass",
-      "custo": "`10 pratas` *ou* ferramentas de carpintaria e de alquimia, pergaminho, tinta e bancada",
+      "titulo": "Oficina",
+      "subtitulo": "Carpintaria",
+      "elemento": "mundano",
+      "icone": "hammer",
+      "custo": "5 pratas ou ferramentas de carpintaria e uma bancada",
       "ativa": false,
-      "beneficio": "Bancada para `Ofício (Carpintaria/Alquimia)`, copiar rituais e manter itens paranormais",
-      "preparo": "**Utensílio revisado:** `+d4` em 1 teste de `Inspecionar`, `Crime`, `Ofício` ou `Bruxaria | Ocultismo`",
+      "beneficio": "No Tempo no Castelo, recolha e prepare madeira para adiantar outra obra. A madeira sai de graça. Marque o requisito quando reunir também os outros materiais.",
+      "preparo": "Ferramentas revisadas dão +d4 em um teste de Ofício (Carpintaria).",
       "relogio": 4,
-      "efeito": "Bancada para `Ofício (Carpintaria/Alquimia)`, copiar rituais e manter itens paranormais",
+      "efeito": "No Tempo no Castelo, recolha e prepare madeira para adiantar outra obra. A madeira sai de graça. Marque o requisito quando reunir também os outros materiais.",
       "tamanho": "tarot",
       "visibility": "public",
       "origem": "Gerenciamento de Base (Homebrew)",
@@ -1631,8 +1631,8 @@
           "castelo-coracao"
         ],
         "position": {
-          "x": -160,
-          "y": -130
+          "x": -85,
+          "y": -162
         },
         "costSilver": 0,
         "costText": "Descoberta · Ativa (Sessão 2)",
@@ -1652,8 +1652,8 @@
           "castelo-coracao"
         ],
         "position": {
-          "x": -200,
-          "y": 20
+          "x": -210,
+          "y": -75
         },
         "costSilver": 4,
         "costText": "`4–6 pratas` *ou* limpar e equipar a ala com utensílios/provisões",
@@ -1670,11 +1670,11 @@
         "icon": "well",
         "status": "available",
         "parentIds": [
-          "ala-cozinha-e-despensa"
+          "castelo-coracao"
         ],
         "position": {
-          "x": -335,
-          "y": 65
+          "x": -215,
+          "y": 45
         },
         "costText": "`1 prata` *ou* madeira das ruínas e um dia de trabalho",
         "description": "Poço de pedra no pátio, sem balde e com a roldana podre. A água lá embaixo ainda é limpa.",
@@ -1709,8 +1709,8 @@
           "ala-poco"
         ],
         "position": {
-          "x": -380,
-          "y": -105
+          "x": -375,
+          "y": -35
         },
         "costText": "`5 pratas` *ou* ferramentas de lavoura, sementes e canteiros, com o **Poço** ativo",
         "description": "Canteiros mortos atrás da cozinha, cercados por um muro baixo de pedra.",
@@ -1759,8 +1759,8 @@
           "ala-cozinha-e-despensa"
         ],
         "position": {
-          "x": -290,
-          "y": -50
+          "x": -375,
+          "y": -150
         },
         "costText": "`4 pratas` *ou* cercado, galinhas e grão",
         "description": "Um cercado caído no pátio, com poleiros de madeira ainda de pé.",
@@ -1878,15 +1878,15 @@
         "id": "ala-enfermaria",
         "title": "Enfermaria",
         "subtitle": "Instalação de Valgris",
-        "branch": "sustento",
+        "branch": "abrigo",
         "icon": "bandage",
         "status": "available",
         "parentIds": [
           "ala-poco"
         ],
         "position": {
-          "x": -450,
-          "y": 150
+          "x": -142,
+          "y": 155
         },
         "costText": "`6 pratas` *ou* leitos, bandagens e alguém que cuide, com o **Poço** ativo",
         "description": "Leitos secos e bandagens limpas para tratar lesões e febres.",
@@ -1917,7 +1917,7 @@
             "id": "req-4",
             "kind": "mao-de-obra",
             "label": "Alguém que cuide",
-            "ways": "3 pratas por uma erveira · PJ com Medicina d8+ · erveira moradora",
+            "ways": "3 pratas por um médico · PJ com Medicina d8+ · médico morador",
             "silver": 3
           }
         ],
@@ -1934,8 +1934,8 @@
           "ala-poco"
         ],
         "position": {
-          "x": -295,
-          "y": 200
+          "x": -365,
+          "y": 85
         },
         "costText": "`6 pratas` *ou* almofariz, frascos e ervas",
         "description": "Bancada de unguentos, potes de barro e ervas secando no teto.",
@@ -1979,8 +1979,8 @@
           "castelo-coracao"
         ],
         "position": {
-          "x": 160,
-          "y": -130
+          "x": 70,
+          "y": -162
         },
         "costText": "`5 pratas` *ou* altar limpo, cal, velas e óleo",
         "description": "Altar limpo onde Arnaud e Marguerite foram libertos — refúgio de paz para a mente cansada.",
@@ -2023,8 +2023,8 @@
           "ala-capela"
         ],
         "position": {
-          "x": 40,
-          "y": -245
+          "x": 70,
+          "y": -252
         },
         "costText": "",
         "description": "",
@@ -2077,23 +2077,23 @@
       },
       {
         "id": "ala-oficina-estudio",
-        "title": "Oficina / Estúdio",
-        "subtitle": "Instalação de Valgris",
-        "branch": "arcano",
-        "icon": "compass",
+        "title": "Oficina",
+        "subtitle": "Carpintaria",
+        "branch": "abrigo",
+        "icon": "hammer",
         "status": "available",
         "parentIds": [
-          "ala-biblioteca-infinita"
+          "castelo-coracao"
         ],
         "position": {
-          "x": -340,
-          "y": -185
+          "x": 138,
+          "y": 165
         },
-        "costText": "`10 pratas` *ou* ferramentas de carpintaria e de alquimia, pergaminho, tinta e bancada",
-        "description": "Bancada de carpintaria, alquimia, pergaminho e tinta para manter ferramentas e copiar rituais.",
-        "benefit": "Bancada para `Ofício (Carpintaria/Alquimia)`, copiar rituais e manter itens paranormais",
-        "prepAdvantage": "**Utensílio revisado:** `+d4` em 1 teste de `Inspecionar`, `Crime`, `Ofício` ou `Bruxaria | Ocultismo`",
-        "element": "conhecimento",
+        "costText": "5 pratas ou ferramentas de carpintaria e uma bancada",
+        "description": "Uma bancada para serrar troncos, aparelhar tábuas e reaproveitar vigas das ruínas.",
+        "benefit": "No Tempo no Castelo, recolha e prepare madeira para adiantar outra obra. A madeira sai de graça. Marque o requisito quando reunir também os outros materiais.",
+        "prepAdvantage": "Ferramentas revisadas dão +d4 em um teste de Ofício (Carpintaria).",
+        "element": "mundano",
         "requirements": [
           {
             "id": "req-1",
@@ -2103,20 +2103,6 @@
             "silver": 3
           },
           {
-            "id": "req-2",
-            "kind": "ferramenta",
-            "label": "Ferramentas de alquimia (almofariz, alambique)",
-            "ways": "3 pratas · achado · abadia",
-            "silver": 3
-          },
-          {
-            "id": "req-3",
-            "kind": "material",
-            "label": "Pergaminho e tinta",
-            "ways": "2 pratas · abadia · mosteiro",
-            "silver": 2
-          },
-          {
             "id": "req-4",
             "kind": "material",
             "label": "Bancada",
@@ -2124,7 +2110,7 @@
             "silver": 2
           }
         ],
-        "costSilver": 10
+        "costSilver": 5
       },
       {
         "id": "ala-muralha-e-portao",
@@ -2138,8 +2124,8 @@
           "ala-estabulo-nv-1"
         ],
         "position": {
-          "x": 320,
-          "y": -195
+          "x": 300,
+          "y": -116
         },
         "costText": "`20 pratas` *ou* pedra e cal, madeira pesada e pedreiros",
         "description": "Ameias reparadas e portão de ferro reforçado contra salteadores, feras e olhos hostis.",

@@ -22,7 +22,7 @@ export const BRANCH_LABELS: Record<CastleNodeBranch, string> = {
   nucleo: 'Núcleo',
   sustento: 'Sustento',
   guerra: 'Defesa e Guerra',
-  arcano: 'Oculto e Estudo',
+  arcano: 'Bruxaria e religião',
   abrigo: 'Abrigo e Comunidade',
   contatos: 'Contatos',
 };
@@ -97,7 +97,17 @@ export function buildRequirementView(
   const reqs = node.requirements ?? [];
   if (reqs.length === 0) return undefined;
   const complete = node.status === 'active';
-  const items = reqs.map((r) => ({ ...r, met: complete || isRequirementMet(r, allNodes) }));
+  const hasWorkshop = allNodes.some(
+    (n) => n.id === 'ala-oficina-estudio' && n.status === 'active' && !n.stalled
+  );
+  const items = reqs.map((r) => {
+    const met = complete || isRequirementMet(r, allNodes);
+    if (!met && hasWorkshop && r.kind === 'material' && /madeira|tábuas?|vigas?/i.test(r.label)) {
+      const hint = 'A Oficina fornece a madeira';
+      return { ...r, met, ways: r.ways ? `${r.ways} · ${hint}` : hint };
+    }
+    return { ...r, met };
+  });
   return {
     items,
     met: items.filter((r) => r.met).length,
@@ -164,7 +174,7 @@ export function resolveCastleIcon(node: Pick<CastleNode, 'id' | 'title' | 'icon'
     return 'utensils';
   }
   if (raw === 'compass' && (haystack.includes('oficina') || haystack.includes('estúdio') || haystack.includes('estudio'))) {
-    return 'feather';
+    return 'hammer';
   }
   return raw || 'castle';
 }
@@ -330,7 +340,8 @@ function buildExtremityResidentNodes(
   const hortaNode =
     findNodeByKeywords(baseNodes, ['horta']) ?? findNodeByKeywords(baseNodes, ['cozinha']);
   const forjaNode = findNodeByKeywords(baseNodes, ['forja']);
-  const enfermariaNode = findNodeByKeywords(baseNodes, ['enfermaria', 'botic']);
+  const enfermariaNode = findNodeByKeywords(baseNodes, ['enfermaria']);
+  const boticarioNode = findNodeByKeywords(baseNodes, ['botic']);
   let contactIdx = 0;
 
   castle.residents.forEach((resident: CastleResident, idx: number) => {
@@ -369,9 +380,11 @@ function buildExtremityResidentNodes(
         ? hortaNode
         : lower.includes('ferreir') || lower.includes('raoul')
           ? forjaNode
-          : lower.includes('erveir') || lower.includes('curandeir')
-            ? enfermariaNode
-            : rootNode);
+          : lower.includes('erveir')
+            ? boticarioNode
+            : /médic|medic|curandeir/.test(lower)
+              ? enfermariaNode
+              : rootNode);
 
     if (!parent) parent = rootNode;
 
@@ -401,7 +414,7 @@ function buildExtremityResidentNodes(
     benefit: string;
     prepAdvantage: string;
     resident: string;
-    secretNotes: string;
+    secretNotes?: string;
   }> = [
     {
       id: 'morador-ferreiro-artesao',
@@ -420,19 +433,30 @@ function buildExtremityResidentNodes(
       secretNotes: 'Sugestão do mestre: Raoul, o ferreiro itinerante da Tabela de Encontros.',
     },
     {
-      id: 'morador-erveira-sabio',
-      title: 'Erveira / Sábio',
-      subtitle: 'Morador · Medicina e Ervas',
-      parent: enfermariaNode,
+      id: 'morador-erveiro',
+      title: 'Erveiro',
+      subtitle: 'Morador · Ervas e bálsamos',
+      parent: boticarioNode,
       fallback: { x: -515, y: 155 },
       branch: 'sustento',
-      costText: 'Oferecer proteção e estufa a uma erveira ou estudioso perseguido nos vales',
-      description: 'Conhecedora de raízes, cataplasmas e remédios antigos contra febres e venenos.',
-      benefit:
-        'Mantém a Enfermaria abastecida, reduz custo de bálsamos e habilita Relógio de Treino em Medicina.',
-      prepAdvantage: 'Tintura de viagem: prepara 1 dose extra de ervas calmantes ou cicatrizantes.',
-      resident: 'Erveira / Sábio (a recrutar)',
-      secretNotes: 'Pode ser recrutada em uma abadia ou vila dos Vosges após um favor ou resgate.',
+      costText: 'Oferecer proteção e um lugar para cultivar ervas.',
+      description: 'Cultiva raízes e seca ervas para o Boticário.',
+      benefit: 'Mantém o Boticário abastecido e reduz o custo de bálsamos.',
+      prepAdvantage: 'Prepara uma dose extra de ervas para a viagem.',
+      resident: 'Erveiro (a recrutar)',
+    },
+    {
+      id: 'morador-medico',
+      title: 'Médico',
+      subtitle: 'Morador · Medicina',
+      parent: enfermariaNode,
+      fallback: { x: -290, y: 255 },
+      branch: 'abrigo',
+      costText: 'Oferecer alojamento e uma Enfermaria equipada.',
+      description: 'Cuida dos feridos e acompanha a recuperação dos doentes.',
+      benefit: 'Habilita o Relógio de Treino em Medicina na Enfermaria.',
+      prepAdvantage: 'Orienta o grupo no preparo de curativos para a jornada.',
+      resident: 'Médico (a recrutar)',
     },
   ];
 

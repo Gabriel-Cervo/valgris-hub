@@ -32,6 +32,7 @@ import type {
   CastleResident,
   CastleState,
 } from '../src/types/castle';
+import { upgradeCastle } from '../src/lib/castle-layout';
 import { parseRequirementLine, withRequirementCost } from '../src/lib/castle-requirements';
 import type {
   CaseSecret,
@@ -738,7 +739,8 @@ function parseAlasAndCastle(vaultPath: string): {
     const rawName = cleanWikiLinks(row[0]);
     const boldMatch = rawName.match(/\*\*([^*]+)\*\*/);
     const titulo = boldMatch ? boldMatch[1].trim() : stripOuterEmphasis(rawName);
-    const slug = slugify(titulo);
+    // O id já existe nas campanhas salvas e nas cartas.
+    const slug = titulo === 'Oficina' ? 'oficina-estudio' : slugify(titulo);
     const custo = cleanWikiLinks(row[1]);
     const beneficio = cleanWikiLinks(row[2]);
     const preparo = cleanWikiLinks(row[3]);
@@ -891,7 +893,8 @@ function parseAlasAndCastle(vaultPath: string): {
       'Chaves de ferro do Castelo de Valgris (Cozinha arrumada por Pierre; Biblioteca Infinita aberta por Louis e Jacques).',
   };
 
-  return { alaCards, castle, resources };
+  const updated = upgradeCastle({ castle, cards: alaCards });
+  return { alaCards: updated.cards, castle: updated.castle, resources };
 }
 
 function parseBoatos(vaultPath: string): CardData[] {

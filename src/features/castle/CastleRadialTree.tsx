@@ -32,7 +32,7 @@ export interface CastleRadialTreeProps {
 }
 
 const BRANCH_WATERMARKS: Partial<Record<CastleNodeBranch, string>> = {
-  arcano: 'oculto',
+  arcano: 'bruxaria e religião',
   sustento: 'sustento',
   guerra: 'guerra',
   abrigo: 'abrigo',
@@ -66,7 +66,8 @@ export function computeBranchWatermarks(nodes: DisplayCastleNode[]): BranchWater
     const xs = list.map((n) => n.canvasPos.x);
     const ys = list.map((n) => n.canvasPos.y);
     const meanY = ys.reduce((sum, y) => sum + y, 0) / ys.length;
-    const above = meanY < 0;
+    // Guerra fica acima da Muralha, longe dos contatos do canto inferior.
+    const above = branch === 'guerra' || meanY < 0;
     marks.push({
       branch,
       text,
@@ -223,7 +224,7 @@ export const CastleRadialTree: React.FC<CastleRadialTreeProps> = ({
     setZoom((prev) => Number(clamp(prev * factor, MIN_ZOOM, MAX_ZOOM).toFixed(2)));
   }, []);
 
-  const handleWheel = useCallback((event: React.WheelEvent<SVGSVGElement>) => {
+  const handleWheel = useCallback((event: WheelEvent) => {
     if (Math.abs(event.deltaY) < 1) return;
     if (event.ctrlKey || event.metaKey) {
       event.preventDefault();
@@ -235,8 +236,18 @@ export const CastleRadialTree: React.FC<CastleRadialTreeProps> = ({
     const target = event.target as Element | null;
     if (!target?.closest('[data-castle-node="true"]')) return;
     const panel = tooltipWrapRef.current?.querySelector<HTMLElement>('aside');
-    if (panel && panel.scrollHeight > panel.clientHeight) panel.scrollTop += event.deltaY;
+    if (!panel) return;
+    event.preventDefault();
+    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? panel.clientHeight : 1;
+    panel.scrollTop += event.deltaY * unit;
   }, []);
+
+  // O listener delegado do React é passivo e não cancela a rolagem da página.
+  useEffect(() => {
+    const svg = svgRef.current;
+    svg?.addEventListener('wheel', handleWheel, { passive: false });
+    return () => svg?.removeEventListener('wheel', handleWheel);
+  }, [handleWheel]);
 
   const handlePointerDown = useCallback((event: React.PointerEvent<SVGSVGElement>) => {
     pointersRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
@@ -405,7 +416,6 @@ export const CastleRadialTree: React.FC<CastleRadialTreeProps> = ({
         preserveAspectRatio="xMidYMid meet"
         role="group"
         aria-label="Árvore radial de melhorias do Castelo de Valgris"
-        onWheel={handleWheel}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerEnd}
@@ -422,7 +432,7 @@ export const CastleRadialTree: React.FC<CastleRadialTreeProps> = ({
             data-testid="castle-branch-labels"
             className="pointer-events-none select-none font-gothic"
             fill="var(--z-ink-3)"
-            opacity={0.32}
+            opacity={0.8}
           >
             {branchMarks.map((mark) => (
               <text
@@ -430,7 +440,7 @@ export const CastleRadialTree: React.FC<CastleRadialTreeProps> = ({
                 data-branch={mark.branch}
                 x={mark.x}
                 y={mark.y}
-                fontSize="52"
+                fontSize={mark.branch === 'arcano' ? 38 : 44}
                 textAnchor="middle"
               >
                 {mark.text}

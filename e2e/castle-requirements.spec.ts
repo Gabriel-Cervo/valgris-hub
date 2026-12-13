@@ -44,12 +44,22 @@ test('Castelo: a prévia e os detalhes fixados rolam sem ampliar a página', asy
   await entrarComoMestre(page);
   const ala = page.locator('[data-node-id="ala-horta"]');
   const painel = page.getByTestId('castle-node-tooltip');
+  // O ponteiro pode abrir outra prévia ao fechar a tela de entrada.
+  await ala.waitFor();
+  await page.keyboard.press('Escape');
+  const alturaExtra = await page.addStyleTag({ content: 'body { min-height: 150vh !important; }' });
   await ala.hover();
   await expect(painel).toContainText('Horta');
+  const scroll = await page.evaluate(() => window.scrollY);
+  await page.mouse.wheel(0, 2000);
+  await expect.poll(() => painel.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+  expect(await page.evaluate(() => window.scrollY)).toBe(scroll);
+  await painel.evaluate((el) => { el.scrollTop = 0; });
   await painel.hover();
   await page.mouse.wheel(0, 2000);
   await expect.poll(() => painel.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
 
+  await alturaExtra.evaluate((el) => el.remove());
   await page.keyboard.press('Escape');
   await ala.hover();
   await expect(painel).toContainText('Horta');

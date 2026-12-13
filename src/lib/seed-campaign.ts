@@ -1,3 +1,4 @@
+import { upgradeCastle, workshop } from './castle-layout';
 import defaultVosgesMap from '../data/vosges-map.json';
 import type {
   CampaignState,
@@ -18,7 +19,7 @@ const vaultSnapshotModules = import.meta.glob('../data/vault-snapshot.json', {
 
 export function getLoadedVaultSnapshot(): VaultSnapshot | null {
   const entries = Object.values(vaultSnapshotModules);
-  return entries.length > 0 ? entries[0] : null;
+  return entries.length > 0 ? upgradeCastle(entries[0]) : null;
 }
 
 export function getDefaultVosgesMap(): HexMapData {
@@ -98,21 +99,32 @@ export function createDefaultCastleNodes(): CastleNode[] {
       element: 'mundano',
     },
     {
-      id: 'enfermaria-boticario',
-      title: 'Enfermaria e Boticário',
-      subtitle: 'Cuidados e Bálsamos',
-      branch: 'sustento',
-      icon: 'heart-pulse',
+      id: 'enfermaria',
+      title: 'Enfermaria',
+      branch: 'abrigo',
+      icon: 'bandage',
       status: 'available',
-      level: 1,
-      parentIds: ['cozinha-despensa'],
-      position: { x: -75, y: 220 },
-      costSilver: 10,
-      costText: '10 pratas ou trazer ervas, frascos e ajuda de uma erveira/abadia',
-      description: 'Mesa limpa, infusões secas e ataduras fervidas para tratar ferimentos de estrada.',
-      benefit: '+1 passo em Medicina para tratar lesões e doenças no abrigo; acelera recuperação de sequelas.',
-      prepAdvantage: '1 bálsamo cicatrizante (2d4 PV): uso único, 1 ação na jornada.',
-      element: 'mundano',
+      parentIds: ['nucleo-valgris'],
+      position: { x: -110, y: 175 },
+      costSilver: 6,
+      costText: '6 pratas ou leitos, bandagens e alguém que cuide',
+      description: 'Leitos secos e bandagens limpas para tratar lesões e febres.',
+      benefit: '+1 passo em Medicina para tratar lesões e doenças no abrigo.',
+      prepAdvantage: 'Curativo bem feito dá +d4 em um teste de Medicina.',
+    },
+    {
+      id: 'boticario',
+      title: 'Boticário',
+      branch: 'sustento',
+      icon: 'mortar',
+      status: 'available',
+      parentIds: ['nucleo-valgris'],
+      position: { x: -330, y: 95 },
+      costSilver: 6,
+      costText: '6 pratas ou almofariz, frascos e ervas',
+      description: 'Bancada de unguentos, potes de barro e ervas secando no teto.',
+      benefit: 'Prepara bálsamos no Tempo no Castelo.',
+      prepAdvantage: '1 bálsamo cicatrizante (2d4 PV) de uso único.',
     },
     {
       id: 'capela',
@@ -150,20 +162,12 @@ export function createDefaultCastleNodes(): CastleNode[] {
     },
     {
       id: 'oficina-estudio',
-      title: 'Oficina e Estúdio',
-      subtitle: 'Bancada Arcana e Artesanal',
-      branch: 'arcano',
-      icon: 'feather',
+      ...workshop,
+      branch: 'abrigo',
       status: 'available',
-      level: 1,
-      parentIds: ['biblioteca-infinita'],
-      position: { x: 335, y: -195 },
-      costSilver: 10,
-      costText: '10 pratas ou ferramentas de carpintaria, pergaminho e tinta de qualidade',
-      description: 'Bancada iluminada para carpintaria, alquimia, cópia de rituais e manutenção de relíquias.',
-      benefit: 'Bancada para Ofício (Carpintaria/Alquimia), copiar rituais e manter itens paranormais.',
-      prepAdvantage: 'Utensílio revisado: +d4 em 1 teste de Inspecionar, Crime, Ofício ou Bruxaria.',
-      element: 'conhecimento',
+      parentIds: ['nucleo-valgris'],
+      position: { x: 145, y: 165 },
+      costSilver: 5,
     },
     {
       id: 'estabulo-1',

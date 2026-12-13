@@ -1,3 +1,5 @@
+import { upgradeCastle } from '../lib/castle-layout';
+import { buildRequirementView } from '../features/castle/castleUtils';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
@@ -99,7 +101,8 @@ describe('Castelo de Valgris — Regra Anti-Spoiler Rígida', () => {
     expect(html).not.toContain('Estábulo (Nv. 2)');
     expect(html).not.toContain('Muralha e Portão');
     expect(html).not.toContain('Ferreiro / Artesão');
-    expect(html).not.toContain('Erveira / Sábio');
+    expect(html).not.toContain('Erveiro');
+    expect(html).not.toContain('Médico');
   });
 
   it('mantém o tooltip minimalista para nó locked também quando o estado já foi sanitizado pelo store', () => {
@@ -317,16 +320,18 @@ describe('Castelo de Valgris — Estrutura da Árvore, Filigrana e Utilitários'
     expect(titles).toContain('Estábulo (Nv. 1)');
     expect(titles).toContain('Estábulo (Nv. 2)');
     expect(titles).toContain('Forja de Valgris');
-    expect(titles).toContain('Enfermaria e Boticário');
+    expect(titles).toContain('Enfermaria');
+    expect(titles).toContain('Boticário');
     expect(titles).toContain('Capela de Valgris');
     expect(titles).toContain('Salão Comunal e Alojamentos');
-    expect(titles).toContain('Oficina e Estúdio');
+    expect(titles).toContain('Oficina');
     expect(titles).toContain('Muralha e Portão');
 
     // Extremidades de moradores / contatos
     expect(titles).toContain('Gautier, o Carvoeiro');
     expect(titles).toContain('Ferreiro / Artesão');
-    expect(titles).toContain('Erveira / Sábio');
+    expect(dmNodes.find(n => n.title === 'Erveiro')?.parentIds).toEqual(['boticario']);
+    expect(dmNodes.find(n => n.title === 'Médico')?.parentIds).toEqual(['enfermaria']);
 
     // Estado canônico pós-Sessão 2
     const cozinha = dmNodes.find((n) => n.id === 'cozinha-despensa');
@@ -517,5 +522,45 @@ describe('painel do nó — cofre e layout estável', () => {
     );
     expect(hover).not.toContain('aria-label="Fechar detalhes"');
     expect(hover).toContain('-mr-1 -mt-0.5 inline-flex h-8 w-8 shrink-0');
+  });
+});
+
+describe('Carpintaria no Castelo', () => {
+  it('preserva a posição personalizada e as marcas úteis da Oficina antiga', () => {
+    const castle = createDefaultCastleState();
+    const old = {
+      ...castle.nodes[1],
+      id: 'ala-oficina-estudio',
+      title: 'Oficina / Estúdio',
+      parentIds: ['ala-biblioteca-infinita'],
+      position: { x: 127, y: 202 },
+      requirements: [
+        { id: 'a', kind: 'material' as const, label: 'Pergaminho e tinta', silver: 2 },
+        { id: 'b', kind: 'material' as const, label: 'Bancada', silver: 2, done: true },
+      ],
+    };
+    castle.nodes = [old];
+    const updated = upgradeCastle({ castle, cards: [] });
+    expect(updated.castle.nodes[0]).toMatchObject({
+      title: 'Oficina',
+      position: old.position,
+      parentIds: ['castelo-coracao'],
+      requirements: [old.requirements[1]],
+    });
+    expect(upgradeCastle(updated)).toBe(updated);
+  });
+
+  it('oferece madeira apenas com a Oficina em funcionamento, sem concluir a obra', () => {
+    const castle = createDefaultCastleState();
+    const obra: CastleNode = {
+      ...castle.nodes[1],
+      status: 'available',
+      requirements: [{ id: 'a', kind: 'material', label: 'Madeira e ferragens' }],
+    };
+    const oficina: CastleNode = { ...castle.nodes[0], id: 'ala-oficina-estudio', status: 'active' };
+    const item = buildRequirementView(obra, [oficina])?.items[0];
+    expect(item?.ways).toContain('Oficina');
+    expect(item?.met).toBe(false);
+    expect(buildRequirementView(obra, [{ ...oficina, stalled: true }])?.items[0].ways).toBeUndefined();
   });
 });

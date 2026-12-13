@@ -15,10 +15,10 @@ export const CASTLE_ICON_OPTIONS: readonly CastleIconOption[] = [
   { id: 'well', label: 'Poço' },
   { id: 'compass', label: 'Estábulo / Montarias' },
   { id: 'hammer', label: 'Forja e Bigorna' },
-  { id: 'heart-pulse', label: 'Enfermaria / Boticário' },
+  { id: 'heart-pulse', label: 'Cuidados' },
   { id: 'flame', label: 'Capela / Altar' },
   { id: 'users', label: 'Salão Comunal' },
-  { id: 'feather', label: 'Oficina / Estúdio' },
+  { id: 'feather', label: 'Pena' },
   { id: 'shield', label: 'Muralha e Portão' },
   { id: 'mask', label: 'Morador / Contato' },
 ] as const;
