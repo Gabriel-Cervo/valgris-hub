@@ -6,8 +6,8 @@
     "subtitle": "Ordem Paranormal 2 · Playtest Beta 1.2 + Homebrews",
     "system": "OP2 Beta 1.2",
     "sessionCount": 2,
-    "updatedAt": "2026-12-13T01:13:00.858Z",
-    "vaultSyncedAt": "2026-12-13T01:13:00.858Z"
+    "updatedAt": "2026-12-13T01:18:25.755Z",
+    "vaultSyncedAt": "2026-12-13T01:18:25.755Z"
   },
   "resources": {
     "silver": 10,
@@ -1447,7 +1447,7 @@
       "titulo": "Cavalo de Pierre",
       "subtitulo": "Montaria · Pierre",
       "elemento": "mundano",
-      "icone": "compass",
+      "icone": "paw",
       "custo": "Viagem e Exploração",
       "efeito": "Reduz viagens a locais distantes (`9–12 km`) de **2 para 1 Bloco de Luz** para `1–2` pessoas e dá vantagem em deslocamento aberto.",
       "flavor": "Passo firme na estrada gelada; confia apenas nas rédeas de Pierre.",

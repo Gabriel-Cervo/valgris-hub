@@ -861,42 +861,32 @@ function parseBoatos(vaultPath: string): CardData[] {
     /## 5\. Segredos e Pistas Flutuantes[^\n]*\n/,
     /> \[!tip\] Regra de ouro|\n---/
   );
-  const yuleTitles = [
-    'A Linha na Torre',
-    'Carvalho de Raio',
-    'A Regra do Visco',
-    'Contar às Abelhas',
-    'O Olhar dos Animais',
-    'Laranjas e Especiarias',
-    'Fumaça na Mina Velha',
-    'Acampamento na Fazenda',
-    'O Sino de Monet',
-    'Cinza Fria contra Carne',
-  ];
-  const yuleElements: ElementType[] = [
-    'conhecimento',
-    'mundano',
-    'mundano',
-    'mundano',
-    'conhecimento',
-    'mundano',
-    'mundano',
-    'sangue',
-    'sangue',
-    'morte',
+  // Uma entrada por linha de "## 5. Segredos e Pistas Flutuantes", na mesma ordem do vault.
+  const yulePistas: { titulo: string; elemento: ElementType; icone: string }[] = [
+    { titulo: 'A Linha na Torre', elemento: 'conhecimento', icone: 'book' },
+    { titulo: 'A Guirlanda dos Vosges', elemento: 'sangue', icone: 'leaf' },
+    { titulo: 'O Escambo de Gautier', elemento: 'mundano', icone: 'coins' },
+    { titulo: 'Laranjas e Especiarias', elemento: 'mundano', icone: 'sun' },
+    { titulo: 'Contar às Abelhas', elemento: 'mundano', icone: 'wheat' },
+    { titulo: 'O Olhar dos Animais', elemento: 'conhecimento', icone: 'paw' },
+    { titulo: 'O Nicho da Cachoeira', elemento: 'mundano', icone: 'droplet' },
+    { titulo: 'Carvalho de Raio', elemento: 'mundano', icone: 'zap' },
+    { titulo: 'Fumaça na Mina Velha', elemento: 'sangue', icone: 'flame' },
+    { titulo: 'O Sino de Monet', elemento: 'morte', icone: 'skull' },
   ];
 
   const pistaLines = [...pistasSec.matchAll(/^- \[ \]\s*(.+)$/gm)];
   pistaLines.forEach((m, idx) => {
     const efeito = cleanWikiLinks(m[1]);
-    const titulo = yuleTitles[idx] ?? `Pista de Yule #${idx + 1}`;
+    const pista = yulePistas[idx];
+    const titulo = pista?.titulo ?? `Pista de Yule #${idx + 1}`;
     cards.push({
       id: `boato-yule-${idx + 1}`,
       tipo: 'boato',
       titulo,
       subtitulo: 'A Noite de Yule · Pista',
-      elemento: yuleElements[idx] ?? 'mundano',
-      icone: idx === 0 ? 'book' : idx === 8 || idx === 9 ? 'skull' : 'feather',
+      elemento: pista?.elemento ?? 'mundano',
+      icone: pista?.icone ?? 'scroll',
       efeito,
       flavor: 'Solstício de Inverno · 21 de dezembro.',
       tamanho: 'mini',
