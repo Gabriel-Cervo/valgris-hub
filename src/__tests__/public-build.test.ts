@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import publicSeed from '../data/public-seed.json';
-import { sanitizeCampaignForPlayer, isCardHiddenForPlayer, LOCKED_CASTLE_TITLE } from '../lib/sanitize';
+import { sanitizeCampaignForPlayer, isCardHiddenForPlayer, LOCKED_CASTLE_TITLE, UNKNOWN_CASTLE_TITLE } from '../lib/sanitize';
 import { createInitialCampaignState } from '../lib/seed-campaign';
 import type { CampaignState } from '../types';
 
@@ -12,11 +12,13 @@ describe('semente pública (build publicado)', () => {
     expect(seed.cards.some((card) => isCardHiddenForPlayer(card))).toBe(false);
   });
 
-  it('esconde as alas bloqueadas do castelo', () => {
-    const locked = seed.castle.nodes.filter((node) => node.status === 'locked');
-    expect(locked.length).toBeGreaterThan(0);
-    for (const node of locked) {
-      expect(node.title).toBe(LOCKED_CASTLE_TITLE);
+  it('esconde as alas trancadas e desconhecidas do castelo, com requisitos e tudo', () => {
+    const hidden = seed.castle.nodes.filter((node) => node.status === 'locked' || node.status === 'unknown');
+    expect(hidden.length).toBeGreaterThan(0);
+    for (const node of hidden) {
+      expect(node.title).toBe(node.status === 'unknown' ? UNKNOWN_CASTLE_TITLE : LOCKED_CASTLE_TITLE);
+      expect(node.requirements).toBeUndefined();
+      expect(node.upkeep).toBeUndefined();
     }
   });
 

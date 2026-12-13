@@ -28,9 +28,11 @@ import type {
   CastleNode,
   CastleNodeBranch,
   CastleNodeStatus,
+  CastleRequirement,
   CastleResident,
   CastleState,
 } from '../src/types/castle';
+import { parseRequirementLine, withRequirementCost } from '../src/lib/castle-requirements';
 import type {
   CaseSecret,
   NpcEntry,
@@ -458,7 +460,11 @@ function parseCastleSecretNotes(catalogSection: string): Map<string, string> {
 
 interface CastleText {
   description?: string;
-  fields: Partial<Record<'subtitulo' | 'custo' | 'beneficio' | 'preparo' | 'efeito' | 'morador' | 'frase', string>>;
+  fields: Partial<
+    Record<'subtitulo' | 'custo' | 'beneficio' | 'preparo' | 'efeito' | 'morador' | 'frase' | 'reposicao', string>
+  >;
+  /** Linhas `Requisito (tipo): nome — formas`, na ordem do vault */
+  requirements: Array<{ kind: string; rest: string }>;
 }
 
 const CASTLE_TEXT_FIELDS: Record<string, keyof CastleText['fields']> = {
@@ -469,6 +475,7 @@ const CASTLE_TEXT_FIELDS: Record<string, keyof CastleText['fields']> = {
   efeito: 'efeito',
   morador: 'morador',
   frase: 'frase',
+  reposicao: 'reposicao',
 };
 
 /**
@@ -483,8 +490,13 @@ function parseCastleTexts(catalogSection: string): Map<string, CastleText> {
   for (const line of sec.split('\n')) {
     const top = line.match(/^-\s*\*\*([^*]+?):?\*\*:?\s*(.*)$/);
     if (top) {
-      current = { description: cleanWikiLinks(top[2].trim()) || undefined, fields: {} };
+      current = { description: cleanWikiLinks(top[2].trim()) || undefined, fields: {}, requirements: [] };
       texts.set(slugify(top[1].trim()), current);
+      continue;
+    }
+    const req = line.match(/^\s+-\s*Requisito\s*\(([^)]+)\)\s*:\s*(.+)$/i);
+    if (req && current) {
+      current.requirements.push({ kind: req[1].trim(), rest: cleanWikiLinks(req[2].trim()) });
       continue;
     }
     const sub = line.match(/^\s+-\s*([^:]+):\s*(.+)$/);
@@ -504,18 +516,32 @@ const CASTLE_LAYOUT_BY_SLUG: Record<string, CastleNodeLayoutConfig> = {
     position: { x: -200, y: 20 },
     icon: 'flame',
   },
-  'horta-e-galinheiro': {
+  poco: {
     branch: 'sustento',
     status: 'available',
     parentIds: ['ala-cozinha-e-despensa'],
-    position: { x: -390, y: -35 },
+    position: { x: -335, y: 65 },
+    icon: 'well',
+  },
+  horta: {
+    branch: 'sustento',
+    status: 'available',
+    parentIds: ['ala-poco'],
+    position: { x: -380, y: -105 },
     icon: 'wheat',
+  },
+  galinheiro: {
+    branch: 'sustento',
+    status: 'available',
+    parentIds: ['ala-cozinha-e-despensa'],
+    position: { x: -290, y: -50 },
+    icon: 'hen',
   },
   'enfermaria-boticario': {
     branch: 'sustento',
-    status: 'locked',
-    parentIds: ['ala-cozinha-e-despensa'],
-    position: { x: -380, y: 120 },
+    status: 'available',
+    parentIds: ['ala-poco'],
+    position: { x: -450, y: 160 },
     icon: 'bandage',
   },
   'salao-comunal-e-alojamentos': {
@@ -535,7 +561,7 @@ const CASTLE_LAYOUT_BY_SLUG: Record<string, CastleNodeLayoutConfig> = {
   },
   'estabulo-nv-2': {
     branch: 'guerra',
-    status: 'locked',
+    status: 'unknown',
     parentIds: ['ala-estabulo-nv-1'],
     position: { x: 400, y: -40 },
     icon: 'paw',
@@ -543,7 +569,7 @@ const CASTLE_LAYOUT_BY_SLUG: Record<string, CastleNodeLayoutConfig> = {
   },
   forja: {
     branch: 'guerra',
-    status: 'locked',
+    status: 'unknown',
     parentIds: ['ala-estabulo-nv-1'],
     position: { x: 390, y: 95 },
     icon: 'hammer',
@@ -555,6 +581,16 @@ const CASTLE_LAYOUT_BY_SLUG: Record<string, CastleNodeLayoutConfig> = {
     position: { x: 160, y: -130 },
     icon: 'sun',
     element: 'medo',
+    level: 1,
+  },
+  'capela-abencoada': {
+    branch: 'arcano',
+    status: 'unknown',
+    parentIds: ['ala-capela'],
+    position: { x: 40, y: -245 },
+    icon: 'sun',
+    element: 'medo',
+    level: 2,
   },
   'oficina-estudio': {
     branch: 'arcano',
@@ -566,7 +602,7 @@ const CASTLE_LAYOUT_BY_SLUG: Record<string, CastleNodeLayoutConfig> = {
   },
   'muralha-e-portao': {
     branch: 'guerra',
-    status: 'locked',
+    status: 'available',
     parentIds: ['ala-capela', 'ala-estabulo-nv-1'],
     position: { x: 320, y: -195 },
     icon: 'shield',
@@ -620,7 +656,14 @@ function parseAlasAndCastle(vaultPath: string): {
   const catSec = sliceSection(baseMd, /### Catálogo de instalações\n/, /\n### Moradores/);
   const secretNotesByTitle = parseCastleSecretNotes(catSec);
   const textsBySlug = parseCastleTexts(catSec);
-  const textOf = (titulo: string): CastleText => textsBySlug.get(slugify(titulo)) ?? { fields: {} };
+  const textOf = (titulo: string): CastleText =>
+    textsBySlug.get(slugify(titulo)) ?? { fields: {}, requirements: [] };
+  const requirementsOf = (text: CastleText): CastleRequirement[] | undefined =>
+    text.requirements.length > 0
+      ? text.requirements.map((r, i) =>
+          parseRequirementLine(r.kind, r.rest, i, (title) => `ala-${slugify(title)}`)
+        )
+      : undefined;
 
   // Núcleo: textos em "#### Textos das alas no Valgris Hub" (Gerenciamento de Base)
   const castelo = textOf('Castelo de Valgris');
@@ -717,7 +760,7 @@ function parseAlasAndCastle(vaultPath: string): {
       efeito: text.fields.efeito ?? beneficio,
       flavor: text.fields.frase,
       tamanho: 'tarot',
-      visibility: layout.status === 'locked' ? 'dm_only' : 'public',
+      visibility: layout.status === 'locked' || layout.status === 'unknown' ? 'dm_only' : 'public',
       origem: 'Gerenciamento de Base (Homebrew)',
       sourceFile: baseRel,
     });
@@ -740,6 +783,14 @@ function parseAlasAndCastle(vaultPath: string): {
       resident: text.fields.morador,
       element: layout.element,
     });
+    const node = nodes[nodes.length - 1];
+    if (text.fields.reposicao) node.upkeep = text.fields.reposicao;
+    const requirements = requirementsOf(text);
+    if (requirements) {
+      // Com requisitos, o preço é o que falta comprar (veja `castle-requirements.ts`).
+      const { costSilver: _total, ...rest } = node;
+      nodes[nodes.length - 1] = withRequirementCost({ ...rest, requirements });
+    }
   }
 
   for (const node of nodes) {

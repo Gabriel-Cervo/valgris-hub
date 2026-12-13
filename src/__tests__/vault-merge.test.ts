@@ -20,12 +20,12 @@ function snap(over: Partial<VaultSnapshot> = {}): VaultSnapshot {
 }
 
 describe('mergeVaultIntoCampaign', () => {
-  it('não mexe em fichas, cartas e castelo', () => {
+  it('não mexe em fichas e cartas; o castelo igual ao vault fica igual', () => {
     const prev = createInitialCampaignState();
     const next = mergeVaultIntoCampaign(prev, snap());
     expect(next.sheets).toBe(prev.sheets);
     expect(next.cards).toBe(prev.cards);
-    expect(next.castle).toBe(prev.castle);
+    expect(next.castle).toEqual(prev.castle);
   });
 
   it('mantém a imagem da ameaça enviada pelo Mestre e o "revelado" dos segredos', () => {

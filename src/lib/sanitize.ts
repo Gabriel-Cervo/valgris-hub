@@ -1,3 +1,4 @@
+import { markPurchasableDone } from './castle-requirements';
 import type {
   CampaignState,
   CardData,
@@ -451,11 +452,17 @@ export function applyPartySilver(state: CampaignState, patch: PlayerSheetPatch):
  * Restaura um nó `available` do Castelo: ativa o nó e desconta `costSilver` do cofre
  * (`castle.silver` e `resources.silver`). Sem custo numérico, sem prata suficiente ou fora
  * de `available`, devolve o estado como está. Espelha a RPC `update_player_sheet_state`.
+ * O Mestre (`allowBuilding`) também fecha pela prata uma ala Em obra, pagando o que falta.
  */
-export function restoreCastleNode(state: CampaignState, nodeId: string): CampaignState {
+export function restoreCastleNode(
+  state: CampaignState,
+  nodeId: string,
+  { allowBuilding = false }: { allowBuilding?: boolean } = {}
+): CampaignState {
   const node = state.castle.nodes.find((n) => n.id === nodeId);
   const cost = node?.costSilver;
-  if (!node || node.status !== 'available') return state;
+  if (!node) return state;
+  if (node.status !== 'available' && !(allowBuilding && node.status === 'building')) return state;
   if (typeof cost !== 'number' || !Number.isFinite(cost) || cost <= 0) return state;
   const price = Math.floor(cost);
   if (state.castle.silver < price) return state;
@@ -466,7 +473,9 @@ export function restoreCastleNode(state: CampaignState, nodeId: string): Campaig
     castle: {
       ...state.castle,
       silver: left,
-      nodes: state.castle.nodes.map((n) => (n.id === nodeId ? { ...n, status: 'active' as const } : n)),
+      nodes: state.castle.nodes.map((n) =>
+        n.id === nodeId ? { ...markPurchasableDone(n), status: 'active' as const } : n
+      ),
     },
   };
 }

@@ -1,3 +1,4 @@
+import { isRequirementMet } from './castle-requirements';
 import type { CardData, ElementType } from '../types/cards';
 import type { CastleState } from '../types/castle';
 import type { CaseSecret, PointOfInterestEntry, RollTable, SessionNpc, ThreatEntry } from '../types/dm';
@@ -522,7 +523,8 @@ export function exportCastleStateToMarkdown(castle: CastleState): string {
     '| Ala | Benefício permanente | Vantagem de Preparação |',
     '|---|---|---|',
     ...activeNodes.map(
-      (n) => `| **${n.title}** | ${n.benefit || n.description} | ${n.prepAdvantage || '—'} |`
+      (n) =>
+        `| **${n.title}**${n.stalled ? ' *(parada: falta repor)*' : ''} | ${n.benefit || n.description} | ${n.prepAdvantage || '—'} |`
     ),
     '',
     '## Instalações disponíveis para restauração',
@@ -537,9 +539,14 @@ export function exportCastleStateToMarkdown(castle: CastleState): string {
       '',
       '## Instalações em obra',
       '',
-      '| Ala | Benefício ao concluir |',
-      '|---|---|',
-      ...buildingNodes.map((n) => `| **${n.title}** | ${n.benefit} |`)
+      '| Ala | Falta | Benefício ao concluir |',
+      '|---|---|---|',
+      ...buildingNodes.map((n) => {
+        const missing = (n.requirements ?? [])
+          .filter((r) => !isRequirementMet(r, castle.nodes))
+          .map((r) => r.label);
+        return `| **${n.title}** | ${missing.join(', ') || '—'} | ${n.benefit} |`;
+      })
     );
   }
 

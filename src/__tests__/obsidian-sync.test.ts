@@ -587,8 +587,20 @@ describe('vault-snapshot.json integridade (vault real França Medieval)', () => 
     expect(nodeById.get('castelo-coracao')?.status).toBe('active');
     expect(nodeById.get('ala-cozinha-e-despensa')?.status).toBe('active');
     expect(nodeById.get('ala-biblioteca-infinita')?.status).toBe('active');
-    expect(nodeById.get('ala-forja')?.status).toBe('locked');
-    expect(nodeById.get('ala-muralha-e-portao')?.status).toBe('locked');
+    expect(nodeById.get('ala-forja')?.status).toBe('unknown');
+    expect(nodeById.get('ala-capela-abencoada')?.status).toBe('unknown');
+    expect(nodeById.get('ala-muralha-e-portao')?.status).toBe('available');
+    // Horta e Galinheiro viraram duas alas; a Horta pede o Poço
+    expect(nodeById.has('ala-horta-e-galinheiro')).toBe(false);
+    expect(nodeById.get('ala-galinheiro')?.status).toBe('available');
+    const horta = nodeById.get('ala-horta');
+    expect(horta?.requirements?.[0]).toMatchObject({ kind: 'ala', nodeId: 'ala-poco' });
+    expect(horta?.upkeep).toBeTruthy();
+    for (const node of castle.nodes) {
+      for (const req of node.requirements ?? []) {
+        if (req.nodeId) expect(nodeById.has(req.nodeId)).toBe(true);
+      }
+    }
 
     // Every parentId must reference an existing node
     for (const node of castle.nodes) {
@@ -599,6 +611,6 @@ describe('vault-snapshot.json integridade (vault real França Medieval)', () => 
 
     const exportedCastleMd = exportCastleStateToMarkdown(castle);
     expect(exportedCastleMd).toContain('# Castelo de Valgris');
-    expect(exportedCastleMd).toContain('> [!danger]- Alas ainda bloqueadas');
+    expect(exportedCastleMd).toContain('> [!danger]- Melhorias desconhecidas');
   });
 });

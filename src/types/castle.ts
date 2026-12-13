@@ -13,6 +13,26 @@ export type CastleNodeStatus = 'unknown' | 'locked' | 'available' | 'building' |
 
 export type CastleNodeBranch = 'nucleo' | 'sustento' | 'guerra' | 'arcano' | 'abrigo';
 
+/** Tipo de requisito de obra (veja "Requisitos e reposição" no homebrew de Base). */
+export type CastleRequirementKind = 'ferramenta' | 'material' | 'mao-de-obra' | 'ala';
+
+/**
+ * Um requisito de obra. O texto vem do vault; `done` é marcado pelo Mestre na mesa.
+ * Em `ala`, o requisito se cumpre sozinho quando a ala `nodeId` está ativa.
+ */
+export interface CastleRequirement {
+  id: string;
+  kind: CastleRequirementKind;
+  label: string;
+  /** Formas de conseguir ("2 pratas · escambo com o Gautier · achado") */
+  ways?: string;
+  /** Preço em prata; ausente quando não se compra */
+  silver?: number;
+  /** Só em `ala`: id do nó que precisa estar ativo */
+  nodeId?: string;
+  done?: boolean;
+}
+
 export interface CastleNode {
   id: string;
   /** Quando status é 'locked' ou 'unknown', sanitizado na visão de jogadores (ver `sanitize.ts`) */
@@ -44,6 +64,12 @@ export interface CastleNode {
   element?: ElementType;
   /** Notas secretas do mestre (SEMPRE removidas na visão pública) */
   secretNotes?: string;
+  /** Requisitos da obra (checklist). Somem junto com o resto quando o nó está oculto. */
+  requirements?: CastleRequirement[];
+  /** O que a ala gasta ao ser usada e precisa ser reposto */
+  upkeep?: string;
+  /** Ala ativa, mas parada por falta de reposição: sem benefício nem Preparo */
+  stalled?: boolean;
 }
 
 export interface CastleResident {

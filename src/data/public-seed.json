@@ -6,8 +6,8 @@
     "subtitle": "Ordem Paranormal 2 · Playtest Beta 1.2 + Homebrews",
     "system": "OP2 Beta 1.2",
     "sessionCount": 2,
-    "updatedAt": "2026-12-13T12:11:31.172Z",
-    "vaultSyncedAt": "2026-12-13T12:11:31.172Z"
+    "updatedAt": "2026-12-13T14:47:56.776Z",
+    "vaultSyncedAt": "2026-12-13T14:47:56.776Z"
   },
   "resources": {
     "silver": 10,
@@ -1144,10 +1144,10 @@
       "icone": "flame",
       "custo": "`4–6 pratas` *ou* limpar e equipar a ala com utensílios/provisões",
       "ativa": true,
-      "beneficio": "Garante comida quente e abrigo seco; o grupo parte com **Dado de Suprimento `d6`** mesmo a pé",
-      "preparo": "**Refeição reforçada:** `+d4` em 1 teste de `Vigor` ou `Sobrevivência` na viagem *(ou recupera `+1d4 PV` extra no 1º acampamento)*",
+      "beneficio": "Comida quente e abrigo seco; o grupo parte com **Dado de Suprimento `d6`** mesmo a pé",
+      "preparo": "**Refeição reforçada:** `+d4` em 1 teste de `Vigor` ou `Sobrevivência` na viagem",
       "relogio": 4,
-      "efeito": "Garante comida quente e abrigo seco; o grupo parte com **Dado de Suprimento `d6`** mesmo a pé",
+      "efeito": "Comida quente e abrigo seco; o grupo parte com **Dado de Suprimento `d6`** mesmo a pé",
       "flavor": "Fogo aceso, caldo quente e cheiro de pão de mel no coração das ruínas.",
       "tamanho": "tarot",
       "visibility": "public",
@@ -1155,18 +1155,54 @@
       "sourceFile": "06 - Sistema/Gerenciamento de Base (Homebrew).md"
     },
     {
-      "id": "ala-horta-e-galinheiro",
+      "id": "ala-poco",
       "tipo": "ala",
-      "titulo": "Horta e Galinheiro",
+      "titulo": "Poço",
+      "subtitulo": "Instalação do Castelo",
+      "elemento": "mundano",
+      "icone": "well",
+      "custo": "`1 prata` *ou* madeira das ruínas e um dia de trabalho",
+      "ativa": false,
+      "beneficio": "Água limpa no Castelo. A complicação **Escassez / Inverno** não seca a água",
+      "preparo": "Nenhuma *(obra de base)*",
+      "relogio": 4,
+      "efeito": "Água limpa no Castelo. A complicação **Escassez / Inverno** não seca a água",
+      "tamanho": "tarot",
+      "visibility": "public",
+      "origem": "Gerenciamento de Base (Homebrew)",
+      "sourceFile": "06 - Sistema/Gerenciamento de Base (Homebrew).md"
+    },
+    {
+      "id": "ala-horta",
+      "tipo": "ala",
+      "titulo": "Horta",
       "subtitulo": "Instalação do Castelo",
       "elemento": "mundano",
       "icone": "wheat",
-      "custo": "`5 pratas` *ou* sementes/mudas e ajuda de camponeses locais",
+      "custo": "`5 pratas` *ou* ferramentas de lavoura, sementes e canteiros, com o **Poço** ativo",
       "ativa": false,
-      "beneficio": "Sustento constante para moradores (sem gasto de prata para manter a casa); fornece ervas comuns",
+      "beneficio": "Legumes e ervas comuns; as ervas contam como requisito da Enfermaria. **Só planta na primavera**",
       "preparo": "**Provisões frescas:** `1x` na viagem, ignora uma queda de passo do Dado de Suprimento",
       "relogio": 4,
-      "efeito": "Sustento constante para moradores (sem gasto de prata para manter a casa); fornece ervas comuns",
+      "efeito": "Legumes e ervas comuns; as ervas contam como requisito da Enfermaria. **Só planta na primavera**",
+      "tamanho": "tarot",
+      "visibility": "public",
+      "origem": "Gerenciamento de Base (Homebrew)",
+      "sourceFile": "06 - Sistema/Gerenciamento de Base (Homebrew).md"
+    },
+    {
+      "id": "ala-galinheiro",
+      "tipo": "ala",
+      "titulo": "Galinheiro",
+      "subtitulo": "Instalação do Castelo",
+      "elemento": "mundano",
+      "icone": "hen",
+      "custo": "`4 pratas` *ou* cercado, galinhas e grão",
+      "ativa": false,
+      "beneficio": "Ovos o ano todo, **inclusive no inverno**",
+      "preparo": "**Ovos e caldo:** `+1d4 PV` no 1º acampamento da jornada",
+      "relogio": 4,
+      "efeito": "Ovos o ano todo, **inclusive no inverno**",
       "tamanho": "tarot",
       "visibility": "public",
       "origem": "Gerenciamento de Base (Homebrew)",
@@ -1179,12 +1215,30 @@
       "subtitulo": "Instalação do Castelo",
       "elemento": "mundano",
       "icone": "paw",
-      "custo": "`12 pratas` *ou* consertar o telhado + conseguir montarias comuns",
+      "custo": "`8 pratas` + montarias *(3–4 pratas cada)*",
       "ativa": false,
-      "beneficio": "Montarias comuns: reduz **–1 ponto** no tempo de viagem *(mín. 1)* e sobe o Dado de Suprimento em **+1 passo** (`d6 → d8` com Cozinha ativa)",
+      "beneficio": "Baias pras montarias. Com **todos montados**, a viagem custa **–1 ponto** *(mín. 1)*; o passo de Suprimento vem da tabela de montarias",
       "preparo": "**Montaria cuidada:** `+d4` em 1 teste de `Animais`, `Atletismo` ou perseguição montada",
       "relogio": 4,
-      "efeito": "Montarias comuns: reduz **–1 ponto** no tempo de viagem *(mín. 1)* e sobe o Dado de Suprimento em **+1 passo** (`d6 → d8` com Cozinha ativa)",
+      "efeito": "Baias pras montarias. Com **todos montados**, a viagem custa **–1 ponto** *(mín. 1)*; o passo de Suprimento vem da tabela de montarias",
+      "tamanho": "tarot",
+      "visibility": "public",
+      "origem": "Gerenciamento de Base (Homebrew)",
+      "sourceFile": "06 - Sistema/Gerenciamento de Base (Homebrew).md"
+    },
+    {
+      "id": "ala-enfermaria-boticario",
+      "tipo": "ala",
+      "titulo": "Enfermaria / Boticário",
+      "subtitulo": "Instalação do Castelo",
+      "elemento": "mundano",
+      "icone": "bandage",
+      "custo": "`10 pratas` *ou* frascos, ervas e alguém que cuide, com o **Poço** ativo",
+      "ativa": false,
+      "beneficio": "`+1 passo` em `Medicina` para tratar lesões e doenças no abrigo; acelera recuperação de sequelas",
+      "preparo": "**1 bálsamo cicatrizante (`2d4 PV`):** uso único, 1 ação na jornada",
+      "relogio": 4,
+      "efeito": "`+1 passo` em `Medicina` para tratar lesões e doenças no abrigo; acelera recuperação de sequelas",
       "tamanho": "tarot",
       "visibility": "public",
       "origem": "Gerenciamento de Base (Homebrew)",
@@ -1194,15 +1248,15 @@
       "id": "ala-capela",
       "tipo": "ala",
       "titulo": "Capela",
-      "subtitulo": "Instalação do Castelo",
+      "subtitulo": "Nível 1",
       "elemento": "medo",
       "icone": "sun",
-      "custo": "`8 pratas` *ou* restaurar o altar e obter bênção de um padre/abadessa (ex.: Odile)",
+      "custo": "`5 pratas` *ou* altar limpo, cal, velas e óleo",
       "ativa": false,
-      "beneficio": "Descanso no Castelo passa a recuperar **PD total** *(em vez de metade)*; `+1 passo` para **Tratar trauma**",
+      "beneficio": "Com **missa** na fase de abrigo, o descanso recupera **PD total** *(em vez de metade)* e **Tratar trauma** ganha `+1 passo`. A missa sai de um PJ (`Bruxaria DT 10`) ou de um capelão morador, sem teste",
       "preparo": "**Prece antes da estrada:** `+d4` em 1 teste de `Disciplina` contra Presença Perturbadora ou Dado de Pavor",
       "relogio": 4,
-      "efeito": "Descanso no Castelo passa a recuperar **PD total** *(em vez de metade)*; `+1 passo` para **Tratar trauma**",
+      "efeito": "Com **missa** na fase de abrigo, o descanso recupera **PD total** *(em vez de metade)* e **Tratar trauma** ganha `+1 passo`. A missa sai de um PJ (`Bruxaria DT 10`) ou de um capelão morador, sem teste",
       "tamanho": "tarot",
       "visibility": "public",
       "origem": "Gerenciamento de Base (Homebrew)",
@@ -1215,12 +1269,12 @@
       "subtitulo": "Instalação do Castelo",
       "elemento": "mundano",
       "icone": "crown",
-      "custo": "`10 pratas` *ou* consertar telhado/lareira + mobília local",
+      "custo": "`10 pratas` *ou* telhado e lareira, mobília e limpeza",
       "ativa": false,
-      "beneficio": "Permite abrigar até 6 moradores/convidados com conforto; `+1 passo` ao **Fortalecer relação**",
+      "beneficio": "Sem o Salão, cabem **2 moradores** além do Jacques; com ele, até **6**. `+1 passo` ao **Fortalecer relação**",
       "preparo": "**Moral do grupo:** `+d4` em 1 teste de `Ajuda` ou `Persuasão` durante a jornada",
       "relogio": 4,
-      "efeito": "Permite abrigar até 6 moradores/convidados com conforto; `+1 passo` ao **Fortalecer relação**",
+      "efeito": "Sem o Salão, cabem **2 moradores** além do Jacques; com ele, até **6**. `+1 passo` ao **Fortalecer relação**",
       "tamanho": "tarot",
       "visibility": "public",
       "origem": "Gerenciamento de Base (Homebrew)",
@@ -1233,12 +1287,30 @@
       "subtitulo": "Instalação do Castelo",
       "elemento": "conhecimento",
       "icone": "compass",
-      "custo": "`10 pratas` *ou* ferramentas de carpintaria, pergaminho e tinta de qualidade",
+      "custo": "`10 pratas` *ou* ferramentas de carpintaria e de alquimia, pergaminho, tinta e bancada",
       "ativa": false,
       "beneficio": "Bancada para `Ofício (Carpintaria/Alquimia)`, copiar rituais e manter itens paranormais",
       "preparo": "**Utensílio revisado:** `+d4` em 1 teste de `Inspecionar`, `Crime`, `Ofício` ou `Bruxaria | Ocultismo`",
       "relogio": 4,
       "efeito": "Bancada para `Ofício (Carpintaria/Alquimia)`, copiar rituais e manter itens paranormais",
+      "tamanho": "tarot",
+      "visibility": "public",
+      "origem": "Gerenciamento de Base (Homebrew)",
+      "sourceFile": "06 - Sistema/Gerenciamento de Base (Homebrew).md"
+    },
+    {
+      "id": "ala-muralha-e-portao",
+      "tipo": "ala",
+      "titulo": "Muralha e Portão",
+      "subtitulo": "Instalação do Castelo",
+      "elemento": "mundano",
+      "icone": "shield",
+      "custo": "`20 pratas` *ou* pedra e cal, madeira pesada e pedreiros",
+      "ativa": false,
+      "beneficio": "Protege o Castelo contra invasões. As complicações **Cobrador feudal** e **Salteadores** só acontecem se uma 2ª rolagem também cair",
+      "preparo": "**Vigia preparada:** o grupo não pode ser surpreendido no 1º encontro da jornada e ganha **`+d6`** no 1º teste de `Percepção` ou `Luta` defendendo posição",
+      "relogio": 4,
+      "efeito": "Protege o Castelo contra invasões. As complicações **Cobrador feudal** e **Salteadores** só acontecem se uma 2ª rolagem também cair",
       "tamanho": "tarot",
       "visibility": "public",
       "origem": "Gerenciamento de Base (Homebrew)",
@@ -1568,29 +1640,139 @@
         "costSilver": 4,
         "costText": "`4–6 pratas` *ou* limpar e equipar a ala com utensílios/provisões",
         "description": "Lareira acesa, despensa limpa e caldeirões prontos no coração das ruínas.",
-        "benefit": "Garante comida quente e abrigo seco; o grupo parte com **Dado de Suprimento `d6`** mesmo a pé",
-        "prepAdvantage": "**Refeição reforçada:** `+d4` em 1 teste de `Vigor` ou `Sobrevivência` na viagem *(ou recupera `+1d4 PV` extra no 1º acampamento)*",
+        "benefit": "Comida quente e abrigo seco; o grupo parte com **Dado de Suprimento `d6`** mesmo a pé",
+        "prepAdvantage": "**Refeição reforçada:** `+d4` em 1 teste de `Vigor` ou `Sobrevivência` na viagem",
         "resident": "Arrumada por Pierre (Sessão 2)"
       },
       {
-        "id": "ala-horta-e-galinheiro",
-        "title": "Horta e Galinheiro",
+        "id": "ala-poco",
+        "title": "Poço",
         "subtitle": "Instalação de Valgris",
         "branch": "sustento",
-        "icon": "wheat",
+        "icon": "well",
         "status": "available",
         "parentIds": [
           "ala-cozinha-e-despensa"
         ],
         "position": {
-          "x": -390,
-          "y": -35
+          "x": -335,
+          "y": 65
         },
-        "costSilver": 5,
-        "costText": "`5 pratas` *ou* sementes/mudas e ajuda de camponeses locais",
-        "description": "Canteiros cercados e aves domésticas para sustentar moradores sem gastar prata.",
-        "benefit": "Sustento constante para moradores (sem gasto de prata para manter a casa); fornece ervas comuns",
-        "prepAdvantage": "**Provisões frescas:** `1x` na viagem, ignora uma queda de passo do Dado de Suprimento"
+        "costText": "`1 prata` *ou* madeira das ruínas e um dia de trabalho",
+        "description": "Poço de pedra no pátio, sem balde e com a roldana podre. A água lá embaixo ainda é limpa.",
+        "benefit": "Água limpa no Castelo. A complicação **Escassez / Inverno** não seca a água",
+        "prepAdvantage": "Nenhuma *(obra de base)*",
+        "requirements": [
+          {
+            "id": "req-1",
+            "kind": "material",
+            "label": "Tábuas e corda das ruínas",
+            "ways": "de graça, é só juntar",
+            "silver": 0
+          },
+          {
+            "id": "req-2",
+            "kind": "mao-de-obra",
+            "label": "Consertar a roldana e o balde",
+            "ways": "1 prata · Tempo no Castelo, Ofício DT 7",
+            "silver": 1
+          }
+        ],
+        "costSilver": 1
+      },
+      {
+        "id": "ala-horta",
+        "title": "Horta",
+        "subtitle": "Instalação de Valgris",
+        "branch": "sustento",
+        "icon": "wheat",
+        "status": "available",
+        "parentIds": [
+          "ala-poco"
+        ],
+        "position": {
+          "x": -380,
+          "y": -105
+        },
+        "costText": "`5 pratas` *ou* ferramentas de lavoura, sementes e canteiros, com o **Poço** ativo",
+        "description": "Canteiros mortos atrás da cozinha, cercados por um muro baixo de pedra.",
+        "benefit": "Legumes e ervas comuns; as ervas contam como requisito da Enfermaria. **Só planta na primavera**",
+        "prepAdvantage": "**Provisões frescas:** `1x` na viagem, ignora uma queda de passo do Dado de Suprimento",
+        "upkeep": "sementes depois de cada colheita (1 prata, escambo ou guardar sementes com Sobrevivência DT 10). Só planta na primavera.",
+        "requirements": [
+          {
+            "id": "req-1",
+            "kind": "ala",
+            "label": "Poço",
+            "nodeId": "ala-poco"
+          },
+          {
+            "id": "req-2",
+            "kind": "ferramenta",
+            "label": "Ferramentas de lavoura (pá, enxada, foice)",
+            "ways": "2 pratas · escambo com o Gautier · achado",
+            "silver": 2
+          },
+          {
+            "id": "req-3",
+            "kind": "material",
+            "label": "Sementes e mudas",
+            "ways": "1 prata · escambo numa aldeia · abadia",
+            "silver": 1
+          },
+          {
+            "id": "req-4",
+            "kind": "mao-de-obra",
+            "label": "Preparar os canteiros",
+            "ways": "2 pratas · Tempo no Castelo, Sobrevivência DT 7 · camponês morador",
+            "silver": 2
+          }
+        ],
+        "costSilver": 5
+      },
+      {
+        "id": "ala-galinheiro",
+        "title": "Galinheiro",
+        "subtitle": "Instalação de Valgris",
+        "branch": "sustento",
+        "icon": "hen",
+        "status": "available",
+        "parentIds": [
+          "ala-cozinha-e-despensa"
+        ],
+        "position": {
+          "x": -290,
+          "y": -50
+        },
+        "costText": "`4 pratas` *ou* cercado, galinhas e grão",
+        "description": "Um cercado caído no pátio, com poleiros de madeira ainda de pé.",
+        "benefit": "Ovos o ano todo, **inclusive no inverno**",
+        "prepAdvantage": "**Ovos e caldo:** `+1d4 PV` no 1º acampamento da jornada",
+        "upkeep": "grão a cada inverno (1 prata ou escambo).",
+        "requirements": [
+          {
+            "id": "req-1",
+            "kind": "material",
+            "label": "Madeira pro cercado",
+            "ways": "1 prata · madeira das ruínas · Tempo no Castelo, Ofício DT 7",
+            "silver": 1
+          },
+          {
+            "id": "req-2",
+            "kind": "material",
+            "label": "Galinhas",
+            "ways": "2 pratas · escambo numa fazenda · presente de NPC",
+            "silver": 2
+          },
+          {
+            "id": "req-3",
+            "kind": "material",
+            "label": "Grão pra começar",
+            "ways": "1 prata · escambo",
+            "silver": 1
+          }
+        ],
+        "costSilver": 4
       },
       {
         "id": "ala-estabulo-nv-1",
@@ -1607,18 +1789,42 @@
           "x": 200,
           "y": 20
         },
-        "costSilver": 12,
-        "costText": "`12 pratas` *ou* consertar o telhado + conseguir montarias comuns",
+        "costText": "`8 pratas` + montarias *(3–4 pratas cada)*",
         "description": "Telhado firme e baias secas para montarias comuns que encurtam qualquer jornada.",
-        "benefit": "Montarias comuns: reduz **–1 ponto** no tempo de viagem *(mín. 1)* e sobe o Dado de Suprimento em **+1 passo** (`d6 → d8` com Cozinha ativa)",
-        "prepAdvantage": "**Montaria cuidada:** `+d4` em 1 teste de `Animais`, `Atletismo` ou perseguição montada"
+        "benefit": "Baias pras montarias. Com **todos montados**, a viagem custa **–1 ponto** *(mín. 1)*; o passo de Suprimento vem da tabela de montarias",
+        "prepAdvantage": "**Montaria cuidada:** `+d4` em 1 teste de `Animais`, `Atletismo` ou perseguição montada",
+        "upkeep": "feno a cada inverno (1 prata ou escambo). As montarias são à parte: 3 a 4 pratas cada, troca ou achado.",
+        "requirements": [
+          {
+            "id": "req-1",
+            "kind": "material",
+            "label": "Telhado das baias (madeira)",
+            "ways": "4 pratas · madeira das ruínas com ferramentas de carpintaria",
+            "silver": 4
+          },
+          {
+            "id": "req-2",
+            "kind": "material",
+            "label": "Feno e forragem",
+            "ways": "2 pratas · escambo numa fazenda",
+            "silver": 2
+          },
+          {
+            "id": "req-3",
+            "kind": "mao-de-obra",
+            "label": "Baias e cocho",
+            "ways": "2 pratas · Tempo no Castelo, Ofício DT 7",
+            "silver": 2
+          }
+        ],
+        "costSilver": 8
       },
       {
         "id": "ala-estabulo-nv-2",
-        "title": "Necessário desbloquear",
+        "title": "Melhoria desconhecida",
         "branch": "guerra",
-        "icon": "lock",
-        "status": "locked",
+        "icon": "unknown",
+        "status": "unknown",
         "parentIds": [
           "ala-estabulo-nv-1"
         ],
@@ -1634,10 +1840,10 @@
       },
       {
         "id": "ala-forja",
-        "title": "Necessário desbloquear",
+        "title": "Melhoria desconhecida",
         "branch": "guerra",
-        "icon": "lock",
-        "status": "locked",
+        "icon": "unknown",
+        "status": "unknown",
         "parentIds": [
           "ala-estabulo-nv-1"
         ],
@@ -1652,29 +1858,62 @@
       },
       {
         "id": "ala-enfermaria-boticario",
-        "title": "Necessário desbloquear",
+        "title": "Enfermaria / Boticário",
+        "subtitle": "Instalação de Valgris",
         "branch": "sustento",
-        "icon": "lock",
-        "status": "locked",
+        "icon": "bandage",
+        "status": "available",
         "parentIds": [
-          "ala-cozinha-e-despensa"
+          "ala-poco"
         ],
         "position": {
-          "x": -380,
-          "y": 120
+          "x": -450,
+          "y": 160
         },
-        "costText": "",
-        "description": "",
-        "benefit": "",
-        "prepAdvantage": ""
+        "costText": "`10 pratas` *ou* frascos, ervas e alguém que cuide, com o **Poço** ativo",
+        "description": "Bancada de unguentos, bandagens limpas e leitos secos para tratar lesões e febres.",
+        "benefit": "`+1 passo` em `Medicina` para tratar lesões e doenças no abrigo; acelera recuperação de sequelas",
+        "prepAdvantage": "**1 bálsamo cicatrizante (`2d4 PV`):** uso único, 1 ação na jornada",
+        "upkeep": "ervas, quando a Horta não estiver rendendo.",
+        "requirements": [
+          {
+            "id": "req-1",
+            "kind": "ala",
+            "label": "Poço",
+            "nodeId": "ala-poco"
+          },
+          {
+            "id": "req-2",
+            "kind": "material",
+            "label": "Frascos e bandagens",
+            "ways": "3 pratas · achado · escambo com uma abadia",
+            "silver": 3
+          },
+          {
+            "id": "req-3",
+            "kind": "material",
+            "label": "Ervas",
+            "ways": "2 pratas · Horta ativa · colher na mata, Sobrevivência DT 10 · abadia",
+            "silver": 2
+          },
+          {
+            "id": "req-4",
+            "kind": "mao-de-obra",
+            "label": "Alguém que cuide",
+            "ways": "5 pratas por uma erveira · PJ com Medicina d8+ · erveira moradora",
+            "silver": 5
+          }
+        ],
+        "costSilver": 10
       },
       {
         "id": "ala-capela",
         "title": "Capela",
-        "subtitle": "Instalação de Valgris",
+        "subtitle": "Nível 1",
         "branch": "arcano",
         "icon": "sun",
         "status": "available",
+        "level": 1,
         "parentIds": [
           "castelo-coracao"
         ],
@@ -1682,12 +1921,55 @@
           "x": 160,
           "y": -130
         },
-        "costSilver": 8,
-        "costText": "`8 pratas` *ou* restaurar o altar e obter bênção de um padre/abadessa (ex.: Odile)",
+        "costText": "`5 pratas` *ou* altar limpo, cal, velas e óleo",
         "description": "Altar limpo onde Arnaud e Marguerite foram libertos — refúgio de paz para a mente cansada.",
-        "benefit": "Descanso no Castelo passa a recuperar **PD total** *(em vez de metade)*; `+1 passo` para **Tratar trauma**",
+        "benefit": "Com **missa** na fase de abrigo, o descanso recupera **PD total** *(em vez de metade)* e **Tratar trauma** ganha `+1 passo`. A missa sai de um PJ (`Bruxaria DT 10`) ou de um capelão morador, sem teste",
         "prepAdvantage": "**Prece antes da estrada:** `+d4` em 1 teste de `Disciplina` contra Presença Perturbadora ou Dado de Pavor",
-        "element": "medo"
+        "element": "medo",
+        "upkeep": "velas e óleo a cada 2 missas (1 prata, escambo ou cera de abelha).",
+        "requirements": [
+          {
+            "id": "req-1",
+            "kind": "material",
+            "label": "Cal e pedra pro altar",
+            "ways": "2 pratas · pedreiro · Tempo no Castelo, Ofício DT 7",
+            "silver": 2
+          },
+          {
+            "id": "req-2",
+            "kind": "material",
+            "label": "Velas e óleo",
+            "ways": "1 prata · escambo · abadia",
+            "silver": 1
+          },
+          {
+            "id": "req-3",
+            "kind": "mao-de-obra",
+            "label": "Limpar a capela",
+            "ways": "2 pratas · Tempo no Castelo",
+            "silver": 2
+          }
+        ],
+        "costSilver": 5
+      },
+      {
+        "id": "ala-capela-abencoada",
+        "title": "Melhoria desconhecida",
+        "branch": "arcano",
+        "icon": "unknown",
+        "status": "unknown",
+        "parentIds": [
+          "ala-capela"
+        ],
+        "position": {
+          "x": 40,
+          "y": -245
+        },
+        "costText": "",
+        "description": "",
+        "benefit": "",
+        "prepAdvantage": "",
+        "level": 2
       },
       {
         "id": "ala-salao-comunal-e-alojamentos",
@@ -1703,11 +1985,34 @@
           "x": 0,
           "y": 165
         },
-        "costSilver": 10,
-        "costText": "`10 pratas` *ou* consertar telhado/lareira + mobília local",
+        "costText": "`10 pratas` *ou* telhado e lareira, mobília e limpeza",
         "description": "Grande mesa restaurada, lareira comunal e quartos secos para abrigar até 6 moradores.",
-        "benefit": "Permite abrigar até 6 moradores/convidados com conforto; `+1 passo` ao **Fortalecer relação**",
-        "prepAdvantage": "**Moral do grupo:** `+d4` em 1 teste de `Ajuda` ou `Persuasão` durante a jornada"
+        "benefit": "Sem o Salão, cabem **2 moradores** além do Jacques; com ele, até **6**. `+1 passo` ao **Fortalecer relação**",
+        "prepAdvantage": "**Moral do grupo:** `+d4` em 1 teste de `Ajuda` ou `Persuasão` durante a jornada",
+        "requirements": [
+          {
+            "id": "req-1",
+            "kind": "material",
+            "label": "Telhado e lareira (madeira e carvão)",
+            "ways": "3 pratas · escambo com o Gautier",
+            "silver": 3
+          },
+          {
+            "id": "req-2",
+            "kind": "material",
+            "label": "Mobília",
+            "ways": "3 pratas · carpinteiro · Oficina ativa",
+            "silver": 3
+          },
+          {
+            "id": "req-3",
+            "kind": "mao-de-obra",
+            "label": "Limpar e enfeitar o salão",
+            "ways": "4 pratas · festa com os moradores",
+            "silver": 4
+          }
+        ],
+        "costSilver": 10
       },
       {
         "id": "ala-oficina-estudio",
@@ -1723,19 +2028,50 @@
           "x": -340,
           "y": -185
         },
-        "costSilver": 10,
-        "costText": "`10 pratas` *ou* ferramentas de carpintaria, pergaminho e tinta de qualidade",
+        "costText": "`10 pratas` *ou* ferramentas de carpintaria e de alquimia, pergaminho, tinta e bancada",
         "description": "Bancada de carpintaria, alquimia, pergaminho e tinta para manter ferramentas e copiar rituais.",
         "benefit": "Bancada para `Ofício (Carpintaria/Alquimia)`, copiar rituais e manter itens paranormais",
         "prepAdvantage": "**Utensílio revisado:** `+d4` em 1 teste de `Inspecionar`, `Crime`, `Ofício` ou `Bruxaria | Ocultismo`",
-        "element": "conhecimento"
+        "element": "conhecimento",
+        "requirements": [
+          {
+            "id": "req-1",
+            "kind": "ferramenta",
+            "label": "Ferramentas de carpintaria (serrote, formão, plaina)",
+            "ways": "3 pratas · achado · escambo",
+            "silver": 3
+          },
+          {
+            "id": "req-2",
+            "kind": "ferramenta",
+            "label": "Ferramentas de alquimia (almofariz, alambique)",
+            "ways": "3 pratas · achado · abadia",
+            "silver": 3
+          },
+          {
+            "id": "req-3",
+            "kind": "material",
+            "label": "Pergaminho e tinta",
+            "ways": "2 pratas · abadia · mosteiro",
+            "silver": 2
+          },
+          {
+            "id": "req-4",
+            "kind": "material",
+            "label": "Bancada",
+            "ways": "2 pratas · madeira das ruínas com ferramentas de carpintaria",
+            "silver": 2
+          }
+        ],
+        "costSilver": 10
       },
       {
         "id": "ala-muralha-e-portao",
-        "title": "Necessário desbloquear",
+        "title": "Muralha e Portão",
+        "subtitle": "Instalação de Valgris",
         "branch": "guerra",
-        "icon": "lock",
-        "status": "locked",
+        "icon": "shield",
+        "status": "available",
         "parentIds": [
           "ala-capela",
           "ala-estabulo-nv-1"
@@ -1744,10 +2080,34 @@
           "x": 320,
           "y": -195
         },
-        "costText": "",
-        "description": "",
-        "benefit": "",
-        "prepAdvantage": ""
+        "costText": "`20 pratas` *ou* pedra e cal, madeira pesada e pedreiros",
+        "description": "Ameias reparadas e portão de ferro reforçado contra salteadores, feras e olhos hostis.",
+        "benefit": "Protege o Castelo contra invasões. As complicações **Cobrador feudal** e **Salteadores** só acontecem se uma 2ª rolagem também cair",
+        "prepAdvantage": "**Vigia preparada:** o grupo não pode ser surpreendido no 1º encontro da jornada e ganha **`+d6`** no 1º teste de `Percepção` ou `Luta` defendendo posição",
+        "requirements": [
+          {
+            "id": "req-1",
+            "kind": "material",
+            "label": "Pedra e cal",
+            "ways": "8 pratas · pedreira · favor de uma aldeia",
+            "silver": 8
+          },
+          {
+            "id": "req-2",
+            "kind": "material",
+            "label": "Madeira pesada e ferragens do portão",
+            "ways": "4 pratas · madeira do vale · ferreiro",
+            "silver": 4
+          },
+          {
+            "id": "req-3",
+            "kind": "mao-de-obra",
+            "label": "Turma de pedreiros",
+            "ways": "8 pratas · favor de uma aldeia ou abadia",
+            "silver": 8
+          }
+        ],
+        "costSilver": 20
       }
     ],
     "residents": [
