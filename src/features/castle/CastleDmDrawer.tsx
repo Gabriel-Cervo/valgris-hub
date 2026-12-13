@@ -177,7 +177,7 @@ export const CastleDmDrawer: React.FC<CastleDmDrawerProps> = ({
     <aside
       aria-label="Painel do Mestre — Editar nó do Castelo"
       data-testid="castle-dm-drawer"
-      className="z-panel fixed inset-y-0 right-0 z-40 flex w-full max-w-[404px] flex-col border-y-0 border-r-0 lg:static lg:z-20 lg:max-h-[calc(100dvh-6.75rem)] lg:w-[396px] lg:shrink-0"
+      className="z-panel fixed inset-y-0 right-0 z-40 flex w-full max-w-[404px] flex-col border-y-0 border-r-0 lg:static lg:z-20 lg:min-h-0 lg:w-[396px] lg:shrink-0"
       style={{ overscrollBehavior: 'contain' }}
     >
       {/* Cabeçalho Zine */}

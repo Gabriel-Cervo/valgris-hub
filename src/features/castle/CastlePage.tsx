@@ -145,7 +145,7 @@ export const CastleWorkspaceView: React.FC<CastleWorkspaceViewProps> = ({
   );
 
   return (
-    <div className="castle-workspace flex min-h-[calc(100dvh-var(--app-top-h)-var(--mobile-nav-h))] flex-col bg-void">
+    <div className="castle-workspace overflow-clip flex h-[calc(100dvh-var(--app-top-h)-var(--mobile-nav-h))] flex-col bg-void">
       <CastleStatusBar
         castleName={castle.name || 'Castelo de Valgris'}
         silver={castle.silver}
@@ -161,7 +161,7 @@ export const CastleWorkspaceView: React.FC<CastleWorkspaceViewProps> = ({
         onAddNode={isDm ? () => handleAddRootOrChild() : undefined}
       />
 
-      <div className="relative flex flex-1 flex-col lg:flex-row">
+      <div className="relative flex min-h-0 flex-1 flex-col lg:flex-row">
         <CastleRadialTree
           nodes={displayNodes}
           isDm={isDm}

@@ -43,7 +43,7 @@ export const CastleStatusBar: React.FC<CastleStatusBarProps> = ({
   return (
     <section
       aria-label="Estado da Base"
-      className="castle-status-bar relative z-20 border-b-[3px] border-z-rule bg-z-black"
+      className="castle-status-bar relative shrink-0 z-20 border-b-[3px] border-z-rule bg-z-black"
     >
       <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-x-5 gap-y-2.5 px-4 py-3 sm:px-6">
         {/* Identidade Zine + etiquetas de contagem */}

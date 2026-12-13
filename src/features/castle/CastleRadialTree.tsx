@@ -115,6 +115,26 @@ export const CastleRadialTree: React.FC<CastleRadialTreeProps> = ({
   onOpenDmEditor,
 }) => {
   const [hoveredId, setHoveredId] = useState<string | null>(null);
+  // Dá tempo de atravessar o mapa até a prévia, inclusive passando por outra ala.
+  const hoverTimer = useRef<number | undefined>(undefined);
+  const cancelHoverChange = () => window.clearTimeout(hoverTimer.current);
+  useEffect(() => () => window.clearTimeout(hoverTimer.current), []);
+  const [previewRight, setPreviewRight] = useState(false);
+  const changePreview = (id: string | null, target?: SVGGElement) => {
+    cancelHoverChange();
+    if (selectedNodeId) return;
+    const update = () => {
+      // Não cobrir a ala antes que o usuário possa clicar nela.
+      const stage = svgRef.current?.getBoundingClientRect();
+      if (target && stage) {
+        const rect = target.getBoundingClientRect();
+        setPreviewRight(rect.left < stage.left + 376 && rect.left + rect.width / 2 < stage.left + stage.width / 2);
+      }
+      setHoveredId(id);
+    };
+    if (id && !hoveredId) update();
+    else hoverTimer.current = window.setTimeout(update, id ? 160 : 650);
+  };
   const tooltipWrapRef = useRef<HTMLDivElement>(null);
   const [focusedId, setFocusedId] = useState<string | null>(null);
   // No celular a árvore inteira vira um grão: abre aproximada no coração do castelo (arraste e pinça para navegar)
@@ -180,6 +200,7 @@ export const CastleRadialTree: React.FC<CastleRadialTreeProps> = ({
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
+        cancelHoverChange();
         setHoveredId(null);
         setFocusedId(null);
         setShowListOverlay(false);
@@ -210,8 +231,7 @@ export const CastleRadialTree: React.FC<CastleRadialTreeProps> = ({
       setZoom((prev) => Number(clamp(prev * factor, MIN_ZOOM, MAX_ZOOM).toFixed(2)));
       return;
     }
-    // A lâmina de prévia não recebe o mouse (senão some ao sair da ala); a roda em cima de uma
-    // ala rola a lâmina, para ler o que não coube.
+    // A roda também rola os detalhes com o ponteiro sobre a ala.
     const target = event.target as Element | null;
     if (!target?.closest('[data-castle-node="true"]')) return;
     const panel = tooltipWrapRef.current?.querySelector<HTMLElement>('aside');
@@ -331,6 +351,8 @@ export const CastleRadialTree: React.FC<CastleRadialTreeProps> = ({
         }
         return;
       }
+      cancelHoverChange();
+      setHoveredId(null);
       onSelectNode(node);
       if (isDm && onOpenDmEditor) {
         onOpenDmEditor(node);
@@ -341,7 +363,7 @@ export const CastleRadialTree: React.FC<CastleRadialTreeProps> = ({
 
   return (
     <div
-      className="castle-stage relative flex min-h-[calc(100dvh-6.75rem-var(--mobile-nav-h))] flex-1 flex-col overflow-hidden select-none bg-z-black max-sm:min-h-[calc(100dvh-15rem-var(--mobile-nav-h))]"
+      className="castle-stage relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden select-none bg-z-black"
     >
       {/* Estilos locais de interação Zine (sem pulse infinito nem transition: all) */}
       <style>{`
@@ -389,7 +411,7 @@ export const CastleRadialTree: React.FC<CastleRadialTreeProps> = ({
         onPointerUp={handlePointerEnd}
         onPointerCancel={handlePointerEnd}
         onPointerLeave={handlePointerEnd}
-        className={`relative z-10 h-full min-h-[52dvh] w-full flex-1 sm:min-h-[min(76dvh,690px)] ${isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
+        className={`relative z-10 min-h-0 w-full flex-1 ${isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
         style={{ touchAction: 'none' }}
       >
         {/* Camada móvel controlada por ref durante arraste */}
@@ -551,8 +573,8 @@ export const CastleRadialTree: React.FC<CastleRadialTreeProps> = ({
                   aria-pressed={isSelected}
                   transform={`translate(${node.canvasPos.x}, ${node.canvasPos.y})`}
                   className="castle-node-group cursor-pointer"
-                  onMouseEnter={() => setHoveredId(node.id)}
-                  onMouseLeave={() => setHoveredId((prev) => (prev === node.id ? null : prev))}
+                  onMouseEnter={(event) => changePreview(node.id, event.currentTarget)}
+                  onMouseLeave={() => changePreview(null)}
                   onFocus={() => setFocusedId(node.id)}
                   onBlur={() => setFocusedId((prev) => (prev === node.id ? null : prev))}
                   onClick={(event) => {
@@ -709,11 +731,14 @@ export const CastleRadialTree: React.FC<CastleRadialTreeProps> = ({
       {activeNode ? (
         <div
           ref={tooltipWrapRef}
-          className={`pointer-events-none fixed bottom-[calc(1rem+var(--mobile-nav-h))] left-4 z-30 max-h-[calc(100dvh-7rem-var(--mobile-nav-h))] max-w-[calc(100vw-2rem)] flex-col sm:absolute sm:bottom-5 sm:left-5 sm:max-h-[calc(100%-2.5rem)] ${
+          onMouseEnter={cancelHoverChange}
+          onMouseLeave={() => changePreview(null)}
+          className={`pointer-events-none fixed bottom-[calc(1rem+var(--mobile-nav-h))] left-4 z-30 max-h-[calc(100dvh-7rem-var(--mobile-nav-h))] max-w-[calc(100vw-2rem)] flex-col sm:absolute sm:bottom-5 ${previewRight && hoveredId && !isPinned ? 'sm:left-auto sm:right-5' : 'sm:left-5'} sm:max-h-[calc(100%-2.5rem)] ${
             isDm && isPinned ? 'hidden lg:flex' : 'flex'
           }`}
         >
           <CastleNodeTooltip
+            key={activeNode.id}
             node={activeNode}
             isDm={isDm}
             pinned={isPinned}

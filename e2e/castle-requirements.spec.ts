@@ -34,3 +34,32 @@ test('Castelo: o Mestre marca um requisito da Horta e a ala vira Em obra, sem vi
 
   await page.screenshot({ path: testInfo.outputPath('castelo-requisitos.png') });
 });
+
+test('Castelo: a prévia e os detalhes fixados rolam sem ampliar a página', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name === 'celular', 'A prévia usa o mouse.');
+  await page.setViewportSize({ width: 1440, height: 720 });
+  await page.goto('/?aba=castelo');
+  await entrarComoMestre(page);
+  const ala = page.locator('[data-node-id="ala-horta"]');
+  const painel = page.getByTestId('castle-node-tooltip');
+  await ala.hover();
+  await expect(painel).toContainText('Horta');
+  await painel.hover();
+  await page.mouse.wheel(0, 2000);
+  await expect.poll(() => painel.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+
+  await page.keyboard.press('Escape');
+  await ala.hover();
+  await expect(painel).toContainText('Horta');
+  await ala.click();
+  await expect(page.getByText('Editor do Mestre', { exact: true })).toBeVisible();
+  await painel.hover();
+  await page.mouse.wheel(0, 2000);
+  await expect.poll(() => painel.evaluate((el) =>
+    el.scrollHeight - el.scrollTop - el.clientHeight
+  )).toBeLessThanOrEqual(1);
+  expect(await painel.evaluate((el) => el.getBoundingClientRect().bottom)).toBeLessThanOrEqual(720);
+  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(720);
+});
