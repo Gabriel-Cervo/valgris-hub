@@ -5,8 +5,8 @@ import {
   CastleNodeTooltip,
   CastleWorkspaceView,
   LOCKED_TOOLTIP_TEXT,
+  UNKNOWN_TOOLTIP_TEXT,
   buildTreeDisplayNodes,
-  clampAttention,
   clampSilver,
   computeDynamicViewBox,
   computeFiligreePaths,
@@ -15,6 +15,7 @@ import {
   resolveCastleIcon,
   stepSupplyDie,
 } from '../features/castle';
+import { computeBranchWatermarks } from '../features/castle/CastleRadialTree';
 import { sanitizeCastleForPlayer } from '../lib/sanitize';
 import { createDefaultCastleState } from '../lib/seed-campaign';
 import type { CastleNode, CastleState } from '../types';
@@ -149,7 +150,7 @@ describe('Castelo de Valgris — Regra Anti-Spoiler Rígida', () => {
     );
 
     expect(html).toContain('Estábulo (Nv. 1)');
-    expect(html).toContain('Disponível / Em Obra');
+    expect(html).toContain('>Disponível<');
     expect(html).toContain('Custo de Restauração');
     expect(html).toContain('12 pratas');
     expect(html).toContain('consertar o telhado');
@@ -165,7 +166,6 @@ describe('Castelo de Valgris — Regra Anti-Spoiler Rígida', () => {
         isDm: true,
         initialSelectedNodeId: lockedNode.id,
         onAdjustSilver: () => undefined,
-        onAdjustAttention: () => undefined,
         onStepSupplyDie: () => undefined,
         onSaveNode: () => undefined,
         onAddNode: () => undefined,
@@ -185,9 +185,12 @@ describe('Castelo de Valgris — Regra Anti-Spoiler Rígida', () => {
     expect(html).toContain('data-testid="dm-status-btn-available"');
     expect(html).toContain('data-testid="dm-status-btn-active"');
     expect(html).toContain('data-testid="dm-add-castle-node"');
-    expect(html).toContain('Diminuir moedas de prata');
-    expect(html).toContain('Aumentar nível de atenção');
+    expect(html).toContain('data-testid="dm-status-btn-unknown"');
+    expect(html).toContain('data-testid="dm-status-btn-building"');
+    expect(html).toContain('Diminuir prata no cofre do castelo');
     expect(html).toContain('Aumentar passo do dado de suprimento');
+    // A Atenção saiu da tela do Castelo (fica no planejamento da sessão do Mestre)
+    expect(html).not.toContain('data-testid="base-attention"');
   });
 
   it('oculta todos os controles exclusivos do DM na visão de jogador (mesmo se callbacks forem passados)', () => {
@@ -198,7 +201,6 @@ describe('Castelo de Valgris — Regra Anti-Spoiler Rígida', () => {
         isDm: false,
         initialSelectedNodeId: 'cozinha-despensa',
         onAdjustSilver: () => undefined,
-        onAdjustAttention: () => undefined,
         onStepSupplyDie: () => undefined,
         onSaveNode: () => undefined,
         onAddNode: () => undefined,
@@ -207,17 +209,98 @@ describe('Castelo de Valgris — Regra Anti-Spoiler Rígida', () => {
     );
 
     expect(html).toContain('data-testid="base-silver"');
-    expect(html).toContain('data-testid="base-attention"');
+    expect(html).toContain('prata no cofre do castelo');
+    expect(html).not.toContain('data-testid="base-attention"');
     expect(html).toContain('data-testid="base-supply-die"');
-    expect(html).toContain('0/6');
     expect(html).toContain('d6');
 
     expect(html).not.toContain('data-testid="castle-dm-drawer"');
     expect(html).not.toContain('data-testid="dm-add-castle-node"');
     // A prata do castelo é o cofre do grupo: o jogador também ajusta (as outras métricas seguem só do DM)
-    expect(html).toContain('Diminuir moedas de prata');
-    expect(html).not.toContain('Aumentar nível de atenção');
+    expect(html).toContain('Diminuir prata no cofre do castelo');
     expect(html).not.toContain('Aumentar passo do dado de suprimento');
+  });
+});
+
+describe('Castelo de Valgris — Em obra e Desconhecida', () => {
+  function makeUnknownNode(): CastleNode {
+    return {
+      ...makeRichLockedNode(),
+      id: 'ala-adega-secreta',
+      title: 'Adega do Velho Pierre',
+      status: 'unknown',
+      secretNotes: 'SEGREDO_DM_ADEGA: Pierre conta da adega se ganhar a confiança dele.',
+    };
+  }
+
+  it('esconde nós desconhecidos do jogador (projeção, sanitização e tela), com "?" em vez do cadeado', () => {
+    const raw = makeUnknownNode();
+    const projected = projectNodeForViewer(raw, false);
+    expect(projected.isHiddenFromViewer).toBe(true);
+    expect(projected.status).toBe('unknown');
+    expect(projected.title).toBe(UNKNOWN_TOOLTIP_TEXT);
+    expect(projected.benefit).toBe('');
+    expect(projected.secretNotes).toBeUndefined();
+
+    const sanitized = sanitizeCastleForPlayer({ ...createDefaultCastleState(), nodes: [raw] });
+    expect(sanitized.nodes[0].status).toBe('unknown');
+    expect(sanitized.nodes[0].title).toBe(UNKNOWN_TOOLTIP_TEXT);
+    expect(JSON.stringify(sanitized)).not.toContain('Adega');
+    expect(JSON.stringify(sanitized)).not.toContain('SEGREDO_DM_ADEGA');
+
+    const base = createDefaultCastleState();
+    const html = renderToStaticMarkup(
+      React.createElement(CastleWorkspaceView, {
+        castle: { ...base, nodes: [...base.nodes, raw] },
+        isDm: false,
+        initialSelectedNodeId: raw.id,
+      })
+    );
+    expect(html).toContain('data-testid="castle-node-tooltip-unknown"');
+    expect(html).toContain(UNKNOWN_TOOLTIP_TEXT);
+    expect(html).not.toContain('Adega');
+    expect(html).not.toContain(raw.benefit);
+    expect(html).not.toContain('SEGREDO_DM_ADEGA');
+  });
+
+  it('mostra nós em obra ao jogador como estado próprio, sem botão de restaurar', () => {
+    const base = createDefaultCastleState();
+    const building: CastleNode = {
+      ...base.nodes.find((n) => n.status === 'available')!,
+      status: 'building',
+    };
+    const castle = {
+      ...base,
+      nodes: base.nodes.map((n) => (n.id === building.id ? building : n)),
+    };
+    const html = renderToStaticMarkup(
+      React.createElement(CastleWorkspaceView, {
+        castle,
+        isDm: false,
+        initialSelectedNodeId: building.id,
+        onRestoreNode: () => undefined,
+      })
+    );
+    expect(html).toContain('data-node-status="building"');
+    expect(html).toContain('data-testid="castle-building-hint"');
+    expect(html).toContain('1 em obra');
+    expect(html).not.toContain('data-testid="castle-restore-button"');
+    expect(html).not.toContain('Disponível / Em Obra');
+  });
+
+  it('põe o nome de cada setor fora dos blocos do setor', () => {
+    const nodes = buildTreeDisplayNodes(createDefaultCastleState(), true);
+    const marks = computeBranchWatermarks(nodes);
+    expect(marks.map((m) => m.branch).sort()).toEqual(
+      [...new Set(nodes.filter((n) => n.branch !== 'nucleo' && n.parentIds.length > 0).map((n) => n.branch))].sort()
+    );
+    for (const mark of marks) {
+      // Nenhum bloco (164 x 62) fica sob a linha de base do nome
+      const overlaps = nodes.some(
+        (n) => Math.abs(n.canvasPos.x - mark.x) < 82 && Math.abs(n.canvasPos.y - mark.y) < 31
+      );
+      expect(overlaps).toBe(false);
+    }
   });
 });
 
@@ -283,13 +366,9 @@ describe('Castelo de Valgris — Estrutura da Árvore, Filigrana e Utilitários'
     expect(ratio).toBeLessThan(1.85);
   });
 
-  it('aplica limites corretos de Prata, Atenção (0..6), Dado de Suprimento e criação de novos nós', () => {
+  it('aplica limites corretos de Prata, Dado de Suprimento e criação de novos nós', () => {
     expect(clampSilver(-5)).toBe(0);
     expect(clampSilver(14)).toBe(14);
-
-    expect(clampAttention(-1)).toBe(0);
-    expect(clampAttention(3)).toBe(3);
-    expect(clampAttention(9)).toBe(6);
 
     expect(stepSupplyDie('d4', -1)).toBe('d4');
     expect(stepSupplyDie('d6', 1)).toBe('d8');
@@ -361,7 +440,6 @@ describe('Castelo de Valgris — Estrutura da Árvore, Filigrana e Utilitários'
         isDm: true,
         initialSelectedNodeId: 'cozinha-despensa',
         onAdjustSilver: () => undefined,
-        onAdjustAttention: () => undefined,
         onStepSupplyDie: () => undefined,
         onSaveNode: () => undefined,
         onAddNode: () => undefined,

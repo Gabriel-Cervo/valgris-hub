@@ -1,20 +1,19 @@
-import { clamp } from '../../lib/math';
 import React from 'react';
-import { Coins, Dices, Eye, Minus, Plus, PlusCircle } from 'lucide-react';
+import { Coins, Minus, Plus, PlusCircle, Wheat } from 'lucide-react';
 import type { DieStep } from '../../types';
-import { DIE_STEPS, MAX_ATTENTION_LEVEL } from './castleUtils';
+import { DIE_STEPS } from './castleUtils';
 
 export interface CastleStatusBarProps {
   castleName: string;
   silver: number;
-  attention: number;
   supplyDie: DieStep;
   activeCount: number;
+  buildingCount: number;
   availableCount: number;
   lockedCount: number;
+  unknownCount: number;
   isDm: boolean;
   onAdjustSilver?: (delta: number) => void;
-  onAdjustAttention?: (delta: number) => void;
   onStepSupplyDie?: (delta: -1 | 1) => void;
   onAddNode?: () => void;
 }
@@ -26,18 +25,17 @@ function pluralize(count: number, singular: string, plural: string): string {
 export const CastleStatusBar: React.FC<CastleStatusBarProps> = ({
   castleName,
   silver,
-  attention,
   supplyDie,
   activeCount,
+  buildingCount,
   availableCount,
   lockedCount,
+  unknownCount,
   isDm,
   onAdjustSilver,
-  onAdjustAttention,
   onStepSupplyDie,
   onAddNode,
 }) => {
-  const safeAttention = clamp(attention, 0, MAX_ATTENTION_LEVEL);
   const supplyIndex = DIE_STEPS.indexOf(supplyDie);
   const canStepDown = supplyIndex > 0;
   const canStepUp = supplyIndex >= 0 && supplyIndex < DIE_STEPS.length - 1;
@@ -61,16 +59,29 @@ export const CastleStatusBar: React.FC<CastleStatusBarProps> = ({
             <span className="z-tag text-[15px] tabular-nums">
               {pluralize(activeCount, 'ativa', 'ativas')}
             </span>
+            {buildingCount > 0 ? (
+              <span
+                className="z-tag z-tag--outline text-[15px] tabular-nums"
+                style={{ borderColor: 'var(--z-app)', color: 'var(--z-app)' }}
+              >
+                {buildingCount} em obra
+              </span>
+            ) : null}
             <span className="z-tag z-tag--outline text-[15px] tabular-nums">
               {pluralize(availableCount, 'disponível', 'disponíveis')}
             </span>
             <span className="z-tag z-tag--muted border-dashed text-[15px] tabular-nums">
               {pluralize(lockedCount, 'trancada', 'trancadas')}
             </span>
+            {unknownCount > 0 ? (
+              <span className="z-tag z-tag--muted border-dashed text-[15px] tabular-nums">
+                {pluralize(unknownCount, 'desconhecida', 'desconhecidas')}
+              </span>
+            ) : null}
           </div>
         </div>
 
-        {/* Métricas Zine: Prata, Atenção (6 quadrados rosa), Suprimento e Novo nó */}
+        {/* Métricas Zine: Prata do cofre, Suprimento e Novo nó (a Atenção fica no planejamento do Mestre) */}
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
           {/* Moedas de Prata */}
           <div
@@ -78,13 +89,13 @@ export const CastleStatusBar: React.FC<CastleStatusBarProps> = ({
             className="inline-flex items-center gap-2"
           >
             <Coins className="h-4 w-4 shrink-0 text-z-app" aria-hidden="true" />
-            <span className="text-[13px] text-z-ink3">prata</span>
+            <span className="text-[13px] text-z-ink3">prata no cofre do castelo</span>
             {onAdjustSilver ? (
               <button
                 type="button"
                 onClick={() => onAdjustSilver(-1)}
                 disabled={silver <= 0}
-                aria-label="Diminuir moedas de prata"
+                aria-label="Diminuir prata no cofre do castelo"
                 className="z-btn h-8 w-8 p-0"
               >
                 <Minus className="h-3.5 w-3.5" aria-hidden="true" />
@@ -97,57 +108,7 @@ export const CastleStatusBar: React.FC<CastleStatusBarProps> = ({
               <button
                 type="button"
                 onClick={() => onAdjustSilver(1)}
-                aria-label="Aumentar moedas de prata"
-                className="z-btn h-8 w-8 p-0"
-              >
-                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-            ) : null}
-          </div>
-
-          {/* Nível de Atenção (0/6 com 6 quadrados rosa) */}
-          <div
-            data-testid="base-attention"
-            className="inline-flex items-center gap-2"
-            title="Sobe +1 a cada 2 instalações restauradas; rolagem de 1d12 ao fim da Fase de Abrigo."
-          >
-            <Eye className="h-4 w-4 shrink-0 text-z-app2" aria-hidden="true" />
-            <span className="text-[13px] text-z-ink3">atenção</span>
-            {isDm && onAdjustAttention ? (
-              <button
-                type="button"
-                onClick={() => onAdjustAttention(-1)}
-                disabled={safeAttention <= 0}
-                aria-label="Diminuir nível de atenção"
-                className="z-btn h-8 w-8 p-0"
-              >
-                <Minus className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-            ) : null}
-            <div className="flex items-center gap-1" aria-hidden="true">
-              {Array.from({ length: MAX_ATTENTION_LEVEL }, (_, index) => {
-                const filled = index < safeAttention;
-                return (
-                  <span
-                    key={index}
-                    className={`h-6 w-3.5 border-[2px] ${
-                      filled
-                        ? 'border-z-app2 bg-z-app2'
-                        : 'border-z-empty bg-transparent'
-                    }`}
-                  />
-                );
-              })}
-            </div>
-            <span className="tabular-nums font-anton text-[18px] leading-none text-z-paper">
-              {safeAttention}/{MAX_ATTENTION_LEVEL}
-            </span>
-            {isDm && onAdjustAttention ? (
-              <button
-                type="button"
-                onClick={() => onAdjustAttention(1)}
-                disabled={safeAttention >= MAX_ATTENTION_LEVEL}
-                aria-label="Aumentar nível de atenção"
+                aria-label="Aumentar prata no cofre do castelo"
                 className="z-btn h-8 w-8 p-0"
               >
                 <Plus className="h-3.5 w-3.5" aria-hidden="true" />
@@ -160,7 +121,7 @@ export const CastleStatusBar: React.FC<CastleStatusBarProps> = ({
             data-testid="base-supply-die"
             className="inline-flex items-center gap-2"
           >
-            <Dices className="h-4 w-4 shrink-0 text-z-app" aria-hidden="true" />
+            <Wheat className="h-4 w-4 shrink-0 text-z-app" aria-hidden="true" />
             <span className="text-[13px] text-z-ink3">suprimento</span>
             {isDm && onStepSupplyDie ? (
               <button

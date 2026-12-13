@@ -7,7 +7,6 @@ import { CastleRadialTree } from './CastleRadialTree';
 import { CastleStatusBar } from './CastleStatusBar';
 import {
   buildTreeDisplayNodes,
-  clampAttention,
   clampSilver,
   createNewCastleNode,
   stepSupplyDie,
@@ -20,7 +19,6 @@ export interface CastleWorkspaceViewProps {
   /** Permite controlar o nó selecionado (útil para testes e integrações) */
   initialSelectedNodeId?: string | null;
   onAdjustSilver?: (delta: number) => void;
-  onAdjustAttention?: (delta: number) => void;
   onStepSupplyDie?: (delta: -1 | 1) => void;
   onSaveNode?: (updated: CastleNode) => void;
   /** Restaura um nó disponível gastando prata do cofre (Mestre e jogadores com ficha) */
@@ -34,7 +32,6 @@ export const CastleWorkspaceView: React.FC<CastleWorkspaceViewProps> = ({
   isDm,
   initialSelectedNodeId = null,
   onAdjustSilver,
-  onAdjustAttention,
   onStepSupplyDie,
   onSaveNode,
   onRestoreNode,
@@ -53,15 +50,11 @@ export const CastleWorkspaceView: React.FC<CastleWorkspaceViewProps> = ({
   );
 
   const counts = useMemo(() => {
-    let active = 0;
-    let available = 0;
-    let locked = 0;
+    const tally = { active: 0, building: 0, available: 0, locked: 0, unknown: 0 };
     for (const node of displayNodes) {
-      if (node.status === 'active') active += 1;
-      else if (node.status === 'available') available += 1;
-      else locked += 1;
+      tally[node.status] += 1;
     }
-    return { active, available, locked };
+    return tally;
   }, [displayNodes]);
 
   const selectedNode = useMemo(
@@ -135,14 +128,14 @@ export const CastleWorkspaceView: React.FC<CastleWorkspaceViewProps> = ({
       <CastleStatusBar
         castleName={castle.name || 'Castelo de Valgris'}
         silver={castle.silver}
-        attention={castle.attention}
         supplyDie={castle.supplyDie}
         activeCount={counts.active}
+        buildingCount={counts.building}
         availableCount={counts.available}
         lockedCount={counts.locked}
+        unknownCount={counts.unknown}
         isDm={isDm}
         onAdjustSilver={onAdjustSilver}
-        onAdjustAttention={isDm ? onAdjustAttention : undefined}
         onStepSupplyDie={isDm ? onStepSupplyDie : undefined}
         onAddNode={isDm ? () => handleAddRootOrChild() : undefined}
       />
@@ -220,20 +213,6 @@ export const CastlePage: React.FC = () => {
     [isDm, playerSheetId, state.castle.silver, updateCampaign, updatePlayerSheet]
   );
 
-  const handleAdjustAttention = useCallback(
-    (delta: number) => {
-      if (!isDm) return;
-      void updateCampaign((prev) => ({
-        ...prev,
-        castle: {
-          ...prev.castle,
-          attention: clampAttention(prev.castle.attention + delta),
-        },
-      }));
-    },
-    [isDm, updateCampaign]
-  );
-
   const handleStepSupplyDie = useCallback(
     (delta: -1 | 1) => {
       if (!isDm) return;
@@ -308,7 +287,6 @@ export const CastlePage: React.FC = () => {
       castle={state.castle}
       isDm={isDm}
       onAdjustSilver={isDm || playerSheetId ? handleAdjustSilver : undefined}
-      onAdjustAttention={handleAdjustAttention}
       onStepSupplyDie={handleStepSupplyDie}
       onSaveNode={handleSaveNode}
       onRestoreNode={isDm || playerSheetId ? handleRestoreNode : undefined}

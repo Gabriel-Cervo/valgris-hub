@@ -2,13 +2,20 @@ import type { ArcanaEntry, ArcanaGroup, ElementType } from './cards';
 import type { MembraneState } from './dm';
 import type { ClockEntry, DieStep } from './sheet';
 
-export type CastleNodeStatus = 'locked' | 'available' | 'active';
+/**
+ * - `unknown`: o grupo ainda não sabe que a melhoria existe; é revelada ao conversar com NPCs.
+ * - `locked`: o grupo sabe que há algo ali, mas ainda não pode restaurar.
+ * - `available`: pode ser restaurada (pagando o custo).
+ * - `building`: em obra; paga ou começada, ainda sem o benefício.
+ * - `active`: construída, benefício em vigor.
+ */
+export type CastleNodeStatus = 'unknown' | 'locked' | 'available' | 'building' | 'active';
 
 export type CastleNodeBranch = 'nucleo' | 'sustento' | 'guerra' | 'arcano' | 'abrigo';
 
 export interface CastleNode {
   id: string;
-  /** Quando status === 'locked', sanitizado para "Necessário desbloquear" na visão de jogadores */
+  /** Quando status é 'locked' ou 'unknown', sanitizado na visão de jogadores (ver `sanitize.ts`) */
   title: string;
   subtitle?: string;
   branch: CastleNodeBranch;
@@ -64,6 +71,7 @@ export interface TarotDrawEntry {
 export interface CastleState {
   name: string;
   silver: number;
+  /** Fora da tela do Castelo: a Atenção fica no planejamento de sessão do Mestre. Mantido por compatibilidade com o vault. */
   attention: number;
   supplyDie: DieStep;
   membraneState: MembraneState;

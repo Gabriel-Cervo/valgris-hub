@@ -196,7 +196,8 @@ $$;
 
 -- 2.3 Sanitiza um nó da árvore do Castelo de Valgris
 --     - `locked`: exibe apenas "Necessário desbloquear" e geometria do grafo, sem revelar título/custo/benefício/residente/elemento/segredos
---     - `available` / `active`: mantém prévia/benefícios públicos e remove `secretNotes`
+--     - `unknown`: mesma ocultação, com "Melhoria desconhecida" (revelada depois de falar com NPCs)
+--     - `available` / `building` / `active`: mantém prévia/benefícios públicos e remove `secretNotes`
 create or replace function public.sanitize_castle_node(n jsonb)
 returns jsonb
 language sql
@@ -204,14 +205,16 @@ immutable
 set search_path = public
 as $$
   select case
-    when (n->>'status') = 'locked' then
+    when (n->>'status') in ('locked', 'unknown') then
       jsonb_strip_nulls(
         jsonb_build_object(
           'id', (n->'id'),
-          'title', to_jsonb('Necessário desbloquear'::text),
+          'title', to_jsonb(
+            case when (n->>'status') = 'unknown' then 'Melhoria desconhecida' else 'Necessário desbloquear' end
+          ),
           'branch', (n->'branch'),
-          'icon', to_jsonb('lock'::text),
-          'status', to_jsonb('locked'::text),
+          'icon', to_jsonb(case when (n->>'status') = 'unknown' then 'unknown' else 'lock' end),
+          'status', (n->'status'),
           'level', (n->'level'),
           'parentIds', coalesce(n->'parentIds', '[]'::jsonb),
           'position', (n->'position'),

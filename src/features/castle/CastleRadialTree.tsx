@@ -1,11 +1,13 @@
 import { clamp } from '../../lib/math';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { EyeOff, List, Lock, Maximize2, ZoomIn, ZoomOut } from 'lucide-react';
-import type { CastleNodeStatus } from '../../types';
+import { EyeOff, HelpCircle, List, Lock, Maximize2, ZoomIn, ZoomOut } from 'lucide-react';
+import type { CastleNodeBranch, CastleNodeStatus } from '../../types';
 import { CastleNodeTooltip } from './CastleNodeTooltip';
 import {
   LOCKED_TOOLTIP_TEXT,
   STATUS_LABELS,
+  UNKNOWN_TOOLTIP_TEXT,
+  isHiddenStatus,
   computeDynamicViewBox,
   computeFiligreePaths,
   type DisplayCastleNode,
@@ -25,6 +27,52 @@ export interface CastleRadialTreeProps {
   onQuickStatusChange?: (node: DisplayCastleNode, status: CastleNodeStatus) => void;
   onRestoreNode?: (node: DisplayCastleNode) => void;
   onOpenDmEditor?: (node: DisplayCastleNode) => void;
+}
+
+const BRANCH_WATERMARKS: Partial<Record<CastleNodeBranch, string>> = {
+  arcano: 'arcano',
+  sustento: 'sustento',
+  guerra: 'guerra',
+  abrigo: 'abrigo',
+};
+
+interface BranchWatermark {
+  branch: CastleNodeBranch;
+  text: string;
+  x: number;
+  y: number;
+}
+
+/**
+ * Posiciona o nome de cada setor fora do grupo de nós dele: acima, se o setor fica na metade de
+ * cima da árvore; abaixo, se fica na de baixo. Antes as posições eram fixas e os nós cobriam os nomes.
+ */
+export function computeBranchWatermarks(nodes: DisplayCastleNode[]): BranchWatermark[] {
+  const groups = new Map<CastleNodeBranch, DisplayCastleNode[]>();
+  for (const node of nodes) {
+    if (node.branch === 'nucleo' || node.parentIds.length === 0) continue;
+    const list = groups.get(node.branch) ?? [];
+    list.push(node);
+    groups.set(node.branch, list);
+  }
+
+  const marks: BranchWatermark[] = [];
+  for (const [branch, list] of groups) {
+    const text = BRANCH_WATERMARKS[branch];
+    if (!text) continue;
+    const xs = list.map((n) => n.canvasPos.x);
+    const ys = list.map((n) => n.canvasPos.y);
+    const meanY = ys.reduce((sum, y) => sum + y, 0) / ys.length;
+    const above = meanY < 0;
+    marks.push({
+      branch,
+      text,
+      x: Math.round((Math.min(...xs) + Math.max(...xs)) / 2),
+      // Meia altura do bloco (31) + folga; a linha de base do texto fica longe dos blocos
+      y: above ? Math.min(...ys) - 54 : Math.max(...ys) + 86,
+    });
+  }
+  return marks;
 }
 
 /** Quebra rótulos longos em até 2 linhas equilibradas para blocos Zine */
@@ -107,6 +155,7 @@ export const CastleRadialTree: React.FC<CastleRadialTreeProps> = ({
     return () => ro.disconnect();
   }, []);
   const edges = useMemo(() => computeFiligreePaths(nodes), [nodes]);
+  const branchMarks = useMemo(() => computeBranchWatermarks(nodes), [nodes]);
 
   const activeNode = useMemo(() => {
     const id = selectedNodeId ?? hoveredId ?? focusedId;
@@ -332,12 +381,26 @@ export const CastleRadialTree: React.FC<CastleRadialTreeProps> = ({
       >
         {/* Camada móvel controlada por ref durante arraste */}
         <g ref={panLayerRef}>
-          {/* Nomes dos ramos em gótica apagada ao fundo */}
-          <g aria-hidden="true" className="pointer-events-none select-none font-gothic" fill="#1c1c1c">
-            <text x="-470" y="-210" fontSize="64" transform="rotate(-6 -470 -210)">arcano</text>
-            <text x="-480" y="270" fontSize="64" transform="rotate(4 -480 270)">sustento</text>
-            <text x="310" y="-210" fontSize="64" transform="rotate(-3 310 -210)">guerra</text>
-            <text x="80" y="280" fontSize="64" transform="rotate(2 80 280)">abrigo</text>
+          {/* Nomes dos setores em gótica ao fundo, fora dos blocos de cada setor */}
+          <g
+            aria-hidden="true"
+            data-testid="castle-branch-labels"
+            className="pointer-events-none select-none font-gothic"
+            fill="var(--z-ink-3)"
+            opacity={0.32}
+          >
+            {branchMarks.map((mark) => (
+              <text
+                key={mark.branch}
+                data-branch={mark.branch}
+                x={mark.x}
+                y={mark.y}
+                fontSize="52"
+                textAnchor="middle"
+              >
+                {mark.text}
+              </text>
+            ))}
           </g>
 
           {/* Ligações entre nós: ativa branca sólida 3px, disponível tracejada, trancada pontilhada */}
@@ -374,9 +437,11 @@ export const CastleRadialTree: React.FC<CastleRadialTreeProps> = ({
           <g>
             {nodes.map((node, nodeIdx) => {
               const isRoot = node.parentIds.length === 0 || node.branch === 'nucleo';
-              const isHiddenLocked = !isDm && (node.status === 'locked' || node.isHiddenFromViewer);
+              const isHiddenLocked = !isDm && (isHiddenStatus(node.status) || node.isHiddenFromViewer);
+              const isUnknown = node.status === 'unknown';
               const isActive = node.status === 'active';
               const isAvailable = node.status === 'available';
+              const isBuilding = node.status === 'building';
               const isSelected = selectedNodeId === node.id;
               const isFocused = focusedId === node.id;
               const isMorador = node.isResidentNode;
@@ -395,24 +460,26 @@ export const CastleRadialTree: React.FC<CastleRadialTreeProps> = ({
                 ? 'var(--z-empty)'
                 : isActive
                   ? accent
-                  : isAvailable
-                    ? (isMorador ? '#d65a6e' : 'var(--z-paper)')
-                    : 'var(--z-empty)';
-              const borderDash = isHiddenLocked || node.status === 'locked' ? '6 4' : undefined;
-              const borderWidth = isActive ? 3 : 2;
+                  : isBuilding
+                    ? accent
+                    : isAvailable
+                      ? (isMorador ? '#d65a6e' : 'var(--z-paper)')
+                      : 'var(--z-empty)';
+              const borderDash = isHiddenLocked || isHiddenStatus(node.status) ? '6 4' : undefined;
+              const borderWidth = isActive || isBuilding ? 3 : 2;
 
               const titleFill = isHiddenLocked
                 ? 'var(--z-muted-skill)'
                 : isActive
                   ? '#14110f'
-                  : isAvailable
+                  : isAvailable || isBuilding
                     ? 'var(--z-paper)'
                     : 'var(--z-muted-skill)';
               const subFill = isHiddenLocked
                 ? 'var(--z-muted-skill)'
                 : isActive
                   ? '#14110f'
-                  : isAvailable
+                  : isAvailable || isBuilding
                     ? accent
                     : 'var(--z-muted-skill)';
 
@@ -429,12 +496,20 @@ export const CastleRadialTree: React.FC<CastleRadialTreeProps> = ({
                   ? 'sede do grupo'
                   : node.status === 'locked'
                     ? 'trancada'
-                    : isAvailable && node.costSilver
+                    : isUnknown
+                      ? 'desconhecida'
+                      : isBuilding
+                        ? 'em obra'
+                        : isAvailable && node.costSilver
                       ? `${node.costSilver} ${node.costSilver === 1 ? 'prata' : 'pratas'}`
                       : (node.subtitle ?? '').toLowerCase();
 
               const hintText = shortHint && shortHint.length > 24 ? `${shortHint.slice(0, 23)}…` : shortHint;
-              const ariaLabel = isHiddenLocked ? LOCKED_TOOLTIP_TEXT : undefined;
+              const ariaLabel = isHiddenLocked
+                ? isUnknown
+                  ? UNKNOWN_TOOLTIP_TEXT
+                  : LOCKED_TOOLTIP_TEXT
+                : undefined;
 
               const shadowColor = isSelected
                 ? (isActive ? 'var(--z-paper)' : accent)
@@ -509,7 +584,18 @@ export const CastleRadialTree: React.FC<CastleRadialTreeProps> = ({
                     />
 
                     {/* Conteúdo interno: bloqueado (jogador) vs visível */}
-                    {isHiddenLocked ? (
+                    {isHiddenLocked && isUnknown ? (
+                      <text
+                        aria-hidden="true"
+                        x="0"
+                        y="11"
+                        textAnchor="middle"
+                        className="font-anton"
+                        style={{ fontSize: '30px', fill: 'var(--z-muted-skill)' }}
+                      >
+                        ?
+                      </text>
+                    ) : isHiddenLocked ? (
                       <g aria-hidden="true">
                         <path
                           d="M -6 -2 V -6 A 6 6 0 0 1 6 -6 V -2 M -8 -2 H 8 V 9 H -8 Z"
@@ -571,6 +657,22 @@ export const CastleRadialTree: React.FC<CastleRadialTreeProps> = ({
                           stroke="#d65a6e"
                           strokeWidth="1.5"
                         />
+                      </g>
+                    ) : null}
+
+                    {/* Selo rosa "?" para o DM quando desconhecida */}
+                    {isDm && isUnknown ? (
+                      <g transform={`translate(${boxW / 2 - 4}, ${-boxH / 2 + 4})`}>
+                        <rect x="-10" y="-10" width="20" height="20" fill="#14110f" stroke="#d65a6e" strokeWidth="2" />
+                        <text
+                          x="0"
+                          y="5.5"
+                          textAnchor="middle"
+                          className="font-anton"
+                          style={{ fontSize: '15px', fill: '#d65a6e' }}
+                        >
+                          ?
+                        </text>
                       </g>
                     ) : null}
                   </g>
@@ -676,7 +778,8 @@ export const CastleRadialTree: React.FC<CastleRadialTreeProps> = ({
           </div>
           <ul className="divide-y-[2px] divide-z-rule">
             {nodes.map((node) => {
-              const hidden = !isDm && (node.status === 'locked' || node.isHiddenFromViewer);
+              const hidden = !isDm && (isHiddenStatus(node.status) || node.isHiddenFromViewer);
+              const unknown = node.status === 'unknown';
               const isSelected = selectedNodeId === node.id;
               return (
                 <li key={node.id}>
@@ -693,9 +796,11 @@ export const CastleRadialTree: React.FC<CastleRadialTreeProps> = ({
                     }`}
                   >
                     <span className="flex min-w-0 items-center gap-2">
-                      {hidden ? (
+                      {hidden && unknown ? (
+                        <HelpCircle className="h-3.5 w-3.5 shrink-0 text-z-ink3" aria-hidden="true" />
+                      ) : hidden ? (
                         <Lock className="h-3.5 w-3.5 shrink-0 text-z-ink3" aria-hidden="true" />
-                      ) : isDm && node.status === 'locked' ? (
+                      ) : isDm && isHiddenStatus(node.status) ? (
                         <EyeOff className="h-3.5 w-3.5 shrink-0 text-z-app2" aria-hidden="true" />
                       ) : (
                         <span
@@ -707,18 +812,20 @@ export const CastleRadialTree: React.FC<CastleRadialTreeProps> = ({
                                 ? node.isResidentNode
                                   ? 'bg-z-app2'
                                   : 'bg-z-app'
-                                : node.status === 'available'
-                                  ? 'bg-z-paper'
-                                  : 'bg-z-empty'
+                                : node.status === 'building'
+                                  ? 'border-[2px] border-z-app'
+                                  : node.status === 'available'
+                                    ? 'bg-z-paper'
+                                    : 'bg-z-empty'
                           }`}
                         />
                       )}
                       <span className="truncate font-anton text-[14px]">
-                        {hidden ? LOCKED_TOOLTIP_TEXT : node.title}
+                        {hidden ? (unknown ? UNKNOWN_TOOLTIP_TEXT : LOCKED_TOOLTIP_TEXT) : node.title}
                       </span>
                     </span>
                     <span className={`shrink-0 text-[13px] ${isSelected ? 'text-z-black' : 'text-z-ink3'}`}>
-                      {hidden ? 'Trancada' : STATUS_LABELS[node.status]}
+                      {hidden ? (unknown ? 'Desconhecida' : 'Trancada') : STATUS_LABELS[node.status]}
                     </span>
                   </button>
                 </li>

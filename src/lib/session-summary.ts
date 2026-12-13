@@ -259,8 +259,9 @@ export function buildResourcesSection(state: CampaignState): string {
  */
 export function buildCastleSection(castle: CastleState, todayKey?: string): string {
   const activeNodes = castle.nodes.filter((n) => n.status === 'active');
+  const buildingNodes = castle.nodes.filter((n) => n.status === 'building');
   const availableNodes = castle.nodes.filter((n) => n.status === 'available');
-  const lockedNodes = castle.nodes.filter((n) => n.status === 'locked');
+  const lockedNodes = castle.nodes.filter((n) => n.status === 'locked' || n.status === 'unknown');
 
   const lines: string[] = [
     `#### [[${castle.name}]]`,
@@ -274,6 +275,12 @@ export function buildCastleSection(castle: CastleState, todayKey?: string): stri
     );
   } else {
     lines.push('- **Alas ativas / construídas (0):** nenhuma.');
+  }
+
+  if (buildingNodes.length > 0) {
+    lines.push(
+      `- **Alas em obra (${buildingNodes.length}):** ${buildingNodes.map((n) => `**${n.title}**`).join(' · ')}`
+    );
   }
 
   if (availableNodes.length > 0) {
@@ -290,7 +297,7 @@ export function buildCastleSection(castle: CastleState, todayKey?: string): stri
   }
 
   if (lockedNodes.length > 0) {
-    lines.push(`- **Alas bloqueadas:** ${lockedNodes.length}`);
+    lines.push(`- **Alas bloqueadas ou desconhecidas:** ${lockedNodes.length}`);
   }
 
   if (castle.clocks.length > 0) {

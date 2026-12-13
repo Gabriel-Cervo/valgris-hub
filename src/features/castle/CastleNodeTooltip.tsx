@@ -1,10 +1,14 @@
 import React, { useEffect, useState } from 'react';
-import { EyeOff, Lock, Pencil, UserRound, X } from 'lucide-react';
+import { EyeOff, HelpCircle, Lock, Pencil, UserRound, X } from 'lucide-react';
 import type { CastleNodeStatus } from '../../types';
 import {
   BRANCH_LABELS,
   LOCKED_TOOLTIP_TEXT,
   STATUS_LABELS,
+  STATUS_ORDER,
+  UNKNOWN_TOOLTIP_HINT,
+  UNKNOWN_TOOLTIP_TEXT,
+  isHiddenStatus,
   type DisplayCastleNode,
 } from './castleUtils';
 
@@ -22,8 +26,6 @@ export interface CastleNodeTooltipProps {
   /** Restaura o nó gastando prata do cofre (Mestre e jogadores com ficha vinculada) */
   onRestoreNode?: (node: DisplayCastleNode) => void;
 }
-
-const STATUS_ORDER: readonly CastleNodeStatus[] = ['locked', 'available', 'active'] as const;
 
 const INLINE_TOKEN_RE = /`([^`]+)`|\*\*([\s\S]+?)\*\*|\*([^*]+)\*|\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g;
 
@@ -96,8 +98,8 @@ export function renderInlineMarkdown(text: string, depth = 0): React.ReactNode {
  * Zero subcards aninhados, zero pílulas decorativas — apenas divisórias secas de 1px.
  *
  * REGRA ANTI-SPOILER RÍGIDA:
- * - Para jogadores, se `node.status === 'locked'` ou `node.isHiddenFromViewer`,
- *   exibe EXCLUSIVAMENTE a lâmina minimalista "Necessário desbloquear".
+ * - Para jogadores, se o nó está `locked`/`unknown` ou `node.isHiddenFromViewer`,
+ *   exibe EXCLUSIVAMENTE a lâmina minimalista ("Necessário desbloquear" ou "Melhoria desconhecida").
  * - Notas secretas (`secretNotes`) só existem na renderização do Mestre.
  */
 /**
@@ -179,16 +181,26 @@ export const CastleNodeTooltip: React.FC<CastleNodeTooltipProps> = ({
   const entranceClass = animateEntrance ? 'zine-drop' : '';
 
   // Barreira absoluta anti-spoiler para jogadores em nós bloqueados
-  if (!isDm && (node.status === 'locked' || node.isHiddenFromViewer)) {
+  if (!isDm && (isHiddenStatus(node.status) || node.isHiddenFromViewer)) {
+    const isUnknown = node.status === 'unknown';
     return (
       <div
         role="tooltip"
-        data-testid="castle-node-tooltip-locked"
-        className={`${entranceClass} z-panel z-panel--shadow ${pinned ? 'pointer-events-auto' : 'pointer-events-none'} inline-flex items-center gap-2.5 border-dashed border-z-empty px-4 py-2.5`}
+        data-testid={isUnknown ? 'castle-node-tooltip-unknown' : 'castle-node-tooltip-locked'}
+        className={`${entranceClass} z-panel z-panel--shadow ${pinned ? 'pointer-events-auto' : 'pointer-events-none'} inline-flex max-w-[min(92vw,356px)] items-center gap-2.5 border-dashed border-z-empty px-4 py-2.5`}
       >
-        <Lock className="h-4 w-4 shrink-0 text-z-ink3" aria-hidden="true" />
-        <span className="font-anton text-[15px] text-z-ink2">
-          {LOCKED_TOOLTIP_TEXT}
+        {isUnknown ? (
+          <HelpCircle className="h-4 w-4 shrink-0 text-z-ink3" aria-hidden="true" />
+        ) : (
+          <Lock className="h-4 w-4 shrink-0 text-z-ink3" aria-hidden="true" />
+        )}
+        <span className="min-w-0">
+          <span className="block font-anton text-[15px] text-z-ink2">
+            {isUnknown ? UNKNOWN_TOOLTIP_TEXT : LOCKED_TOOLTIP_TEXT}
+          </span>
+          {isUnknown ? (
+            <span className="block text-[13px] text-z-ink3">{UNKNOWN_TOOLTIP_HINT}</span>
+          ) : null}
         </span>
         {pinned && onClose ? (
           <button
@@ -206,32 +218,39 @@ export const CastleNodeTooltip: React.FC<CastleNodeTooltipProps> = ({
 
   const isActive = node.status === 'active';
   const isAvailable = node.status === 'available';
-  const isLockedDm = isDm && node.status === 'locked';
+  const isBuilding = node.status === 'building';
+  const isLockedDm = isDm && isHiddenStatus(node.status);
   const isMorador = node.isResidentNode;
 
   const panelBorderClass = isActive
     ? isMorador
       ? 'border-z-app2'
       : 'border-z-app'
-    : isAvailable
-      ? 'border-z-paper'
-      : 'border-z-rule';
+    : isBuilding
+      ? 'border-z-app'
+      : isAvailable
+        ? 'border-z-paper'
+        : 'border-z-rule';
 
   const stateTagClass = isActive
     ? isMorador
       ? 'z-tag z-tag--pink text-[14px]'
       : 'z-tag text-[14px]'
-    : isAvailable
+    : isAvailable || isBuilding
       ? 'z-tag z-tag--outline text-[14px]'
       : 'z-tag z-tag--muted border-dashed text-[14px]';
 
   const stateText = isLockedDm
-    ? 'Bloqueada para jogadores'
+    ? node.status === 'unknown'
+      ? 'Desconhecida para jogadores'
+      : 'Bloqueada para jogadores'
     : isActive
       ? isMorador
         ? 'Contato ativo'
         : 'Construída · Ativa'
-      : 'Disponível / Em Obra';
+      : isBuilding
+        ? 'Em obra'
+        : 'Disponível';
 
   return (
     <aside
@@ -331,8 +350,18 @@ export const CastleNodeTooltip: React.FC<CastleNodeTooltipProps> = ({
           </div>
         ) : null}
 
-        {/* Breve prévia do que libera quando Available (visão de jogador) */}
-        {isAvailable && !isDm && node.benefit ? (
+        {/* Em obra: o benefício ainda não vale */}
+        {isBuilding && !isDm ? (
+          <p
+            data-testid="castle-building-hint"
+            className="border-t-[3px] border-z-rule py-2.5 text-[13px] text-z-ink2"
+          >
+            Em obra: o benefício vale quando o Mestre marcar a ala como pronta.
+          </p>
+        ) : null}
+
+        {/* Breve prévia do que libera quando Available/Em obra (visão de jogador) */}
+        {(isAvailable || isBuilding) && !isDm && node.benefit ? (
           <div className="border-t-[3px] border-z-rule py-2.5">
             <div className="font-anton text-[15px] text-z-paper">O que libera ao concluir</div>
             <p className="mt-1 text-z-ink2">{renderInlineMarkdown(node.benefit)}</p>
@@ -367,9 +396,9 @@ export const CastleNodeTooltip: React.FC<CastleNodeTooltipProps> = ({
 
         {/* Controles rápidos do DM */}
         {isDm ? (
-          <div className="flex items-center justify-between gap-2 border-t-[3px] border-z-rule pt-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t-[3px] border-z-rule pt-3">
             {onQuickStatusChange ? (
-              <div className="inline-flex border-[2px] border-z-rule divide-x-[2px] divide-z-rule bg-z-black">
+              <div className="flex flex-wrap gap-1" role="group" aria-label="Estado da ala">
                 {STATUS_ORDER.map((status) => {
                   const selected = node.status === status;
                   return (
@@ -377,10 +406,11 @@ export const CastleNodeTooltip: React.FC<CastleNodeTooltipProps> = ({
                       key={status}
                       type="button"
                       onClick={() => onQuickStatusChange(node, status)}
-                      className={`px-2 py-1 font-anton text-[13px] ${
+                      aria-pressed={selected}
+                      className={`border-[2px] px-2 py-1 font-anton text-[13px] ${
                         selected
-                          ? 'bg-z-app text-z-black'
-                          : 'text-z-ink3 hover:text-z-paper'
+                          ? 'border-z-app bg-z-app text-z-black'
+                          : 'border-z-rule bg-z-black text-z-ink3 hover:text-z-paper'
                       }`}
                     >
                       {STATUS_LABELS[status]}

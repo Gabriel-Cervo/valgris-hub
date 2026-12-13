@@ -7,6 +7,7 @@ import {
   ArrowUp,
   EyeOff,
   GitBranchPlus,
+  HelpCircle,
   Lock,
   Save,
   Trash2,
@@ -23,6 +24,7 @@ import {
   BRANCH_LABELS,
   ELEMENT_LABELS,
   STATUS_LABELS,
+  STATUS_ORDER,
   type DisplayCastleNode,
 } from './castleUtils';
 
@@ -35,7 +37,7 @@ export interface CastleDmDrawerProps {
   onDeleteNode: (node: DisplayCastleNode) => void;
 }
 
-const STATUSES: readonly CastleNodeStatus[] = ['locked', 'available', 'active'] as const;
+const STATUSES: readonly CastleNodeStatus[] = STATUS_ORDER;
 const BRANCHES: readonly CastleNodeBranch[] = ['nucleo', 'sustento', 'guerra', 'arcano', 'abrigo'] as const;
 const ELEMENTS: readonly ElementType[] = [
   'mundano',
@@ -142,10 +144,10 @@ export const CastleDmDrawer: React.FC<CastleDmDrawerProps> = ({
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2 text-[13px] leading-tight">
             <span className="z-tag text-[13px]">Editor do Mestre</span>
-            {draft.status === 'locked' ? (
+            {draft.status === 'locked' || draft.status === 'unknown' ? (
               <span className="inline-flex items-center gap-1 font-anton text-[13px] text-z-app2">
                 <EyeOff className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                Bloqueada
+                {STATUS_LABELS[draft.status]}
               </span>
             ) : null}
           </div>
@@ -175,7 +177,7 @@ export const CastleDmDrawer: React.FC<CastleDmDrawerProps> = ({
           <span className="block text-[13px] font-medium text-ink-muted">
             Estado do nó
           </span>
-          <div className="mt-1.5 grid grid-cols-3 divide-x divide-line border border-line bg-void">
+          <div className="mt-1.5 flex flex-wrap gap-1.5" role="group" aria-label="Estado do nó">
             {STATUSES.map((status) => {
               const active = draft.status === status;
               return (
@@ -184,17 +186,19 @@ export const CastleDmDrawer: React.FC<CastleDmDrawerProps> = ({
                   type="button"
                   data-testid={`dm-status-btn-${status}`}
                   onClick={() => commitPatch({ status })}
-                  className={`inline-flex items-center justify-center gap-1.5 px-2 py-2 text-[13px] font-medium ${
+                  aria-pressed={active}
+                  className={`inline-flex items-center justify-center gap-1.5 border-[2px] px-2.5 py-1.5 text-[13px] font-medium ${
                     active
-                      ? status === 'active'
-                        ? 'bg-valgris text-ink'
-                        : status === 'available'
-                          ? 'bg-surface-hover text-ink'
-                          : 'bg-brass-wash text-brass'
-                      : 'text-ink-muted hover:bg-surface hover:text-ink'
+                      ? status === 'locked' || status === 'unknown'
+                        ? 'border-z-app2 bg-z-app2 text-z-black'
+                        : 'border-z-app bg-z-app text-z-black'
+                      : 'border-z-rule bg-z-black text-z-ink3 hover:text-z-paper'
                   }`}
                 >
                   {status === 'locked' ? <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /> : null}
+                  {status === 'unknown' ? (
+                    <HelpCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  ) : null}
                   <span>{STATUS_LABELS[status]}</span>
                 </button>
               );
@@ -203,6 +207,14 @@ export const CastleDmDrawer: React.FC<CastleDmDrawerProps> = ({
           {draft.status === 'locked' ? (
             <p className="mt-1.5 text-[13px] text-brass">
               Jogadores verão apenas a silhueta escura e o aviso “Necessário desbloquear”.
+            </p>
+          ) : draft.status === 'unknown' ? (
+            <p className="mt-1.5 text-[13px] text-brass">
+              Jogadores verão só um “?”: a melhoria é revelada depois de conversarem com um NPC.
+            </p>
+          ) : draft.status === 'building' ? (
+            <p className="mt-1.5 text-[13px] text-ink-muted">
+              Jogadores veem a ala e o que ela libera, mas o benefício só vale em “Ativa”.
             </p>
           ) : null}
         </div>

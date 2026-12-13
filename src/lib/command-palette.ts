@@ -108,8 +108,10 @@ export const HEX_VISIBILITY_LABELS: Record<HexTile['visibility'], string> = {
 
 export const CASTLE_STATUS_LABELS: Record<CastleNode['status'], string> = {
   active: 'Ativa',
+  building: 'Em obra',
   available: 'Disponível',
   locked: 'Bloqueada',
+  unknown: 'Desconhecida',
 };
 
 export const CARD_TYPE_LABELS: Record<CardData['tipo'], string> = {
@@ -399,7 +401,7 @@ export function buildCommandPaletteItems(
       title: node.title,
       subtitle: `${statusLabel} · ${node.branch}${node.resident ? ` · ${node.resident}` : ''}`,
       badge: statusLabel,
-      isSecret: node.status === 'locked' || Boolean(node.secretNotes),
+      isSecret: node.status === 'locked' || node.status === 'unknown' || Boolean(node.secretNotes),
       keywords: [node.subtitle ?? '', node.branch, statusLabel, node.resident ?? '', node.element ?? '', 'castelo valgris ala'].join(' '),
       body: [
         node.description,

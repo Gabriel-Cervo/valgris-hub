@@ -183,7 +183,7 @@ Texto **sobre cor chapada**: sempre `#14110f` (`text-z-black`). Nunca papel sobr
 
 ![Ficha celular A3](./docs/design/a3-ficha-celular.png)
 
-**Castelo:** ativo = bloco âmbar torto; disponível = borda papel + preço; trancado = tracejado cinza; morador = rosa.
+**Castelo:** ativo = bloco âmbar torto; em obra = borda âmbar `3px` + "em obra"; disponível = borda papel + preço; trancado = tracejado cinza com cadeado; desconhecido = tracejado cinza com "?"; morador = rosa.
 
 ![Castelo A3](./docs/design/a3-castelo.png)
 
@@ -340,7 +340,7 @@ Tudo zera em `prefers-reduced-motion: reduce`. **Proibido `transition: all`** �
 | **Fichas** (`features/sheets`) | `--main` da atribuição com zonas de cor (§3.7). Desktop 3 colunas, celular 1. Retrato P&B em retícula, dados poligonais, PV/PD/PA em quadrados (`role="slider"`), perícias em 2 colunas, dons em acordeão (dom com espaços, como o Ímpeto, mostra a barra sempre à vista com +1 / Usar / Apagar), **ataques** e **alforge** com etiqueta recolhível (`.zine-th`, lembrado por aparelho; Pavor e DT ficam à vista), alforge com `CardFace` via `createPortal` e sem o texto livre de equipamento, carimbo de rolagem, rodapé de condições/lesões/traumas. Acima da barra de ações, cartão `.z-panel` da próxima sessão (`NextSessionCard`: Mestre marca e vê presenças; jogador responde Confirmo / Não vou). Verso (`SheetBack`), recap público e modais herdam `--main`. No verso, diário secreto e objetivos pessoais só para o jogador dono da ficha (etiqueta “Só você vê”). O assistente de descanso tem abas Descanso · Fogueira · Tempo no Castelo (aba ativa âmbar, 1 `.z-btn-primary` por aba). |
 | **Folha A4** (`PrintableSheetA4`) | "Print" da ficha em A4 paisagem, `print-color-adjust: exact`, cor da atribuição, 3 colunas, dons abertos. Campos à mão: linha sublinhada (`border-bottom: 2px`). Quadrados vazados. |
 | **Cartas** (`features/cards`) | Moldura A3 (âmbar, filtros `.z-btn`, tiles com borda `3px`); faces, versos e folhas de impressão também em A3 (§3.6). |
-| **Castelo** (`features/castle`) | Árvore radial em blocos de papel colado: ativa = âmbar + texto preto; disponível = borda papel `2px` + preço; trancada = tracejado `z-empty` + `ink-faint`; moradores em rosa. Barra de topo: Prata, 6 quadrados rosa de Atenção, dado de Suprimento. |
+| **Castelo** (`features/castle`) | Árvore radial em blocos de papel colado, com cinco estados: ativa = âmbar + texto preto; em obra = borda âmbar `3px` + "em obra" (o jogador vê o que libera, sem botão de restaurar); disponível = borda papel `2px` + preço; trancada = tracejado `z-empty` + cadeado; desconhecida = tracejado + "?" (revelada depois de falar com NPCs; o jogador não vê nada dela). Moradores em rosa. Nomes dos setores em gótica `z-ink3` a 32%, calculados para ficar fora dos blocos de cada setor. Barra de topo: prata no cofre do castelo, dado de Suprimento (ícone de trigo) e etiquetas de contagem por estado. A Atenção não aparece no app: fica no planejamento de sessão do Mestre. |
 | **Mapa** (`features/hexcrawl`) | Cena 3D intacta. HUD âmbar torto, controles `.z-btn` (40px no celular), `HexCard` preto com borda papel, rumor e notas secretas em rosa tracejado, contadores de revelados/rumores. |
 | **Ferramentas** (`features/dm`, antigo Escudo DM) | Título gótico âmbar, abas `.z-btn`, faixa de cena, grupo com losango na cor da atribuição + PV rosa / PD papel só em número, com ajuste `−` [valor] `+` (`StatStepper`), oponentes com borda rosa; no bestiário, cada ameaça da lista tem atalho `.z-btn` (espadas) que põe 1 no encontro atual, Membrana e Contagem Regressiva em quadrados rosa. **Improviso** (`dm/improv`, subitem no menu lateral): subabas, tabelas agrupadas por tipo (Clima, NPC, Viagem, Complicações paranormais…) com seletor Tipo, atividade por PJ. **NPCs** e **Linha do Tempo** (`dm/chronicle`, só leitura): cartões `.z-panel` com etiqueta de atitude e `details`; linha vertical com marco âmbar (sessão) ou vazado (evento). |
 | **Estrelas e Desejos** (`SessionFeedbackDialog`, `SessionFeedbackPrompt`) | Mestre: diálogo compacto com a situação por PJ, estrelas com fio âmbar e desejos com fio rosa. Jogador: folha ancorada embaixo no celular, dois campos `16px`, Enviar (primário) e Pular. |
@@ -355,7 +355,7 @@ Tudo zera em `prefers-reduced-motion: reduce`. **Proibido `transition: all`** �
 | --- | --- |
 | [`a3-entrada.png`](./docs/design/a3-entrada.png) | Tela "Quem está à mesa?" |
 | [`a3-ficha.png`](./docs/design/a3-ficha.png) · [`a3-ficha-celular.png`](./docs/design/a3-ficha-celular.png) | Ficha Vigilante, desktop e celular. |
-| [`a3-castelo.png`](./docs/design/a3-castelo.png) | Castelo com nós ativos, disponíveis, trancados e morador. |
+| [`a3-castelo.png`](./docs/design/a3-castelo.png) | Castelo com nós ativos, em obra, disponíveis, trancados, desconhecido e morador. |
 | [`a3-diario.png`](./docs/design/a3-diario.png) | Diário secreto e objetivos pessoais no verso (celular). |
 | [`a3-escudo.png`](./docs/design/a3-escudo.png) · [`a3-improviso.png`](./docs/design/a3-improviso.png) | Ferramentas do Mestre e Improviso (tabelas por tipo); o print do Improviso mostra o menu lateral com Fichas, Ferramentas e Acessos abertos. |
 | [`a3-npcs.png`](./docs/design/a3-npcs.png) · [`a3-linha-do-tempo.png`](./docs/design/a3-linha-do-tempo.png) | NPCs e Linha do Tempo (só leitura). |

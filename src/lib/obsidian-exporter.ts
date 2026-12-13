@@ -496,8 +496,10 @@ export function exportPoiToMarkdown(poi: PointOfInterestEntry): string {
  */
 export function exportCastleStateToMarkdown(castle: CastleState): string {
   const activeNodes = castle.nodes.filter((n) => n.status === 'active');
+  const buildingNodes = castle.nodes.filter((n) => n.status === 'building');
   const availableNodes = castle.nodes.filter((n) => n.status === 'available');
   const lockedNodes = castle.nodes.filter((n) => n.status === 'locked');
+  const unknownNodes = castle.nodes.filter((n) => n.status === 'unknown');
 
   const lines: string[] = [
     '---',
@@ -529,11 +531,30 @@ export function exportCastleStateToMarkdown(castle: CastleState): string {
     ...availableNodes.map((n) => `| **${n.title}** | ${n.costText} | ${n.benefit} |`),
   ];
 
+  if (buildingNodes.length > 0) {
+    lines.push(
+      '',
+      '## Instalações em obra',
+      '',
+      '| Ala | Benefício ao concluir |',
+      '|---|---|',
+      ...buildingNodes.map((n) => `| **${n.title}** | ${n.benefit} |`)
+    );
+  }
+
   if (lockedNodes.length > 0) {
     lines.push(
       '',
       '> [!danger]- Alas ainda bloqueadas (somente mestre)',
       ...lockedNodes.map((n) => `> - **${n.title}** (${n.costText}): ${n.benefit}`)
+    );
+  }
+
+  if (unknownNodes.length > 0) {
+    lines.push(
+      '',
+      '> [!danger]- Melhorias desconhecidas, reveladas por NPCs (somente mestre)',
+      ...unknownNodes.map((n) => `> - **${n.title}**${n.resident ? ` (com ${n.resident})` : ''}: ${n.benefit}`)
     );
   }
 

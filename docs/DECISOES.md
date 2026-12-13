@@ -46,6 +46,8 @@ Regra geral: **evitar mudar o schema do Supabase.** Dado novo entra num campo JS
 - **Ferramentas** é o nome do antigo Escudo DM, mas o endereço continua `?aba=escudo` para não quebrar links salvos.
 - **Sync do Mestre:** `GmSyncQueue` agrupa cliques e manda a revisão-base. Se um jogador gravou no meio, o servidor recusa e a fila relê e reaplica. O selo de sync só aparece quando há problema.
 - **Interlúdios** (Fogueira, Tempo no Castelo) seguem o homebrew do vault, mas o app não controla os limites de 1× por viagem/abrigo e 1 atividade por fase: isso fica com o Mestre.
+- **Castelo:** os nós têm cinco estados (`unknown` desconhecida, `locked` trancada, `available` disponível, `building` em obra, `active` ativa). Desconhecida é a melhoria que o grupo nem sabe que existe, revelada pelo Mestre depois de conversarem com um NPC; some para o jogador como a trancada (`sanitize.ts` e `public.sanitize_castle_node`, migração `supabase/migrations-2026-12-12-castelo-em-obra-e-desconhecida.sql`). Restaurar pela prata continua levando direto a Ativa; Em obra é marcada à mão pelo Mestre.
+- **Atenção do Castelo** saiu do app: fica no planejamento de sessão do Mestre, em papel. O campo `castle.attention` continua no dado (vault, `.md`, prancha A4) por compatibilidade.
 - **Legibilidade** (tamanho de texto e contraste) é por aparelho. Cartas, folhas A4 e rótulos SVG do Castelo não crescem.
 
 ## 5. Produção

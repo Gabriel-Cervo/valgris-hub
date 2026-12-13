@@ -431,7 +431,7 @@ export const QuickPeekContent: React.FC<{ item: CommandPaletteItem }> = ({ item 
               className={`border px-2.5 py-0.5 font-ui font-semibold ${
                 n.status === 'active'
                   ? 'border-[#4E9F6E]/50 bg-[#4E9F6E]/15 text-[#4E9F6E]'
-                  : n.status === 'available'
+                  : n.status === 'available' || n.status === 'building'
                     ? 'border-valgris-line bg-valgris-wash text-valgris-bright'
                     : 'border-brass-line bg-brass-wash text-brass'
               }`}

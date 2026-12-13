@@ -11,7 +11,8 @@ import type {
 } from '../../types';
 
 export const LOCKED_TOOLTIP_TEXT = 'Necessário desbloquear';
-export const MAX_ATTENTION_LEVEL = 6;
+export const UNKNOWN_TOOLTIP_TEXT = 'Melhoria desconhecida';
+export const UNKNOWN_TOOLTIP_HINT = 'Converse com moradores e contatos dos vales para descobrir.';
 
 export const DIE_STEPS: readonly DieStep[] = ['d4', 'd6', 'd8', 'd10', 'd12', 'd20'] as const;
 
@@ -24,10 +25,26 @@ export const BRANCH_LABELS: Record<CastleNodeBranch, string> = {
 };
 
 export const STATUS_LABELS: Record<CastleNodeStatus, string> = {
+  unknown: 'Desconhecida',
   locked: 'Bloqueada',
   available: 'Disponível',
+  building: 'Em obra',
   active: 'Ativa',
 };
+
+/** Ordem dos estados nos seletores do Mestre (do mais escondido ao construído) */
+export const STATUS_ORDER: readonly CastleNodeStatus[] = [
+  'unknown',
+  'locked',
+  'available',
+  'building',
+  'active',
+] as const;
+
+/** Estados cujo conteúdo o jogador não vê (só a silhueta na árvore) */
+export function isHiddenStatus(status: CastleNodeStatus): boolean {
+  return status === 'locked' || status === 'unknown';
+}
 
 export const ELEMENT_LABELS: Record<ElementType, string> = {
   mundano: 'Mundano',
@@ -118,7 +135,7 @@ export function resolveCastleIcon(node: Pick<CastleNode, 'id' | 'title' | 'icon'
  * Projeção rígida anti-spoiler na camada de UI.
  * Mesmo se receber um `CastleNode` bruto/não-sanitizado em modo jogador,
  * NUNCA expõe título real, subtítulo, custo, descrição, benefício, vantagem,
- * morador ou notas secretas de nós `locked`, e sempre remove `secretNotes`.
+ * morador ou notas secretas de nós `locked`/`unknown`, e sempre remove `secretNotes`.
  */
 export function projectNodeForViewer(
   node: CastleNode,
@@ -132,14 +149,15 @@ export function projectNodeForViewer(
       node.id.startsWith('morador-') ||
       node.id.startsWith('contato-'));
 
-  if (!isDm && node.status === 'locked') {
+  if (!isDm && isHiddenStatus(node.status)) {
+    const isUnknown = node.status === 'unknown';
     return {
       id: node.id,
-      title: LOCKED_TOOLTIP_TEXT,
+      title: isUnknown ? UNKNOWN_TOOLTIP_TEXT : LOCKED_TOOLTIP_TEXT,
       branch: node.branch,
-      icon: 'lock',
-      resolvedIcon: 'lock',
-      status: 'locked',
+      icon: isUnknown ? 'unknown' : 'lock',
+      resolvedIcon: isUnknown ? 'unknown' : 'lock',
+      status: node.status,
       level: node.level,
       parentIds: [...node.parentIds],
       position: { ...node.position },
@@ -472,7 +490,7 @@ export function computeFiligreePaths(nodes: DisplayCastleNode[]): FiligreeEdge[]
       const edgeStatus: CastleNodeStatus =
         child.status === 'active' && parent.status === 'active'
           ? 'active'
-          : child.status === 'locked'
+          : isHiddenStatus(child.status)
             ? 'locked'
             : 'available';
 
@@ -598,11 +616,6 @@ export function computeDynamicViewBox(nodes: DisplayCastleNode[]): TreeViewBox {
 export function clampSilver(value: number): number {
   if (!Number.isFinite(value)) return 0;
   return Math.max(0, Math.round(value));
-}
-
-export function clampAttention(value: number): number {
-  if (!Number.isFinite(value)) return 0;
-  return clamp(Math.round(value), 0, MAX_ATTENTION_LEVEL);
 }
 
 export function stepSupplyDie(current: DieStep, delta: -1 | 1): DieStep {

@@ -18,6 +18,8 @@ import { isSessionRsvp } from './next-session';
 
 export const LOCKED_CASTLE_TITLE = 'Necessário desbloquear';
 export const LOCKED_CASTLE_ICON = 'lock';
+export const UNKNOWN_CASTLE_TITLE = 'Melhoria desconhecida';
+export const UNKNOWN_CASTLE_ICON = 'unknown';
 export const DEFAULT_RUMOR_TITLE = 'Local Desconhecido';
 export const DEFAULT_RUMOR_DESCRIPTION = 'Rumores apontam que há algo nesta região.';
 export const MAX_ROLL_HISTORY = 100;
@@ -100,16 +102,19 @@ export function sanitizeSheetForPlayer(
  * Sanitiza um nó da árvore do Castelo de Valgris:
  * - `locked`: oculta título, subtítulo, custos, descrição, benefícios, preparo, residente,
  *   elemento e `secretNotes`, exibindo apenas "Necessário desbloquear".
- * - `available` / `active`: mantém dados públicos e remove `secretNotes`.
+ * - `unknown`: mesma ocultação, com o rótulo "Melhoria desconhecida" (revelada após falar com NPCs).
+ * - `available` / `building` / `active`: mantém dados públicos e remove `secretNotes`.
+ * Espelha `public.sanitize_castle_node` em `supabase/schema.sql`.
  */
 export function sanitizeCastleNodeForPlayer(node: CastleNode): CastleNode {
-  if (node.status === 'locked') {
+  if (node.status === 'locked' || node.status === 'unknown') {
+    const isUnknown = node.status === 'unknown';
     const lockedNode: CastleNode = {
       id: node.id,
-      title: LOCKED_CASTLE_TITLE,
+      title: isUnknown ? UNKNOWN_CASTLE_TITLE : LOCKED_CASTLE_TITLE,
       branch: node.branch,
-      icon: LOCKED_CASTLE_ICON,
-      status: 'locked',
+      icon: isUnknown ? UNKNOWN_CASTLE_ICON : LOCKED_CASTLE_ICON,
+      status: node.status,
       parentIds: [...node.parentIds],
       position: {
         x: node.position.x,
