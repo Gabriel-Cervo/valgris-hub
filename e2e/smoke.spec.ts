@@ -189,3 +189,22 @@ test('ao abrir sem papel, pergunta Mestre ou Jogador', async ({ page }) => {
   await expect(page.getByRole('dialog', { name: 'Quem está à mesa?' })).toHaveCount(0);
   expect(errors).toEqual([]);
 });
+
+test('PV mantém o rosa da ficha nas duas larguras da barra lateral', async ({ page }, info) => {
+  test.skip(info.project.name === 'celular', 'O celular usa navegação inferior.');
+  await page.goto('/?aba=castelo');
+  await entrarComoMestre(page);
+  const menu = page.getByLabel('Menu do app');
+  const fichas = menu.getByRole('tab');
+  await expect(fichas.first()).toBeVisible();
+  const total = await fichas.count();
+  for (const expandido of [false, true]) {
+    if (expandido) await menu.getByTitle('Expandir menu').click();
+    for (const ficha of await fichas.all()) {
+      const barras = ficha.locator('span.h-full');
+      await expect(barras.first()).toHaveCSS('background-color', 'rgb(214, 90, 110)');
+      if (expandido) await expect(barras.last()).toHaveCSS('background-color', 'rgb(90, 158, 196)');
+    }
+    await expect(fichas).toHaveCount(total);
+  }
+});

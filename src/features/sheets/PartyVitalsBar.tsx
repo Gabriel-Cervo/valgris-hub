@@ -150,8 +150,8 @@ export const PartyVitalsBar: React.FC<PartyVitalsBarProps> = ({
             className="absolute inset-x-0 bottom-0 h-[3px] bg-z-rule"
           >
             <span
-              className="block h-full"
-              style={{ width: `${pvPct}%`, backgroundColor: pcColor }}
+              className="block h-full bg-z-app2"
+              style={{ width: `${pvPct}%` }}
             />
           </span>
         </button>
@@ -265,8 +265,8 @@ export const PartyVitalsBar: React.FC<PartyVitalsBarProps> = ({
                 className="mt-1 block h-[4px] w-full overflow-hidden bg-z-rule"
               >
                 <span
-                  className="block h-full"
-                  style={{ width: `${pvPct}%`, backgroundColor: pcColor }}
+                  className="block h-full bg-z-app2"
+                  style={{ width: `${pvPct}%` }}
                 />
               </span>
             </span>
