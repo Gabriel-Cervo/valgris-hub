@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { ATTRIBUTES } from '../../../lib/op2-rules';
 import type { AttributeKey, CardData, CharacterSheet, DieStep } from '../../../types';
+import { PROFILE_ACCENTS } from '../utils/profile';
 import { DieSeal } from '../DieSeal';
 import { InlineMarkdown } from '../InlineMarkdown';
 import { getCardMaxCharges } from '../sheet-utils';
@@ -66,7 +67,11 @@ export const AttributesColumn: React.FC<AttributesColumnProps> = ({
       {/* Atributos com dados poligonais */}
       <div>
         {(['fisico', 'mente', 'emocao'] as AttributeKey[]).map((key) => {
-          const colColor = { fisico: ZONE_LIFE, mente: 'var(--z-mind)', emocao: ZONE_GEAR }[key];
+          const colColor = {
+            fisico: ZONE_LIFE,
+            mente: 'var(--z-mind)',
+            emocao: PROFILE_ACCENTS.Vigilante,
+          }[key];
           return (
             <div
               key={key}
