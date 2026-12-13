@@ -12,7 +12,7 @@ Regras operacionais para agentes de IA e contribuidores. Para o estado do projet
 
 - Fundo `bg-z-black` (`#14110f`), painel `.z-panel`, tinta `text-z-paper` / `z-ink2` / `z-ink3`.
 - Destaque fora da ficha: `z-app` (âmbar `#e8b83c`); secundário/alerta/"só o mestre vê": `z-app2` (rosa `#d65a6e`).
-- Dentro da ficha: só preto, papel e `--main` da atribuição.
+- Dentro da ficha: preto, papel e `--main` da atribuição; blocos funcionais trocam o `--main` por zona (`.zine-zone-life` rosa, `-paper`, `-gear` âmbar; `DESIGN_SYSTEM.md` §3.7).
 - Texto sobre cor chapada: sempre `text-z-black`. Nunca `z-rule`/`z-empty` em texto.
 - Raio `0`, sombra dura sem blur, nada de `font-bold`, `transition-all` ou `rounded-*`.
 - Controles: `.z-btn`, `.z-btn-primary` (1 por visão), `.z-btn-ghost`, `.z-tag`, `.z-title`, `.z-panel`, `.z-input`. Não existe `.z-btn-danger`.

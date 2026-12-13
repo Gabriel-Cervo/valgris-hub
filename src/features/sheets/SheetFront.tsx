@@ -30,9 +30,12 @@ const COLLAPSED_STORAGE_KEY = 'valgris-hub:zine:collapsed:v1';
 /** Rastreia quais fichas já fizeram a entrada `slam` nesta sessão (não repete ao trocar abas). */
 const slammedSheetIds = new Set<string>();
 
+/** `true` = seção aberta (o nome antigo ficou pela chave já gravada nos aparelhos). */
 interface CollapsedState {
   skills: boolean;
   abilities: boolean;
+  attacks: boolean;
+  equipment: boolean;
 }
 
 function loadCollapsedState(): CollapsedState {
@@ -40,6 +43,8 @@ function loadCollapsedState(): CollapsedState {
   return {
     skills: parsed?.skills !== false,
     abilities: parsed?.abilities !== false,
+    attacks: parsed?.attacks !== false,
+    equipment: parsed?.equipment !== false,
   };
 }
 
@@ -253,20 +258,23 @@ export const SheetFront: React.FC<SheetFrontProps> = ({
           />
 
           <section aria-label="Recursos vitais" className="flex flex-col gap-4">
-            <VitalMeter
-              layout="zine"
-              label="Pontos de Vida"
-              shortLabel="PV"
-              variant="pv"
-              current={sheet.pv.current}
-              max={sheet.pv.max}
-              nonLethal={sheet.pv.nonLethal}
-              editable={canEditOperational}
-              canEditMax={canEditOperational}
-              onChange={(pv) => onUpdateOperational({ pv })}
-              onTriggerZero={() => onOpenOp2Modal('lesion')}
-              zeroActionLabel="Rolar lesão"
-            />
+            {/* Vida em rosa-sangue (zona própria), Determinação em papel, Armadura na cor da atribuição */}
+            <div className="zine-zone-life">
+              <VitalMeter
+                layout="zine"
+                label="Pontos de Vida"
+                shortLabel="PV"
+                variant="pv"
+                current={sheet.pv.current}
+                max={sheet.pv.max}
+                nonLethal={sheet.pv.nonLethal}
+                editable={canEditOperational}
+                canEditMax={canEditOperational}
+                onChange={(pv) => onUpdateOperational({ pv })}
+                onTriggerZero={() => onOpenOp2Modal('lesion')}
+                zeroActionLabel="Rolar lesão"
+              />
+            </div>
             <VitalMeter
               layout="zine"
               label="Pontos de Determinação"
@@ -299,6 +307,8 @@ export const SheetFront: React.FC<SheetFrontProps> = ({
             sheet={sheet}
             canEditOperational={canEditOperational}
             canEditStructural={canEditStructural}
+            open={collapsed.attacks}
+            onToggleOpen={() => toggleSection('attacks')}
             onUpdateFullSheet={onUpdateFullSheet}
             onOpenRoller={onOpenRoller}
             onCycleDread={onCycleDread}
@@ -311,6 +321,8 @@ export const SheetFront: React.FC<SheetFrontProps> = ({
             partyCards={partyCards}
             canEditOperational={canEditOperational}
             canEditStructural={canEditStructural}
+            open={collapsed.equipment}
+            onToggleOpen={() => toggleSection('equipment')}
             onUpdateOperational={onUpdateOperational}
             onUpdateFullSheet={onUpdateFullSheet}
             handleToggleCardCharge={handleToggleCardCharge}
@@ -340,6 +352,7 @@ export const SheetFront: React.FC<SheetFrontProps> = ({
             open={collapsed.abilities}
             onToggleOpen={() => toggleSection('abilities')}
             onUpdateFullSheet={onUpdateFullSheet}
+            onUpdateOperational={onUpdateOperational}
             onOpenRoller={onOpenRoller}
             handleSpendPd={handleSpendPd}
             handleSpendPv={handleSpendPv}

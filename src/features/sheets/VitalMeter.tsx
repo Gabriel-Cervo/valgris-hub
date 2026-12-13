@@ -339,7 +339,7 @@ export const VitalMeter: React.FC<VitalMeterProps> = ({
         {/* Rodapé discreto: só "{lost} perdidos" / "{lost} gastos" */}
         <div
           className="mt-1 font-typewriter text-[14px] tabular-nums"
-          style={{ color: 'var(--main)' }}
+          style={{ color: meta.numColor }}
         >
           {lost} {meta.lostWord}
         </div>

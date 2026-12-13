@@ -749,6 +749,25 @@ textarea:focus-visible,
   background-color: var(--z-black);
   color: var(--z-paper);
   overflow-x: clip;
+  /* Recalcula o realce com o --main da atribuição (na raiz ele sairia âmbar) */
+  --main-wash: color-mix(in srgb, var(--main) 10%, transparent);
+}
+
+/* Zonas de cor da ficha (§3.7): cada bloco troca o --main localmente, então tags, quadrados,
+   cargas e realces do bloco seguem a cor da zona sem mudar os componentes. */
+.zine-zone-life {
+  --main: var(--z-app-2);
+  --main-wash: color-mix(in srgb, var(--z-app-2) 10%, transparent);
+}
+
+.zine-zone-gear {
+  --main: var(--z-app);
+  --main-wash: color-mix(in srgb, var(--z-app) 10%, transparent);
+}
+
+.zine-zone-paper {
+  --main: var(--z-paper);
+  --main-wash: color-mix(in srgb, var(--z-paper) 8%, transparent);
 }
 
 /* Retrato (cores originais) + moldura preta + fita adesiva; só o placeholder vazio é cinza */

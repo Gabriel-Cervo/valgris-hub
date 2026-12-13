@@ -12,7 +12,7 @@
 ## 0. Estado atual (2026-12-11)
 
 - **Visual:** Design System **v5.1 "Zine do Fim", paleta fosca A3** em todo o app: fundo `#14110f`, tinta de papel `#eee4d2`, cor única `--main` por atribuição na ficha (Vigilante `#6bbd7a`, Executor `#d65a6e`, Analista `#5a9ec4`), âmbar `#e8b83c` e rosa-queimado `#d65a6e` fora dela, fontes locais UnifrakturCook + Anton + Special Elite, EB Garamond só nas cartas.  Cartas, versos e folhas de impressão (`CardFace`, `CardBack`, `print.css`, Pocketmod, Tenda, Tabuleiro da base) também migraram para a A3. Guia de cores, quando usar cada componente, prints e como contribuir: [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md) (galeria em [`docs/design/`](./docs/design/)); histórico em [`docs/HANDOFF_ZINE.md`](./docs/HANDOFF_ZINE.md), [`docs/HANDOFF_ZINE_FASE2.md`](./docs/HANDOFF_ZINE_FASE2.md) e `docs/archive/` (v4 R3). Regras operacionais para agentes: [`AGENTS.md`](./AGENTS.md).
-- **Validação:** lint limpo, **293 testes (31 suites)**, build com `check:dist` verde e e2e com **75 passando** (axe WCAG 2.2 AA e sem rolagem horizontal, desktop e Pixel 7).
+- **Validação:** lint limpo, **298 testes (32 suites)**, build com `check:dist` verde e e2e com **77 passando** (axe WCAG 2.2 AA e sem rolagem horizontal, desktop e Pixel 7).
 - **Legibilidade ajustável (2026-12-12):** botão **Legibilidade** (menu lateral e **Mais** no celular) com texto Padrão/Grande/Maior e contraste Padrão/Alto, por aparelho. Detalhes e limites em `DESIGN_SYSTEM.md` §5.2 (cartas, folhas A4 e rótulos SVG do Castelo não crescem).
 - **Banco Supabase (`valgris-hub` / `dmzsiihbyzofeepaoibe`):** `supabase/schema.sql` aplicado em produção. As funcionalidades abaixo **não mudaram o schema**: todo dado novo do Mestre mora em `dm` (JSON), que a visão do jogador zera por inteiro.
 
@@ -56,6 +56,13 @@ Tudo em pt-BR, Zine v5, só do Mestre (nada vai para o build público; `dm-prep-
 - **Sync** só aparece quando há problema (sem internet, erro ao salvar, desconectado): `SyncStatusBadge` com `problemsOnly`, no menu e no topo do celular. A região ao vivo fica montada e vazia para o leitor de tela anunciar o erro.
 - **Comandos** virou **Buscar** (menu, gaveta Mais, lista de atalhos e título do diálogo); **Mapa 3D** virou **Mapa** no menu, nas abas do celular, na busca e nos atalhos. O Resumo da sessão em `.md` mantém o título "Mapa 3D dos Vosges".
 - **Correção na busca:** clicar numa categoria devolvia o foco ao botão da aba, então Enter reativava a aba (volta ao 1º resultado) em vez de abrir o item; agora o foco volta ao campo. E o destaque só segue o mouse quando ele se move de verdade (`pointermove`), não quando a lista rola sob o cursor parado. Coberto por `e2e/sidebar.spec.ts`.
+
+### Ficha: barras de dons, seções recolhíveis e zonas de cor (2026-12-12)
+
+- **Dons com barra de espaços** (ex.: Ímpeto, 5): `AbilityEntry.trackMax` (estrutural; o Mestre define em **Novo dom → Espaços** ou no campo *barra* do dom aberto; o vault lê "N espaços" do nome, ex. `Ímpeto (Perfil — 5 espaços)`, e o export devolve). O preenchimento fica em `cardChargesUsed['dom:<id>']`, que o RPC do jogador já aceita: **sem mudança no Supabase**. A barra fica sempre à vista com clique por quadrado, **+1**, **Usar** e **Apagar**; a folha A4 imprime os quadrados vazados. Regras em `src/lib/ability-track.ts`; o Resumo da sessão ignora as chaves `dom:`.
+- **Ataques** ganhou etiqueta "ataques" e, como o **alforge**, mostra/esconde pela seta (lembrado por aparelho em `valgris-hub:zine:collapsed:v1`). Pavor e DT continuam à vista.
+- **Alforge sem a descrição geral:** o texto livre `equipmentNotes` (linha "Equipamento de combate" do vault) e o botão Notas saíram da ficha; o campo segue no tipo, no `.md` e no vault.
+- **Zonas de cor** (`DESIGN_SYSTEM.md` §3.7): Vida rosa, Ataques papel, Alforge âmbar; o resto em `--main`. Também corrigiu `--main-wash`, que na ficha herdava o âmbar da raiz.
 
 ### Próxima sessão (2026-12-12)
 

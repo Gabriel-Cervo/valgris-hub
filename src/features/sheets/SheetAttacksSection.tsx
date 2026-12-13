@@ -11,16 +11,25 @@ interface SheetAttacksSectionProps {
   sheet: CharacterSheet;
   canEditOperational?: boolean;
   canEditStructural: boolean;
+  /** Lista de ataques aberta (Pavor e DT ficam sempre à vista). */
+  open?: boolean;
+  onToggleOpen?: () => void;
   onUpdateFullSheet: (updater: (prev: CharacterSheet) => CharacterSheet) => void;
   onOpenRoller: (draft: DiceRollDraft) => void;
   onCycleDread?: () => void;
 }
 
-/** Ataques + Pavor/DT no estilo Zine do Fim: nome em Anton --main, fórmula em Special Elite, fio 3px no topo. */
+/**
+ * Ataques + Pavor/DT no estilo Zine do Fim: etiqueta "ataques" recolhível, nome em Anton,
+ * fórmula em Special Elite, fio 3px no topo. A zona é papel (`.zine-zone-paper`), para não
+ * repetir a cor da atribuição dos dons e perícias.
+ */
 export const SheetAttacksSection: React.FC<SheetAttacksSectionProps> = ({
   sheet,
   canEditOperational = false,
   canEditStructural,
+  open = true,
+  onToggleOpen,
   onUpdateFullSheet,
   onOpenRoller,
   onCycleDread,
@@ -59,11 +68,49 @@ export const SheetAttacksSection: React.FC<SheetAttacksSectionProps> = ({
 
   return (
     <section
-      aria-label="Ataques, pavor e dificuldade"
-      className="min-w-0 border-t-[3px] border-z-rule pt-3"
+      aria-labelledby="section-attacks"
+      className="zine-zone-paper flex min-w-0 flex-col gap-2.5 border-t-[3px] border-z-rule pt-3"
     >
+      <div className="flex w-full flex-wrap items-center justify-between gap-2">
+        <button
+          type="button"
+          onClick={onToggleOpen}
+          aria-expanded={open}
+          className="zine-th"
+        >
+          <h2 id="section-attacks" className="z-tag m-0">
+            ataques
+          </h2>
+          <span
+            aria-hidden="true"
+            className="zine-th-arrow"
+            style={{ transform: open ? 'rotate(0deg)' : 'rotate(-90deg)' }}
+          >
+            ▾
+          </span>
+          {!open && sheet.attacks.length > 0 ? (
+            <span className="font-typewriter tabular-nums text-[14px] text-z-ink3">
+              {sheet.attacks.length}
+            </span>
+          ) : null}
+        </button>
+
+        {canEditStructural && open ? (
+          <button
+            type="button"
+            onClick={() => setAddingAttack((v) => !v)}
+            className="z-btn ctl-sm"
+          >
+            <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Ataque
+          </button>
+        ) : null}
+      </div>
+
       <div className="flex flex-col gap-1.5 font-typewriter text-[15px] leading-[1.5] text-z-ink2 lg:text-[16px]">
-        {sheet.attacks.map((atk) => {
+        {open && sheet.attacks.length === 0 ? (
+          <p className="m-0 text-[14px] text-z-ink3">nenhum ataque registrado.</p>
+        ) : null}
+        {(open ? sheet.attacks : []).map((atk) => {
           const draft = buildAttackRollDraft(sheet, atk);
           const attrLabel = ATTRIBUTES[atk.attribute]?.label.toLowerCase() ?? atk.attribute;
           const skillDef = SKILLS.find((s) => s.id === atk.skill);
@@ -156,21 +203,11 @@ export const SheetAttacksSection: React.FC<SheetAttacksSectionProps> = ({
               </span>
             </span>
           </div>
-
-          {canEditStructural ? (
-            <button
-              type="button"
-              onClick={() => setAddingAttack((v) => !v)}
-              className="z-btn ctl-sm"
-            >
-              <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Ataque
-            </button>
-          ) : null}
         </div>
       </div>
 
-      {canEditStructural && addingAttack ? (
-        <form onSubmit={handleAddAttack} className="z-panel mt-3 space-y-2.5 p-3">
+      {canEditStructural && open && addingAttack ? (
+        <form onSubmit={handleAddAttack} className="z-panel space-y-2.5 p-3">
           <input
             type="text"
             value={newAttackName}

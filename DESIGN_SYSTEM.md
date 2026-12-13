@@ -23,7 +23,7 @@ Este documento é escrito para **quem vai contribuir** (pessoas e agentes de IA)
 | Texto principal / secundário / dica? | `text-z-paper` / `text-z-ink2` / `text-z-ink3`. |
 | Destaque principal (fora da ficha)? | `z-app` âmbar `#e8b83c`. |
 | Destaque secundário / alerta / "só o mestre vê"? | `z-app2` rosa-queimado `#d65a6e`. |
-| Dentro da ficha? | Só preto, papel e **`--main`** da atribuição. Nada de amarelo nem rosa avulsos. |
+| Dentro da ficha? | Preto, papel e **`--main`** da atribuição, mais as **zonas de cor** (§3.7): Vida em rosa, Ataques em papel, Alforge em âmbar. Nada de amarelo nem rosa avulsos fora dessas zonas. |
 | Texto sobre cor chapada? | **Sempre** `#14110f` (`text-z-black`). |
 | Cantos? | Raio `0`. Sombras? Duras, sem blur. |
 | Fontes? | Gótica (títulos), Anton CAIXA ALTA (controles), Special Elite (texto), Garamond só em carta. |
@@ -35,7 +35,7 @@ Este documento é escrito para **quem vai contribuir** (pessoas e agentes de IA)
 
 - **Fanzine punk de terror em xerox, agora em papel envelhecido:** fundo marrom-preto chapado (`#14110f`), tinta de papel creme (`#eee4d2`), tipografia gótica + condensada pesada + máquina de escrever, blocos levemente tortos como papel colado, **raio `0` em tudo** e **sombras duras** deslocadas (sem `blur`).
 - **Por que A3?** A paleta vívida original (amarelo/rosa/verde néon sobre preto puro) cansava a vista numa mesa de RPG por horas e brigava com a luz do ambiente. A3 mantém o mesmo contraste de hierarquia, mas com cores **menos saturadas e quentes** (comparativo em [`docs/prototypes/zine/matte/paleta-fosca-v2.png`](./docs/prototypes/zine/matte/paleta-fosca-v2.png)).
-- **Cor única dentro da ficha (`--main`):** cada personagem usa apenas preto, papel e a cor da sua atribuição (Vigilante verde, Executor rosa, Analista azul). Sem vermelho puro e sem misturar duas cores de destaque na ficha.
+- **`--main` dentro da ficha, com zonas de cor:** a cor da atribuição (Vigilante verde, Executor rosa, Analista azul) marca a identidade, perícias e dons. Blocos funcionais usam a própria cor (§3.7) para a ficha não ficar de um tom só: Vida rosa-sangue, Determinação e Ataques papel, Alforge âmbar. Sem vermelho puro.
 - **Fora da ficha:** `z-app` (âmbar) como destaque principal e `z-app2` (rosa-queimado) como secundário. Texto sobre qualquer um dos dois é **sempre** `#14110f`.
 
 ![Entrada do app](./docs/design/a3-entrada.png)
@@ -111,7 +111,7 @@ Este documento é escrito para **quem vai contribuir** (pessoas e agentes de IA)
 É algo ativo/selecionado?                   → chapado z-app (ou --main na ficha) + texto z-black
 É alerta, perigo, segredo do Mestre?        → z-app2 (rosa), nunca vermelho puro
 É confirmação ("ok", sucesso)?              → status-ok
-Está dentro de uma ficha?                   → só z-black / z-paper / --main (+ cinzas de tinta)
+Está dentro de uma ficha?                   → z-black / z-paper / --main (+ cinzas) e as zonas de §3.7
 É divisória ou borda?                       → z-rule (padrão) · z-empty (vazio/trancado)
 ```
 
@@ -119,9 +119,9 @@ Está dentro de uma ficha?                   → só z-black / z-paper / --main 
 
 | Cor | Use para | Não use para |
 | --- | --- | --- |
-| **Âmbar `z-app`** | Aba ativa, botão principal, nó ativo do Castelo, título de painel, rodada atual, "Prata", contadores de progresso, borda de foco fora da ficha. | Texto corrido, dentro da ficha, alertas, mais de um botão principal. |
-| **Rosa `z-app2`** | Atenção/Contagem Regressiva, rumores, oponentes, "só o mestre vê" (tracejado), moradores/vantagens, PV do grupo no Escudo, ações destrutivas. | Ação principal, decoração gratuita, dentro da ficha (exceto Executor, que o usa como `--main`). |
-| **`--main`** | Tudo que é destaque **na ficha**: título, retrato, quadrados PV/PD/PA, rolagem, botão principal da ficha. | Fora da ficha (use `z-app`). |
+| **Âmbar `z-app`** | Aba ativa, botão principal, nó ativo do Castelo, título de painel, rodada atual, "Prata", contadores de progresso, borda de foco fora da ficha. | Texto corrido, dentro da ficha (exceto a zona Alforge, §3.7), alertas, mais de um botão principal. |
+| **Rosa `z-app2`** | Atenção/Contagem Regressiva, rumores, oponentes, "só o mestre vê" (tracejado), moradores/vantagens, PV do grupo no Escudo, ações destrutivas. | Ação principal, decoração gratuita, dentro da ficha (exceto a zona Vida, §3.7, e o Executor, que o usa como `--main`). |
+| **`--main`** | Destaque **na ficha**: retrato, nome, perícias, dons e barras de dons, PA, rolagem, botão principal da ficha. Dentro de uma zona (§3.7) ele vira a cor da zona. | Fora da ficha (use `z-app`). |
 | **Papel `z-paper`** | Títulos, números grandes, `.z-tag--paper`, quadrados de Determinação, bordas de modais ativos. | Texto longo (cansa; use `z-ink2`). |
 | **`z-ink2` / `z-ink3`** | Corpo de texto / dicas. | Texto de ação (botão), títulos. |
 | **`z-rule` / `z-empty`** | Fios, bordas, vazios, trancados. | Texto (contraste `1,4:1` e `2,5:1`: **proibido**). |
@@ -175,7 +175,7 @@ Texto **sobre cor chapada**: sempre `#14110f` (`text-z-black`). Nunca papel sobr
 
 ### 3.5 Exemplos visuais (A3)
 
-**Ficha (Vigilante, `--main` verde):** cor única, retrato P&B em retícula, quadrados de PV em `--main`, Determinação em papel.
+**Ficha (Vigilante, `--main` verde):** retrato, perícias e dons em `--main`; Vida em rosa, Determinação e Ataques em papel, Alforge em âmbar (§3.7). O dom Ímpeto mostra a barra de espaços.
 
 ![Ficha A3](./docs/design/a3-ficha.png)
 
@@ -221,6 +221,20 @@ Texto **sobre cor chapada**: sempre `#14110f` (`text-z-black`). Nunca papel sobr
 
 - Na impressão, fundo `#14110f`, tinta `#eee4d2`, fios `#342d26`, metadados `#9b8f7b`, texto de apoio `#bfb3a0`. Cuidado: a impressora fosca pode escurecer; confira uma prova antes de imprimir lote.
 - Exceção única: a escala de estados da Membrana em `TentCardsSheet` (azuis claros e `#450A0E`) é uma legenda própria, não parte da paleta.
+
+
+### 3.7 Zonas de cor da ficha
+
+A ficha toda em `--main` cansava e escondia a hierarquia. Cada bloco funcional agora troca o `--main` **localmente** com uma classe de zona (`theme.css`), então tags, quadrados, cargas, setas e realces do bloco mudam juntos sem tocar nos componentes:
+
+| Classe | `--main` vira | Onde |
+| --- | --- | --- |
+| *(nenhuma)* | cor da atribuição | Retrato e nome, atributos, perícias, dons (e as barras de espaços), PA, carimbo de rolagem. |
+| `.zine-zone-life` | `z-app2` rosa-sangue `#d65a6e` | Barra de Vida (PV). No Executor coincide com a atribuição. |
+| `.zine-zone-paper` | `z-paper` `#eee4d2` | Ataques (etiqueta, nomes, realce). Determinação já era papel pelo `VitalMeter`. |
+| `.zine-zone-gear` | `z-app` âmbar `#e8b83c` | Alforge (etiqueta, cargas `■ □`, realce). |
+
+Cada zona recalcula `--main-wash` (o valor da raiz seria âmbar); `.zine-sheet` também recalcula para a cor da atribuição. Texto sobre qualquer zona chapada continua `#14110f`. Zona nova? Documente aqui e em §8.
 
 ---
 
@@ -323,7 +337,7 @@ Tudo zera em `prefers-reduced-motion: reduce`. **Proibido `transition: all`** �
 | Módulo | Aplicação (v5.1 / A3) |
 | --- | --- |
 | **Shell & Entrada** (`AppShell`, `WelcomeGate`) | Fundo `#14110f`, barra lateral com fio `3px`, marca gótica, aba ativa chapada `z-app` com texto preto, abas inferiores no celular com borda superior `3px` âmbar, entrada com blocos tortos âmbar (Mestre) e rosa (Jogador) e, se houver data marcada, a faixa âmbar da próxima sessão. |
-| **Fichas** (`features/sheets`) | Cor única `--main`. Desktop 3 colunas, celular 1. Retrato P&B em retícula, dados poligonais, PV/PD/PA em quadrados (`role="slider"`), perícias em 2 colunas, dons em acordeão, alforge com `CardFace` via `createPortal`, carimbo de rolagem, rodapé de condições/lesões/traumas. Acima da barra de ações, cartão `.z-panel` da próxima sessão (`NextSessionCard`: Mestre marca e vê presenças; jogador responde Confirmo / Não vou). Verso (`SheetBack`), recap público e modais herdam `--main`. No verso, diário secreto e objetivos pessoais só para o jogador dono da ficha (etiqueta “Só você vê”). O assistente de descanso tem abas Descanso · Fogueira · Tempo no Castelo (aba ativa âmbar, 1 `.z-btn-primary` por aba). |
+| **Fichas** (`features/sheets`) | `--main` da atribuição com zonas de cor (§3.7). Desktop 3 colunas, celular 1. Retrato P&B em retícula, dados poligonais, PV/PD/PA em quadrados (`role="slider"`), perícias em 2 colunas, dons em acordeão (dom com espaços, como o Ímpeto, mostra a barra sempre à vista com +1 / Usar / Apagar), **ataques** e **alforge** com etiqueta recolhível (`.zine-th`, lembrado por aparelho; Pavor e DT ficam à vista), alforge com `CardFace` via `createPortal` e sem o texto livre de equipamento, carimbo de rolagem, rodapé de condições/lesões/traumas. Acima da barra de ações, cartão `.z-panel` da próxima sessão (`NextSessionCard`: Mestre marca e vê presenças; jogador responde Confirmo / Não vou). Verso (`SheetBack`), recap público e modais herdam `--main`. No verso, diário secreto e objetivos pessoais só para o jogador dono da ficha (etiqueta “Só você vê”). O assistente de descanso tem abas Descanso · Fogueira · Tempo no Castelo (aba ativa âmbar, 1 `.z-btn-primary` por aba). |
 | **Folha A4** (`PrintableSheetA4`) | "Print" da ficha em A4 paisagem, `print-color-adjust: exact`, cor da atribuição, 3 colunas, dons abertos. Campos à mão: linha sublinhada (`border-bottom: 2px`). Quadrados vazados. |
 | **Cartas** (`features/cards`) | Moldura A3 (âmbar, filtros `.z-btn`, tiles com borda `3px`); faces, versos e folhas de impressão também em A3 (§3.6). |
 | **Castelo** (`features/castle`) | Árvore radial em blocos de papel colado: ativa = âmbar + texto preto; disponível = borda papel `2px` + preço; trancada = tracejado `z-empty` + `ink-faint`; moradores em rosa. Barra de topo: Prata, 6 quadrados rosa de Atenção, dado de Suprimento. |

@@ -1,11 +1,10 @@
 import { clamp } from '../../lib/math';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { FileText, Minus, Plus, X } from 'lucide-react';
+import { Minus, Plus, X } from 'lucide-react';
 import type { CardData, CharacterSheet, PlayerSheetPatch } from '../../types';
 import { CardFace } from '../cards/CardFace';
 import { AddItemDialog } from './AddItemDialog';
-import { InlineMarkdown } from './InlineMarkdown';
 import { ChargePips } from './ChargePips';
 import { getCardChargesUsed, getCardMaxCharges } from './sheet-utils';
 
@@ -16,6 +15,9 @@ interface SheetEquipmentSectionProps {
   partyCards: CardData[];
   canEditOperational: boolean;
   canEditStructural: boolean;
+  /** Lista do alforge aberta (o estado é lembrado por aparelho na `SheetFront`). */
+  open?: boolean;
+  onToggleOpen?: () => void;
   onUpdateOperational: (patch: PlayerSheetPatch) => void;
   onUpdateFullSheet: (updater: (prev: CharacterSheet) => CharacterSheet) => void;
   handleToggleCardCharge: (card: CardData, pipIndex: number) => void;
@@ -48,7 +50,12 @@ const ScaledCardFace: React.FC<{
   );
 };
 
-/** Alforge Zine do Fim: etiqueta --main torta, lista em Special Elite com cargas ■ □ □ e prévia/modal do CardFace real. */
+/**
+ * Alforge Zine do Fim: etiqueta torta recolhível, lista em Special Elite com cargas ■ □ □ e
+ * prévia/modal do CardFace real. A zona é âmbar (`.zine-zone-gear`), separada da cor da atribuição.
+ * As cartas e a prata já descrevem o que o PJ carrega: o texto livre `equipmentNotes` (vindo da
+ * "Referência rápida de mesa" do vault) não aparece mais na ficha, mas continua no `.md`.
+ */
 export const SheetEquipmentSection: React.FC<SheetEquipmentSectionProps> = ({
   sheet,
   allCards,
@@ -56,6 +63,8 @@ export const SheetEquipmentSection: React.FC<SheetEquipmentSectionProps> = ({
   partyCards,
   canEditOperational,
   canEditStructural,
+  open = true,
+  onToggleOpen,
   onUpdateOperational,
   onUpdateFullSheet,
   handleToggleCardCharge,
@@ -67,8 +76,6 @@ export const SheetEquipmentSection: React.FC<SheetEquipmentSectionProps> = ({
   } | null>(null);
   const [pinnedCardId, setPinnedCardId] = useState<string | null>(null);
   const personalSilver = sheet.silver ?? 0;
-  const [editingEquipment, setEditingEquipment] = useState(false);
-  const [equipmentDraft, setEquipmentDraft] = useState(sheet.equipmentNotes);
   const [linkingCard, setLinkingCard] = useState(false);
   const [addingItem, setAddingItem] = useState(false);
   const [cardLinkSearch, setCardLinkSearch] = useState('');
@@ -97,13 +104,11 @@ export const SheetEquipmentSection: React.FC<SheetEquipmentSectionProps> = ({
   };
 
   useEffect(() => {
-    setEditingEquipment(false);
-    setEquipmentDraft(sheet.equipmentNotes);
     setLinkingCard(false);
     setAddingItem(false);
     setHoverPreview(null);
     setPinnedCardId(null);
-  }, [sheet.id, sheet.equipmentNotes]);
+  }, [sheet.id]);
 
   useEffect(() => {
     if (!hoverPreview) return;
@@ -163,52 +168,60 @@ export const SheetEquipmentSection: React.FC<SheetEquipmentSectionProps> = ({
     <section
       ref={sectionRef}
       aria-labelledby="section-equipment"
-      className="flex flex-col items-start gap-2.5 border-t-[3px] border-z-rule pt-3"
+      className="zine-zone-gear flex flex-col items-start gap-2.5 border-t-[3px] border-z-rule pt-3"
     >
       <div className="flex w-full flex-wrap items-center justify-between gap-2">
-        <h2 id="section-equipment" className="z-tag m-0">
-          alforge
-        </h2>
+        <button
+          type="button"
+          onClick={onToggleOpen}
+          aria-expanded={open}
+          className="zine-th"
+        >
+          <h2 id="section-equipment" className="z-tag m-0">
+            alforge
+          </h2>
+          <span
+            aria-hidden="true"
+            className="zine-th-arrow"
+            style={{ transform: open ? 'rotate(0deg)' : 'rotate(-90deg)' }}
+          >
+            ▾
+          </span>
+          {!open && equipmentEntries.length > 0 ? (
+            <span className="font-typewriter tabular-nums text-[14px] text-z-ink3">
+              {equipmentEntries.length}
+            </span>
+          ) : null}
+        </button>
 
-        <div className="flex items-center gap-1.5">
-          {canEditOperational ? (
-            <button
-              type="button"
-              onClick={() => {
-                setEquipmentDraft(sheet.equipmentNotes);
-                setEditingEquipment((v) => !v);
-              }}
-              className="z-btn ctl-sm"
-            >
-              <FileText className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{editingEquipment ? 'Fechar' : 'Notas'}</span>
-            </button>
-          ) : null}
-          {canEditStructural ? (
-            <button
-              type="button"
-              onClick={() => setLinkingCard((v) => !v)}
-              className="z-btn ctl-sm"
-            >
-              <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Carta
-            </button>
-          ) : canEditOperational ? (
-            <button
-              type="button"
-              data-testid="add-item-open"
-              onClick={() => setAddingItem(true)}
-              aria-label="Adicionar item ao alforge"
-              title="Adicionar item"
-              className="z-btn ctl-sm"
-            >
-              <Plus className="h-4 w-4" aria-hidden="true" />
-            </button>
-          ) : null}
-        </div>
+        {open ? (
+          <div className="flex items-center gap-1.5">
+            {canEditStructural ? (
+              <button
+                type="button"
+                onClick={() => setLinkingCard((v) => !v)}
+                className="z-btn ctl-sm"
+              >
+                <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Carta
+              </button>
+            ) : canEditOperational ? (
+              <button
+                type="button"
+                data-testid="add-item-open"
+                onClick={() => setAddingItem(true)}
+                aria-label="Adicionar item ao alforge"
+                title="Adicionar item"
+                className="z-btn ctl-sm"
+              >
+                <Plus className="h-4 w-4" aria-hidden="true" />
+              </button>
+            ) : null}
+          </div>
+        ) : null}
       </div>
 
       {/* Lista Zine em Special Elite com cargas ■ □ □ */}
-      <div className="w-full space-y-1 font-typewriter text-[15px] leading-[1.6] text-z-ink2 lg:text-[16px]">
+      <div hidden={!open} className="w-full space-y-1 font-typewriter text-[15px] leading-[1.6] text-z-ink2 lg:text-[16px]">
         {equipmentEntries.map(({ card, isParty }) => {
           const maxCharges = getCardMaxCharges(card);
           const used = getCardChargesUsed(sheet, card);
@@ -299,11 +312,6 @@ export const SheetEquipmentSection: React.FC<SheetEquipmentSectionProps> = ({
           ) : null}
         </div>
 
-        {!editingEquipment && sheet.equipmentNotes ? (
-          <p className="m-0 text-[15px] leading-[1.5] text-z-ink2">
-            <InlineMarkdown text={sheet.equipmentNotes} />
-          </p>
-        ) : null}
       </div>
 
       {/* Prévia flutuante em Portal */}
@@ -405,7 +413,7 @@ export const SheetEquipmentSection: React.FC<SheetEquipmentSectionProps> = ({
       ) : null}
 
       {/* Seletor DM de vínculo de cartas */}
-      {canEditStructural && linkingCard ? (
+      {canEditStructural && open && linkingCard ? (
         <div className="z-panel w-full max-w-md p-3">
           <div className="flex items-center justify-between gap-2">
             <input
@@ -449,39 +457,6 @@ export const SheetEquipmentSection: React.FC<SheetEquipmentSectionProps> = ({
         </div>
       ) : null}
 
-      {/* Editor de notas de equipamento */}
-      {editingEquipment ? (
-        <div className="w-full space-y-2">
-          <textarea
-            rows={3}
-            value={equipmentDraft}
-            onChange={(e) => setEquipmentDraft(e.target.value)}
-            aria-label="Anotações de equipamento"
-            className="z-input w-full px-3 py-2 text-[16px]"
-            placeholder="Itens carregados, armas, mantimentos…"
-            autoFocus
-          />
-          <div className="flex justify-end gap-2">
-            <button
-              type="button"
-              onClick={() => setEditingEquipment(false)}
-              className="z-btn-ghost ctl-sm"
-            >
-              Cancelar
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                onUpdateOperational({ equipmentNotes: equipmentDraft });
-                setEditingEquipment(false);
-              }}
-              className="z-btn ctl-sm"
-            >
-              Salvar notas
-            </button>
-          </div>
-        </div>
-      ) : null}
     </section>
   );
 };
