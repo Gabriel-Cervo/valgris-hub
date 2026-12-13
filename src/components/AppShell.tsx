@@ -158,8 +158,6 @@ export const AppShell: React.FC<AppShellProps> = ({
     onSelectTab('dm');
   };
 
-  // Celular não apaga enquanto a ficha ou as ferramentas estão na tela
-
   const visibleNavItems = NAV_ITEMS.filter((item) => !item.dmOnly || effectiveRole === 'dm');
   // As Ferramentas ficam no menu "Mais" do celular; as Cartas só aparecem para o Mestre
   const mobileTabs = NAV_ITEMS.filter(
