@@ -147,6 +147,20 @@ describe('linha do tempo', () => {
     });
   });
 
+  it('ignora comentários %% %% do template no resumo, nas mudanças e no NPC', () => {
+    const session = parseTimelineMarkdown(
+      '---\ntipo: sessão\ndata: 2026-12-13\nstatus: em preparação\n---\n\n# 2026-12-13 - A Noite de Yule\n\n### Resumo\n\n%% 3 a 5 linhas, só o que rolou. %%\n\n### Mudanças no mundo, na Base e nos NPCs\n\n- **NPCs:** %% quem mudou %%\n- Horta plantada. %% e mais\nnada %%\n',
+      'a/2026-12-13 - A Noite de Yule.md'
+    )!;
+    expect(session.summary).toBeUndefined();
+    expect(session.changes).toEqual(['Horta plantada.']);
+    const npc = parseNpcMarkdown(
+      '---\ntipo: npc\n---\n\n# Henri\n\n## Papel na campanha\n\n- **O que quer:** %% o que ele quer agora %%\n',
+      'Pessoas/Henri.md'
+    )!;
+    expect(npc.wants).toBeUndefined();
+  });
+
   it('aceita eventos avulsos e ordena por data, sem data no fim', () => {
     const event = parseTimelineMarkdown(
       '---\ntipo: evento\ndata: 2026-12-11\nquando: Inverno de 1243\n---\n\n# Jacques fica\n\nFicou no castelo.\n',

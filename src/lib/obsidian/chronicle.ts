@@ -14,6 +14,11 @@ import {
   stripAccents,
 } from './shared';
 
+/** Tira os comentários `%% … %%` do Obsidian (instruções do template), como no modo leitura. */
+function stripComments(body: string): string {
+  return body.replace(/%%[\s\S]*?(%%|$)/g, '');
+}
+
 /** Divide o corpo em seções `## Título` (e níveis abaixo), na ordem em que aparecem. */
 function sections(body: string): Array<{ title: string; text: string }> {
   const out: Array<{ title: string; text: string[] }> = [];
@@ -150,7 +155,8 @@ function parseKnowledge(body: string): NpcKnowledge[] {
 }
 
 export function parseNpcMarkdown(markdown: string, sourceFile?: string): NpcEntry | null {
-  const { frontmatter, body } = parseFrontmatter(markdown);
+  const { frontmatter, body: rawBody } = parseFrontmatter(markdown);
+  const body = stripComments(rawBody);
   if (noteType(frontmatter) !== 'npc') return null;
   const name = noteTitle(body, sourceFile);
   if (!name) return null;
@@ -209,7 +215,8 @@ function paragraphs(text: string): string {
 }
 
 export function parseTimelineMarkdown(markdown: string, sourceFile?: string): TimelineEntry | null {
-  const { frontmatter, body } = parseFrontmatter(markdown);
+  const { frontmatter, body: rawBody } = parseFrontmatter(markdown);
+  const body = stripComments(rawBody);
   const type = noteType(frontmatter);
   if (type !== 'sessao' && type !== 'evento') return null;
   const rawTitle = noteTitle(body, sourceFile);

@@ -46,6 +46,7 @@ Do corpo da nota saem, quando existem: callout `[!quote] Descrição`, `**Maneir
 Ordem cronológica por `data`; sem data vai para o fim.
 
 - **Sessões**: nada a fazer. Saem de `data`, `sessão`, `caso`, `status`, da seção `Resumo` / `Resumo canônico` e das listas em `Mudanças…` e `NPCs e relações alterados`. Callouts (ganchos, checklist) ficam de fora.
+- **Comentários `%% … %%`** (as instruções dos templates do vault) não entram em nenhum campo de NPC nem da linha do tempo, como no modo leitura do Obsidian.
 - **Eventos** (o que aconteceu fora de uma sessão, ou na história do mundo): nota nova, em qualquer pasta.
 
 ```markdown
