@@ -47,9 +47,9 @@ const ZINE_META: Record<
   pd: {
     desktopTag: 'determinação',
     mobileTag: 'determinação',
-    tagClass: 'z-tag z-tag--paper',
-    fillColor: 'var(--z-paper)',
-    numColor: 'var(--z-paper)',
+    tagClass: 'z-tag z-tag--mind',
+    fillColor: 'var(--z-mind)',
+    numColor: 'var(--z-mind)',
     lostWord: 'gastos',
   },
   pa: {

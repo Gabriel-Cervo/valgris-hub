@@ -256,7 +256,7 @@ export const SheetFront: React.FC<SheetFrontProps> = ({
           />
 
           <section aria-label="Recursos vitais" className="flex flex-col gap-4">
-            {/* Vida em rosa-sangue (zona própria), Determinação em papel, Armadura na cor da atribuição */}
+            {/* Vida em rosa-sangue (zona própria), Determinação em azul, Armadura na cor da atribuição */}
             <div className="zine-zone-life">
               <VitalMeter
                 layout="zine"

@@ -66,8 +66,7 @@ export const AttributesColumn: React.FC<AttributesColumnProps> = ({
       {/* Atributos com dados poligonais */}
       <div>
         {(['fisico', 'mente', 'emocao'] as AttributeKey[]).map((key) => {
-          const isNeutral = key === 'mente';
-          const colColor = isNeutral ? '#eee4d2' : accent;
+          const colColor = { fisico: ZONE_LIFE, mente: 'var(--z-mind)', emocao: ZONE_GEAR }[key];
           return (
             <div
               key={key}
@@ -149,7 +148,7 @@ export const AttributesColumn: React.FC<AttributesColumnProps> = ({
             style={{
               display: 'inline-block',
               padding: '2px 9px',
-              backgroundColor: '#eee4d2',
+              backgroundColor: 'var(--z-mind)',
               color: '#14110f',
               fontFamily: 'var(--font-anton)',
               fontSize: '15px',
@@ -164,7 +163,7 @@ export const AttributesColumn: React.FC<AttributesColumnProps> = ({
             style={{
               fontFamily: 'var(--font-anton)',
               fontSize: '24px',
-              color: '#eee4d2',
+              color: 'var(--z-mind)',
               lineHeight: 1,
             }}
           >
@@ -181,7 +180,7 @@ export const AttributesColumn: React.FC<AttributesColumnProps> = ({
                 width: '15px',
                 height: '24px',
                 backgroundColor: 'transparent',
-                border: `2px solid ${ZONE_PAPER}`,
+                border: `2px solid var(--z-mind)`,
               }}
             />
           ))}

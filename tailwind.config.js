@@ -13,6 +13,7 @@ export default {
         'z-empty': 'var(--z-empty)',
         'z-app': '#e8b83c',
         'z-app2': '#d65a6e',
+        'z-mind': '#5a9ec4',
         'z-main': 'var(--main)',
 
         /* ── Superfícies & Tinta mapeadas para o Zine ── */

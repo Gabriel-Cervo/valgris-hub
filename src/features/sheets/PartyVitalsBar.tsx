@@ -283,7 +283,7 @@ export const PartyVitalsBar: React.FC<PartyVitalsBarProps> = ({
                 className="mt-1 block h-[4px] w-full overflow-hidden bg-z-rule"
               >
                 <span
-                  className="block h-full bg-z-paper"
+                  className="block h-full bg-z-mind"
                   style={{ width: `${pdPct}%` }}
                 />
               </span>

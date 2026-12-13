@@ -66,6 +66,7 @@
   --z-empty: #5c5246;
   --z-app: #e8b83c;
   --z-app-2: #d65a6e;
+  --z-mind: #5a9ec4;
   --main: var(--z-app);
   --main-wash: color-mix(in srgb, var(--main) 10%, transparent);
 
@@ -523,6 +524,12 @@ textarea:focus-visible,
   border: 2px solid var(--main);
   border-radius: 0px;
   transform: rotate(-1.5deg);
+}
+
+.z-tag--mind {
+  background-color: var(--z-mind);
+  border-color: var(--z-mind);
+  color: var(--z-black);
 }
 
 .z-tag--paper {

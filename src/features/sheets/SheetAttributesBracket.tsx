@@ -17,9 +17,9 @@ interface SheetAttributesBracketProps {
 const ORDER: AttributeKey[] = ['fisico', 'mente', 'emocao'];
 
 const ATTR_COLOR: Record<AttributeKey, string> = {
-  fisico: 'var(--main)',
-  mente: '#eee4d2',
-  emocao: 'var(--main)',
+  fisico: 'var(--z-app-2)',
+  mente: 'var(--z-mind)',
+  emocao: 'var(--z-app)',
 };
 
 /** Atributos Zine do Fim: 3 linhas grandes no desktop (3 colunas no celular), dado poligonal + nome Anton. */
