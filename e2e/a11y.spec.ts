@@ -14,6 +14,9 @@ for (const tab of TABS) {
     await entrarComoMestre(page);
     await expect(page.getByText('Carregando módulo…')).toHaveCount(0, { timeout: 20_000 });
     if (tab === 'mapa') await expect(page.locator('canvas').first()).toBeVisible({ timeout: 30_000 });
+    // O mouse fica onde estava "Entrar como Mestre"; o hover gira o botão de baixo (perícia,
+    // atributo) por cima do vizinho e o axe acusa alvo encoberto. Mede o estado em repouso.
+    await page.mouse.move(0, 0);
 
     const result = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
