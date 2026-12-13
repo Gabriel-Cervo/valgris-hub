@@ -446,12 +446,12 @@ export const AppShell: React.FC<AppShellProps> = ({
             type="button"
             onClick={() => setLegibilityOpen(true)}
             aria-haspopup="dialog"
-            aria-label={collapsed ? 'Legibilidade' : undefined}
+            aria-label={collapsed ? 'Acessibilidade' : undefined}
             title="Tamanho do texto e contraste"
             className="side-tool"
           >
             <ALargeSmall className="h-4 w-4 shrink-0" aria-hidden={true} />
-            {!collapsed ? <span>Legibilidade</span> : null}
+            {!collapsed ? <span>Acessibilidade</span> : null}
           </button>
 
           {/* Estado do sync só aparece quando há problema (sem internet, erro, desconectado) */}

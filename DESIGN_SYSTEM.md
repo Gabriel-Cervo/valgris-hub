@@ -281,7 +281,7 @@ Quatro famílias, subconjunto `latin`, sem Google Fonts:
 
 ### 5.2 Legibilidade ajustável
 
-Botão **Legibilidade** (menu lateral no desktop; **Mais** no celular), aberto a Mestre e jogadores. A escolha vale por aparelho (`valgris-hub:legibilidade:v1`) e aplica `data-texto` / `data-contraste` no `<html>` antes da primeira pintura ([`src/lib/legibility.ts`](./src/lib/legibility.ts)).
+Botão **Acessibilidade** no menu lateral do desktop (rótulo "Legibilidade" no **Mais** do celular), aberto a Mestre e jogadores. A escolha vale por aparelho (`valgris-hub:legibilidade:v1`) e aplica `data-texto` / `data-contraste` no `<html>` antes da primeira pintura ([`src/lib/legibility.ts`](./src/lib/legibility.ts)).
 
 | Tamanho do texto | `--text-scale` |
 | --- | --- |
