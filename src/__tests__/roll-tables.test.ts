@@ -6,6 +6,7 @@ import {
   parseObsidianMarkdown,
   parseTableBlock,
 } from '../lib/obsidian-parser';
+import { FACTORY_TABLES, groupTablesByType, tableType } from '../lib/factory-tables';
 import { mergeSecrets, mergeTables } from '../lib/prep-merge';
 import {
   diceRange,
@@ -155,5 +156,33 @@ describe('segredos e pistas soltos', () => {
   it('a importação reconhece nota só com tabelas/segredos como "prep"', () => {
     const parsed = parseObsidianMarkdown(note, 'Caso.md');
     expect(parsed.kind).toBe('prep');
+  });
+});
+
+describe('tipos de tabela (agrupamento do Improviso)', () => {
+  it('dá rótulo claro às categorias de fábrica e junta reação com NPC', () => {
+    expect(tableType({ category: 'complicação' }).label).toBe('Complicações paranormais');
+    expect(tableType({ category: 'reação' }).type).toBe(tableType({ category: 'npc' }).type);
+    expect(tableType({ category: 'relógio' }).label).toBe('Presságios');
+    expect(tableType({ category: undefined }).label).toBe('Outras');
+    expect(tableType({ category: 'feras da floresta' }).label).toBe('Feras da floresta');
+  });
+
+  it('agrupa todas as tabelas de fábrica sem perder nenhuma, com Clima primeiro', () => {
+    const groups = groupTablesByType(FACTORY_TABLES);
+    expect(groups.reduce((n, g) => n + g.tables.length, 0)).toBe(FACTORY_TABLES.length);
+    expect(groups[0].label).toBe('Clima');
+    expect(groups.map((g) => g.label)).toContain('Viagem');
+    expect(groups.some((g) => g.type === 'outras')).toBe(false);
+  });
+
+  it('põe as categorias do Mestre depois das conhecidas e "Outras" por último', () => {
+    const base = FACTORY_TABLES[0];
+    const groups = groupTablesByType([
+      { ...base, id: 'a', category: undefined },
+      { ...base, id: 'b', category: 'feras' },
+      { ...base, id: 'c', category: 'clima' },
+    ]);
+    expect(groups.map((g) => g.label)).toEqual(['Clima', 'Feras', 'Outras']);
   });
 });

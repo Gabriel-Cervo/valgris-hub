@@ -6,6 +6,7 @@
 import type { ElementType } from '../types/cards';
 import type { RollTable, RollTableDice } from '../types/dm';
 import { assignRanges } from './roll-tables';
+import { normalizeText } from './text';
 
 function lista(
   id: string,
@@ -401,4 +402,61 @@ export function allTables(custom: readonly RollTable[] | undefined): RollTable[]
 
 export function findTable(tables: readonly RollTable[], id: string): RollTable | undefined {
   return tables.find((t) => t.id === id);
+}
+
+// ── Tipos de tabela: agrupam a lista do Improviso (categoria livre -> rótulo e ordem) ──
+
+const TABLE_TYPES: ReadonlyArray<{ type: string; label: string; categories: readonly string[] }> = [
+  { type: 'clima', label: 'Clima', categories: ['clima'] },
+  { type: 'npc', label: 'NPC', categories: ['npc', 'reacao'] },
+  { type: 'nomes', label: 'Nomes', categories: ['nomes'] },
+  { type: 'viagem', label: 'Viagem', categories: ['viagem'] },
+  { type: 'lugares', label: 'Lugares', categories: ['lugares', 'lugar'] },
+  { type: 'complicacao', label: 'Complicações paranormais', categories: ['complicacao', 'complicacoes'] },
+  { type: 'rumores', label: 'Rumores', categories: ['rumores', 'rumor'] },
+  { type: 'ganchos', label: 'Ganchos', categories: ['ganchos', 'gancho'] },
+  { type: 'pressagios', label: 'Presságios', categories: ['relogio', 'pressagios', 'pressagio'] },
+  { type: 'espolio', label: 'Espólio', categories: ['achados', 'espolio'] },
+  { type: 'oraculo', label: 'Oráculo', categories: ['oraculo'] },
+];
+
+const OTHER_TYPE = { type: 'outras', label: 'Outras' } as const;
+
+function categoryKey(category: string | undefined): string {
+  return normalizeText((category ?? '').trim());
+}
+
+/** Tipo de uma tabela para o agrupamento: os conhecidos têm rótulo fixo; o resto usa a própria categoria. */
+export function tableType(table: Pick<RollTable, 'category'>): { type: string; label: string } {
+  const key = categoryKey(table.category);
+  if (!key) return OTHER_TYPE;
+  const known = TABLE_TYPES.find((t) => t.categories.includes(key));
+  if (known) return { type: known.type, label: known.label };
+  const raw = (table.category ?? '').trim();
+  return { type: `cat:${key}`, label: raw.charAt(0).toLocaleUpperCase('pt-BR') + raw.slice(1) };
+}
+
+export interface TableGroup {
+  type: string;
+  label: string;
+  tables: RollTable[];
+}
+
+/** Agrupa as tabelas por tipo, na ordem de uso na mesa (conhecidos, depois os do Mestre, "Outras" por último). */
+export function groupTablesByType(tables: readonly RollTable[]): TableGroup[] {
+  const groups = new Map<string, TableGroup>();
+  for (const t of tables) {
+    const { type, label } = tableType(t);
+    const group = groups.get(type) ?? { type, label, tables: [] };
+    group.tables.push(t);
+    groups.set(type, group);
+  }
+  const rank = (type: string) => {
+    const i = TABLE_TYPES.findIndex((t) => t.type === type);
+    if (i !== -1) return i;
+    return type === OTHER_TYPE.type ? TABLE_TYPES.length + 1 : TABLE_TYPES.length;
+  };
+  return Array.from(groups.values()).sort(
+    (a, b) => rank(a.type) - rank(b.type) || a.label.localeCompare(b.label, 'pt-BR')
+  );
 }

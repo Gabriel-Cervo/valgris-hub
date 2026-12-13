@@ -3,7 +3,7 @@ import { newId } from '../../../lib/id';
 import { normalizeText } from '../../../lib/text';
 import { Copy, Dices, Edit3, Pin, Plus, RefreshCw, Search, Trash2 } from 'lucide-react';
 import { restoreAt, useUndoToast } from '../../../components/UndoToast';
-import { allTables, FACTORY_TABLE_IDS } from '../../../lib/factory-tables';
+import { allTables, FACTORY_TABLE_IDS, groupTablesByType, tableType } from '../../../lib/factory-tables';
 import { exportTableToMarkdown } from '../../../lib/obsidian-exporter';
 import { diceLabel, rollTable, type TableRollResult } from '../../../lib/roll-tables';
 import { appendLog } from '../../../lib/session-log';
@@ -24,7 +24,8 @@ const normalize = normalizeText;
 export const TablesPanel: React.FC<TablesPanelProps> = ({ dm, onUpdateDm, openTableId, onOpened }) => {
   const offerUndo = useUndoToast();
   const tables = useMemo(() => allTables(dm.tables), [dm.tables]);
-  const [category, setCategory] = useState<string>('todas');
+  // Tipo de tabela (Clima, NPC, Viagem, Complicações paranormais…); 'todos' mostra a lista agrupada
+  const [typeFilter, setTypeFilter] = useState<string>('todos');
   const [query, setQuery] = useState('');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [result, setResult] = useState<TableRollResult | null>(null);
@@ -32,18 +33,21 @@ export const TablesPanel: React.FC<TablesPanelProps> = ({ dm, onUpdateDm, openTa
   const [editing, setEditing] = useState<RollTable | 'new' | null>(null);
   const [copied, setCopied] = useState(false);
 
-  const categories = useMemo(
-    () => ['todas', ...Array.from(new Set(tables.map((t) => t.category ?? 'sem categoria')))],
+  const types = useMemo(
+    () => groupTablesByType(tables).map(({ type, label, tables: list }) => ({ type, label, count: list.length })),
     [tables]
   );
+  // Tipo escolhido que sumiu (tabela apagada): volta para todos
+  const activeType = types.some((t) => t.type === typeFilter) ? typeFilter : 'todos';
 
-  const visible = useMemo(() => {
+  const visibleGroups = useMemo(() => {
     const q = normalize(query.trim());
-    return tables.filter((t) => {
-      if (category !== 'todas' && (t.category ?? 'sem categoria') !== category) return false;
-      return !q || normalize(`${t.name} ${t.category ?? ''} ${t.region ?? ''}`).includes(q);
+    const filtered = tables.filter((t) => {
+      if (activeType !== 'todos' && tableType(t).type !== activeType) return false;
+      return !q || normalize(`${t.name} ${t.category ?? ''} ${tableType(t).label} ${t.region ?? ''}`).includes(q);
     });
-  }, [tables, category, query]);
+    return groupTablesByType(filtered);
+  }, [tables, activeType, query]);
 
   const selected = tables.find((t) => t.id === selectedId) ?? null;
 
@@ -141,46 +145,62 @@ export const TablesPanel: React.FC<TablesPanelProps> = ({ dm, onUpdateDm, openTa
           </button>
         </div>
 
-        <div role="group" aria-label="Categoria" className="flex flex-wrap gap-1.5">
-          {categories.map((c) => (
-            <button
-              key={c}
-              type="button"
-              aria-pressed={category === c}
-              onClick={() => setCategory(c)}
-              className={`z-btn ctl-sm ${category === c ? 'is-active' : ''}`}
-            >
-              {c}
-            </button>
-          ))}
-        </div>
+        <label className="flex items-center gap-2">
+          <span className="shrink-0 font-anton text-[13px] uppercase tracking-[0.08em] text-z-ink2">Tipo</span>
+          <select
+            value={activeType}
+            onChange={(e) => setTypeFilter(e.target.value)}
+            className="z-input min-w-0 flex-1 py-1.5 text-[14px]"
+          >
+            <option value="todos">Todos os tipos ({tables.length})</option>
+            {types.map((t) => (
+              <option key={t.type} value={t.type}>
+                {t.label} ({t.count})
+              </option>
+            ))}
+          </select>
+        </label>
 
-        <ul className="max-h-[52dvh] divide-y-2 divide-z-rule overflow-y-auto border-y-2 border-z-rule">
-          {visible.map((t) => (
-            <li key={t.id}>
-              <button
-                type="button"
-                onClick={() => roll(t)}
-                aria-pressed={selectedId === t.id}
-                className={`flex w-full items-center justify-between gap-3 px-2 py-2.5 text-left hover:bg-z-surface ${
-                  selectedId === t.id ? 'bg-z-surface' : ''
-                }`}
-              >
-                <span className="min-w-0">
-                  <span className="block truncate font-anton text-[16px] uppercase tracking-[0.03em] text-z-paper">{t.name}</span>
-                  <span className="block truncate font-typewriter text-[13px] text-z-ink3">
-                    {t.origin === 'fabrica' ? 'de fábrica' : t.origin === 'vault' ? 'do Obsidian' : 'sua'}
-                    {t.region ? ` · ${t.region}` : ''}
+        <div className="max-h-[52dvh] overflow-y-auto border-y-2 border-z-rule">
+          {visibleGroups.map((group) => (
+            <section key={group.type} aria-label={group.label}>
+              {activeType === 'todos' ? (
+                <h3 className="sticky top-0 z-[1] flex items-baseline justify-between gap-2 border-b-2 border-z-rule bg-z-black px-2 pb-1 pt-3 font-anton text-[13px] uppercase tracking-[0.08em] text-z-app">
+                  {group.label}
+                  <span className="font-typewriter text-[12px] normal-case tracking-normal tabular-nums text-z-ink3">
+                    {group.tables.length}
                   </span>
-                </span>
-                <span className="z-tag--outline shrink-0 tabular-nums">{diceLabel(t.dice)}</span>
-              </button>
-            </li>
+                </h3>
+              ) : null}
+              <ul className="divide-y-2 divide-z-rule">
+                {group.tables.map((t) => (
+                  <li key={t.id}>
+                    <button
+                      type="button"
+                      onClick={() => roll(t)}
+                      aria-pressed={selectedId === t.id}
+                      className={`flex w-full items-center justify-between gap-3 px-2 py-2.5 text-left hover:bg-z-surface ${
+                        selectedId === t.id ? 'bg-z-surface' : ''
+                      }`}
+                    >
+                      <span className="min-w-0">
+                        <span className="block truncate font-anton text-[16px] uppercase tracking-[0.03em] text-z-paper">{t.name}</span>
+                        <span className="block truncate font-typewriter text-[13px] text-z-ink3">
+                          {t.origin === 'fabrica' ? 'de fábrica' : t.origin === 'vault' ? 'do Obsidian' : 'sua'}
+                          {t.region ? ` · ${t.region}` : ''}
+                        </span>
+                      </span>
+                      <span className="z-tag--outline shrink-0 tabular-nums">{diceLabel(t.dice)}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
           ))}
-          {visible.length === 0 ? (
-            <li className="px-2 py-6 text-center font-typewriter text-[13px] text-z-ink3">Nenhuma tabela encontrada.</li>
+          {visibleGroups.length === 0 ? (
+            <p className="px-2 py-6 text-center font-typewriter text-[13px] text-z-ink3">Nenhuma tabela encontrada.</p>
           ) : null}
-        </ul>
+        </div>
       </div>
 
       <div className="min-w-0">
@@ -191,7 +211,7 @@ export const TablesPanel: React.FC<TablesPanelProps> = ({ dm, onUpdateDm, openTa
                 <h2 className="z-title text-[28px] leading-none text-z-paper">{selected.name}</h2>
                 <p className="mt-1 font-typewriter text-[13px] text-z-ink3">
                   {diceLabel(selected.dice)}
-                  {selected.category ? ` · ${selected.category}` : ''}
+                  {` · ${tableType(selected).label}`}
                   {selected.region ? ` · ${selected.region}` : ''}
                   {selected.element ? ` · ${selected.element}` : ''}
                 </p>
