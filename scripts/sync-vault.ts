@@ -600,6 +600,14 @@ const CASTLE_LAYOUT_BY_SLUG: Record<string, CastleNodeLayoutConfig> = {
     element: 'medo',
     level: 2,
   },
+  oficina: {
+    branch: 'abrigo',
+    status: 'available',
+    parentIds: ['castelo-coracao'],
+    position: { x: 138, y: 165 },
+    icon: 'hammer',
+    element: 'mundano',
+  },
   'oficina-estudio': {
     branch: 'arcano',
     status: 'available',
@@ -648,6 +656,12 @@ function extractNumericSilver(costText: string): number | undefined {
   return Number.parseInt(m[1], 10);
 }
 
+// Preserva o ID da Oficina nas campanhas e nas cartas anteriores à mudança de nome.
+function wingSlug(title: string) {
+  const slug = slugify(title);
+  return slug === 'oficina' ? 'oficina-estudio' : slug;
+}
+
 function parseAlasAndCastle(vaultPath: string): {
   alaCards: CardData[];
   castle: CastleState;
@@ -669,7 +683,7 @@ function parseAlasAndCastle(vaultPath: string): {
   const requirementsOf = (text: CastleText): CastleRequirement[] | undefined =>
     text.requirements.length > 0
       ? text.requirements.map((r, i) =>
-          parseRequirementLine(r.kind, r.rest, i, (title) => `ala-${slugify(title)}`)
+          parseRequirementLine(r.kind, r.rest, i, (title) => `ala-${wingSlug(title)}`)
         )
       : undefined;
 
@@ -739,14 +753,13 @@ function parseAlasAndCastle(vaultPath: string): {
     const rawName = cleanWikiLinks(row[0]);
     const boldMatch = rawName.match(/\*\*([^*]+)\*\*/);
     const titulo = boldMatch ? boldMatch[1].trim() : stripOuterEmphasis(rawName);
-    // O id já existe nas campanhas salvas e nas cartas.
-    const slug = titulo === 'Oficina' ? 'oficina-estudio' : slugify(titulo);
+    const slug = wingSlug(titulo);
     const custo = cleanWikiLinks(row[1]);
     const beneficio = cleanWikiLinks(row[2]);
     const preparo = cleanWikiLinks(row[3]);
     const text = textOf(titulo);
 
-    const layout = CASTLE_LAYOUT_BY_SLUG[slug] ?? {
+    const layout = CASTLE_LAYOUT_BY_SLUG[slugify(titulo)] ?? {
       branch: 'abrigo' as CastleNodeBranch,
       status: 'locked' as CastleNodeStatus,
       parentIds: ['castelo-coracao'],
