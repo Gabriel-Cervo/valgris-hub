@@ -1,0 +1,9 @@
+# Gerados ou de terceiros: nunca formatar
+dist/
+coverage/
+playwright-report/
+test-results/
+public/
+src/data/
+package-lock.json
+*.md

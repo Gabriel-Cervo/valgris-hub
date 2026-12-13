@@ -36,6 +36,7 @@ O Mestre nos testes entra com a senha da mesa (veja `e2e/helpers.ts`). O `.env` 
 
 ## Armadilhas conhecidas
 
+- Prettier (`.prettierrc.json`: aspas simples, `es5`, 100 colunas) vale para arquivos novos e para quem formata ao salvar. O código antigo ainda não passou por ele: não rode `npm run format` em arquivo existente num commit de funcionalidade (vira diff gigante); uma passada geral, se vier, é commit próprio.
 - Tailwind v3: modificadores de opacidade só em múltiplos de 5 (`/85`, `/90`) ou `/[0.88]`.
 - `theme.css`: não coloque `position`/`z-index` unlayered em `.dossier-backdrop > *` ou `.dossier-frame`; overlays usam `createPortal(..., document.body)`.
 - `print.css`: preserve o isolamento entre `PrintableSheetA4` e o Ateliê.
