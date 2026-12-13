@@ -2,7 +2,14 @@ import React, { useEffect, useState } from 'react';
 import { newId } from '../../lib/id';
 import { BookOpen, Dices, Droplet, Plus, Sparkles, Trash2 } from 'lucide-react';
 import { restoreAt, useUndoToast } from '../../components/UndoToast';
-import type { AbilityEntry, CardData, CharacterSheet } from '../../types';
+import type { AbilityEntry, CardData, CharacterSheet, PlayerSheetPatch } from '../../types';
+import {
+  ABILITY_TRACK_MAX,
+  abilityDisplayName,
+  abilityTrackKey,
+  getAbilityTrackFilled,
+  toggleAbilityTrackSlot,
+} from '../../lib/ability-track';
 import { InlineMarkdown } from './InlineMarkdown';
 import {
   extractRitualCostPd,
@@ -20,10 +27,85 @@ interface SheetAbilitiesSectionProps {
   open: boolean;
   onToggleOpen: () => void;
   onUpdateFullSheet: (updater: (prev: CharacterSheet) => CharacterSheet) => void;
+  /** Grava o preenchimento das barras de dons (jogador ou Mestre). */
+  onUpdateOperational?: (patch: PlayerSheetPatch) => void;
   onOpenRoller: (draft: DiceRollDraft) => void;
   handleSpendPd: (cost: number) => void;
   handleSpendPv?: (cost: number) => void;
 }
+
+interface AbilityTrackProps {
+  name: string;
+  max: number;
+  filled: number;
+  editable: boolean;
+  onChange: (next: number) => void;
+}
+
+/**
+ * Barra de espaços de um dom (ex.: Ímpeto, 5): sempre à vista, mesmo com o dom fechado.
+ * Clicar num quadrado preenche até ele; +1 preenche, Usar gasta 1, Apagar esvazia (fim da cena).
+ */
+const AbilityTrack: React.FC<AbilityTrackProps> = ({ name, max, filled, editable, onChange }) => (
+  <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-l-[6px] border-[var(--main)] px-3 pb-2">
+    <div role="group" aria-label={`${name}: ${filled} de ${max} espaços`} className="flex flex-wrap gap-1">
+      {Array.from({ length: max }, (_, i) => {
+        const on = i < filled;
+        return (
+          <button
+            key={i}
+            type="button"
+            disabled={!editable}
+            aria-pressed={on}
+            aria-label={`${name}: espaço ${i + 1}`}
+            onClick={() => onChange(toggleAbilityTrackSlot(filled, i, max))}
+            className="zine-tal no-hit h-6 w-6 border-2 disabled:cursor-default"
+            style={
+              on
+                ? { backgroundColor: 'var(--main)', borderColor: 'var(--main)' }
+                : { backgroundColor: 'transparent', borderColor: 'var(--z-empty)' }
+            }
+          />
+        );
+      })}
+    </div>
+    <span aria-hidden="true" className="font-anton tabular-nums text-[18px] leading-none text-z-paper">
+      {filled}
+      <span className="text-[14px] text-z-ink3">/{max}</span>
+    </span>
+    {editable ? (
+      <div className="flex flex-wrap items-center gap-1.5">
+        <button
+          type="button"
+          disabled={filled >= max}
+          onClick={() => onChange(filled + 1)}
+          aria-label={`Preencher 1 espaço de ${name}`}
+          className="z-btn ctl-sm tabular-nums"
+        >
+          +1
+        </button>
+        <button
+          type="button"
+          disabled={filled <= 0}
+          onClick={() => onChange(filled - 1)}
+          aria-label={`Usar 1 espaço de ${name}`}
+          className="z-btn ctl-sm"
+        >
+          Usar
+        </button>
+        <button
+          type="button"
+          disabled={filled <= 0}
+          onClick={() => onChange(0)}
+          aria-label={`Apagar a barra de ${name}`}
+          className="z-btn-ghost ctl-sm"
+        >
+          Apagar
+        </button>
+      </div>
+    ) : null}
+  </div>
+);
 
 /** Dons e rituais Zine do Fim: título gótico recolhível + acordeão de 1 aberto por vez com borda esquerda 6px --main. */
 export const SheetAbilitiesSection: React.FC<SheetAbilitiesSectionProps> = ({
@@ -34,6 +116,7 @@ export const SheetAbilitiesSection: React.FC<SheetAbilitiesSectionProps> = ({
   open,
   onToggleOpen,
   onUpdateFullSheet,
+  onUpdateOperational,
   onOpenRoller,
   handleSpendPd,
   handleSpendPv,
@@ -44,6 +127,7 @@ export const SheetAbilitiesSection: React.FC<SheetAbilitiesSectionProps> = ({
   const [newAbilitySource, setNewAbilitySource] = useState<'outro' | 'ritual'>('outro');
   const [newAbilityCost, setNewAbilityCost] = useState('');
   const [newAbilityDesc, setNewAbilityDesc] = useState('');
+  const [newAbilityTrack, setNewAbilityTrack] = useState('');
   const [payWithLifeMap, setPayWithLifeMap] = useState<Record<string, boolean>>({});
 
   const firstKey = sheet.abilities[0]
@@ -63,6 +147,25 @@ export const SheetAbilitiesSection: React.FC<SheetAbilitiesSectionProps> = ({
 
   const handleToggleOne = (id: string) => {
     setOpenKey((prev) => (prev === id ? null : id));
+  };
+
+  const handleSetTrack = (ab: AbilityEntry, next: number) => {
+    if (!canEditOperational || !onUpdateOperational || !ab.trackMax) return;
+    const value = Math.max(0, Math.min(ab.trackMax, next));
+    onUpdateOperational({
+      cardChargesUsed: { ...sheet.cardChargesUsed, [abilityTrackKey(ab.id)]: value },
+    });
+  };
+
+  const handleSetTrackMax = (abilityId: string, raw: string) => {
+    if (!canEditStructural) return;
+    const parsed = Number.parseInt(raw, 10);
+    const trackMax =
+      Number.isFinite(parsed) && parsed > 0 ? Math.min(ABILITY_TRACK_MAX, parsed) : undefined;
+    onUpdateFullSheet((prev) => ({
+      ...prev,
+      abilities: prev.abilities.map((a) => (a.id === abilityId ? { ...a, trackMax } : a)),
+    }));
   };
 
   const handleTogglePayWithLife = (key: string) => {
@@ -93,11 +196,14 @@ export const SheetAbilitiesSection: React.FC<SheetAbilitiesSectionProps> = ({
     e.preventDefault();
     if (!canEditStructural || !newAbilityName.trim()) return;
     const cost = newAbilityCost.trim() ? Number.parseInt(newAbilityCost, 10) : undefined;
+    const track = newAbilityTrack.trim() ? Number.parseInt(newAbilityTrack, 10) : undefined;
     const entry: AbilityEntry = {
       id: newId('hab'),
       name: newAbilityName.trim(),
       source: newAbilitySource,
       costPd: cost && Number.isFinite(cost) && cost > 0 ? cost : undefined,
+      trackMax:
+        track && Number.isFinite(track) && track > 0 ? Math.min(ABILITY_TRACK_MAX, track) : undefined,
       desc: newAbilityDesc.trim(),
     };
     onUpdateFullSheet((prev) => ({ ...prev, abilities: [...prev.abilities, entry] }));
@@ -105,6 +211,7 @@ export const SheetAbilitiesSection: React.FC<SheetAbilitiesSectionProps> = ({
     setNewAbilitySource('outro');
     setNewAbilityCost('');
     setNewAbilityDesc('');
+    setNewAbilityTrack('');
     setAddingAbility(false);
     setOpenKey(`ab:${entry.id}`);
   };
@@ -166,7 +273,7 @@ export const SheetAbilitiesSection: React.FC<SheetAbilitiesSectionProps> = ({
                 >
                   <div className="flex items-baseline justify-between gap-3">
                     <span className="font-anton text-[19px] leading-tight text-z-paper lg:text-[20px]">
-                      {ab.name}
+                      {ab.trackMax ? abilityDisplayName(ab.name) : ab.name}
                     </span>
                     {ab.costPd && ab.costPd > 0 ? (
                       <span
@@ -178,6 +285,16 @@ export const SheetAbilitiesSection: React.FC<SheetAbilitiesSectionProps> = ({
                     ) : null}
                   </div>
                 </button>
+
+                {ab.trackMax ? (
+                  <AbilityTrack
+                    name={abilityDisplayName(ab.name)}
+                    max={ab.trackMax}
+                    filled={getAbilityTrackFilled(sheet, ab)}
+                    editable={canEditOperational && Boolean(onUpdateOperational)}
+                    onChange={(next) => handleSetTrack(ab, next)}
+                  />
+                ) : null}
 
                 {isOpen ? (
                   <div className="zine-drop border-l-[6px] border-[var(--main)] pb-2 pl-3 pr-2 pt-1">
@@ -239,6 +356,24 @@ export const SheetAbilitiesSection: React.FC<SheetAbilitiesSectionProps> = ({
                           <Dices className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>Rolar</span>
                         </button>
+                      ) : null}
+
+                      {canEditStructural ? (
+                        <label className="inline-flex items-center gap-1.5 font-typewriter text-[13px] text-z-ink3">
+                          barra
+                          <input
+                            type="number"
+                            inputMode="numeric"
+                            min={0}
+                            max={ABILITY_TRACK_MAX}
+                            value={ab.trackMax ?? ''}
+                            onChange={(e) => handleSetTrackMax(ab.id, e.target.value)}
+                            placeholder="—"
+                            aria-label={`Espaços da barra de ${ab.name}`}
+                            className="z-input tabular-nums w-14 px-1.5 py-0.5 text-[16px]"
+                          />
+                          espaços
+                        </label>
                       ) : null}
 
                       {canEditStructural ? (
@@ -360,7 +495,7 @@ export const SheetAbilitiesSection: React.FC<SheetAbilitiesSectionProps> = ({
 
           {canEditStructural && addingAbility ? (
             <form onSubmit={handleAddAbility} className="z-panel mt-2 space-y-2.5 p-3">
-              <div className="grid gap-2 sm:grid-cols-3">
+              <div className="grid gap-2 sm:grid-cols-4">
                 <input
                   type="text"
                   value={newAbilityName}
@@ -379,6 +514,18 @@ export const SheetAbilitiesSection: React.FC<SheetAbilitiesSectionProps> = ({
                   onChange={(e) => setNewAbilityCost(e.target.value)}
                   placeholder="Custo PD"
                   aria-label="Custo em PD"
+                  className="z-input tabular-nums px-2.5 py-1.5 text-[16px]"
+                />
+                <input
+                  type="number"
+                  inputMode="numeric"
+                  min={0}
+                  max={ABILITY_TRACK_MAX}
+                  value={newAbilityTrack}
+                  onChange={(e) => setNewAbilityTrack(e.target.value)}
+                  placeholder="Espaços"
+                  title="Barra de espaços (ex.: Ímpeto, 5). Vazio = sem barra."
+                  aria-label="Espaços da barra (vazio = sem barra)"
                   className="z-input tabular-nums px-2.5 py-1.5 text-[16px]"
                 />
               </div>

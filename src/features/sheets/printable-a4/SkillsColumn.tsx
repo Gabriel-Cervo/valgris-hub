@@ -1,6 +1,7 @@
 import React from 'react';
 import { DIE_SIDES, ELEMENTS } from '../../../lib/op2-rules';
 import type { CardData, CharacterSheet } from '../../../types';
+import { abilityDisplayName } from '../../../lib/ability-track';
 import { InlineMarkdown } from '../InlineMarkdown';
 import type { PrintableSkillRow } from './types';
 
@@ -106,8 +107,19 @@ export const SkillsColumn: React.FC<SkillsColumnProps> = ({ sheet, accent, sorte
                 color: '#eee4d2',
               }}
             >
-              {ab.name}
+              {ab.trackMax ? abilityDisplayName(ab.name) : ab.name}
             </span>
+            {ab.trackMax ? (
+              // Barra de espaços vazada, para marcar a lápis na mesa
+              <span aria-label={`${ab.trackMax} espaços`} style={{ display: 'inline-flex', gap: '3px' }}>
+                {Array.from({ length: ab.trackMax }, (_, i) => (
+                  <span
+                    key={i}
+                    style={{ width: '10px', height: '10px', border: `1.5px solid ${accent}` }}
+                  />
+                ))}
+              </span>
+            ) : null}
             {ab.costPd ? (
               <span style={{ fontSize: '11.5px', color: accent }}>−{ab.costPd} PD</span>
             ) : null}

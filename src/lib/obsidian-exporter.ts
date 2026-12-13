@@ -3,6 +3,7 @@ import type { CastleState } from '../types/castle';
 import type { CaseSecret, PointOfInterestEntry, RollTable, SessionNpc, ThreatEntry } from '../types/dm';
 import type { CharacterSheet, SkillId } from '../types/sheet';
 import { ALL_SKILL_IDS, SKILL_LABELS } from './obsidian-parser';
+import { abilityNameWithTrack } from './ability-track';
 
 function escapeYamlString(value: string): string {
   const cleaned = value.replace(/\r\n/g, '\n');
@@ -256,7 +257,7 @@ export function exportSheetToMarkdown(
   if (sheet.abilities.length > 0) {
     lines.push('habilidades:');
     for (const hab of sheet.abilities) {
-      lines.push(`  - name: ${quoteYaml(hab.name)}`);
+      lines.push(`  - name: ${quoteYaml(abilityNameWithTrack(hab))}`);
       lines.push(`    desc: ${quoteYaml(hab.desc)}`);
     }
   }

@@ -53,6 +53,8 @@ export interface AbilityEntry {
   name: string;
   source?: 'perfil' | 'vocacao' | 'nivel' | 'ritual' | 'parceiro' | 'outro';
   costPd?: number;
+  /** Dom com barra de espaços (ex.: Ímpeto, 5). O preenchimento fica em `cardChargesUsed['dom:<id>']`. */
+  trackMax?: number;
   desc: string;
 }
 

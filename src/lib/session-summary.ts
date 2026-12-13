@@ -11,6 +11,7 @@ import type {
   SessionLogKind,
 } from '../types';
 import { SESSION_WINDOW_HOURS } from './session-feedback';
+import { isAbilityTrackKey } from './ability-track';
 import { exportNpcToMarkdown } from './obsidian-exporter';
 import { COMBAT_PHASES, MEMBRANE_STATES } from './op2-rules';
 
@@ -169,6 +170,8 @@ function collectAssignedCardCharges(sheets: CharacterSheet[], cards: CardData[])
       }
     }
     for (const cardId of Object.keys(sheet.cardChargesUsed ?? {})) {
+      // Barras de dons (`dom:<id>`) dividem o mapa com as cargas, mas não são cartas
+      if (isAbilityTrackKey(cardId)) continue;
       if ((sheet.cardChargesUsed[cardId] ?? 0) > 0) {
         ownedIds.add(cardId);
       }

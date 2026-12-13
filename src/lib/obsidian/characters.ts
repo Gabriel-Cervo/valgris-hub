@@ -3,6 +3,7 @@ import type { NamedDescription } from '../../types/dm';
 import type { AbilityEntry, AttackEntry, AttributeKey, CharacterSheet, DieStep, ProfileType, SkillId, SkillSpecialization, TierType } from '../../types/sheet';
 import { ALL_SKILL_IDS, DIE_ORDER, SKILL_NAME_MAP, asInt, asNamedList, asString, asStringArray, cleanWikiLinks, extractCallout, extractStatblocks, normalizeDieStep, normalizeElement, parseBoolean, parseFrontmatter, sliceSection, slugify, stripAccents } from './shared';
 import { extractCardsFromMarkdown } from './cards';
+import { parseAbilityTrackMax } from '../ability-track';
 
 export function splitOutsideParens(input: string): string[] {
   const parts: string[] = [];
@@ -193,6 +194,7 @@ export function parseAbilityEntry(raw: NamedDescription, index: number): Ability
     name: raw.name,
     source,
     costPd,
+    trackMax: parseAbilityTrackMax(raw.name),
     desc: raw.desc,
   };
 }
