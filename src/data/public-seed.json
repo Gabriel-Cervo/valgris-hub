@@ -6,8 +6,8 @@
     "subtitle": "Ordem Paranormal 2 · Playtest Beta 1.2 + Homebrews",
     "system": "OP2 Beta 1.2",
     "sessionCount": 2,
-    "updatedAt": "2026-12-13T14:47:56.776Z",
-    "vaultSyncedAt": "2026-12-13T14:47:56.776Z"
+    "updatedAt": "2026-12-13T15:07:11.653Z",
+    "vaultSyncedAt": "2026-12-13T15:07:11.653Z"
   },
   "resources": {
     "silver": 10,
@@ -1181,10 +1181,10 @@
       "icone": "wheat",
       "custo": "`5 pratas` *ou* ferramentas de lavoura, sementes e canteiros, com o **Poço** ativo",
       "ativa": false,
-      "beneficio": "Legumes e ervas comuns; as ervas contam como requisito da Enfermaria. **Só planta na primavera**",
+      "beneficio": "Legumes e ervas comuns; as ervas contam como requisito do Boticário. **Só planta na primavera**",
       "preparo": "**Provisões frescas:** `1x` na viagem, ignora uma queda de passo do Dado de Suprimento",
       "relogio": 4,
-      "efeito": "Legumes e ervas comuns; as ervas contam como requisito da Enfermaria. **Só planta na primavera**",
+      "efeito": "Legumes e ervas comuns; as ervas contam como requisito do Boticário. **Só planta na primavera**",
       "tamanho": "tarot",
       "visibility": "public",
       "origem": "Gerenciamento de Base (Homebrew)",
@@ -1227,18 +1227,36 @@
       "sourceFile": "06 - Sistema/Gerenciamento de Base (Homebrew).md"
     },
     {
-      "id": "ala-enfermaria-boticario",
+      "id": "ala-enfermaria",
       "tipo": "ala",
-      "titulo": "Enfermaria / Boticário",
+      "titulo": "Enfermaria",
       "subtitulo": "Instalação do Castelo",
       "elemento": "mundano",
       "icone": "bandage",
-      "custo": "`10 pratas` *ou* frascos, ervas e alguém que cuide, com o **Poço** ativo",
+      "custo": "`6 pratas` *ou* leitos, bandagens e alguém que cuide, com o **Poço** ativo",
       "ativa": false,
       "beneficio": "`+1 passo` em `Medicina` para tratar lesões e doenças no abrigo; acelera recuperação de sequelas",
-      "preparo": "**1 bálsamo cicatrizante (`2d4 PV`):** uso único, 1 ação na jornada",
+      "preparo": "**Curativo bem feito:** `+d4` em 1 teste de `Medicina` na jornada",
       "relogio": 4,
       "efeito": "`+1 passo` em `Medicina` para tratar lesões e doenças no abrigo; acelera recuperação de sequelas",
+      "tamanho": "tarot",
+      "visibility": "public",
+      "origem": "Gerenciamento de Base (Homebrew)",
+      "sourceFile": "06 - Sistema/Gerenciamento de Base (Homebrew).md"
+    },
+    {
+      "id": "ala-boticario",
+      "tipo": "ala",
+      "titulo": "Boticário",
+      "subtitulo": "Instalação do Castelo",
+      "elemento": "mundano",
+      "icone": "mortar",
+      "custo": "`6 pratas` *ou* almofariz, frascos e ervas",
+      "ativa": false,
+      "beneficio": "Prepara bálsamos: no Tempo no Castelo, `Medicina` ou `Ofício (Alquimia)` DT 10 faz 1 bálsamo `2d4 PV`",
+      "preparo": "**1 bálsamo cicatrizante (`2d4 PV`):** uso único, 1 ação na jornada",
+      "relogio": 4,
+      "efeito": "Prepara bálsamos: no Tempo no Castelo, `Medicina` ou `Ofício (Alquimia)` DT 10 faz 1 bálsamo `2d4 PV`",
       "tamanho": "tarot",
       "visibility": "public",
       "origem": "Gerenciamento de Base (Homebrew)",
@@ -1696,7 +1714,7 @@
         },
         "costText": "`5 pratas` *ou* ferramentas de lavoura, sementes e canteiros, com o **Poço** ativo",
         "description": "Canteiros mortos atrás da cozinha, cercados por um muro baixo de pedra.",
-        "benefit": "Legumes e ervas comuns; as ervas contam como requisito da Enfermaria. **Só planta na primavera**",
+        "benefit": "Legumes e ervas comuns; as ervas contam como requisito do Boticário. **Só planta na primavera**",
         "prepAdvantage": "**Provisões frescas:** `1x` na viagem, ignora uma queda de passo do Dado de Suprimento",
         "upkeep": "sementes depois de cada colheita (1 prata, escambo ou guardar sementes com Sobrevivência DT 10). Só planta na primavera.",
         "requirements": [
@@ -1857,8 +1875,8 @@
         "prepAdvantage": ""
       },
       {
-        "id": "ala-enfermaria-boticario",
-        "title": "Enfermaria / Boticário",
+        "id": "ala-enfermaria",
+        "title": "Enfermaria",
         "subtitle": "Instalação de Valgris",
         "branch": "sustento",
         "icon": "bandage",
@@ -1868,13 +1886,12 @@
         ],
         "position": {
           "x": -450,
-          "y": 160
+          "y": 150
         },
-        "costText": "`10 pratas` *ou* frascos, ervas e alguém que cuide, com o **Poço** ativo",
-        "description": "Bancada de unguentos, bandagens limpas e leitos secos para tratar lesões e febres.",
+        "costText": "`6 pratas` *ou* leitos, bandagens e alguém que cuide, com o **Poço** ativo",
+        "description": "Leitos secos e bandagens limpas para tratar lesões e febres.",
         "benefit": "`+1 passo` em `Medicina` para tratar lesões e doenças no abrigo; acelera recuperação de sequelas",
-        "prepAdvantage": "**1 bálsamo cicatrizante (`2d4 PV`):** uso único, 1 ação na jornada",
-        "upkeep": "ervas, quando a Horta não estiver rendendo.",
+        "prepAdvantage": "**Curativo bem feito:** `+d4` em 1 teste de `Medicina` na jornada",
         "requirements": [
           {
             "id": "req-1",
@@ -1885,9 +1902,60 @@
           {
             "id": "req-2",
             "kind": "material",
-            "label": "Frascos e bandagens",
-            "ways": "3 pratas · achado · escambo com uma abadia",
+            "label": "Leitos e palha limpa",
+            "ways": "2 pratas · madeira das ruínas, Ofício DT 7",
+            "silver": 2
+          },
+          {
+            "id": "req-3",
+            "kind": "material",
+            "label": "Bandagens e panos",
+            "ways": "1 prata · escambo · abadia",
+            "silver": 1
+          },
+          {
+            "id": "req-4",
+            "kind": "mao-de-obra",
+            "label": "Alguém que cuide",
+            "ways": "3 pratas por uma erveira · PJ com Medicina d8+ · erveira moradora",
             "silver": 3
+          }
+        ],
+        "costSilver": 6
+      },
+      {
+        "id": "ala-boticario",
+        "title": "Boticário",
+        "subtitle": "Instalação de Valgris",
+        "branch": "sustento",
+        "icon": "mortar",
+        "status": "available",
+        "parentIds": [
+          "ala-poco"
+        ],
+        "position": {
+          "x": -295,
+          "y": 200
+        },
+        "costText": "`6 pratas` *ou* almofariz, frascos e ervas",
+        "description": "Bancada de unguentos, potes de barro e ervas secando no teto.",
+        "benefit": "Prepara bálsamos: no Tempo no Castelo, `Medicina` ou `Ofício (Alquimia)` DT 10 faz 1 bálsamo `2d4 PV`",
+        "prepAdvantage": "**1 bálsamo cicatrizante (`2d4 PV`):** uso único, 1 ação na jornada",
+        "upkeep": "ervas, quando a Horta não estiver rendendo.",
+        "requirements": [
+          {
+            "id": "req-1",
+            "kind": "ferramenta",
+            "label": "Almofariz e pilão",
+            "ways": "2 pratas · achado · Oficina ativa",
+            "silver": 2
+          },
+          {
+            "id": "req-2",
+            "kind": "material",
+            "label": "Frascos",
+            "ways": "2 pratas · achado · escambo com uma abadia",
+            "silver": 2
           },
           {
             "id": "req-3",
@@ -1895,16 +1963,9 @@
             "label": "Ervas",
             "ways": "2 pratas · Horta ativa · colher na mata, Sobrevivência DT 10 · abadia",
             "silver": 2
-          },
-          {
-            "id": "req-4",
-            "kind": "mao-de-obra",
-            "label": "Alguém que cuide",
-            "ways": "5 pratas por uma erveira · PJ com Medicina d8+ · erveira moradora",
-            "silver": 5
           }
         ],
-        "costSilver": 10
+        "costSilver": 6
       },
       {
         "id": "ala-capela",

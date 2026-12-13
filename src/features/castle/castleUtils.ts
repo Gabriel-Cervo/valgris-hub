@@ -24,7 +24,16 @@ export const BRANCH_LABELS: Record<CastleNodeBranch, string> = {
   guerra: 'Defesa e Guerra',
   arcano: 'Oculto e Estudo',
   abrigo: 'Abrigo e Comunidade',
+  contatos: 'Contatos',
 };
+
+/** Lugares do setor Contatos (embaixo, à direita do núcleo), na ordem em que os contatos chegam. */
+const CONTACT_SLOTS: ReadonlyArray<{ x: number; y: number }> = [
+  { x: 300, y: 215 },
+  { x: 430, y: 220 },
+  { x: 170, y: 250 },
+  { x: 530, y: 260 },
+];
 
 export const STATUS_LABELS: Record<CastleNodeStatus, string> = {
   unknown: 'Desconhecida',
@@ -271,6 +280,40 @@ function computeOuterTipPosition(
   return candidate;
 }
 
+function residentNode(
+  resident: CastleResident,
+  nodeId: string,
+  parent: CastleNode,
+  branch: CastleNodeBranch,
+  position: { x: number; y: number },
+  isContact: boolean
+): CastleNode {
+  return {
+    id: nodeId,
+    title: resident.name,
+    subtitle: resident.role,
+    branch,
+    icon: 'mask',
+    status: 'active',
+    parentIds: [parent.id],
+    position,
+    costText: isContact
+      ? 'Contato conquistado nos vales (pode ser convidado a morar no Castelo)'
+      : 'Morador residente do Castelo de Valgris',
+    description: resident.notes,
+    benefit: isContact
+      ? 'Fornece 1 boato útil dos bosques ou escambo vantajoso antes de uma viagem.'
+      : 'Mantém a instalação ativa enquanto o grupo viaja e reduz custos de obra do seu ofício.',
+    prepAdvantage: isContact
+      ? 'Escambo e boato: troca provisões ou entrega uma pista recente sobre o vale.'
+      : resident.skillMastery
+        ? `Mestre (${resident.skillMastery}): habilita Relógio de Treino permanente no Tempo no Castelo.`
+        : 'Apoio local: auxilia nos preparativos da ala antes da partida.',
+    resident: resident.name,
+    element: 'mundano',
+  };
+}
+
 function buildExtremityResidentNodes(
   castle: CastleState,
   dismissedIds?: ReadonlySet<string>
@@ -288,6 +331,7 @@ function buildExtremityResidentNodes(
     findNodeByKeywords(baseNodes, ['horta']) ?? findNodeByKeywords(baseNodes, ['cozinha']);
   const forjaNode = findNodeByKeywords(baseNodes, ['forja']);
   const enfermariaNode = findNodeByKeywords(baseNodes, ['enfermaria', 'botic']);
+  let contactIdx = 0;
 
   castle.residents.forEach((resident: CastleResident, idx: number) => {
     const nodeId = `morador-${resident.id}`;
@@ -305,6 +349,20 @@ function buildExtremityResidentNodes(
       return;
     }
 
+    const isContact = resident.status === 'contato';
+    // Contato não mora numa ala: fica no setor Contatos, ligado ao núcleo
+    if (isContact && !resident.wingId) {
+      const slot = CONTACT_SLOTS[contactIdx] ?? {
+        x: clamp(300 + contactIdx * 110, -530, 530),
+        y: 255,
+      };
+      contactIdx += 1;
+      const node = residentNode(resident, nodeId, rootNode, 'contatos', slot, true);
+      extra.push(node);
+      occupied.push(node);
+      return;
+    }
+
     let parent =
       (resident.wingId ? baseNodes.find((n) => n.id === resident.wingId) : undefined) ??
       (lower.includes('gautier') || lower.includes('carvo')
@@ -319,33 +377,14 @@ function buildExtremityResidentNodes(
 
     const fallback = idx % 2 === 0 ? { x: -515, y: -45 } : { x: 495, y: -155 };
     const position = computeOuterTipPosition(parent, fallback, occupied);
-
-    const isContact = resident.status === 'contato';
-    const node: CastleNode = {
-      id: nodeId,
-      title: resident.name,
-      subtitle: resident.role,
-      branch: parent.branch === 'nucleo' ? 'abrigo' : parent.branch,
-      icon: 'mask',
-      status: 'active',
-      parentIds: [parent.id],
+    const node = residentNode(
+      resident,
+      nodeId,
+      parent,
+      parent.branch === 'nucleo' ? 'abrigo' : parent.branch,
       position,
-      costText: isContact
-        ? 'Contato conquistado nos vales (pode ser convidado a morar no Castelo)'
-        : 'Morador residente do Castelo de Valgris',
-      description: resident.notes,
-      benefit: isContact
-        ? 'Fornece 1 boato útil dos bosques ou escambo vantajoso antes de uma viagem.'
-        : 'Mantém a instalação ativa enquanto o grupo viaja e reduz custos de obra do seu ofício.',
-      prepAdvantage: isContact
-        ? 'Escambo e boato: troca provisões ou entrega uma pista recente sobre o vale.'
-        : resident.skillMastery
-          ? `Mestre (${resident.skillMastery}): habilita Relógio de Treino permanente no Tempo no Castelo.`
-          : 'Apoio local: auxilia nos preparativos da ala antes da partida.',
-      resident: resident.name,
-      element: 'mundano',
-    };
-
+      isContact
+    );
     extra.push(node);
     occupied.push(node);
   });

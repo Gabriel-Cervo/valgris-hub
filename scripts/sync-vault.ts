@@ -537,12 +537,19 @@ const CASTLE_LAYOUT_BY_SLUG: Record<string, CastleNodeLayoutConfig> = {
     position: { x: -290, y: -50 },
     icon: 'hen',
   },
-  'enfermaria-boticario': {
+  enfermaria: {
     branch: 'sustento',
     status: 'available',
     parentIds: ['ala-poco'],
-    position: { x: -450, y: 160 },
+    position: { x: -450, y: 150 },
     icon: 'bandage',
+  },
+  boticario: {
+    branch: 'sustento',
+    status: 'available',
+    parentIds: ['ala-poco'],
+    position: { x: -295, y: 200 },
+    icon: 'mortar',
   },
   'salao-comunal-e-alojamentos': {
     branch: 'abrigo',

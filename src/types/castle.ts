@@ -11,7 +11,7 @@ import type { ClockEntry, DieStep } from './sheet';
  */
 export type CastleNodeStatus = 'unknown' | 'locked' | 'available' | 'building' | 'active';
 
-export type CastleNodeBranch = 'nucleo' | 'sustento' | 'guerra' | 'arcano' | 'abrigo';
+export type CastleNodeBranch = 'nucleo' | 'sustento' | 'guerra' | 'arcano' | 'abrigo' | 'contatos';
 
 /** Tipo de requisito de obra (veja "Requisitos e reposição" no homebrew de Base). */
 export type CastleRequirementKind = 'ferramenta' | 'material' | 'mao-de-obra' | 'ala';

@@ -8,7 +8,7 @@ import {
 import { restoreCastleNode, sanitizeCastleNodeForPlayer } from '../lib/sanitize';
 import { createInitialCampaignState } from '../lib/seed-campaign';
 import { mergeCastleNodes } from '../lib/vault-merge';
-import { buildRequirementView } from '../features/castle/castleUtils';
+import { buildRequirementView, buildTreeDisplayNodes } from '../features/castle/castleUtils';
 import type { CampaignState, CastleNode } from '../types';
 
 const toId = (title: string) =>
@@ -129,5 +129,19 @@ describe('requisitos de obra do Castelo', () => {
     expect(h.description).toBe('Texto novo');
     expect(h.requirements!.find((r) => r.id === 'req-2')!.done).toBe(true);
     expect(h.costSilver).toBe(1);
+  });
+
+  it('contato fica no setor Contatos, ligado ao núcleo', () => {
+    const castle = createInitialCampaignState().castle;
+    const nodes = buildTreeDisplayNodes(
+      {
+        ...castle,
+        residents: [{ id: 'c-gautier', name: 'Gautier', role: 'Contato local', status: 'contato', notes: '' }],
+      },
+      true
+    );
+    const gautier = nodes.find((n) => n.title === 'Gautier')!;
+    expect(gautier.branch).toBe('contatos');
+    expect(gautier.parentIds).toEqual(['castelo-coracao']);
   });
 });

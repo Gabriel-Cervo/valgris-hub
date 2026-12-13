@@ -43,7 +43,14 @@ export interface CastleDmDrawerProps {
 }
 
 const STATUSES: readonly CastleNodeStatus[] = STATUS_ORDER;
-const BRANCHES: readonly CastleNodeBranch[] = ['nucleo', 'sustento', 'guerra', 'arcano', 'abrigo'] as const;
+const BRANCHES: readonly CastleNodeBranch[] = [
+  'nucleo',
+  'sustento',
+  'guerra',
+  'arcano',
+  'abrigo',
+  'contatos',
+] as const;
 const ELEMENTS: readonly ElementType[] = [
   'mundano',
   'conhecimento',

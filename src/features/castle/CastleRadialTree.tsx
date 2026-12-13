@@ -36,6 +36,7 @@ const BRANCH_WATERMARKS: Partial<Record<CastleNodeBranch, string>> = {
   sustento: 'sustento',
   guerra: 'guerra',
   abrigo: 'abrigo',
+  contatos: 'contatos',
 };
 
 interface BranchWatermark {
@@ -114,6 +115,7 @@ export const CastleRadialTree: React.FC<CastleRadialTreeProps> = ({
   onOpenDmEditor,
 }) => {
   const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const tooltipWrapRef = useRef<HTMLDivElement>(null);
   const [focusedId, setFocusedId] = useState<string | null>(null);
   // No celular a árvore inteira vira um grão: abre aproximada no coração do castelo (arraste e pinça para navegar)
   const [zoom, setZoom] = useState<number>(() =>
@@ -206,7 +208,14 @@ export const CastleRadialTree: React.FC<CastleRadialTreeProps> = ({
       event.preventDefault();
       const factor = event.deltaY < 0 ? 1.12 : 0.89;
       setZoom((prev) => Number(clamp(prev * factor, MIN_ZOOM, MAX_ZOOM).toFixed(2)));
+      return;
     }
+    // A lâmina de prévia não recebe o mouse (senão some ao sair da ala); a roda em cima de uma
+    // ala rola a lâmina, para ler o que não coube.
+    const target = event.target as Element | null;
+    if (!target?.closest('[data-castle-node="true"]')) return;
+    const panel = tooltipWrapRef.current?.querySelector<HTMLElement>('aside');
+    if (panel && panel.scrollHeight > panel.clientHeight) panel.scrollTop += event.deltaY;
   }, []);
 
   const handlePointerDown = useCallback((event: React.PointerEvent<SVGSVGElement>) => {
@@ -699,8 +708,9 @@ export const CastleRadialTree: React.FC<CastleRadialTreeProps> = ({
       {/* Lâmina de detalhes do nó */}
       {activeNode ? (
         <div
-          className={`pointer-events-none fixed bottom-[calc(1rem+var(--mobile-nav-h))] left-4 z-30 flex max-h-[calc(100dvh-7rem-var(--mobile-nav-h))] max-w-[calc(100vw-2rem)] flex-col sm:absolute sm:bottom-5 sm:left-5 sm:max-h-[calc(100%-2.5rem)] ${
-            isDm && isPinned ? 'hidden lg:block' : 'block'
+          ref={tooltipWrapRef}
+          className={`pointer-events-none fixed bottom-[calc(1rem+var(--mobile-nav-h))] left-4 z-30 max-h-[calc(100dvh-7rem-var(--mobile-nav-h))] max-w-[calc(100vw-2rem)] flex-col sm:absolute sm:bottom-5 sm:left-5 sm:max-h-[calc(100%-2.5rem)] ${
+            isDm && isPinned ? 'hidden lg:flex' : 'flex'
           }`}
         >
           <CastleNodeTooltip
