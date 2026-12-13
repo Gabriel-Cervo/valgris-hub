@@ -1,11 +1,17 @@
 import { clamp } from '../../../lib/math';
-import type { CharacterSheet, ProfileType } from '../../../types';
+import type { AttributeKey, CharacterSheet, ProfileType } from '../../../types';
 
 /** Cor única de destaque (`--main`) por atribuição no design Zine do Fim (v5). */
 export const PROFILE_ACCENTS: Record<ProfileType, string> = {
   Vigilante: '#6bbd7a',
   Executor: '#d65a6e',
   Analista: '#5a9ec4',
+};
+
+export const ATTR_COLOR: Record<AttributeKey, string> = {
+  fisico: 'var(--z-app-2)',
+  mente: 'var(--z-mind)',
+  emocao: PROFILE_ACCENTS.Vigilante,
 };
 
 export function profileAccent(profile: ProfileType | string | undefined): string {

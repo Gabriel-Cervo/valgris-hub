@@ -1,7 +1,7 @@
 import React from 'react';
 import { ATTRIBUTES, stepDie } from '../../lib/op2-rules';
 import type { AttributeKey, CharacterSheet, DieStep } from '../../types';
-import { PROFILE_ACCENTS } from './utils/profile';
+import { ATTR_COLOR } from './utils/profile';
 import { DieSeal } from './DieSeal';
 import type { DiceRollDraft } from './sheet-utils';
 
@@ -16,12 +16,6 @@ interface SheetAttributesBracketProps {
 }
 
 const ORDER: AttributeKey[] = ['fisico', 'mente', 'emocao'];
-
-const ATTR_COLOR: Record<AttributeKey, string> = {
-  fisico: 'var(--z-app-2)',
-  mente: 'var(--z-mind)',
-  emocao: PROFILE_ACCENTS.Vigilante,
-};
 
 /** Atributos Zine do Fim: 3 linhas grandes no desktop (3 colunas no celular), dado poligonal + nome Anton. */
 export const SheetAttributesBracket: React.FC<SheetAttributesBracketProps> = ({

@@ -943,6 +943,44 @@ textarea:focus-visible,
   }
 }
 
+@media (min-width: 768px) {
+  .sheet-skills > div {
+    border-bottom: 1px solid var(--z-rule);
+  }
+
+  .zine-skill-btn {
+    min-width: 0;
+    color: var(--z-ink-2) !important;
+  }
+
+  .zine-skill-btn[data-trained='true'] {
+    color: var(--z-paper) !important;
+  }
+
+  .zine-skill-die {
+    display: grid;
+    grid-template-columns: 1.7em 1em 1.7em;
+    text-align: right;
+    color: var(--z-paper) !important;
+    font-size: 17px;
+  }
+
+  .zine-skill-attr {
+    font-size: inherit;
+    color: var(--attribute);
+  }
+
+  .zine-skill-btn:is(:hover, :focus-visible) {
+    background: var(--main);
+    color: var(--z-black) !important;
+  }
+
+  .zine-skill-btn:is(:hover, :focus-visible) .zine-skill-die,
+  .zine-skill-btn:is(:hover, :focus-visible) .zine-skill-attr {
+    color: inherit !important;
+  }
+}
+
 /* Dom / habilidade acordeão Zine */
 .zine-ability-btn {
   display: block;

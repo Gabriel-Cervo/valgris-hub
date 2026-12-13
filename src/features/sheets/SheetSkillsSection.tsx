@@ -1,7 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Check, Edit3, Plus, X } from 'lucide-react';
 import { ATTRIBUTES, DIE_SIDES, DIE_STEPS, SKILLS } from '../../lib/op2-rules';
-import type { CharacterSheet, DieStep, SkillId } from '../../types';
+import type { AttributeKey, CharacterSheet, DieStep, SkillId } from '../../types';
+import { useDesktopSheet } from './useDesktopSheet';
+import { ATTR_COLOR } from './utils/profile';
 import { buildSkillRollDraft, type DiceRollDraft } from './sheet-utils';
 
 interface SheetSkillsSectionProps {
@@ -20,6 +22,7 @@ interface SkillRowItem {
   die: DieStep;
   attrDie: DieStep;
   attrLabel: string;
+  attribute: AttributeKey;
   skillId: SkillId;
   specKind?: 'aptitude' | 'craft';
   specIndex?: number;
@@ -36,6 +39,7 @@ export const SheetSkillsSection: React.FC<SheetSkillsSectionProps> = ({
   onOpenRoller,
   onQuickRoll,
 }) => {
+  const desktop = useDesktopSheet();
   const [editingSkills, setEditingSkills] = useState(false);
   const [addingSpecKind, setAddingSpecKind] = useState<'aptitude' | 'craft' | null>(null);
   const [newSpecName, setNewSpecName] = useState('');
@@ -58,6 +62,7 @@ export const SheetSkillsSection: React.FC<SheetSkillsSectionProps> = ({
         die,
         attrDie,
         attrLabel: attr.label,
+        attribute: def.attribute,
         skillId: def.id,
         desc: def.desc,
       });
@@ -69,6 +74,7 @@ export const SheetSkillsSection: React.FC<SheetSkillsSectionProps> = ({
         die: spec.die,
         attrDie: sheet.attributes.mente,
         attrLabel: ATTRIBUTES.mente.label,
+        attribute: 'mente',
         skillId: 'aptidao',
         specKind: 'aptitude',
         specIndex: idx,
@@ -82,6 +88,7 @@ export const SheetSkillsSection: React.FC<SheetSkillsSectionProps> = ({
         die: spec.die,
         attrDie: sheet.attributes.mente,
         attrLabel: ATTRIBUTES.mente.label,
+        attribute: 'mente',
         skillId: 'oficio',
         specKind: 'craft',
         specIndex: idx,
@@ -185,19 +192,30 @@ export const SheetSkillsSection: React.FC<SheetSkillsSectionProps> = ({
                 <div key={row.key} className="flex min-w-0 items-center gap-1">
                   <button
                     type="button"
+                    data-trained={isTrained}
                     onClick={() => handleRollRow(row)}
                     title={`${row.desc} — Rolar ${row.attrLabel} (${row.attrDie}) + ${row.label} (${row.die})`}
                     className={`zine-skill-btn min-h-[36px] lg:min-h-[32px] ${sizeClass}`}
                     style={{ color: nameColor }}
                   >
-                    <span className="truncate">{row.label}</span>
+                    <span className="truncate md:whitespace-normal md:break-words md:leading-tight">{row.label}</span>
                     <span
                       className="zine-skill-die shrink-0 whitespace-nowrap"
-                      style={{ color: dieColor }}
+                      style={{ color: dieColor, '--attribute': ATTR_COLOR[row.attribute] } as React.CSSProperties}
                       data-testid="skill-dice"
                     >
                       {/* Dado do atributo + dado da perícia: quem rola dados físicos sabe o que juntar */}
-                      <span className="zine-skill-attr">{row.attrDie} +</span> {row.die}
+                      {desktop ? (
+                        <>
+                          <span className="zine-skill-attr">{row.attrDie}</span>
+                          <span className="text-center"> + </span>
+                          <span>{row.die}</span>
+                        </>
+                      ) : (
+                        <>
+                          <span className="zine-skill-attr">{row.attrDie} +</span> {row.die}
+                        </>
+                      )}
                     </span>
                   </button>
 

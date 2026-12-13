@@ -1,3 +1,4 @@
+import { useDesktopSheet } from './useDesktopSheet';
 import React, { useEffect, useState } from 'react';
 import { newId } from '../../lib/id';
 import { Plus, Trash2 } from 'lucide-react';
@@ -34,6 +35,7 @@ export const SheetAttacksSection: React.FC<SheetAttacksSectionProps> = ({
   onOpenRoller,
   onCycleDread,
 }) => {
+  const desktop = useDesktopSheet();
   const offerUndo = useUndoToast();
   const [addingAttack, setAddingAttack] = useState(false);
   const [newAttackName, setNewAttackName] = useState('');
@@ -115,29 +117,56 @@ export const SheetAttacksSection: React.FC<SheetAttacksSectionProps> = ({
           const attrLabel = ATTRIBUTES[atk.attribute]?.label.toLowerCase() ?? atk.attribute;
           const skillDef = SKILLS.find((s) => s.id === atk.skill);
           const skillLabel = skillDef ? skillDef.label.toLowerCase() : atk.skill;
+          // Só retira a fórmula do texto se ela repetir exatamente os dados da ficha.
+          const formula = `Teste ${draft.dice.join(' + ')} (${attrLabel} + ${skillLabel}) · Dano ${atk.damageFormula}`;
+          const repeats = atk.desc.toLowerCase().startsWith(formula.toLowerCase()) &&
+            /^[. (·]|^$/.test(atk.desc.slice(formula.length));
+          const note = repeats ? atk.desc.slice(formula.length).replace(/^[. ·]+/, '') : atk.desc;
 
           return (
-            <div key={atk.id} className="group flex items-start justify-between gap-2">
+            <div key={atk.id} className="group flex items-start justify-between gap-2 md:mb-3">
               <button
                 type="button"
                 onClick={() => onOpenRoller(draft)}
                 title={`Rolar ataque ${atk.name} (${draft.dice.join(' + ')})`}
                 className="min-w-0 flex-1 bg-transparent p-0 text-left transition-colors duration-150 hover:bg-[var(--main-wash)]"
               >
-                <span
-                  className="font-anton mr-2 text-[20px] leading-tight lg:text-[22px]"
-                  style={{ color: 'var(--main)' }}
-                >
-                  {atk.name}
-                </span>
-                <span className="text-z-ink2">
-                  {attrLabel} + {skillLabel} · {atk.damageFormula}
-                </span>
-                {atk.desc ? (
-                  <span className="block text-[14px] text-z-ink3">
-                    <InlineMarkdown text={atk.desc} />
-                  </span>
-                ) : null}
+                {desktop ? (
+                  <>
+                    <span className="block break-words border-b border-z-rule pb-1 font-anton text-[22px] leading-tight text-z-paper">
+                      {atk.name}
+                    </span>
+                    <span className="mt-1 flex flex-wrap items-baseline justify-between gap-x-2">
+                      <span>{attrLabel} + {skillLabel}</span>
+                      <span className="font-anton uppercase text-z-paper">{draft.dice.join(' + ')}</span>
+                    </span>
+                    <span className="my-1 flex items-baseline justify-between gap-2 font-anton uppercase text-z-paper">
+                      Dano <span className="text-[20px]">{atk.damageFormula || '—'}</span>
+                    </span>
+                    {note && (
+                      <span className="block text-[14px] text-z-ink2">
+                        <InlineMarkdown text={note} />
+                      </span>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <span
+                      className="font-anton mr-2 text-[20px] leading-tight lg:text-[22px]"
+                      style={{ color: 'var(--main)' }}
+                    >
+                      {atk.name}
+                    </span>
+                    <span className="text-z-ink2">
+                      {attrLabel} + {skillLabel} · {atk.damageFormula}
+                    </span>
+                    {atk.desc ? (
+                      <span className="block text-[14px] text-z-ink3">
+                        <InlineMarkdown text={atk.desc} />
+                      </span>
+                    ) : null}
+                  </>
+                )}
               </button>
 
               {canEditStructural ? (
