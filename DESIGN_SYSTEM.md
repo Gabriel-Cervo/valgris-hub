@@ -1,6 +1,6 @@
 # Valgris Hub — Sistema de Design `v5.1` · "Zine do Fim" · paleta fosca A3
 
-Fonte única de regras visuais do app. Vale para **todas** as telas (Fichas, Cartas, Castelo, Mapa 3D, Escudo do Mestre, Improviso, Modo TV) em desktop `1440px` / `1280px`, celular `390px` e impressão A4.
+Fonte única de regras visuais do app. Vale para **todas** as telas (Fichas, Cartas, Castelo, Mapa 3D, Ferramentas do Mestre, Improviso, Modo TV) em desktop `1440px` / `1280px`, celular `390px` e impressão A4.
 
 Este documento é escrito para **quem vai contribuir** (pessoas e agentes de IA). Se você só tem 2 minutos, leia a §0 e a §3 (guia de cores).
 
@@ -187,11 +187,11 @@ Texto **sobre cor chapada**: sempre `#14110f` (`text-z-black`). Nunca papel sobr
 
 ![Castelo A3](./docs/design/a3-castelo.png)
 
-**Escudo do Mestre:** abas `.z-btn` (ativa âmbar), PV em quadrados rosa, PD em quadrados papel, oponentes com rosa.
+**Ferramentas do Mestre** (antigo Escudo): abas `.z-btn` (ativa âmbar), PV em quadrados rosa, PD em quadrados papel, oponentes com rosa.
 
-![Escudo A3](./docs/design/a3-escudo.png)
+![Ferramentas A3](./docs/design/a3-escudo.png)
 
-**Improviso:** subabas `.z-btn`, filtros em chips, vazio em tracejado com título gótico.
+**Improviso:** subitem das Ferramentas no menu lateral (`.side-sub-btn`, recuado com fio à esquerda; ativo em `--main`), subabas `.z-btn`, tabelas agrupadas por tipo (cabeçalho âmbar Anton 13px, fixo ao rolar) com seletor **Tipo**, vazio em tracejado com título gótico.
 
 ![Improviso A3](./docs/design/a3-improviso.png)
 
@@ -326,7 +326,7 @@ Tudo zera em `prefers-reduced-motion: reduce`. **Proibido `transition: all`** �
 | **Cartas** (`features/cards`) | Moldura A3 (âmbar, filtros `.z-btn`, tiles com borda `3px`); faces, versos e folhas de impressão também em A3 (§3.6). |
 | **Castelo** (`features/castle`) | Árvore radial em blocos de papel colado: ativa = âmbar + texto preto; disponível = borda papel `2px` + preço; trancada = tracejado `z-empty` + `ink-faint`; moradores em rosa. Barra de topo: Prata, 6 quadrados rosa de Atenção, dado de Suprimento. |
 | **Mapa 3D** (`features/hexcrawl`) | Cena 3D intacta. HUD âmbar torto, controles `.z-btn` (40px no celular), `HexCard` preto com borda papel, rumor e notas secretas em rosa tracejado, contadores de revelados/rumores. |
-| **Escudo DM** (`features/dm`) | Título gótico âmbar, abas `.z-btn`, faixa de cena, grupo com losango na cor da atribuição + PV rosa / PD papel só em número, com ajuste `−` [valor] `+` (`StatStepper`), oponentes com borda rosa; no bestiário, cada ameaça da lista tem atalho `.z-btn` (espadas) que põe 1 no encontro atual, Membrana e Contagem Regressiva em quadrados rosa. **Improviso** (`dm/improv`): subabas, chips, atividade por PJ. **NPCs** e **Linha do Tempo** (`dm/chronicle`, só leitura): cartões `.z-panel` com etiqueta de atitude e `details`; linha vertical com marco âmbar (sessão) ou vazado (evento). |
+| **Ferramentas** (`features/dm`, antigo Escudo DM) | Título gótico âmbar, abas `.z-btn`, faixa de cena, grupo com losango na cor da atribuição + PV rosa / PD papel só em número, com ajuste `−` [valor] `+` (`StatStepper`), oponentes com borda rosa; no bestiário, cada ameaça da lista tem atalho `.z-btn` (espadas) que põe 1 no encontro atual, Membrana e Contagem Regressiva em quadrados rosa. **Improviso** (`dm/improv`, subitem no menu lateral): subabas, tabelas agrupadas por tipo (Clima, NPC, Viagem, Complicações paranormais…) com seletor Tipo, atividade por PJ. **NPCs** e **Linha do Tempo** (`dm/chronicle`, só leitura): cartões `.z-panel` com etiqueta de atitude e `details`; linha vertical com marco âmbar (sessão) ou vazado (evento). |
 | **Estrelas e Desejos** (`SessionFeedbackDialog`, `SessionFeedbackPrompt`) | Mestre: diálogo compacto com a situação por PJ, estrelas com fio âmbar e desejos com fio rosa. Jogador: folha ancorada embaixo no celular, dois campos `16px`, Enviar (primário) e Pular. |
 | **Modo TV** (`?view=display`) | Somente leitura, zero dados do Mestre, botão **Cortina** em um toque (anti-padrão nº 5). |
 | **Legibilidade** (`LegibilityDialog`) | `.z-panel` com dois grupos `.z-btn` (tamanho e contraste), aplicação imediata (§5.2). |
@@ -341,7 +341,7 @@ Tudo zera em `prefers-reduced-motion: reduce`. **Proibido `transition: all`** �
 | [`a3-ficha.png`](./docs/design/a3-ficha.png) · [`a3-ficha-celular.png`](./docs/design/a3-ficha-celular.png) | Ficha Vigilante, desktop e celular. |
 | [`a3-castelo.png`](./docs/design/a3-castelo.png) | Castelo com nós ativos, disponíveis, trancados e morador. |
 | [`a3-diario.png`](./docs/design/a3-diario.png) | Diário secreto e objetivos pessoais no verso (celular). |
-| [`a3-escudo.png`](./docs/design/a3-escudo.png) · [`a3-improviso.png`](./docs/design/a3-improviso.png) | Escudo do Mestre e Improviso. |
+| [`a3-escudo.png`](./docs/design/a3-escudo.png) · [`a3-improviso.png`](./docs/design/a3-improviso.png) | Ferramentas do Mestre e Improviso (tabelas por tipo). |
 | [`a3-npcs.png`](./docs/design/a3-npcs.png) · [`a3-linha-do-tempo.png`](./docs/design/a3-linha-do-tempo.png) | NPCs e Linha do Tempo (só leitura). |
 | [`a3-npcs-relacoes.png`](./docs/design/a3-npcs-relacoes.png) | NPCs, visão Relações. |
 | [`a3-estrelas.png`](./docs/design/a3-estrelas.png) · [`a3-estrelas-celular.png`](./docs/design/a3-estrelas-celular.png) | Estrelas e Desejos: visão do Mestre e pedido no celular. |

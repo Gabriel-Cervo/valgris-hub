@@ -22,7 +22,7 @@ const GROUPS: { title: string; items: Shortcut[] }[] = [
       { keys: ['⌘/Ctrl', 'K'], label: 'Paleta de comandos e busca global', dmOnly: true },
       { keys: ['Alt', '1…4'], label: 'Fichas, Cartas, Castelo, Mapa 3D', dmOnly: true },
       { keys: ['Alt', '1', '3', '4'], label: 'Fichas, Castelo, Mapa 3D', playerOnly: true },
-      { keys: ['Alt', '5'], label: 'Escudo do mestre', dmOnly: true },
+      { keys: ['Alt', '5'], label: 'Ferramentas do mestre', dmOnly: true },
       { keys: ['?'], label: 'Esta lista' },
     ],
   },
@@ -35,8 +35,12 @@ const GROUPS: { title: string; items: Shortcut[] }[] = [
     ],
   },
   {
-    title: 'Escudo do mestre',
-    items: [{ keys: ['1', '2', '3'], label: 'Ameaças, Desafios, Encontro', dmOnly: true }],
+    title: 'Ferramentas do mestre',
+    items: [
+      { keys: ['1', '2', '3'], label: 'Encontro, Ameaças, Desafios', dmOnly: true },
+      { keys: ['4'], label: 'Improviso', dmOnly: true },
+      { keys: ['5', '6'], label: 'NPCs, Linha do Tempo', dmOnly: true },
+    ],
   },
 ];
 

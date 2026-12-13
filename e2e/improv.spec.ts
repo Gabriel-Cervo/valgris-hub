@@ -2,18 +2,18 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { entrarComoMestre } from './helpers';
 
-async function abrirEscudo(page: Page) {
+async function abrirFerramentas(page: Page) {
   const celular = (page.viewportSize()?.width ?? 1280) < 768;
   if (celular) {
     await page
       .getByRole('navigation', { name: 'Módulos da campanha (mobile)' })
       .getByRole('button', { name: 'Mais', exact: true })
       .click();
-    await page.getByRole('dialog', { name: 'Mais opções' }).getByRole('button', { name: 'Escudo DM' }).click();
+    await page.getByRole('dialog', { name: 'Mais opções' }).getByRole('button', { name: 'Ferramentas' }).click();
   } else {
     await page
       .getByRole('navigation', { name: 'Módulos da campanha', exact: true })
-      .getByRole('button', { name: 'Escudo DM', exact: true })
+      .getByRole('button', { name: 'Ferramentas', exact: true })
       .click();
   }
   await expect(page.getByText('Carregando módulo…')).toHaveCount(0, { timeout: 20_000 });
@@ -22,8 +22,21 @@ async function abrirEscudo(page: Page) {
 async function abrirImproviso(page: Page) {
   await page.goto('/');
   await entrarComoMestre(page);
-  await abrirEscudo(page);
-  await page.getByRole('navigation', { name: 'Seções do Escudo DM' }).getByRole('button', { name: /Improviso/ }).click();
+  const celular = (page.viewportSize()?.width ?? 1280) < 768;
+  if (celular) {
+    await page
+      .getByRole('navigation', { name: 'Módulos da campanha (mobile)' })
+      .getByRole('button', { name: 'Mais', exact: true })
+      .click();
+    await page.getByRole('dialog', { name: 'Mais opções' }).getByRole('button', { name: 'Improviso' }).click();
+  } else {
+    // Improviso é subitem das Ferramentas no menu lateral
+    await page
+      .getByRole('navigation', { name: 'Módulos da campanha', exact: true })
+      .getByRole('button', { name: 'Improviso', exact: true })
+      .click();
+  }
+  await expect(page.getByText('Carregando módulo…')).toHaveCount(0, { timeout: 20_000 });
   await expect(page.getByRole('navigation', { name: 'Ferramentas de improviso' })).toBeVisible();
 }
 
@@ -133,8 +146,8 @@ test('Improviso: espólio entrega o achado a um PJ em um toque e passa no axe', 
 test('Encontro: perseguição e furtividade funcionam e passam no axe', async ({ page }) => {
   await page.goto('/');
   await entrarComoMestre(page);
-  await abrirEscudo(page);
-  await page.getByRole('navigation', { name: 'Seções do Escudo DM' }).getByRole('button', { name: /Encontro ao Vivo/ }).click();
+  await abrirFerramentas(page);
+  await page.getByRole('navigation', { name: 'Seções das Ferramentas' }).getByRole('button', { name: /Encontro ao Vivo/ }).click();
   const tipos = page.getByRole('group', { name: 'Tipo de cena' });
   await tipos.getByRole('button', { name: 'Perseguição' }).click();
   await expect(page.getByRole('region', { name: 'Perseguição' })).toBeVisible();

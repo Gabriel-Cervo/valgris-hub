@@ -202,7 +202,7 @@ describe('DM Screen — Guarda de Papel (anti-spoiler)', () => {
       })
     );
     const dmHtml = renderToStaticMarkup(React.createElement(DmScreenPage));
-    expect(dmHtml).toContain('Escudo Tático do Mestre');
+    expect(dmHtml).toContain('Ferramentas do Mestre');
     expect(dmHtml).toContain('Ameaça Secreta X');
     expect(dmHtml).not.toMatch(/rounded-xl|rounded-2xl|bg-slate-|bg-cobalt-|font-bold|transition-all/);
 

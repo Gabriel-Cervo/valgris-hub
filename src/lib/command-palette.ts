@@ -263,7 +263,7 @@ export function buildCommandPaletteItems(
         ...threat.anchors.map((a) => `${a.name} ${a.desc}`),
       ].join(' '),
       targetTab: 'dm',
-      targetTabLabel: 'Ir para Escudo DM',
+      targetTabLabel: 'Ir para Ferramentas',
       payload: { kind: 'threat', data: threat },
     });
   }
@@ -290,7 +290,7 @@ export function buildCommandPaletteItems(
         ...poi.resources.map((r) => `${r.name} ${r.desc}`),
       ].join(' '),
       targetTab: 'dm',
-      targetTabLabel: 'Ir para Escudo DM',
+      targetTabLabel: 'Ir para Ferramentas',
       payload: { kind: 'poi', data: poi },
     });
   }
@@ -347,7 +347,7 @@ export function buildCommandPaletteItems(
         ...rule.rows.map((r) => `${r.label} ${r.value} ${r.note ?? ''}`),
       ].join(' '),
       targetTab: 'dm',
-      targetTabLabel: 'Abrir Escudo DM',
+      targetTabLabel: 'Abrir Ferramentas',
       payload: { kind: 'rule', data: rule },
     });
   }

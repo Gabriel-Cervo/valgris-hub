@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { DM_SUBTAB_EVENT, dmSubTabFromUrl, setUrlParam, DM_SUBTAB_SLUGS, useHotkeys } from '../../lib/hotkeys';
+import { DM_SUBTAB_CHANGED_EVENT, DM_SUBTAB_EVENT, dmSubTabFromUrl, setUrlParam, DM_SUBTAB_SLUGS, useHotkeys } from '../../lib/hotkeys';
 import { buildSessionSummaryMarkdown, localDateKey } from '../../lib/session-summary';
 import {
   Check,
@@ -7,7 +7,6 @@ import {
   Compass,
   Dices,
   EyeOff,
-  Sparkles,
   Star,
   FileCode2,
   History,
@@ -86,8 +85,8 @@ export const DmRestrictedView: React.FC<DmRestrictedViewProps> = ({
           Acesso restrito ao Mestre
         </h1>
         <p className="mt-2.5 text-[14px] leading-relaxed text-z-ink2">
-          O Escudo Tático do DM reúne ameaças, pistas ocultas, controles de encontro e chaves
-          privadas da mesa. Ele não é exibido para jogadores.
+          As Ferramentas do Mestre reúnem ameaças, pistas ocultas, controles de encontro e chaves
+          privadas da mesa. Elas não são exibidas para jogadores.
         </p>
         {isPreviewMode && onExitPreview && (
           <button
@@ -136,6 +135,9 @@ export const DmScreenPage: React.FC = () => {
     window.addEventListener(DM_SUBTAB_EVENT, onRequest);
     return () => window.removeEventListener(DM_SUBTAB_EVENT, onRequest);
   }, []);
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent<string>(DM_SUBTAB_CHANGED_EVENT, { detail: activeSubTab }));
+  }, [activeSubTab]);
   const [splitEncounterOpen, setSplitEncounterOpen] = useState<boolean>(false);
   const [obsidianOpen, setObsidianOpen] = useState<boolean>(false);
   const [pinsOpen, setPinsOpen] = useState<boolean>(false);
@@ -325,12 +327,12 @@ export const DmScreenPage: React.FC = () => {
 
   return (
     <div className="mx-auto max-w-[1600px] space-y-5 px-4 py-4 sm:px-6">
-      {/* Cabeçalho Zine do Escudo */}
+      {/* Cabeçalho Zine das Ferramentas */}
       <header className="border-b-[3px] border-z-paper pb-4">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="min-w-0">
             <h1 className="z-title text-[26px] leading-none text-z-paper sm:text-[30px]">
-              Escudo Tático do Mestre
+              {activeSubTab === 'improv' ? 'Improviso' : 'Ferramentas do Mestre'}
             </h1>
             <p className="mt-2 font-typewriter text-[13px] tabular-nums text-z-ink3">
               Rodada {dm.encounter.round} · {currentPhaseObj.shortLabel} ·{' '}
@@ -340,7 +342,7 @@ export const DmScreenPage: React.FC = () => {
 
           {/* Sub-abas Zine com Encontro ao Vivo em 1º lugar */}
           <nav
-            aria-label="Seções do Escudo DM"
+            aria-label="Seções das Ferramentas"
             className="flex flex-wrap items-center gap-1.5 max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:[&>*]:shrink-0 max-sm:-mx-4 max-sm:w-[calc(100%+2rem)] max-sm:px-4 max-sm:pb-1"
           >
             {(
@@ -362,12 +364,6 @@ export const DmScreenPage: React.FC = () => {
                   label: 'Desafios e Pontos',
                   count: dm.challenges.length,
                   icon: Compass,
-                },
-                {
-                  id: 'improv',
-                  label: 'Improviso',
-                  count: null,
-                  icon: Sparkles,
                 },
                 {
                   id: 'npcs',
@@ -395,9 +391,7 @@ export const DmScreenPage: React.FC = () => {
                 >
                   <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>{tab.label}</span>
-                  {tab.count !== null ? (
-                    <span className="tabular-nums opacity-80">({tab.count})</span>
-                  ) : null}
+                  <span className="tabular-nums opacity-80">({tab.count})</span>
                 </button>
               );
             })}

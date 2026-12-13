@@ -21,7 +21,7 @@ async function openTab(page: Page, name: string) {
     name: isMobile ? 'Módulos da campanha (mobile)' : 'Módulos da campanha',
     exact: true,
   });
-  if (isMobile && name === 'Escudo DM') {
+  if (isMobile && name === 'Ferramentas') {
     await nav.getByRole('button', { name: 'Mais', exact: true }).click();
     await page.getByRole('dialog', { name: 'Mais opções' }).getByRole('button', { name }).click();
   } else {
@@ -41,7 +41,7 @@ test('mestre abre as 5 abas sem erro', async ({ page }) => {
   await openTab(page, 'Castelo');
   await openTab(page, 'Mapa 3D');
   await expect(page.locator('canvas').first()).toBeVisible({ timeout: 30_000 });
-  await openTab(page, 'Escudo DM');
+  await openTab(page, 'Ferramentas');
   await expect(page.getByRole('button', { name: /Resumo da sessão/ })).toBeVisible();
   await openTab(page, 'Fichas');
 
@@ -55,11 +55,11 @@ test('link direto para uma aba abre nela', async ({ page }) => {
   await expect(page).toHaveURL(/aba=castelo/);
 });
 
-test('jogador não vê o Escudo do mestre nem o baralho de Cartas', async ({ page }) => {
+test('jogador não vê as Ferramentas do mestre nem o baralho de Cartas', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto('/?view=player&sheet=pj-louis');
   await expect(page.locator('#main-content')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Escudo DM', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Ferramentas', exact: true })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Cartas', exact: true })).toHaveCount(0);
 
   await openTab(page, 'Castelo');
@@ -181,7 +181,7 @@ test('ao abrir sem papel, pergunta Mestre ou Jogador', async ({ page }) => {
   await page.getByRole('dialog').getByRole('button', { name: /^Louis/ }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.getByRole('heading', { level: 1, name: /Louis/ }).first()).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Escudo DM', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Ferramentas', exact: true })).toHaveCount(0);
 
   // Lembrado neste aparelho: recarregar não pergunta de novo
   await page.reload();

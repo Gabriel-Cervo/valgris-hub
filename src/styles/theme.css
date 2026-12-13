@@ -1033,6 +1033,42 @@ textarea:focus-visible,
   display: none;
 }
 
+/* Subitem do menu lateral (Improviso, dentro de Ferramentas): recuado, menor, fio à esquerda */
+.side-sub-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 34px;
+  margin: 2px 0 0 18px;
+  padding: 0 10px;
+  border: 2px solid transparent;
+  border-left-color: var(--z-rule);
+  color: var(--z-ink-3);
+  font-family: var(--font-anton);
+  font-weight: 400;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.side-sub-btn:hover {
+  color: var(--z-paper);
+  border-color: var(--z-rule);
+}
+
+.side-sub-btn.is-active {
+  color: var(--z-black);
+  background-color: var(--main);
+  border-color: var(--main);
+}
+
+.app-sidebar[data-collapsed] .side-sub-btn {
+  justify-content: center;
+  margin-left: 0;
+  padding: 0;
+}
+
 .app-sidebar[data-collapsed] .side-nav-btn,
 .app-sidebar[data-collapsed] .side-tool {
   justify-content: center;

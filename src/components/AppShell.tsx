@@ -22,7 +22,14 @@ import {
 } from 'lucide-react';
 import { useWakeLock } from '../lib/useWakeLock';
 import { preloadTab } from '../lib/module-loaders';
-import { SELECT_SHEET_EVENT, requestSheetSelection, sheetFromUrl } from '../lib/hotkeys';
+import {
+  DM_SUBTAB_CHANGED_EVENT,
+  SELECT_SHEET_EVENT,
+  dmSubTabFromUrl,
+  requestDmSubTab,
+  requestSheetSelection,
+  sheetFromUrl,
+} from '../lib/hotkeys';
 import { PartyVitalsBar } from '../features/sheets/PartyVitalsBar';
 import { resolveInitialSheetId } from '../features/sheets/sheet-utils';
 import { SyncStatusBadge } from './SyncStatusBadge';
@@ -58,7 +65,7 @@ const NAV_ITEMS: readonly NavItem[] = [
   { id: 'cards', label: 'Cartas', icon: Layers, dmOnly: true },
   { id: 'castle', label: 'Castelo', icon: Castle },
   { id: 'hexcrawl', label: 'Mapa 3D', icon: Compass },
-  { id: 'dm', label: 'Escudo DM', icon: ShieldAlert, dmOnly: true },
+  { id: 'dm', label: 'Ferramentas', icon: ShieldAlert, dmOnly: true },
 ] as const;
 
 const SIDEBAR_KEY = 'valgris-hub:sidebar-collapsed:v2';
@@ -110,11 +117,27 @@ export const AppShell: React.FC<AppShellProps> = ({
     previousTab.current = activeTab;
     mainRef.current?.focus({ preventScroll: true });
   }, [activeTab]);
-  // Celular não apaga enquanto a ficha ou o escudo estão na tela
+  // Sub-aba aberta nas Ferramentas: o Improviso tem item próprio no menu lateral
+  const [dmSubTab, setDmSubTab] = useState<string | null>(() =>
+    typeof window !== 'undefined' ? dmSubTabFromUrl() : null
+  );
+  useEffect(() => {
+    const onChanged = (e: Event) => setDmSubTab((e as CustomEvent<string>).detail);
+    window.addEventListener(DM_SUBTAB_CHANGED_EVENT, onChanged);
+    return () => window.removeEventListener(DM_SUBTAB_CHANGED_EVENT, onChanged);
+  }, []);
+  const improvOpen = activeTab === 'dm' && dmSubTab === 'improv';
+  const openImprov = () => {
+    requestDmSubTab('improv');
+    setDmSubTab('improv');
+    onSelectTab('dm');
+  };
+
+  // Celular não apaga enquanto a ficha ou as ferramentas estão na tela
   const wakeLock = useWakeLock(activeTab === 'sheets' || activeTab === 'dm');
 
   const visibleNavItems = NAV_ITEMS.filter((item) => !item.dmOnly || effectiveRole === 'dm');
-  // O Escudo DM fica no menu "Mais" do celular; as Cartas só aparecem para o Mestre
+  // As Ferramentas ficam no menu "Mais" do celular; as Cartas só aparecem para o Mestre
   const mobileTabs = NAV_ITEMS.filter(
     (item) => item.id !== 'dm' && (!item.dmOnly || effectiveRole === 'dm')
   );
@@ -217,12 +240,19 @@ export const AppShell: React.FC<AppShellProps> = ({
         <nav aria-label="Módulos da campanha" className="app-nav flex flex-col gap-1">
           {visibleNavItems.map((item) => {
             const Icon = item.icon;
-            const active = activeTab === item.id;
+            const active = activeTab === item.id && !(item.id === 'dm' && improvOpen);
             return (
               <div key={item.id} className="flex flex-col">
                 <button
                   type="button"
-                  onClick={() => onSelectTab(item.id)}
+                  onClick={() => {
+                    // Ferramentas abre a última seção que não seja o Improviso (ele tem item próprio)
+                    if (item.id === 'dm' && dmSubTab === 'improv') {
+                      requestDmSubTab('encounter');
+                      setDmSubTab('encounter');
+                    }
+                    onSelectTab(item.id);
+                  }}
                   onPointerEnter={() => preloadTab(item.id)}
                   onFocus={() => preloadTab(item.id)}
                   aria-current={active ? 'page' : undefined}
@@ -234,6 +264,22 @@ export const AppShell: React.FC<AppShellProps> = ({
                   <Icon aria-hidden={true} className="h-[18px] w-[18px] shrink-0" />
                   {!collapsed ? <span className="truncate">{item.label}</span> : null}
                 </button>
+
+                {item.id === 'dm' ? (
+                  <button
+                    type="button"
+                    onClick={openImprov}
+                    onPointerEnter={() => preloadTab('dm')}
+                    onFocus={() => preloadTab('dm')}
+                    aria-current={improvOpen ? 'page' : undefined}
+                    aria-label={collapsed ? 'Improviso' : undefined}
+                    title={collapsed ? 'Improviso' : 'Tabelas, NPC na hora, viagem, relógios…'}
+                    className={`side-sub-btn ${improvOpen ? 'is-active' : ''}`}
+                  >
+                    <Sparkles aria-hidden={true} className="h-4 w-4 shrink-0" />
+                    {!collapsed ? <span className="truncate">Improviso</span> : null}
+                  </button>
+                ) : null}
 
                 {item.id === 'sheets' && state.sheets.length > 0 ? (
                   <PartyVitalsBar
@@ -283,7 +329,7 @@ export const AppShell: React.FC<AppShellProps> = ({
               aria-label={collapsed ? 'Tela acesa' : undefined}
               title={
                 wakeLock.enabled
-                  ? 'Tela acesa enquanto a ficha ou o escudo estão abertos (clique para desligar)'
+                  ? 'Tela acesa enquanto a ficha ou as ferramentas estão abertas (clique para desligar)'
                   : 'Tela pode apagar sozinha (clique para manter acesa)'
               }
               className={`side-tool ${wakeLock.enabled ? 'text-brass' : ''}`}
@@ -501,23 +547,29 @@ export const AppShell: React.FC<AppShellProps> = ({
               <button
                 type="button"
                 className="more-row"
-                aria-current={activeTab === 'dm' ? 'page' : undefined}
+                aria-current={activeTab === 'dm' && !improvOpen ? 'page' : undefined}
                 onClick={() => {
                   setMoreOpen(false);
+                  if (dmSubTab === 'improv') {
+                    requestDmSubTab('encounter');
+                    setDmSubTab('encounter');
+                  }
                   onSelectTab('dm');
                 }}
               >
                 <ShieldAlert className="h-5 w-5 shrink-0" aria-hidden={true} />
-                Escudo DM
+                Ferramentas
               </button>
             ) : null}
             {effectiveRole === 'dm' ? (
               <button
                 type="button"
                 className="more-row"
+                aria-current={improvOpen ? 'page' : undefined}
                 onClick={() => {
                   setMoreOpen(false);
                   requestImprov({ section: 'tabelas' });
+                  setDmSubTab('improv');
                   onSelectTab('dm');
                 }}
               >

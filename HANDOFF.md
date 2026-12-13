@@ -41,6 +41,14 @@ Tudo em pt-BR, Zine v5, só do Mestre (nada vai para o build público; `dm-prep-
 
 - **NPCs e Linha do Tempo (só leitura):** abas `npcs` e `linha-do-tempo` do Escudo (teclas 5 e 6), em `dm.npcs` / `dm.timeline`. Leitor em `src/lib/obsidian/chronicle.ts`; convenção em [`docs/vault-npcs-e-linha-do-tempo.md`](./docs/vault-npcs-e-linha-do-tempo.md). A aba NPCs tem a visão **Relações**. Público por padrão: nada; só o callout `[!quote] Na última sessão` vira `meta.vaultRecap` (`src/lib/recap.ts` escolhe entre ele e o recap escrito no app). `meta` já passa pelo `sanitize_campaign_data`, sem migração no Supabase.
 
+### Ferramentas e Improviso no menu (2026-12-12)
+
+- O **Escudo DM** passou a se chamar **Ferramentas** em toda a interface (menu, gaveta Mais, Cmd+K, atalhos). O endereço continua `?aba=escudo` para não quebrar links salvos.
+- **Improviso** virou subitem das Ferramentas no menu lateral (`.side-sub-btn`) e saiu das abas do cabeçalho; a tecla `4` e a gaveta **Mais** no celular ainda abrem. As Ferramentas avisam a sub-aba visível pelo evento `DM_SUBTAB_CHANGED_EVENT` (`lib/hotkeys.ts`).
+- **Tabelas por tipo:** `tableType` / `groupTablesByType` em `lib/factory-tables.ts` dão rótulo e ordem às categorias (Clima, NPC + Reação, Nomes, Viagem, Lugares, Complicações paranormais, Rumores, Ganchos, Presságios, Espólio, Oráculo; categorias novas do Mestre depois, "Outras" por último). A lista agrupa com cabeçalho e o seletor **Tipo** filtra.
+- **Pontos das sessões 1 e 2:** os 16 pontos de *A Canção da Montanha* e *O Castelo Sem Nome* ficaram `esgotado` no vault (frontmatter e `statblock`), que é a fonte: o `push:vault` sobrescreve o estado marcado só no app.
+- **Prettier:** `.prettierrc.json` (aspas simples, `es5`, 100 colunas) e `.prettierignore`; o código antigo ainda não foi formatado (veja `AGENTS.md`).
+
 ### Próxima sessão (2026-12-12)
 
 Data em `meta.nextSession` (pública), presença em `sheets[].nextSessionRsvp` (`src/lib/next-session.ts`, `components/NextSessionCard.tsx`). Cartão no topo das Fichas e aviso na tela de boas-vindas; sem lembrete PWA (não há servidor de push). No Supabase, a presença usa `supabase/migrations-2026-12-12-presenca-na-sessao.sql` (aplicada em produção em 2026-12-12).

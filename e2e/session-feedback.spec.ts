@@ -7,9 +7,9 @@ test('Estrelas e Desejos: o Mestre pede, o jogador responde e o Mestre lê', asy
   await entrarComoMestre(page);
   if ((page.viewportSize()?.width ?? 1280) < 768) {
     await page.getByRole('button', { name: 'Mais', exact: true }).click();
-    await page.getByRole('dialog', { name: 'Mais opções' }).getByRole('button', { name: 'Escudo DM' }).click();
+    await page.getByRole('dialog', { name: 'Mais opções' }).getByRole('button', { name: 'Ferramentas' }).click();
   } else {
-    await page.getByRole('button', { name: 'Escudo DM', exact: true }).click();
+    await page.getByRole('button', { name: 'Ferramentas', exact: true }).click();
   }
   await page.getByRole('button', { name: 'Encerrar sessão' }).click();
   const mestre = page.getByRole('dialog', { name: 'Estrelas e Desejos' });

@@ -563,8 +563,8 @@ export const QuickPeekContent: React.FC<{ item: CommandPaletteItem }> = ({ item 
         return (
           <p className="font-typewriter text-[14px] leading-relaxed text-z-ink2">
             {tool === 'relogios'
-              ? 'Contagens privadas do Mestre, com presságio sugerido a cada marca. Enter abre no Escudo.'
-              : 'Enter abre esta ferramenta na aba Improviso do Escudo.'}
+              ? 'Contagens privadas do Mestre, com presságio sugerido a cada marca. Enter abre no Improviso.'
+              : 'Enter abre esta ferramenta no Improviso.'}
           </p>
         );
       }

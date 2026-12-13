@@ -85,7 +85,7 @@ export function setTabInUrl(tab: AppTab): void {
 
 export const TAB_ORDER: readonly AppTab[] = ['sheets', 'cards', 'castle', 'hexcrawl', 'dm'];
 
-/** Abas só do Mestre: o Escudo DM e o baralho inteiro de Cartas (jogadores veem só as cartas da ficha). */
+/** Abas só do Mestre: as Ferramentas (antigo Escudo DM) e o baralho inteiro de Cartas (jogadores veem só as cartas da ficha). */
 export const DM_ONLY_TABS: readonly AppTab[] = ['cards', 'dm'];
 
 export function isDmOnlyTab(tab: AppTab): boolean {
@@ -104,6 +104,8 @@ export const DM_SUBTAB_SLUGS: Record<string, string> = {
 };
 
 export const DM_SUBTAB_EVENT = 'valgris:dm-subtab';
+/** Avisado pelas Ferramentas sempre que a sub-aba visível muda (o menu lateral marca o Improviso). */
+export const DM_SUBTAB_CHANGED_EVENT = 'valgris:dm-subtab-changed';
 
 export function dmSubTabFromUrl(
   search: string = typeof window === 'undefined' ? '' : window.location.search
