@@ -18,7 +18,7 @@ App web da mesa da campanha **França Medieval** (Ordem Paranormal 2, Playtest B
 | **Mapa 3D** | `src/features/hexcrawl` | Hexcrawl dos Vosges em Three.js/R3F, miniaturas KayKit, atmosferas e Fog of War. |
 | **Escudo do Mestre** | `src/features/dm` | Bestiário, desafios e pontos de interesse, rastreador de encontro (combate, perseguição e furtividade), Membrana, **Improviso** (tabelas, NPC e lugar na hora, segredos, relógios, viagem e calendário, espólio, recap), **NPCs** e **Linha do Tempo** lidos do vault ([convenção](docs/vault-npcs-e-linha-do-tempo.md)), Resumo da sessão e import/export `.md`. |
 
-Extras do Mestre: **tela da mesa** (`?view=display`, só leitura, com Cortina), paleta de comandos (`Cmd+K` / `Ctrl+K`), sussurros e rolagens secretas para um jogador, barra do grupo com PV/PD dos PJs e tela acesa (Wake Lock).
+Extras do Mestre: **tela da mesa** (`?view=display`, só leitura, com Cortina), paleta de comandos (`Cmd+K` / `Ctrl+K`), sussurros e rolagens secretas para um jogador e barra do grupo com PV/PD dos PJs.
 
 ## Visual (Zine do Fim · paleta A3)
 
@@ -70,7 +70,7 @@ Links com chave ou PIN usam o fragmento (`#gm=…`, `#pin=…`), que some da bar
 
 ## Navegação
 
-- **Desktop (a partir de 768px):** menu lateral fixo à esquerda (pode ser recolhido) com os módulos, a lista do Grupo (só Mestre), Comandos, Sussurros, Tela acesa, Ver Jogador, Links e PINs, status de sync e troca de papel.
+- **Desktop (a partir de 768px):** menu lateral fixo à esquerda (pode ser recolhido) com os módulos, a lista do Grupo (só Mestre), Comandos, Sussurros, Ver Jogador, Links e PINs, status de sync e troca de papel.
 - **Celular:** topo enxuto e abas embaixo (Fichas, Cartas, Castelo, Mapa 3D e **Mais**). A aba Mais abre o Escudo do Mestre e as demais opções.
 - **Endereço e atalhos:** `?aba=fichas|cartas|castelo|mapa|escudo` e `?ficha=<id>` guardam onde você está. `Alt+1…5` troca de aba e `?` mostra todos os atalhos.
 

@@ -19,11 +19,9 @@ import {
   Search,
   ShieldAlert,
   Sparkles,
-  Sun,
   X,
   UserRound,
 } from 'lucide-react';
-import { useWakeLock } from '../lib/useWakeLock';
 import { preloadTab } from '../lib/module-loaders';
 import {
   DM_SUBTAB_CHANGED_EVENT,
@@ -161,7 +159,6 @@ export const AppShell: React.FC<AppShellProps> = ({
   };
 
   // Celular não apaga enquanto a ficha ou as ferramentas estão na tela
-  const wakeLock = useWakeLock(activeTab === 'sheets' || activeTab === 'dm');
 
   const visibleNavItems = NAV_ITEMS.filter((item) => !item.dmOnly || effectiveRole === 'dm');
   // As Ferramentas ficam no menu "Mais" do celular; as Cartas só aparecem para o Mestre
@@ -446,23 +443,6 @@ export const AppShell: React.FC<AppShellProps> = ({
             </button>
           ) : null}
 
-          {wakeLock.supported ? (
-            <button
-              type="button"
-              onClick={wakeLock.toggle}
-              aria-pressed={wakeLock.enabled}
-              aria-label={collapsed ? 'Tela acesa' : undefined}
-              title={
-                wakeLock.enabled
-                  ? 'Tela acesa enquanto a ficha ou as ferramentas estão abertas (clique para desligar)'
-                  : 'Tela pode apagar sozinha (clique para manter acesa)'
-              }
-              className={`side-tool ${wakeLock.enabled ? 'text-brass' : ''}`}
-            >
-              <Sun className="h-4 w-4 shrink-0" aria-hidden={true} />
-              {!collapsed ? <span>Tela acesa</span> : null}
-            </button>
-          ) : null}
 
           <button
             type="button"
@@ -675,12 +655,6 @@ export const AppShell: React.FC<AppShellProps> = ({
               >
                 <Search className="h-5 w-5 shrink-0 text-brass" aria-hidden={true} />
                 Buscar
-              </button>
-            ) : null}
-            {wakeLock.supported ? (
-              <button type="button" className="more-row" aria-pressed={wakeLock.enabled} onClick={wakeLock.toggle}>
-                <Sun className={`h-5 w-5 shrink-0 ${wakeLock.enabled ? 'text-brass' : ''}`} aria-hidden={true} />
-                Manter tela acesa
               </button>
             ) : null}
             {isDm ? (

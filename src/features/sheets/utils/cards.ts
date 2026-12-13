@@ -2,7 +2,8 @@ import { clamp } from '../../../lib/math';
 import type { CardData, CharacterSheet, PlayerSheetPatch } from '../../../types';
 
 /**
- * Separa cartas vinculadas ao PJ e cartas pertencentes ao Grupo.
+ * Separa as cartas vinculadas ao PJ em itens e rituais. Os itens do grupo ("Recursos e Relações
+ * do Grupo") não entram na ficha: listados no alforge, confundiam os jogadores.
  */
 export function getSheetLinkedCards(
   sheet: CharacterSheet,
@@ -10,12 +11,10 @@ export function getSheetLinkedCards(
 ): {
   personalCards: CardData[];
   ritualCards: CardData[];
-  partyCards: CardData[];
 } {
   const assignedSet = new Set(sheet.assignedCardIds);
   const personalCards: CardData[] = [];
   const ritualCards: CardData[] = [];
-  const partyCards: CardData[] = [];
 
   for (const card of allCards) {
     const belongsToSheet = assignedSet.has(card.id) || card.ownerSheetId === sheet.id;
@@ -25,21 +24,10 @@ export function getSheetLinkedCards(
       } else {
         personalCards.push(card);
       }
-      continue;
-    }
-
-    const isPartyItem =
-      !card.ownerSheetId &&
-      card.tipo === 'item' &&
-      (card.origem === 'Recursos e Relações do Grupo' ||
-        card.sourceFile?.includes('Recursos e Relações do Grupo'));
-
-    if (isPartyItem) {
-      partyCards.push(card);
     }
   }
 
-  return { personalCards, ritualCards, partyCards };
+  return { personalCards, ritualCards };
 }
 
 /**

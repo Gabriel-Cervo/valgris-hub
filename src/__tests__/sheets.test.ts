@@ -157,11 +157,12 @@ describe('Relações (3 pontos + reset de missão) compatíveis com PlayerSheetP
 });
 
 describe('Cartas vinculadas e bolinhas de carga (○ ○ ○)', () => {
-  it('separa cartas pessoais, rituais e cartas do Grupo a partir do vault-snapshot real', () => {
-    const { personalCards, partyCards } = getSheetLinkedCards(jacques, snapshot.cards);
+  it('separa cartas pessoais e rituais e deixa os itens do Grupo fora da ficha', () => {
+    const { personalCards, ritualCards } = getSheetLinkedCards(jacques, snapshot.cards);
     expect(personalCards.map((c) => c.id)).toContain('item-espada-do-castelo');
     expect(personalCards.map((c) => c.id)).toContain('item-armadura-de-pierre');
-    expect(partyCards.map((c) => c.id)).toContain('item-balsamo-de-ervas-secas');
+    const linked = [...personalCards, ...ritualCards].map((c) => c.id);
+    expect(linked).not.toContain('item-balsamo-de-ervas-secas');
   });
 
   it('alterna cargas clicáveis e respeita limite de uso único e múltiplas cargas', () => {
@@ -265,7 +266,7 @@ describe('Formatação de rolagem, exportação Markdown e folha A4 imprimível'
       dmNotes: 'SEGREDO_DM_NAO_IMPRIMIR',
       secretNotes: 'SEGREDO_OCULTO_NAO_IMPRIMIR',
     };
-    const { personalCards, ritualCards, partyCards } = getSheetLinkedCards(
+    const { personalCards, ritualCards } = getSheetLinkedCards(
       sheetWithSecret,
       snapshot.cards
     );
@@ -275,7 +276,6 @@ describe('Formatação de rolagem, exportação Markdown e folha A4 imprimível'
         sheet: sheetWithSecret,
         personalCards,
         ritualCards,
-        partyCards,
       })
     );
 

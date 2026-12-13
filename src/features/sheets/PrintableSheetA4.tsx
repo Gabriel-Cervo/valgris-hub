@@ -15,7 +15,6 @@ interface PrintableSheetA4Props {
   sheet: CharacterSheet;
   personalCards: CardData[];
   ritualCards: CardData[];
-  partyCards: CardData[];
 }
 
 /**
@@ -27,7 +26,6 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
   sheet,
   personalCards,
   ritualCards,
-  partyCards,
 }) => {
   const accent = profileAccent(sheet.profile);
 
@@ -62,7 +60,7 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
     return rows;
   }, [sheet.skills, sheet.attributes, sheet.aptitudes, sheet.crafts]);
 
-  const alforgeCards = [...personalCards, ...partyCards].slice(0, 6);
+  const alforgeCards = personalCards.slice(0, 6);
   const nameFontSize = sheet.name.length > 14 ? '54px' : sheet.name.length > 9 ? '72px' : '92px';
   const pvCount = clamp(sheet.pv.max, 0, 20);
   const pdCount = clamp(sheet.pd.max, 0, 20);
@@ -118,7 +116,6 @@ interface PrintPreviewModalProps {
   sheet: CharacterSheet;
   personalCards: CardData[];
   ritualCards: CardData[];
-  partyCards: CardData[];
   onClose: () => void;
 }
 
@@ -127,7 +124,6 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
   sheet,
   personalCards,
   ritualCards,
-  partyCards,
   onClose,
 }) => {
   useEscapeKey(onClose, open);
@@ -175,7 +171,6 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
           sheet={sheet}
           personalCards={personalCards}
           ritualCards={ritualCards}
-          partyCards={partyCards}
         />
       </div>
     </div>

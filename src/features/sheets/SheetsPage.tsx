@@ -100,8 +100,8 @@ export const SheetsPage: React.FC = () => {
     : false;
   const canEditStructural = canEditStructuralSheet(effectiveRole);
 
-  const { personalCards, ritualCards, partyCards } = useMemo(() => {
-    if (!activeSheet) return { personalCards: [], ritualCards: [], partyCards: [] };
+  const { personalCards, ritualCards } = useMemo(() => {
+    if (!activeSheet) return { personalCards: [], ritualCards: [] };
     return getSheetLinkedCards(activeSheet, state.cards);
   }, [activeSheet, state.cards]);
 
@@ -356,7 +356,6 @@ export const SheetsPage: React.FC = () => {
             allCards={state.cards}
             personalCards={personalCards}
             ritualCards={ritualCards}
-            partyCards={partyCards}
             canEditOperational={canEditOperational}
             canEditStructural={canEditStructural}
             latestRoll={latestSheetRoll}
@@ -439,7 +438,6 @@ export const SheetsPage: React.FC = () => {
         sheet={activeSheet}
         personalCards={personalCards}
         ritualCards={ritualCards}
-        partyCards={partyCards}
         onClose={() => setPrintPreviewOpen(false)}
       />
 
@@ -449,7 +447,6 @@ export const SheetsPage: React.FC = () => {
             sheet={activeSheet}
             personalCards={personalCards}
             ritualCards={ritualCards}
-            partyCards={partyCards}
           />
         </div>
       ) : null}

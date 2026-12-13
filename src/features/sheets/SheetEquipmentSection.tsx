@@ -12,7 +12,6 @@ interface SheetEquipmentSectionProps {
   sheet: CharacterSheet;
   allCards: CardData[];
   personalCards: CardData[];
-  partyCards: CardData[];
   canEditOperational: boolean;
   canEditStructural: boolean;
   /** Lista do alforge aberta (o estado é lembrado por aparelho na `SheetFront`). */
@@ -60,7 +59,6 @@ export const SheetEquipmentSection: React.FC<SheetEquipmentSectionProps> = ({
   sheet,
   allCards,
   personalCards,
-  partyCards,
   canEditOperational,
   canEditStructural,
   open = true,
@@ -130,12 +128,10 @@ export const SheetEquipmentSection: React.FC<SheetEquipmentSectionProps> = ({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [pinnedCardId]);
 
+  // Itens do grupo ficam fora da ficha: listados aqui, confundiam os jogadores
   const equipmentEntries = useMemo(
-    () => [
-      ...personalCards.map((card) => ({ card, isParty: false })),
-      ...partyCards.map((card) => ({ card, isParty: true })),
-    ],
-    [personalCards, partyCards]
+    () => personalCards.map((card) => ({ card })),
+    [personalCards]
   );
 
   const hoverEntry = useMemo(
@@ -222,7 +218,7 @@ export const SheetEquipmentSection: React.FC<SheetEquipmentSectionProps> = ({
 
       {/* Lista Zine em Special Elite com cargas ■ □ □ */}
       <div hidden={!open} className="w-full space-y-1 font-typewriter text-[15px] leading-[1.6] text-z-ink2 lg:text-[16px]">
-        {equipmentEntries.map(({ card, isParty }) => {
+        {equipmentEntries.map(({ card }) => {
           const maxCharges = getCardMaxCharges(card);
           const used = getCardChargesUsed(sheet, card);
           const remaining = Math.max(0, maxCharges - used);
@@ -251,7 +247,6 @@ export const SheetEquipmentSection: React.FC<SheetEquipmentSectionProps> = ({
                 }`}
               >
                 {card.titulo}
-                {isParty ? <span className="ml-1 text-[13px] text-z-ink3">(grupo)</span> : null}
               </button>
 
               {maxCharges > 0 ? (
@@ -370,7 +365,7 @@ export const SheetEquipmentSection: React.FC<SheetEquipmentSectionProps> = ({
                     {getCardMaxCharges(pinnedEntry.card) > 0 ? (
                       <>
                         <span className="font-anton text-[15px] text-z-ink2">
-                          {pinnedEntry.isParty ? 'Cargas (Grupo)' : 'Cargas'}
+                          Cargas
                         </span>
                         <ChargePips
                           title={pinnedEntry.card.titulo}
@@ -378,12 +373,11 @@ export const SheetEquipmentSection: React.FC<SheetEquipmentSectionProps> = ({
                           used={getCardChargesUsed(sheet, pinnedEntry.card)}
                           editable={canEditOperational}
                           onToggle={(idx) => handleToggleCardCharge(pinnedEntry.card, idx)}
-                          tone={pinnedEntry.isParty ? 'brass' : 'ink'}
                         />
                       </>
                     ) : (
                       <span className="font-typewriter text-z-ink3">
-                        {pinnedEntry.isParty ? 'Item do grupo' : 'Equipamento do personagem'}
+                        Equipamento do personagem
                       </span>
                     )}
                   </div>

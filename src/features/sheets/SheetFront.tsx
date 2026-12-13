@@ -80,7 +80,6 @@ interface SheetFrontProps {
   allCards: CardData[];
   personalCards: CardData[];
   ritualCards: CardData[];
-  partyCards: CardData[];
   canEditOperational: boolean;
   canEditStructural: boolean;
   latestRoll?: RollResult | null;
@@ -98,7 +97,6 @@ export const SheetFront: React.FC<SheetFrontProps> = ({
   allCards,
   personalCards,
   ritualCards,
-  partyCards,
   canEditOperational,
   canEditStructural,
   latestRoll,
@@ -318,7 +316,6 @@ export const SheetFront: React.FC<SheetFrontProps> = ({
             sheet={sheet}
             allCards={allCards}
             personalCards={personalCards}
-            partyCards={partyCards}
             canEditOperational={canEditOperational}
             canEditStructural={canEditStructural}
             open={collapsed.equipment}
