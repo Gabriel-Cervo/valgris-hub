@@ -43,7 +43,7 @@ import type { CharacterSheet } from '../src/types/sheet';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const DEFAULT_VAULT_PATH = '/Users/gabrielcervo/Documents/Obsidian/RPG/Ordem-2';
+const DEFAULT_VAULT_PATH = '/Users/gabrielcervo/local-documents/Obsidian/RPG/Ordem-2';
 const OUTPUT_PATH = path.resolve(__dirname, '../src/data/vault-snapshot.json');
 
 const IGNORE_DIRS = new Set([
