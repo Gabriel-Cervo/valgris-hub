@@ -1,7 +1,11 @@
 import React from 'react';
 import type { CharacterSheet } from '../../../types';
 import { InlineMarkdown } from '../InlineMarkdown';
-import { MAX_BOND_POINTS, getVisiblePersonalClocks } from '../sheet-utils';
+import {
+  MAX_BOND_POINTS,
+  getVisiblePersonalClocks,
+  isRelationNegative,
+} from '../sheet-utils';
 
 interface BackPageProps {
   sheet: CharacterSheet;
@@ -12,6 +16,7 @@ const PAPER = '#eee4d2';
 const INK2 = '#bfb3a0';
 const LINE = '#9b8f7b';
 const RULE = '#342d26';
+const ROSE = '#d65a6e';
 
 /** Vínculos e relógios em branco para anotar à mão: completa até um mínimo, sempre deixando 1. */
 const MIN_BOND_ROWS = 5;
@@ -147,12 +152,16 @@ export const BackPage: React.FC<BackPageProps> = ({ sheet, accent }) => {
           <section>
             <h2 style={sectionTitle(accent)}>vínculos</h2>
             <div style={{ fontSize: '11px', color: INK2, marginTop: '2px' }}>
-              {MAX_BOND_POINTS} pontos por missão; invoque para somar +d6 ou +d8.
+              {MAX_BOND_POINTS} pontos por missão; invoque para somar +d6 ou +d8. Em rosa (negativa), o
+              bônus vale contra a pessoa.
             </div>
-            {sheet.relations.map((rel) => (
+            {sheet.relations.map((rel) => {
+              const negative = isRelationNegative(sheet, rel.id);
+              const color = negative ? ROSE : accent;
+              return (
               <div
                 key={rel.id}
-                style={{ marginTop: '8px', borderLeft: `5px solid ${accent}`, paddingLeft: '9px' }}
+                style={{ marginTop: '8px', borderLeft: `5px solid ${color}`, paddingLeft: '9px' }}
               >
                 <div
                   style={{
@@ -171,10 +180,11 @@ export const BackPage: React.FC<BackPageProps> = ({ sheet, accent }) => {
                     }}
                   >
                     {rel.target}
+                    {negative ? <span style={{ color: ROSE }}> · negativa</span> : null}
                   </span>
                   <span style={{ display: 'inline-flex', gap: '4px' }}>
                     {Array.from({ length: MAX_BOND_POINTS }, (_, i) => (
-                      <Box key={i} color={accent} />
+                      <Box key={i} color={color} />
                     ))}
                   </span>
                 </div>
@@ -183,7 +193,8 @@ export const BackPage: React.FC<BackPageProps> = ({ sheet, accent }) => {
                   {rel.bonus ? <span style={{ color: accent }}> · {rel.bonus}</span> : null}
                 </div>
               </div>
-            ))}
+              );
+            })}
             {Array.from({ length: blankBonds }, (_, i) => (
               <div
                 key={`blank-bond-${i}`}

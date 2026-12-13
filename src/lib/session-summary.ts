@@ -12,6 +12,7 @@ import type {
 } from '../types';
 import { SESSION_WINDOW_HOURS } from './session-feedback';
 import { isAbilityTrackKey } from './ability-track';
+import { BOND_NEGATIVE_PREFIX } from '../features/sheets/utils/bonds';
 import { exportNpcToMarkdown } from './obsidian-exporter';
 import { COMBAT_PHASES, MEMBRANE_STATES } from './op2-rules';
 
@@ -133,7 +134,9 @@ export function buildPartyTableSection(sheets: CharacterSheet[]): string {
     .map((s) => `${formatPcLink(s, false)}: ${s.prepAdvantage!.trim()}`);
 
   const clockNotes = sheets.flatMap((s) =>
-    s.clocks.map((clock) => `${formatPcLink(s, false)} — ${clock.title} (\`${clock.filled}/${clock.total}\`)`)
+    s.clocks
+      .filter((clock) => !clock.id.startsWith(BOND_NEGATIVE_PREFIX))
+      .map((clock) => `${formatPcLink(s, false)} — ${clock.title} (\`${clock.filled}/${clock.total}\`)`)
   );
 
   if (prepNotes.length > 0 || clockNotes.length > 0) {

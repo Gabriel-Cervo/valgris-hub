@@ -23,7 +23,10 @@ import {
   MAX_BOND_POINTS,
   getRelationPointsRemaining,
   getVisiblePersonalClocks,
+  isRelationNegative,
+  removeRelationClocks,
   resetAllRelationPoints,
+  setRelationNegative,
   setRelationPointsRemaining,
   type DiceRollDraft,
 } from './sheet-utils';
@@ -64,6 +67,7 @@ export const SheetBack: React.FC<SheetBackProps> = ({
   const [addingRelation, setAddingRelation] = useState(false);
   const [relTarget, setRelTarget] = useState('');
   const [relBond, setRelBond] = useState('');
+  const [relNegative, setRelNegative] = useState(false);
   const [relBonus, setRelBonus] = useState('');
 
   // Adicionar relógio pessoal (Owner + DM)
@@ -114,7 +118,9 @@ export const SheetBack: React.FC<SheetBackProps> = ({
       onUpdateOperational({ clocks: nextClocks });
     }
     onOpenRoller({
-      label: `Invocar vínculo: ${rel.target} (+${bonusDie})`,
+      label: isRelationNegative(sheet, rel.id)
+        ? `Invocar vínculo negativo contra ${rel.target} (+${bonusDie})`
+        : `Invocar vínculo: ${rel.target} (+${bonusDie})`,
       dice: [sheet.attributes.emocao, 'd6', bonusDie],
       useDreadDie: Boolean(sheet.dreadDie),
       sourceNote: rel.bond,
@@ -135,7 +141,11 @@ export const SheetBack: React.FC<SheetBackProps> = ({
       bond: relBond.trim() || 'Vínculo da campanha.',
       bonus: relBonus.trim() || undefined,
     };
-    onUpdateOperational({ relations: [...sheet.relations, entry] });
+    onUpdateOperational({
+      relations: [...sheet.relations, entry],
+      ...(relNegative ? { clocks: setRelationNegative(sheet.clocks, entry, true) } : {}),
+    });
+    setRelNegative(false);
     setRelTarget('');
     setRelBond('');
     setRelBonus('');
@@ -360,7 +370,8 @@ export const SheetBack: React.FC<SheetBackProps> = ({
           </div>
 
           <p className="mt-1 text-[13px] text-z-ink3">
-            3 pontos por missão. Invoque para somar +d6 ou +d8 em momentos decisivos.
+            3 pontos por missão. Invoque para somar +d6 ou +d8: na positiva, para ajudar a pessoa;
+            na <span className="text-z-app2">negativa</span>, para agir contra ela.
           </p>
 
           <div className="mt-3 divide-y-[2px] divide-z-rule">
@@ -372,11 +383,18 @@ export const SheetBack: React.FC<SheetBackProps> = ({
             ) : (
               sheet.relations.map((rel) => {
                 const remaining = getRelationPointsRemaining(sheet, rel.id);
+                const negative = isRelationNegative(sheet, rel.id);
+                const pipColor = negative ? 'var(--z-app-2)' : 'var(--main)';
                 return (
                   <article key={rel.id} className="py-4">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
                         <h3 className="font-anton text-[18px] text-z-paper">{rel.target}</h3>
+                        {negative ? (
+                          <p className="mt-0.5 text-[13px] uppercase text-z-app2">
+                            Negativa: bônus contra esta pessoa
+                          </p>
+                        ) : null}
                         <p className="mt-0.5 text-[14px] text-z-ink2">{rel.bond}</p>
                         {rel.bonus ? (
                           <p className="mt-0.5 text-[13px] text-z-main">{rel.bonus}</p>
@@ -389,6 +407,7 @@ export const SheetBack: React.FC<SheetBackProps> = ({
                           onClick={() =>
                             onUpdateOperational({
                               relations: sheet.relations.filter((r) => r.id !== rel.id),
+                              clocks: removeRelationClocks(sheet.clocks, rel.id),
                             })
                           }
                           aria-label={`Remover vínculo com ${rel.target}`}
@@ -423,7 +442,7 @@ export const SheetBack: React.FC<SheetBackProps> = ({
                                 className="h-4 w-4 border-[2px]"
                                 style={
                                   available
-                                    ? { borderColor: 'var(--main)', backgroundColor: 'var(--main)' }
+                                    ? { borderColor: pipColor, backgroundColor: pipColor }
                                     : { borderColor: 'var(--z-empty)', backgroundColor: 'transparent' }
                                 }
                               />
@@ -433,6 +452,21 @@ export const SheetBack: React.FC<SheetBackProps> = ({
                         <span className="tabular-nums ml-1 text-[13px] text-z-ink3">
                           {remaining}/{MAX_BOND_POINTS}
                         </span>
+                        {canEditOperational ? (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              onUpdateOperational({
+                                clocks: setRelationNegative(sheet.clocks, rel, !negative),
+                              })
+                            }
+                            aria-pressed={negative}
+                            aria-label={`Relação negativa com ${rel.target}`}
+                            className={`ctl-sm ml-2 ${negative ? 'z-btn zine-zone-life' : 'z-btn-ghost'}`}
+                          >
+                            Negativa
+                          </button>
+                        ) : null}
                       </div>
 
                       {/* Invocar (+d6 / +d8) */}
@@ -493,6 +527,15 @@ export const SheetBack: React.FC<SheetBackProps> = ({
                 aria-label="Nota opcional do vínculo"
                 className="z-input w-full px-2.5 py-1.5 text-[14px]"
               />
+              <label className="flex items-center gap-2 text-[14px] text-z-ink2">
+                <input
+                  type="checkbox"
+                  checked={relNegative}
+                  onChange={(e) => setRelNegative(e.target.checked)}
+                  className="h-4 w-4 accent-z-app2"
+                />
+                Relação negativa (bônus para agir contra a pessoa)
+              </label>
               <div className="flex justify-end gap-1.5">
                 <button
                   type="button"

@@ -33,14 +33,17 @@ import {
   getSheetLinkedCards,
   getSheetVitalState,
   getVisiblePersonalClocks,
+  isRelationNegative,
   isRitualAbility,
   parseAbilityRollHint,
   parseInlineMarkdown,
   profileAccent,
+  removeRelationClocks,
   resetAllRelationPoints,
   resolveInitialSheetId,
   rollLesionOrTraumaTable,
   rollSupplyDieCheck,
+  setRelationNegative,
   setRelationPointsRemaining,
   toRoman,
   toggleCardChargePip,
@@ -153,6 +156,24 @@ describe('Relações (3 pontos + reset de missão) compatíveis com PlayerSheetP
     const afterReset = applyPlayerSheetPatch(patched, { clocks: resetClocks });
     expect(getRelationPointsRemaining(afterReset, relation.id)).toBe(3);
     expect(getVisiblePersonalClocks(afterReset.clocks)).toHaveLength(1);
+  });
+
+  it('marca relação negativa pelo patch do jogador, mantém no reset e limpa ao remover', () => {
+    const base: CharacterSheet = { ...jacques, relations: [relation], clocks: [] };
+
+    const marked = applyPlayerSheetPatch(base, {
+      clocks: setRelationNegative(base.clocks, relation, true),
+    });
+    expect(isRelationNegative(marked, relation.id)).toBe(true);
+    expect(getVisiblePersonalClocks(marked.clocks)).toHaveLength(0);
+    expect(getRelationPointsRemaining(marked, relation.id)).toBe(MAX_BOND_POINTS);
+
+    const spent = setRelationPointsRemaining(marked.clocks, relation, 1);
+    const reset = { ...marked, clocks: resetAllRelationPoints(spent) };
+    expect(isRelationNegative(reset, relation.id)).toBe(true);
+
+    expect(removeRelationClocks(spent, relation.id)).toHaveLength(0);
+    expect(setRelationNegative(marked.clocks, relation, false)).toHaveLength(0);
   });
 });
 
