@@ -120,7 +120,7 @@ test('jogador cria um item rápido pelo + do alforge', async ({ page }) => {
   await page.goto('/?view=player&sheet=pj-louis&aba=fichas');
   await page.getByTestId('add-item-open').click();
   await page.getByTestId('add-item-new').click();
-  await page.getByLabel('Nome').fill('Corda de cânhamo');
+  await page.getByRole('dialog').getByLabel('Nome').fill('Corda de cânhamo');
   await page.getByTestId('add-item-create').click();
   await expect(page.getByText('Corda de cânhamo').first()).toBeVisible();
 });
@@ -134,6 +134,7 @@ test('marcar carga do alforge não repete a animação do carimbo', async ({ pag
   await page.getByTestId('add-item-create').click();
   // rola uma perícia para o carimbo animar
   await page.getByRole('button', { name: /animais/i }).first().click();
+  await page.getByRole('button', { name: 'Rolar teste' }).click();
   const stamp = page.locator('.zine-stamp:visible').first();
   await expect(stamp).toHaveClass(/zine-stamp-a/);
   const before = await stamp.getAttribute('class');
@@ -252,6 +253,7 @@ test('a ficha cabe com o menu aberto e a rolagem aparece na tela', async ({ page
     items.every((item) => item.firstElementChild!.clientWidth === item.firstElementChild!.scrollWidth)
   )).toBe(true);
   await pericias.first().click();
+  await page.getByRole('button', { name: 'Rolar teste' }).click();
   const resultado = page.locator('.zine-stamp:visible');
   await expect(resultado).toBeInViewport();
   await resultado.click();

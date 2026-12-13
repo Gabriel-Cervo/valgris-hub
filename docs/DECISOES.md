@@ -50,6 +50,7 @@ Regra geral: **evitar mudar o schema do Supabase.** Dado novo entra num campo JS
 
 ## 4. Decisões de comportamento
 
+- **Perícias na ficha digital.** A lista abre por atributo e permite agrupar por nome ou dado. A busca por nome ou ação ignora acentos. Tocar na linha abre a descrição e os dados do teste. O botão “Rolar teste” confirma a rolagem. Busca e ordenação ficam só na tela.
 - **Cena atual = Encontro ao Vivo.** Desafios e pontos de interesse entram na cena por referência (o texto continua no desafio, que o vault atualiza). Dá para pôr um desafio direto numa cena preparada sem carregá-la; se ela for a que está carregada, a cena atual muda junto. Carregar uma cena preparada troca a cena atual inteira; se houver mudança não salva, o app pergunta antes. A lista de desafios recolhida ou à vista é preferência do aparelho (`localStorage`).
 - **Ferramentas** é o nome do antigo Escudo DM, mas o endereço continua `?aba=escudo` para não quebrar links salvos.
 - **Sync do Mestre:** `GmSyncQueue` agrupa cliques e manda a revisão-base. Se um jogador gravou no meio, o servidor recusa e a fila relê e reaplica. O selo de sync só aparece quando há problema.

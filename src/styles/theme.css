@@ -805,12 +805,6 @@ textarea:focus-visible,
   }
 }
 
-@container acoes (max-width: 446px) {
-  .sheet-skills {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
 /* Retrato (cores originais) + moldura preta + fita adesiva; só o placeholder vazio é cinza */
 .zine-portrait-frame {
   position: relative;
@@ -907,78 +901,77 @@ textarea:focus-visible,
   transition: transform 200ms ease;
 }
 
-/* Dado do atributo ao lado do dado da perícia (ex.: d12 + d10) */
-.zine-skill-attr {
-  font-size: 0.78em;
+.z-input.skill-search {
+  border: 1px solid var(--z-ink-2);
 }
 
-/* Linha de perícia Zine */
+.z-input.skill-search::placeholder {
+  color: var(--z-ink-2);
+}
+
+.skill-orders .z-btn {
+  min-height: 42px;
+  font-size: 14px;
+  white-space: normal;
+  border-width: 1px;
+}
+
+.skill-orders .z-btn[aria-pressed='false'] {
+  border-color: var(--z-ink-2);
+}
+
+@container acoes (min-width: 480px) {
+  .sheet-skills {
+    display: grid;
+    grid-template-rows: repeat(var(--rows), auto);
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    column-gap: 24px;
+  }
+}
+
+.sheet-skills > div {
+  border-bottom: 1px solid var(--z-rule);
+}
+
 .zine-skill-btn {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 8px;
+  min-width: 0;
   width: 100%;
-  padding: 3px 6px;
-  background: transparent;
-  border: 0;
-  border-radius: 0px;
-  font-family: var(--font-anton);
-  text-transform: uppercase;
+  min-height: 42px;
+  padding: 4px;
+  font: 18px/1.25 var(--font-anton);
   text-align: left;
-  cursor: pointer;
-  transition:
-    background-color 120ms ease,
-    color 120ms ease;
+  color: var(--z-paper);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .zine-skill-btn:hover {
-    background-color: var(--main);
-    color: var(--z-black) !important;
-  }
-
-  .zine-skill-btn:hover .zine-skill-die {
-    color: var(--z-black) !important;
-  }
+.zine-skill-die {
+  display: grid;
+  grid-template-columns: 1.9em 0.9em 1.9em;
+  text-align: center;
+  color: var(--main);
 }
 
-@media (min-width: 768px) {
-  .sheet-skills > div {
-    border-bottom: 1px solid var(--z-rule);
-  }
+.zine-skill-btn[data-trained='false'],
+.zine-skill-btn[data-trained='false'] .zine-skill-die,
+.zine-skill-die span:nth-child(2) {
+  color: var(--z-ink-2);
+}
 
-  .zine-skill-btn {
-    min-width: 0;
-    color: var(--z-ink-2) !important;
-  }
+.zine-skill-attr {
+  color: var(--attribute);
+}
 
-  .zine-skill-btn[data-trained='true'] {
-    color: var(--z-paper) !important;
-  }
+.zine-skill-btn:is(:hover, :focus-visible) {
+  background: var(--main);
+}
 
-  .zine-skill-die {
-    display: grid;
-    grid-template-columns: 1.7em 1em 1.7em;
-    text-align: right;
-    color: var(--z-paper) !important;
-    font-size: 17px;
-  }
-
-  .zine-skill-attr {
-    font-size: inherit;
-    color: var(--attribute);
-  }
-
-  .zine-skill-btn:is(:hover, :focus-visible) {
-    background: var(--main);
-    color: var(--z-black) !important;
-  }
-
-  .zine-skill-btn:is(:hover, :focus-visible) .zine-skill-die,
-  .zine-skill-btn:is(:hover, :focus-visible) .zine-skill-attr {
-    color: inherit !important;
-  }
+.sheet-skills .zine-skill-btn:is(:hover, :focus-visible),
+.sheet-skills .zine-skill-btn:is(:hover, :focus-visible) span {
+  color: var(--z-black);
 }
 
 /* Dom / habilidade acordeão Zine */
