@@ -152,6 +152,18 @@ export interface EncounterState {
   countdownMax?: number;
   combatants: EncounterCombatant[];
   dmNotes: string;
+  /** Desafios e pontos de interesse postos na cena (ids de `dm.challenges`) */
+  poiIds?: string[];
+  /** Cena preparada de onde esta veio (para "Atualizar" em vez de duplicar) */
+  savedSceneId?: string;
+}
+
+/** Cena preparada antes da sessão: retrato do encontro (oponentes, desafios, notas, contagem). */
+export interface SavedScene {
+  id: string;
+  name: string;
+  savedAt: string;
+  encounter: EncounterState;
 }
 
 /** Dados aceitos pelas tabelas roláveis; `lista` sorteia uma linha qualquer. */
@@ -321,6 +333,8 @@ export interface DmState {
   threats: ThreatEntry[];
   challenges: PointOfInterestEntry[];
   encounter: EncounterState;
+  /** Cenas preparadas para carregar no encontro durante a sessão */
+  savedScenes?: SavedScene[];
   /** Mapa sheetId -> PIN configurado pelo DM (nunca exposto no público) */
   playerPins: Record<string, string>;
   sessionNotes: string;

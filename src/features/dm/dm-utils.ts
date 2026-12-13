@@ -9,3 +9,4 @@ export * from './utils/challenges';
 export * from './utils/import';
 export * from './utils/export';
 export * from './utils/checklist';
+export * from './utils/saved-scenes';

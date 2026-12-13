@@ -5,7 +5,7 @@ import type { DmState } from '../types';
 
 /** Todo campo novo do Mestre mora em `dm`, que a visão do jogador zera por inteiro. */
 describe('dados de preparo do Mestre nunca chegam ao jogador', () => {
-  it('tabelas, segredos, NPCs, diário, relógios, viagem e calendário somem na sanitização', () => {
+  it('tabelas, segredos, NPCs, diário, relógios, viagem, calendário e cenas preparadas somem na sanitização', () => {
     const state = createInitialCampaignState();
     const dm = state.dm as DmState;
     const extra: Partial<DmState> = {
@@ -68,6 +68,15 @@ describe('dados de preparo do Mestre nunca chegam ao jogador', () => {
       timeline: [
         { id: 'e1', kind: 'evento', title: 'MARCO-PRIVADO-DA-CAMPANHA', changes: [] },
       ],
+      encounter: { ...dm.encounter, poiIds: ['DESAFIO-NA-CENA-PRIVADO'] },
+      savedScenes: [
+        {
+          id: 'cena-1',
+          name: 'CENA-PREPARADA-DO-MESTRE',
+          savedAt: '2026-12-13T00:00:00Z',
+          encounter: { ...dm.encounter, dmNotes: 'NOTA-DA-CENA-PREPARADA' },
+        },
+      ],
     };
     const full = { ...state, dm: { ...dm, ...extra } };
     const pub = sanitizeCampaignForPlayer(full);
@@ -87,6 +96,9 @@ describe('dados de preparo do Mestre nunca chegam ao jogador', () => {
       'NPC-RECORRENTE-DO-MESTRE',
       'ATITUDE-PRIVADA',
       'MARCO-PRIVADO-DA-CAMPANHA',
+      'DESAFIO-NA-CENA-PRIVADO',
+      'CENA-PREPARADA-DO-MESTRE',
+      'NOTA-DA-CENA-PREPARADA',
     ]) {
       expect(blob).not.toContain(probe);
     }

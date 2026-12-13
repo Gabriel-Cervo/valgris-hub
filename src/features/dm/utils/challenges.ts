@@ -102,3 +102,21 @@ export function createEmptyChallenge(): PointOfInterestEntry {
     persistentState: '',
   };
 }
+
+export interface ChallengeGroup {
+  /** Caso · cena, ou "Avulsos" para quem não tem nenhum dos dois */
+  label: string;
+  items: PointOfInterestEntry[];
+}
+
+/** Agrupa a lista por caso e cena, na ordem em que aparecem (o nome do grupo sai das linhas). */
+export function groupChallengesByScene(challenges: PointOfInterestEntry[]): ChallengeGroup[] {
+  const groups = new Map<string, ChallengeGroup>();
+  for (const c of challenges) {
+    const label = [c.caseName, c.scene].filter(Boolean).join(' · ') || 'Avulsos';
+    const group = groups.get(label);
+    if (group) group.items.push(c);
+    else groups.set(label, { label, items: [c] });
+  }
+  return Array.from(groups.values());
+}
