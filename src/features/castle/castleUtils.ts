@@ -20,7 +20,7 @@ export const BRANCH_LABELS: Record<CastleNodeBranch, string> = {
   nucleo: 'Núcleo',
   sustento: 'Sustento',
   guerra: 'Defesa e Guerra',
-  arcano: 'Arcano e Estudo',
+  arcano: 'Oculto e Estudo',
   abrigo: 'Abrigo e Comunidade',
 };
 

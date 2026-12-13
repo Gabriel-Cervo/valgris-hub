@@ -30,7 +30,7 @@ export interface CastleRadialTreeProps {
 }
 
 const BRANCH_WATERMARKS: Partial<Record<CastleNodeBranch, string>> = {
-  arcano: 'arcano',
+  arcano: 'oculto',
   sustento: 'sustento',
   guerra: 'guerra',
   abrigo: 'abrigo',
