@@ -207,7 +207,7 @@ export const SheetFront: React.FC<SheetFrontProps> = ({
           (dentro das colunas animadas, `fixed` seguia a coluna e aparecia no fim da página). Um toque dispensa. */}
       {!mobileStampHidden && stamp && typeof document !== 'undefined'
         ? createPortal(
-            <div className="fixed bottom-[76px] right-3.5 z-30 lg:hidden" style={{ '--main': accent } as React.CSSProperties}>
+            <div className="no-print fixed bottom-[76px] right-3.5 z-30 lg:hidden" style={{ '--main': accent } as React.CSSProperties}>
               <button
                 type="button"
                 onClick={() => setMobileStampHidden(true)}
@@ -356,7 +356,7 @@ export const SheetFront: React.FC<SheetFrontProps> = ({
           />
 
           {/* Carimbo de rolagem (desktop): canto inferior direito da coluna */}
-          <div className="hidden lg:static lg:mt-auto lg:block lg:self-end lg:pt-4">
+          <div className="no-print hidden lg:static lg:mt-auto lg:block lg:self-end lg:pt-4">
             <button
               type="button"
               onClick={() => onOpenHistory?.()}

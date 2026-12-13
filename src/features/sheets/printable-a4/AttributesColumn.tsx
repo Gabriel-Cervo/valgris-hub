@@ -7,6 +7,11 @@ import { getCardMaxCharges } from '../sheet-utils';
 
 const DREAD_STEPS: DieStep[] = ['d6', 'd8', 'd10', 'd12'];
 
+/** Zonas de cor da ficha (DESIGN_SYSTEM §3.7): vida rosa, ataques papel, alforge âmbar. */
+const ZONE_LIFE = '#d65a6e';
+const ZONE_PAPER = '#eee4d2';
+const ZONE_GEAR = '#e8b83c';
+
 interface AttributesColumnProps {
   sheet: CharacterSheet;
   accent: string;
@@ -16,7 +21,7 @@ interface AttributesColumnProps {
   paCount: number;
 }
 
-/** Coluna 2: atributos, vida, determinação, ataques, pavor e alforje. */
+/** Coluna 2: atributos, vida, determinação, ataques, pavor e alforje, nas cores de zona da ficha. */
 export const AttributesColumn: React.FC<AttributesColumnProps> = ({ sheet, accent, alforgeCards, pvCount, pdCount, paCount }) => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '9px', minWidth: 0 }}>
       {/* Atributos com dados poligonais */}
@@ -59,7 +64,7 @@ export const AttributesColumn: React.FC<AttributesColumnProps> = ({ sheet, accen
             style={{
               display: 'inline-block',
               padding: '2px 9px',
-              backgroundColor: accent,
+              backgroundColor: ZONE_LIFE,
               color: '#14110f',
               fontFamily: 'var(--font-anton)',
               fontSize: '15px',
@@ -74,7 +79,7 @@ export const AttributesColumn: React.FC<AttributesColumnProps> = ({ sheet, accen
             style={{
               fontFamily: 'var(--font-anton)',
               fontSize: '24px',
-              color: accent,
+              color: ZONE_LIFE,
               lineHeight: 1,
             }}
           >
@@ -91,7 +96,7 @@ export const AttributesColumn: React.FC<AttributesColumnProps> = ({ sheet, accen
                 width: '15px',
                 height: '24px',
                 backgroundColor: 'transparent',
-                border: `2px solid ${accent}`,
+                border: `2px solid ${ZONE_LIFE}`,
               }}
             />
           ))}
@@ -137,7 +142,7 @@ export const AttributesColumn: React.FC<AttributesColumnProps> = ({ sheet, accen
                 width: '15px',
                 height: '24px',
                 backgroundColor: 'transparent',
-                border: `2px solid ${accent}`,
+                border: `2px solid ${ZONE_PAPER}`,
               }}
             />
           ))}
@@ -166,7 +171,7 @@ export const AttributesColumn: React.FC<AttributesColumnProps> = ({ sheet, accen
                   width: '14px',
                   height: '14px',
                   backgroundColor: 'transparent',
-                  border: '2px solid #eee4d2',
+                  border: `2px solid ${accent}`,
                 }}
               />
             ))}
@@ -175,7 +180,24 @@ export const AttributesColumn: React.FC<AttributesColumnProps> = ({ sheet, accen
       ) : null}
 
       {/* Ataques + Pavor/DT */}
-      <div style={{ borderTop: '3px solid #342d26', paddingTop: '5px' }}>
+      <div style={{ borderTop: '3px solid #342d26', paddingTop: '7px' }}>
+        {sheet.attacks.length > 0 ? (
+          <span
+            style={{
+              display: 'inline-block',
+              padding: '2px 9px',
+              backgroundColor: ZONE_PAPER,
+              color: '#14110f',
+              fontFamily: 'var(--font-anton)',
+              fontSize: '15px',
+              textTransform: 'uppercase',
+              transform: 'rotate(1.5deg)',
+              lineHeight: 1.2,
+            }}
+          >
+            ataques
+          </span>
+        ) : null}
         {sheet.attacks.slice(0, 3).map((atk) => (
           <div key={atk.id} style={{ marginTop: '4px', lineHeight: 1.25 }}>
             <span
@@ -183,7 +205,7 @@ export const AttributesColumn: React.FC<AttributesColumnProps> = ({ sheet, accen
                 fontFamily: 'var(--font-anton)',
                 fontSize: '16px',
                 textTransform: 'uppercase',
-                color: accent,
+                color: ZONE_PAPER,
               }}
             >
               {atk.name}
@@ -230,7 +252,7 @@ export const AttributesColumn: React.FC<AttributesColumnProps> = ({ sheet, accen
                 style={{
                   width: '12px',
                   height: '12px',
-                  border: `2px solid ${accent}`,
+                  border: `2px solid ${ZONE_PAPER}`,
                   display: 'inline-block',
                 }}
               />
@@ -265,7 +287,7 @@ export const AttributesColumn: React.FC<AttributesColumnProps> = ({ sheet, accen
           style={{
             display: 'inline-block',
             padding: '2px 9px',
-            backgroundColor: accent,
+            backgroundColor: ZONE_GEAR,
             color: '#14110f',
             fontFamily: 'var(--font-anton)',
             fontSize: '15px',
@@ -329,7 +351,7 @@ export const AttributesColumn: React.FC<AttributesColumnProps> = ({ sheet, accen
                       display: 'inline-block',
                       width: '13px',
                       height: '13px',
-                      border: `2px solid ${accent}`,
+                      border: `2px solid ${ZONE_GEAR}`,
                     }}
                   />
                 ))}

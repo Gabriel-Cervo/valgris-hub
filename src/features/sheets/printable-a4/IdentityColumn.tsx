@@ -8,17 +8,21 @@ interface IdentityColumnProps {
   nameFontSize: string;
 }
 
-/** Coluna 1: bloco inclinado na cor da atribuição, retrato e identidade. */
+/**
+ * Coluna 1: bloco inclinado na cor da atribuição (acompanha a altura do conteúdo), retrato e
+ * identidade; o que sobra da coluna vira linhas de anotações para escrever à mão.
+ */
 export const IdentityColumn: React.FC<IdentityColumnProps> = ({ sheet, accent, nameFontSize }) => (
-    <div style={{ position: 'relative', minWidth: 0 }}>
+  <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0, minHeight: 0 }}>
+    <div style={{ position: 'relative', paddingBottom: '18px' }}>
       <div
         aria-hidden="true"
         style={{
           position: 'absolute',
           left: '-48px',
           top: '-48px',
-          width: '340px',
-          height: '625px',
+          right: '4px',
+          bottom: '0',
           backgroundColor: accent,
           transform: 'rotate(-3deg)',
         }}
@@ -141,4 +145,34 @@ export const IdentityColumn: React.FC<IdentityColumnProps> = ({ sheet, accent, n
         </div>
       </div>
     </div>
+
+    {/* Anotações à mão: ocupa o resto da coluna com pautas */}
+    <div style={{ flex: 1, minHeight: 0, marginTop: '26px', display: 'flex', flexDirection: 'column' }}>
+      <span
+        style={{
+          alignSelf: 'flex-start',
+          padding: '1px 9px',
+          border: '2px solid #eee4d2',
+          color: '#eee4d2',
+          fontFamily: 'var(--font-anton)',
+          fontSize: '15px',
+          textTransform: 'uppercase',
+          transform: 'rotate(-1.5deg)',
+          lineHeight: 1.2,
+        }}
+      >
+        anotações
+      </span>
+      <div
+        aria-hidden="true"
+        style={{
+          flex: 1,
+          minHeight: 0,
+          marginTop: '4px',
+          backgroundImage:
+            'repeating-linear-gradient(to bottom, transparent 0, transparent 22px, #9b8f7b 22px, #9b8f7b 24px)',
+        }}
+      />
+    </div>
+  </div>
 );

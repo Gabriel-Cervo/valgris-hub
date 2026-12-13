@@ -109,21 +109,25 @@ export const SkillsColumn: React.FC<SkillsColumnProps> = ({ sheet, accent, sorte
             >
               {ab.trackMax ? abilityDisplayName(ab.name) : ab.name}
             </span>
-            {ab.trackMax ? (
-              // Barra de espaços vazada, para marcar a lápis na mesa
-              <span aria-label={`${ab.trackMax} espaços`} style={{ display: 'inline-flex', gap: '3px' }}>
-                {Array.from({ length: ab.trackMax }, (_, i) => (
-                  <span
-                    key={i}
-                    style={{ width: '10px', height: '10px', border: `1.5px solid ${accent}` }}
-                  />
-                ))}
-              </span>
-            ) : null}
             {ab.costPd ? (
               <span style={{ fontSize: '11.5px', color: accent }}>−{ab.costPd} PD</span>
             ) : null}
           </div>
+          {ab.trackMax ? (
+            // Barra de espaços vazada, em linha própria, para marcar a lápis na mesa
+            <div
+              role="img"
+              aria-label={`${ab.trackMax} espaços`}
+              style={{ display: 'flex', flexWrap: 'wrap', gap: '4px', margin: '3px 0 4px' }}
+            >
+              {Array.from({ length: ab.trackMax }, (_, i) => (
+                <span
+                  key={i}
+                  style={{ width: '14px', height: '14px', border: `2px solid ${accent}` }}
+                />
+              ))}
+            </div>
+          ) : null}
           <div style={{ fontSize: '10.5px', lineHeight: 1.32, color: '#bfb3a0' }}>
             <InlineMarkdown text={ab.desc} variant="screen" />
           </div>

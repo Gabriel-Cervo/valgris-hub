@@ -114,6 +114,8 @@
     padding: 0 !important;
   }
 
+  /* O carimbo de rolagem é da tela: a folha física não tem clique */
+  .zine-stamp,
   .dossier-backdrop::before,
   .app-workspace > .no-print,
   .no-print,
