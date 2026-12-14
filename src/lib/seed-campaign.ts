@@ -1,3 +1,4 @@
+import { reviseItems } from './item-catalog';
 import { upgradeCastle, workshop } from './castle-layout';
 import defaultVosgesMap from '../data/vosges-map.json';
 import type {
@@ -17,9 +18,19 @@ const vaultSnapshotModules = import.meta.glob('../data/vault-snapshot.json', {
   import: 'default',
 }) as Record<string, VaultSnapshot>;
 
+// A revisão reservada ao Mestre é opcional e fica fora do repositório público.
+const privateItems = import.meta.glob('./item-private.json', {
+  eager: true,
+  import: 'default',
+}) as Record<string, NonNullable<Parameters<typeof reviseItems>[1]>>;
+
 export function getLoadedVaultSnapshot(): VaultSnapshot | null {
   const entries = Object.values(vaultSnapshotModules);
-  return entries.length > 0 ? upgradeCastle(entries[0]) : null;
+  if (!entries.length) return null;
+  const base = reviseItems(upgradeCastle(entries[0]));
+  const local = privateItems['./item-private.json'];
+  const snapshot = local ? reviseItems(base, local) : base;
+  return { ...snapshot, counts: { ...snapshot.counts, cards: snapshot.cards.length } };
 }
 
 export function getDefaultVosgesMap(): HexMapData {

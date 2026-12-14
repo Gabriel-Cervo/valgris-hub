@@ -1,3 +1,4 @@
+import { reviseItems } from './item-catalog';
 import { upgradeCastle } from './castle-layout';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type {
@@ -100,7 +101,7 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [loadedState, setRawState] = useState<CampaignState>(() =>
     createInitialCampaignState(session.slug)
   );
-  const rawState = useMemo(() => upgradeCastle(loadedState), [loadedState]);
+  const rawState = useMemo(() => reviseItems(upgradeCastle(loadedState)), [loadedState]);
   const [loading, setLoading] = useState<boolean>(true);
   const [saving, setSaving] = useState<boolean>(false);
   const [saveStatus, setSaveStatus] = useState<SaveStatus>('saved');

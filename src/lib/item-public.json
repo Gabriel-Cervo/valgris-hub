@@ -1,0 +1,190 @@
+{
+  "item-astrolabio-de-membrana": {
+    "versao": "udgmbo",
+    "texto": {
+      "custo": "1 ação · Bruxaria ou Ocultismo d6 ou mais",
+      "efeito": "Descubra se a Membrana local está **estável, danificada ou arruinada** e avalie o risco de manifestações. A leitura não confirma se a criatura continua por perto.",
+      "flavor": "Sigilos de Conhecimento cercam o mercúrio no disco de latão."
+    }
+  },
+  "item-lente-de-aura": {
+    "versao": "1pbgvza",
+    "texto": {
+      "custo": "1 ação · 1 PD",
+      "efeito": "Observe uma pessoa, lugar ou objeto pela lente ou registre a imagem numa lâmina tratada. A cor da aura revela **Sangue, Morte, Conhecimento ou Energia**, se houver.",
+      "flavor": "A lente combina Energia e sigilos de Conhecimento."
+    }
+  },
+  "item-bussola-de-elemento": {
+    "versao": "sbjf8x",
+    "texto": null
+  },
+  "item-sino-turibulo-de-pulsos": {
+    "versao": "pdfi0o",
+    "texto": {
+      "custo": "1 ação na fase geral · 1 PD",
+      "efeito": "Escolha um elemento. O pulso **atrai** criaturas desse elemento e **afasta** as do elemento oprimido. Para resistir, a criatura faz um teste oposto de Disciplina.",
+      "flavor": "O metal gravado se sintoniza a cada toque."
+    }
+  },
+  "item-corneta-de-ecos": {
+    "versao": "1ft9ws4",
+    "texto": {
+      "custo": "1 cena ou noite · 2 PD",
+      "efeito": "Deixe a corneta no local. Ela grava ecos do Outro Lado por até 24 horas. Ao ouvir a gravação, ganhe **+1 passo** em Bruxaria ou Ocultismo para identificar a criatura e seus padrões.",
+      "flavor": "Os ecos ficam presos no bronze gravado."
+    }
+  },
+  "item-correntes-runicas-de-elemento": {
+    "versao": "e0dlvb",
+    "texto": null
+  },
+  "item-utensilio": {
+    "versao": "pxztrx",
+    "texto": null
+  },
+  "item-vestimenta": {
+    "versao": "1lwn71o",
+    "texto": null
+  },
+  "item-balsamo-cicatrizante": {
+    "versao": "nx0fgu",
+    "texto": null
+  },
+  "item-balsamo-de-ervas-secas": {
+    "versao": "1csk2l8",
+    "texto": {
+      "custo": "1 ação · Alcance curto",
+      "efeito": "Recupere **2d4 PV** ou cure um aliado em alcance curto pelo mesmo valor.",
+      "flavor": "O grupo encontrou o bálsamo nos aposentos de Henri, mordomo de Valgris."
+    }
+  },
+  "item-medalha-de-wissembach": {
+    "versao": "1hjtxjb",
+    "texto": {
+      "custo": "Passivo · Escambo",
+      "efeito": "Mostre a medalha a aldeões e autoridades dos Vosges. O resgate das crianças de Wissembach dá credibilidade à sua palavra e facilita o **escambo**.",
+      "flavor": "A medalha lembra Anneli."
+    }
+  },
+  "item-bencao-de-odile": {
+    "versao": "i4p2tp",
+    "texto": {
+      "custo": "1 ação",
+      "efeito": "Em um momento crítico, invoque a bênção para recuperar **1d10 PV** ou **1d10 PD**.",
+      "flavor": "Antes da partida, Odile tocou o ombro de Jacques na praça."
+    }
+  },
+  "item-pote-de-vespa": {
+    "versao": "ki1bp5",
+    "texto": {
+      "custo": "1 ação · À distância",
+      "efeito": "Role **Mente + Sobrevivência**. O dano é **RA + 1**. Se sobreviver, o alvo perde a próxima ação espantando as vespas.",
+      "flavor": "O barro zumbe sob o lacre de cera."
+    }
+  },
+  "item-tonico-de-urtiga-feroz": {
+    "versao": "1n0sccr",
+    "texto": {
+      "custo": "1 ação",
+      "efeito": "Beba o tônico para ganhar **+1 passo em Físico** até o fim da cena.",
+      "flavor": "A urtiga arde na garganta."
+    }
+  },
+  "item-balsamo-de-confrei": {
+    "versao": "oc1rbh",
+    "texto": {
+      "custo": "1 ação",
+      "efeito": "Recupere **2d4 PV** ou cure um aliado pelo mesmo valor. O aliado precisa ficar parado nesta rodada.",
+      "flavor": "Louis mistura folhas de confrei, banha e resina de pinheiro."
+    }
+  },
+  "item-espectro-o-lobo": {
+    "versao": "aiszbt",
+    "texto": {
+      "custo": "Corpo a corpo",
+      "efeito": "Some **1d6** a Físico + Luta nos ataques corpo a corpo. Se o dado de Espectro cair em **1**, ele se fere e deixa de ajudar até o fim da cena.",
+      "flavor": "Espectro anda em silêncio, sempre perto de Céline."
+    }
+  },
+  "item-arco-de-celine": {
+    "versao": "123t941",
+    "texto": {
+      "custo": "1 ação · Fase à distância",
+      "efeito": "Role **Físico + Pontaria**. O dano é **RA + 1**.",
+      "flavor": "A cera protege a corda da neve."
+    }
+  },
+  "item-faca-de-herborista": {
+    "versao": "1kos12",
+    "texto": {
+      "custo": "1 ação · Corpo a corpo",
+      "efeito": "Role **Físico + Luta**. O dano é **RA + 1**. Ao cortar ervas, raízes ou ramos, ganhe **+1 passo em Sobrevivência**.",
+      "flavor": "A lâmina curva cheira a seiva e confrei."
+    }
+  },
+  "item-runas-pagas-de-louis": {
+    "versao": "o2e2pk",
+    "texto": {
+      "custo": "Foco ritual",
+      "efeito": "Use as runas como foco ou componente para gravar símbolos de proteção e auxiliar em **Bruxaria** ou **Folclore**.",
+      "flavor": "Os entalhes nos seixos dos Vosges são anteriores à cruz."
+    }
+  },
+  "item-manto-da-coruja": {
+    "versao": "1lbcxpb",
+    "texto": {
+      "custo": "Vestido",
+      "efeito": "Galhos e penas formam o rosto de uma coruja no capuz.",
+      "flavor": "De longe, parece que uma coruja pousou no menino."
+    }
+  },
+  "item-espada-do-castelo": {
+    "versao": "17cjxwq",
+    "texto": {
+      "custo": "1 ação · Corpo a corpo",
+      "efeito": "Role **Físico + Luta**. O dano é **RA + 3**. Dois resultados de **5 ou mais** dão um sucesso crítico.",
+      "flavor": "Uma espada longa do arsenal do castelo."
+    }
+  },
+  "item-armadura-de-pierre": {
+    "versao": "p2loyr",
+    "texto": {
+      "custo": "Vestida · −1 passo em Furtividade",
+      "efeito": "Você tem **3 PA**, dois da armadura e um de Segredo do Aço. Marque **1 PA** para reduzir o dano físico em **10**.",
+      "flavor": "Sob a capa de viagem, as placas se ajustam à cota."
+    }
+  },
+  "item-cavalo-de-pierre": {
+    "versao": "13j4qab",
+    "texto": {
+      "custo": "Viagem e exploração",
+      "efeito": "Com uma ou duas pessoas, o cavalo percorre **9 a 12 km em 1 Bloco de Luz** em vez de dois. Em campo aberto, concede vantagem no deslocamento.",
+      "flavor": "Na estrada gelada, o cavalo só aceita as rédeas de Pierre."
+    }
+  },
+  "item-lanca-de-mercenario": {
+    "versao": "ara0sd",
+    "texto": {
+      "custo": "1 ação · Corpo a corpo",
+      "efeito": "Role **Físico + Luta**. O dano é **RA + 2**. Ganhe **+1 passo** no primeiro ataque contra um inimigo que ainda não atacou você.",
+      "flavor": "O uso gastou a madeira de freixo."
+    }
+  },
+  "item-faca-de-guerra": {
+    "versao": "nz2l0h",
+    "texto": {
+      "custo": "1 ação · Corpo a corpo",
+      "efeito": "Role **Físico + Luta**. O dano é **RA + 1**. A faca é fácil de esconder na bota ou sob a capa.",
+      "flavor": "Aço curto, sem enfeites."
+    }
+  },
+  "item-armadura-simples-francesa": {
+    "versao": "h9d2gc",
+    "texto": {
+      "custo": "Vestida · −1 passo em Furtividade",
+      "efeito": "Você tem **2 PA**. Marque **1 PA** para reduzir o dano físico de um ataque em **10**.",
+      "flavor": "Anéis de ferro reforçam o couro."
+    }
+  }
+}
