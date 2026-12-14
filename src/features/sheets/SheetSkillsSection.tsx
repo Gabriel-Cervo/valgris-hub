@@ -1,9 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Check, Edit3, Plus, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, Check, Edit3, Plus, Search, X } from 'lucide-react';
 import { ATTRIBUTES, DIE_SIDES, DIE_STEPS, SKILLS } from '../../lib/op2-rules';
 import type { AttributeKey, CharacterSheet, DieStep, SkillId } from '../../types';
 import { normalizeSearchText } from '../../lib/text';
-import { ATTR_COLOR } from './utils/profile';
 import { buildSkillRollDraft, type DiceRollDraft } from './sheet-utils';
 
 interface SheetSkillsSectionProps {
@@ -26,14 +25,12 @@ interface SkillRowItem {
   skillId: SkillId;
   specKind?: 'aptitude' | 'craft';
   specIndex?: number;
+  aptitude?: string;
   desc: string;
 }
 
-const orders = [
-  ['A · Nome', 'Leia de A a Z, mesmo quando o dado muda.'],
-  ['B · Atributo', 'Encontre o atributo e leia as perícias de A a Z.'],
-  ['C · Dado', 'Veja primeiro os maiores dados de perícia.'],
-] as const;
+const orders = ['Perícia', 'Atributo', 'Dado'] as const;
+const aptitudes = ['Artes', 'Erudição', 'Folclore', 'Guerra', 'Nobreza', 'Religião'];
 
 export const SheetSkillsSection: React.FC<SheetSkillsSectionProps> = ({
   sheet,
@@ -44,7 +41,10 @@ export const SheetSkillsSection: React.FC<SheetSkillsSectionProps> = ({
   onOpenRoller,
   onQuickRoll,
 }) => {
-  const [order, setOrder] = useState(1);
+  const [order, setOrder] = useState<(typeof orders)[number]>('Perícia');
+  const [descending, setDescending] = useState(false);
+  const [searching, setSearching] = useState(false);
+  const Arrow = descending ? ArrowDown : ArrowUp;
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState('');
   const dialog = React.useRef<HTMLDialogElement>(null);
@@ -57,6 +57,7 @@ export const SheetSkillsSection: React.FC<SheetSkillsSectionProps> = ({
     setAddingSpecKind(null);
     setEditingSkills(false);
     setQuery('');
+    setSearching(false);
     setSelected('');
     setNewSpecName('');
     dialog.current?.close();
@@ -65,6 +66,7 @@ export const SheetSkillsSection: React.FC<SheetSkillsSectionProps> = ({
   const sortedRows = useMemo<SkillRowItem[]>(() => {
     const items: SkillRowItem[] = [];
     for (const def of SKILLS) {
+      if (def.id === 'aptidao') continue;
       const die = sheet.skills[def.id];
       const attr = ATTRIBUTES[def.attribute];
       const attrDie = sheet.attributes[def.attribute];
@@ -79,20 +81,28 @@ export const SheetSkillsSection: React.FC<SheetSkillsSectionProps> = ({
         desc: def.desc,
       });
     }
-    sheet.aptitudes.forEach((spec, idx) => {
+    const names = new Set(
+      [...aptitudes, ...sheet.aptitudes.map((a) => a.name)].map(normalizeSearchText)
+    );
+    for (const key of names) {
+      const idx = sheet.aptitudes.findIndex((a) => normalizeSearchText(a.name) === key);
+      const spec = sheet.aptitudes[idx];
+      const standard = aptitudes.find((name) => normalizeSearchText(name) === key);
+      const name = standard ?? spec.name;
       items.push({
-        key: `apt:${spec.name}:${idx}`,
-        label: spec.name,
-        die: spec.die,
+        key: `apt:${key}`,
+        label: `Aptidão (${name})`,
+        die: spec?.die ?? 'd4',
         attrDie: sheet.attributes.mente,
         attrLabel: ATTRIBUTES.mente.label,
         attribute: 'mente',
         skillId: 'aptidao',
         specKind: 'aptitude',
         specIndex: idx,
-        desc: `Aptidão (${spec.name})`,
+        aptitude: standard,
+        desc: `Conhecimento específico em ${name}.`,
       });
-    });
+    }
     sheet.crafts.forEach((spec, idx) => {
       items.push({
         key: `crf:${spec.name}:${idx}`,
@@ -116,27 +126,15 @@ export const SheetSkillsSection: React.FC<SheetSkillsSectionProps> = ({
   const matches = sortedRows.filter((row) =>
     normalizeSearchText([row.label, row.attrLabel, row.desc, row.die].join(' ')).includes(search)
   );
-  const groups =
-    order === 1
-      ? Object.values(ATTRIBUTES).map(({ key, label }) => ({
-          label,
-          color: ATTR_COLOR[key],
-          rows: matches.filter((row) => row.attribute === key),
-        }))
-      : order === 2
-        ? [...DIE_STEPS].reverse().map((die) => ({
-            label: die,
-            color: 'var(--z-paper)',
-            rows: matches.filter((row) => row.die === die),
-          }))
-        : ['A–F', 'G–M', 'N–Z'].map((label, index) => ({
-            label,
-            color: 'var(--z-paper)',
-            rows: matches.filter((row) => {
-              const name = normalizeSearchText(row.label);
-              return index === (name < 'g' ? 0 : name < 'n' ? 1 : 2);
-            }),
-          }));
+  matches.sort((a, b) => {
+    const diff =
+      order === 'Dado'
+        ? DIE_SIDES[a.die] - DIE_SIDES[b.die]
+        : order === 'Atributo'
+          ? a.attrLabel.localeCompare(b.attrLabel, 'pt-BR')
+          : a.label.localeCompare(b.label, 'pt-BR');
+    return descending ? -diff : diff;
+  });
 
   const handleAddSpec = (e: React.FormEvent) => {
     e.preventDefault();
@@ -144,7 +142,15 @@ export const SheetSkillsSection: React.FC<SheetSkillsSectionProps> = ({
     const entry = { name: newSpecName.trim(), die: newSpecDie };
     onUpdateFullSheet((prev) =>
       addingSpecKind === 'aptitude'
-        ? { ...prev, aptitudes: [...prev.aptitudes, entry] }
+        ? {
+            ...prev,
+            aptitudes: [
+              ...prev.aptitudes.filter(
+                (a) => normalizeSearchText(a.name) !== normalizeSearchText(entry.name)
+              ),
+              entry,
+            ],
+          }
         : { ...prev, crafts: [...prev.crafts, entry] }
     );
     setNewSpecName('');
@@ -188,6 +194,20 @@ export const SheetSkillsSection: React.FC<SheetSkillsSectionProps> = ({
         </button>
 
         <div className="flex items-center gap-2">
+          {open && (
+            <button
+              type="button"
+              className="z-btn-ghost flex h-12 w-12 items-center justify-center"
+              aria-label="Buscar perícia"
+              aria-expanded={searching}
+              onClick={() => {
+                setSearching(!searching);
+                setQuery('');
+              }}
+            >
+              <Search size={20} aria-hidden="true" />
+            </button>
+          )}
           {canEditStructural && open ? (
             <button
               type="button"
@@ -208,140 +228,117 @@ export const SheetSkillsSection: React.FC<SheetSkillsSectionProps> = ({
 
       {open ? (
         <div className="zine-drop">
-          <div
-            role="group"
-            aria-label="Ordenar perícias"
-            className="skill-orders grid grid-cols-3 gap-1"
-          >
-            {orders.map(([name], index) => (
-              <button
-                key={name}
-                type="button"
-                aria-pressed={index === order}
-                className="z-btn"
-                onClick={() => setOrder(index)}
-              >
-                {name}
-              </button>
+          {searching && (
+            <div className="flex items-center gap-3">
+              <input
+                type="search"
+                autoFocus
+                aria-label="Buscar perícia por nome ou ação"
+                placeholder="Buscar nome ou ação…"
+                className="z-input skill-search min-h-[42px] min-w-0 flex-1 p-2 font-typewriter text-[16px]"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+              />
+              <output className="font-typewriter text-z-ink2">
+                {matches.length}/{sortedRows.length}
+              </output>
+            </div>
+          )}
+          <div className="sheet-skills">
+            <div role="group" aria-label="Ordenar perícias" className="skill-orders">
+              {orders.map((name) => (
+                <button
+                  key={name}
+                  type="button"
+                  aria-pressed={name === order}
+                  onClick={() => {
+                    setDescending(name === order ? !descending : name === 'Dado');
+                    setOrder(name);
+                  }}
+                >
+                  {name}
+                  {name === order && (
+                    <>
+                      <Arrow size={14} aria-hidden="true" />
+                      <span className="sr-only">{descending ? 'decrescente' : 'crescente'}</span>
+                    </>
+                  )}
+                </button>
+              ))}
+            </div>
+            {!matches.length && <p className="mt-3">Nenhuma perícia encontrada.</p>}
+            {matches.map((row) => (
+              <div key={row.key} className="flex min-w-0 items-center gap-1">
+                <button
+                  type="button"
+                  data-trained={DIE_SIDES[row.die] > 4}
+                  onClick={() => {
+                    setSelected(row.key);
+                    dialog.current?.showModal();
+                  }}
+                  aria-haspopup="dialog"
+                  title={`${row.desc} — ${row.attrLabel} (${row.attrDie}) + ${row.label} (${row.die})`}
+                  className="zine-skill-btn"
+                >
+                  <span className="[overflow-wrap:anywhere]">{row.label}</span>
+                  <span className="zine-skill-attr">{row.attrLabel}</span>
+                  <span className="zine-skill-die" data-testid="skill-dice">
+                    {row.die}
+                  </span>
+                </button>
+
+                {canEditStructural && editingSkills ? (
+                  row.specKind && !row.aptitude ? (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onUpdateFullSheet((prev) =>
+                          row.specKind === 'aptitude'
+                            ? {
+                                ...prev,
+                                aptitudes: prev.aptitudes.filter((_, i) => i !== row.specIndex),
+                              }
+                            : {
+                                ...prev,
+                                crafts: prev.crafts.filter((_, i) => i !== row.specIndex),
+                              }
+                        )
+                      }
+                      aria-label={`Remover ${row.label}`}
+                      className="z-btn-ghost flex h-7 w-7 shrink-0 items-center justify-center p-0"
+                    >
+                      <X className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  ) : (
+                    <select
+                      value={row.die}
+                      onChange={(e) => {
+                        const die = e.target.value as DieStep;
+                        const name = row.aptitude;
+                        onUpdateFullSheet((prev) => {
+                          if (!name)
+                            return { ...prev, skills: { ...prev.skills, [row.skillId]: die } };
+                          const aptitudes = [...prev.aptitudes];
+                          if (row.specIndex == null || row.specIndex === -1)
+                            aptitudes.push({ name, die });
+                          else aptitudes[row.specIndex] = { name, die };
+                          return { ...prev, aptitudes };
+                        });
+                      }}
+                      aria-label={`Editar dado de ${row.label}`}
+                      className="z-input tabular-nums shrink-0 px-1 py-0.5 text-[16px]"
+                    >
+                      {DIE_STEPS.map((s) => (
+                        <option key={s} value={s}>
+                          {s}
+                        </option>
+                      ))}
+                    </select>
+                  )
+                ) : null}
+              </div>
             ))}
           </div>
-          <p className="my-3 font-typewriter text-[15px] text-z-ink2">{orders[order][1]}</p>
-          <div className="flex items-center gap-3">
-            <input
-              type="search"
-              aria-label="Buscar perícia por nome ou ação"
-              placeholder="Buscar nome ou ação…"
-              className="z-input skill-search min-h-[42px] min-w-0 flex-1 p-2 font-typewriter text-[16px]"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-            />
-            <output className="font-typewriter text-z-ink2">
-              {matches.length}/{sortedRows.length}
-            </output>
-          </div>
-          {!matches.length && <p className="mt-3">Nenhuma perícia encontrada.</p>}
-          {groups.map(
-            ({ label, color, rows }) =>
-              rows.length > 0 && (
-                <div key={label} className="mt-[18px]">
-                  <h3
-                    style={{ color }}
-                    className="mb-1 flex items-center justify-between border-b-2 border-current font-anton text-[15px] uppercase tracking-wider"
-                  >
-                    <span className="px-2 py-1 text-z-black" style={{ backgroundColor: color }}>
-                      {label}
-                    </span>
-                    {rows.length}
-                  </h3>
-                  <div
-                    className="sheet-skills"
-                    style={{ '--rows': Math.ceil(rows.length / 2) } as React.CSSProperties}
-                  >
-                    {rows.map((row) => {
-                      const isTrained = DIE_SIDES[row.die] > 4;
-                      return (
-                        <div key={row.key} className="flex min-w-0 items-center gap-1">
-                          <button
-                            type="button"
-                            data-trained={isTrained}
-                            onClick={() => {
-                              setSelected(row.key);
-                              dialog.current?.showModal();
-                            }}
-                            aria-haspopup="dialog"
-                            title={`${row.desc} — ${row.attrLabel} (${row.attrDie}) + ${row.label} (${row.die})`}
-                            className="zine-skill-btn"
-                            style={
-                              { '--attribute': ATTR_COLOR[row.attribute] } as React.CSSProperties
-                            }
-                          >
-                            <span className="[overflow-wrap:anywhere]">{row.label}</span>
-                            <span className="zine-skill-die shrink-0" data-testid="skill-dice">
-                              <span className="zine-skill-attr">{row.attrDie}</span>
-                              <span> + </span>
-                              <span>{row.die}</span>
-                            </span>
-                          </button>
-
-                          {canEditStructural && editingSkills ? (
-                            row.specKind ? (
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  onUpdateFullSheet((prev) =>
-                                    row.specKind === 'aptitude'
-                                      ? {
-                                          ...prev,
-                                          aptitudes: prev.aptitudes.filter(
-                                            (_, i) => i !== row.specIndex
-                                          ),
-                                        }
-                                      : {
-                                          ...prev,
-                                          crafts: prev.crafts.filter((_, i) => i !== row.specIndex),
-                                        }
-                                  )
-                                }
-                                aria-label={`Remover ${row.label}`}
-                                className="z-btn-ghost flex h-7 w-7 shrink-0 items-center justify-center p-0"
-                              >
-                                <X className="h-3.5 w-3.5" aria-hidden="true" />
-                              </button>
-                            ) : (
-                              <select
-                                value={row.die}
-                                onChange={(e) =>
-                                  onUpdateFullSheet((prev) => ({
-                                    ...prev,
-                                    skills: {
-                                      ...prev.skills,
-                                      [row.skillId]: e.target.value as DieStep,
-                                    },
-                                  }))
-                                }
-                                aria-label={`Editar dado de ${row.label}`}
-                                className="z-input tabular-nums w-[56px] shrink-0 px-1 py-0.5 text-[16px]"
-                              >
-                                {DIE_STEPS.map((s) => (
-                                  <option key={s} value={s}>
-                                    {s}
-                                  </option>
-                                ))}
-                              </select>
-                            )
-                          ) : null}
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              )
-          )}
-          {matches.length > 0 && (
-            <p className="mt-3 font-typewriter text-[15px] text-z-ink2">
-              Dados em ordem de atributo + perícia. Toque na linha para consultar o teste.
-            </p>
-          )}
           <dialog
             ref={dialog}
             aria-labelledby="skill-name"
@@ -399,7 +396,10 @@ export const SheetSkillsSection: React.FC<SheetSkillsSectionProps> = ({
           ) : null}
 
           {canEditStructural && editingSkills && addingSpecKind ? (
-            <form onSubmit={handleAddSpec} className="z-panel mt-2 flex flex-wrap items-center gap-1.5 p-2.5">
+            <form
+              onSubmit={handleAddSpec}
+              className="z-panel mt-2 flex flex-wrap items-center gap-1.5 p-2.5"
+            >
               <input
                 type="text"
                 value={newSpecName}

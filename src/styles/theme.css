@@ -909,60 +909,75 @@ textarea:focus-visible,
   color: var(--z-ink-2);
 }
 
-.skill-orders .z-btn {
-  min-height: 42px;
-  font-size: 14px;
-  white-space: normal;
-  border-width: 1px;
-}
-
-.skill-orders .z-btn[aria-pressed='false'] {
-  border-color: var(--z-ink-2);
-}
-
-@container acoes (min-width: 480px) {
-  .sheet-skills {
-    display: grid;
-    grid-template-rows: repeat(var(--rows), auto);
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(0, 1fr);
-    column-gap: 24px;
-  }
+.skill-orders,
+.zine-skill-btn {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 5.4em 3.6em;
+  align-items: center;
+  gap: 4px;
+  padding: 0 3px;
+  font-size: 16px;
 }
 
 .sheet-skills > div {
   border-bottom: 1px solid var(--z-rule);
 }
 
-.zine-skill-btn {
+.sheet-skills .skill-orders {
+  border-bottom: 2px solid var(--z-paper);
+}
+
+.skill-orders button {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 8px;
+  gap: 2px;
+  min-height: 42px;
+  font: 15px var(--font-anton);
+  text-transform: uppercase;
+}
+
+.skill-orders button:not(:first-child) {
+  justify-content: flex-end;
+}
+
+.skill-orders button:is(:hover, [aria-pressed='true']) {
+  color: var(--main);
+}
+
+.zine-skill-btn {
   min-width: 0;
   width: 100%;
   min-height: 42px;
-  padding: 4px;
-  font: 18px/1.25 var(--font-anton);
+  padding-block: 5px;
+  font-family: Arial, sans-serif;
   text-align: left;
   color: var(--z-paper);
 }
 
-.zine-skill-die {
-  display: grid;
-  grid-template-columns: 1.9em 0.9em 1.9em;
-  text-align: center;
+/* Na edição, o seletor ocupa a própria coluna Dado. */
+.sheet-skills > div:has(select) .zine-skill-btn {
+  grid-template-columns: minmax(0, 1fr) 5.4em;
+  padding-right: 0;
+}
+
+.sheet-skills > div:has(select) .zine-skill-die {
+  display: none;
+}
+
+.sheet-skills select {
+  width: calc(3.6em + 3px);
+}
+
+.zine-skill-die,
+.zine-skill-attr {
+  text-align: right;
+  font: 16px monospace;
   color: var(--main);
 }
 
-.zine-skill-btn[data-trained='false'],
 .zine-skill-btn[data-trained='false'] .zine-skill-die,
-.zine-skill-die span:nth-child(2) {
-  color: var(--z-ink-2);
-}
-
 .zine-skill-attr {
-  color: var(--attribute);
+  color: var(--z-ink-2);
 }
 
 .zine-skill-btn:is(:hover, :focus-visible) {
