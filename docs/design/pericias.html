@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="pt-BR">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Valgris • Estudos de perícias</title>
+  <style>
+    @font-face {
+      font-family: Anton;
+      src: url(../../node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2);
+    }
+    @font-face {
+      font-family: Gótica;
+      src: url(../../node_modules/@fontsource/unifrakturcook/files/unifrakturcook-latin-700-normal.woff2);
+    }
+    :root {
+      --bg: #14110f;
+      --fg: #eee4d2;
+      --dim: #bfb3a0;
+      --line: #342d26;
+      --main: #6bbd7a;
+      --app: #e8b83c;
+      --fisico: #d65a6e;
+      --mente: #5a9ec4;
+      --emocao: var(--main);
+      background: var(--bg);
+      color: var(--fg);
+      font:
+        16px Arial,
+        sans-serif;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      max-width: 1550px;
+      margin: auto;
+      padding: 2vw;
+    }
+    header,
+    section,
+    button,
+    h2,
+    h3,
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    header {
+      flex-wrap: wrap;
+      border-bottom: 2px solid var(--app);
+      padding-bottom: 16px;
+    }
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+      font-weight: 400;
+    }
+    h1,
+    h2 {
+      font:
+        38px Gótica,
+        serif;
+    }
+    h2 {
+      color: var(--main);
+      margin: 14px 0;
+    }
+    small,
+    nav button,
+    h3,
+    .tag,
+    dialog button,
+    summary {
+      font:
+        15px Anton,
+        sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+    small {
+      color: var(--app);
+    }
+    button,
+    input {
+      cursor: pointer;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      padding: 0;
+      border-radius: 0;
+    }
+    nav {
+      gap: 0;
+      flex-wrap: wrap;
+    }
+    nav button,
+    dialog button {
+      border: 1px solid var(--dim);
+      padding: 8px 13px;
+    }
+    [aria-pressed='true'],
+    dialog button,
+    .tag {
+      background: var(--app);
+      color: var(--bg);
+      border-color: var(--app);
+    }
+    .tag {
+      padding: 3px 8px;
+      transform: rotate(-2deg);
+    }
+    main {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 2vw;
+      margin-top: 24px;
+    }
+    main.single {
+      max-width: 520px;
+      margin: 24px auto;
+      display: block;
+    }
+    article {
+      border: 1px solid var(--line);
+      padding: 16px;
+      align-self: start;
+    }
+    section {
+      justify-content: start;
+      font:
+        20px Anton,
+        sans-serif;
+      text-transform: uppercase;
+    }
+    input {
+      border: 1px solid var(--dim);
+      padding: 10px;
+      width: 100%;
+      cursor: text;
+      margin-bottom: 14px;
+    }
+    input::placeholder,
+    p,
+    em {
+      color: var(--dim);
+    }
+    h2 button {
+      width: 38px;
+      height: 38px;
+      justify-content: center;
+    }
+    h3 {
+      border-bottom: 2px solid var(--color, var(--fg));
+      color: var(--color, var(--fg));
+      padding-bottom: 4px;
+    }
+    .group + .group,
+    details {
+      margin-top: 22px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 20px;
+    }
+    .row {
+      width: 100%;
+      text-align: left;
+      min-height: 40px;
+      padding: 7px 2px;
+      border-bottom: 1px solid var(--line);
+      line-height: 1.3;
+    }
+    .row span {
+      overflow-wrap: anywhere;
+    }
+    em {
+      font: 14px monospace;
+      margin-left: auto;
+    }
+    b {
+      font: 17px monospace;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+      min-width: 34px;
+      color: var(--main);
+    }
+    .base b {
+      color: var(--dim);
+    }
+    .row:hover,
+    h2 button:hover,
+    summary:hover {
+      background: var(--line);
+    }
+    :focus-visible {
+      outline: 2px solid var(--app);
+      outline-offset: 1px;
+    }
+    summary {
+      cursor: pointer;
+      padding: 10px 0;
+      border-block: 1px solid var(--dim);
+    }
+    .star {
+      font:
+        23px Gótica,
+        serif;
+    }
+    .star b {
+      background: var(--main);
+      color: var(--bg);
+      padding: 4px 8px;
+    }
+    dialog {
+      background: var(--bg);
+      color: var(--fg);
+      width: min(400px, 94vw);
+      border: 2px solid var(--main);
+      box-shadow: 6px 6px var(--main);
+      padding: 24px;
+    }
+    dialog::backdrop {
+      background: rgb(0 0 0/0.8);
+    }
+    p {
+      line-height: 1.5;
+    }
+    dialog h3 {
+      margin: 20px 0;
+      font-size: 19px;
+    }
+    dialog button {
+      background: var(--main);
+      border: 0;
+    }
+    article {
+      container-type: inline-size;
+    }
+    @container (max-width:375px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      .row {
+        min-height: 44px;
+      }
+    }
+    @media (max-width: 1100px) {
+      main {
+        grid-template-columns: 1fr;
+        max-width: 540px;
+        margin: 16px auto;
+      }
+      header {
+        justify-content: center;
+      }
+      nav button {
+        font-size: 13px;
+        padding: 9px 7px;
+      }
+      nav {
+        justify-content: center;
+      }
+      h1 {
+        font-size: 32px;
+      }
+    }
+  </style>
+  <header>
+    <div>
+      <small>Valgris / Louis · Vigilante · Nível III</small>
+      <h1>Estudos de perícias</h1>
+    </div>
+    <nav aria-label="Visualização"></nav>
+  </header>
+  <main></main>
+  <dialog aria-labelledby="titulo">
+    <small>Consulta de teste</small>
+    <h2 id="titulo"></h2>
+    <p></p>
+    <h3></h3>
+    <form method="dialog"><button>Voltar à ficha</button></form>
+  </dialog>
+  <script>
+    const skills = [
+      ['Acrobacia', 'fisico', 4, 'Movimentos ágeis, piruetas, equilibrar-se e Defender-se.'],
+      ['Alquimia', 'mente', 8, 'Ofício de Alquimia.'],
+      ['Animais', 'emocao', 4, 'Manejar animais, acalmar feras, cavalgar.'],
+      ['Aptidão (Artes)', 'mente', 4, 'Conhecimento específico em Artes.', true],
+      ['Aptidão (Erudição)', 'mente', 4, 'Conhecimento específico em Erudição.', true],
+      ['Aptidão (Folclore)', 'mente', 10, 'Conhecimento específico em Folclore.', true],
+      ['Aptidão (Guerra)', 'mente', 4, 'Conhecimento específico em Guerra.', true],
+      ['Aptidão (Nobreza)', 'mente', 4, 'Conhecimento específico em Nobreza.', true],
+      ['Aptidão (Religião)', 'mente', 6, 'Conhecimento específico em Religião.', true],
+      ['Atletismo', 'fisico', 6, 'Correr, escalar, nadar, remar, saltar.'],
+      ['Bruxaria | Ocultismo', 'mente', 8, 'Conhecimento sobre magia, rituais e o Outro Lado.'],
+      ['Crime', 'fisico', 4, 'Furtar objetos, abrir fechaduras, falsificar pergaminhos.'],
+      ['Disciplina', 'emocao', 4, 'Estudar, meditar, resistir a traumas, pavor e sustos.'],
+      ['Enganação', 'emocao', 4, 'Mentir, disfarçar-se, espalhar boatos, fintar.'],
+      ['Furtividade', 'fisico', 4, 'Esconder-se, andar sem ser visto ou ouvido, emboscar.'],
+      ['Inspecionar', 'mente', 4, 'Pesquisar selos e pergaminhos, analisar evidências.'],
+      ['Intimidar', 'emocao', 4, 'Assustar pessoas, coagi-las a fazer o que você quer.'],
+      ['Intuição', 'emocao', 6, 'Sexto sentido para analisar pessoas e ambientes.'],
+      ['Luta', 'fisico', 6, 'Atacar desarmado ou com armas corpo a corpo; manobras.'],
+      ['Medicina', 'mente', 10, 'Primeiros socorros, ervas curativas, tratamentos.'],
+      ['Ofício', 'mente', 6, 'Fabricar e consertar itens (Alquimia, Carpintaria, Metalurgia).'],
+      ['Percepção', 'mente', 6, 'Notar coisas pela visão, audição e olfato; revistar lugares.'],
+      ['Persuasão', 'emocao', 4, 'Convencer pessoas com retórica e argumentos.'],
+      ['Pontaria', 'fisico', 4, 'Atacar com armas de arremesso ou de disparo.'],
+      [
+        'Sobrevivência',
+        'mente',
+        6,
+        'Montar acampamento, rastrear presas, guiar-se pelas estrelas.',
+      ],
+      ['Vigor', 'fisico', 4, 'Manter o fôlego, resistir a venenos, testes de lesão.'],
+    ];
+    const attrs = { fisico: ['Físico', 8], mente: ['Mente', 8], emocao: ['Emoção', 6] };
+    const titles = ['Grimório', 'Clássica', 'Especialidades'];
+    const main = document.querySelector('main'),
+      modal = document.querySelector('dialog');
+    const norm = (s) =>
+      s
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase();
+    const die = (d) => 'd' + d;
+    function consult([name, key, d, desc]) {
+      const [attr, a] = attrs[key];
+      modal.querySelector('h2').textContent = name;
+      modal.querySelector('p').textContent = desc;
+      modal.querySelector('h3').textContent = attr + ' ' + die(a) + ' + ' + name + ' ' + die(d);
+      modal.showModal();
+    }
+    function panel(title, i) {
+      const article = document.createElement('article');
+      article.innerHTML = `<section><span class="tag">${'ABC'[i]}</span> ${title}</section>
+ <h2>Perícias<button aria-label="Buscar em ${title}" aria-expanded="false"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7"/></svg></button></h2>
+ <input hidden type="search" aria-label="Nome ou ação" placeholder="Buscar nome ou ação…"><div class="list"></div>`;
+      const list = article.querySelector('.list'),
+        input = article.querySelector('input'),
+        toggle = article.querySelector('button');
+      function draw() {
+        list.replaceChildren();
+        const q = norm(input.value.trim()),
+          matches = skills.filter(([n, , , desc]) => norm(n + ' ' + desc).includes(q));
+        if (!matches.length) list.textContent = 'Nenhuma perícia encontrada.';
+        function group(label, rows, style = '', color = '') {
+          if (!rows.length) return;
+          const box = document.createElement(style === 'fold' ? 'details' : 'div');
+          box.className = 'group';
+          if (color) box.style.setProperty('--color', 'var(--' + color + ')');
+          if (style === 'fold') {
+            box.innerHTML = '<summary>Básicas · d4 (' + rows.length + ')</summary>';
+            box.open = !!q;
+          } else box.innerHTML = '<h3>' + label + '</h3>';
+          const items = document.createElement('div');
+          if (i === 0 || style === 'trained') items.className = 'grid';
+          for (const skill of rows) {
+            const [name, key, d] = skill,
+              btn = document.createElement('button');
+            btn.className = 'row ' + (d === 4 ? 'base' : style);
+            btn.innerHTML =
+              '<span>' +
+              (style === 'apt' ? name.slice(9, -1) : name) +
+              '</span>' +
+              (i === 1 ? '<em>' + attrs[key][0] + '</em>' : '') +
+              '<b>' +
+              die(d) +
+              '</b>';
+            btn.onclick = () => consult(skill);
+            items.append(btn);
+          }
+          box.append(items);
+          list.append(box);
+        }
+        if (i === 0)
+          for (const [key, [attr, d]] of Object.entries(attrs)) {
+            group(
+              attr + '<span>' + die(d) + '</span>',
+              matches.filter((s) => s[1] === key && !s[4]),
+              '',
+              key
+            );
+            if (key === 'mente')
+              group(
+                'Aptidões · Mente<span>d8</span>',
+                matches.filter((s) => s[4]),
+                'apt',
+                key
+              );
+          }
+        if (i === 1) group('Perícia <span>Atributo　 Dado</span>', matches);
+        if (i === 2) {
+          group(
+            'Especialidades',
+            matches.filter((s) => s[2] >= 8).sort((a, b) => b[2] - a[2]),
+            'star'
+          );
+          group(
+            'Treinadas',
+            matches.filter((s) => s[2] === 6),
+            'trained'
+          );
+          group(
+            '',
+            matches.filter((s) => s[2] === 4),
+            'fold'
+          );
+        }
+      }
+      input.oninput = draw;
+      toggle.onclick = () => {
+        input.hidden = !input.hidden;
+        toggle.setAttribute('aria-expanded', String(!input.hidden));
+        input.value = '';
+        draw();
+        if (!input.hidden) input.focus();
+      };
+      draw();
+      main.append(article);
+    }
+    titles.forEach(panel);
+    ['Comparar', 'A · Grimório', 'B · Clássica', 'C · Especialidades'].forEach((name, index) => {
+      const btn = document.createElement('button');
+      btn.textContent = name;
+      btn.onclick = () => {
+        main.classList.toggle('single', !!index);
+        [...main.children].forEach((panel, i) => (panel.hidden = index !== 0 && index !== i + 1));
+        for (const item of btn.parentElement.children)
+          item.setAttribute('aria-pressed', String(item === btn));
+      };
+      document.querySelector('nav').append(btn);
+      if (index === 0) btn.click();
+      else btn.setAttribute('aria-pressed', 'false');
+    });
+  </script>
+</html>
