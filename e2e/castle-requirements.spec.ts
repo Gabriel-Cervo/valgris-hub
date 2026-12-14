@@ -5,12 +5,12 @@ import { entrarComoMestre } from './helpers';
 test('Castelo: o Mestre marca um requisito da Horta e a ala vira Em obra, sem violações axe', async ({
   page,
 }, testInfo) => {
-  test.skip(testInfo.project.name === 'celular', 'No celular o Mestre edita pelo painel lateral.');
+  const desktop = testInfo.project.name === 'desktop';
   await page.goto('/?aba=castelo');
   await entrarComoMestre(page);
   await expect(page.getByText('Carregando módulo…')).toHaveCount(0, { timeout: 20_000 });
 
-  await page.getByRole('button', { name: 'Ajustar árvore na tela' }).click();
+  if (desktop) await page.getByRole('button', { name: 'Ajustar árvore na tela' }).click();
   await page.screenshot({ path: testInfo.outputPath('castelo-arvore.png') });
 
   const horta = page.locator('[data-node-id="ala-horta"]');
@@ -51,8 +51,20 @@ test('Castelo: a prévia e os detalhes fixados rolam sem ampliar a página', asy
   await ala.hover();
   await expect(painel).toContainText('Horta');
   const scroll = await page.evaluate(() => window.scrollY);
-  await page.mouse.wheel(0, 2000);
-  await expect.poll(() => painel.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+  const mapa = page.getByRole('group', { name: /Árvore radial/ });
+  const largura = () => mapa.evaluate((el) => (el as SVGSVGElement).viewBox.baseVal.width);
+  const inicial = await largura();
+  const centro = () => ala.evaluate((el) => {
+    const box = el.getBoundingClientRect();
+    return [box.x + box.width / 2, box.y + box.height / 2];
+  });
+  const antes = await centro();
+  await page.mouse.wheel(0, -120);
+  await expect.poll(largura).toBeLessThan(inicial);
+  const depois = await centro();
+  expect(Math.hypot(antes[0] - depois[0], antes[1] - depois[1])).toBeLessThan(3);
+  await page.mouse.wheel(0, 120);
+  await expect.poll(largura).toBeCloseTo(inicial, 1);
   expect(await page.evaluate(() => window.scrollY)).toBe(scroll);
   await painel.evaluate((el) => { el.scrollTop = 0; });
   await painel.hover();
@@ -72,4 +84,28 @@ test('Castelo: a prévia e os detalhes fixados rolam sem ampliar a página', asy
   )).toBeLessThanOrEqual(1);
   expect(await painel.evaluate((el) => el.getBoundingClientRect().bottom)).toBeLessThanOrEqual(720);
   expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(720);
+});
+
+test('Castelo no celular liga a Horta ao Poço e à Enfermaria com cartões anônimos para as ocultas', async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== 'celular', 'O computador usa a árvore radial.');
+  await page.goto('/?view=player&sheet=pj-louis&aba=castelo');
+  const poco = page.locator('[data-node-id="ala-poco"]');
+  await expect(poco).toContainText('Libera 2 melhorias');
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({ path: info.outputPath('castelo-celular.png'), scale: 'css' });
+  await page.getByRole('button', { name: /Requer.*Poço/ }).first().click();
+  const painel = page.getByTestId('castle-node-tooltip');
+  await expect(painel).toHaveAccessibleName('Detalhes de Poço');
+  await painel.getByRole('button', { name: /Enfermaria/ }).click();
+  await expect(painel).toHaveAccessibleName('Detalhes de Enfermaria');
+  await painel.getByLabel('Fechar detalhes').click();
+  await expect(page.locator('[data-node-id="ala-enfermaria"]')).toBeVisible();
+  await page.getByRole('button', { name: /Defesa e Guerra/ }).click();
+  const ocultas = page.locator('[data-node-status="unknown"]');
+  await expect(ocultas.first()).toContainText('Melhoria desconhecida');
+  await ocultas.first().click();
+  await expect(page.getByTestId('castle-node-tooltip-unknown')).toBeVisible();
+  await expect(painel).toHaveCount(0);
 });

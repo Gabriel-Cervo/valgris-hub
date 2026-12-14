@@ -4,6 +4,8 @@ import { toggleCastleRequirement, withRequirementCost } from '../../lib/castle-r
 import { useCampaignState, useCampaignActions } from '../../lib/store';
 import type { CastleNode, CastleNodeStatus, CastleState } from '../../types';
 import { CastleDmDrawer } from './CastleDmDrawer';
+import { useDesktopLayout } from '../../lib/useDesktopLayout';
+import { CastleSectors } from './CastleSectors';
 import { CastleRadialTree } from './CastleRadialTree';
 import { CastleStatusBar } from './CastleStatusBar';
 import {
@@ -56,6 +58,7 @@ export const CastleWorkspaceView: React.FC<CastleWorkspaceViewProps> = ({
   onAddNode,
   onDeleteNode,
 }) => {
+  const CastleView = useDesktopLayout() ? CastleRadialTree : CastleSectors;
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(initialSelectedNodeId);
   const [drawerOpen, setDrawerOpen] = useState<boolean>(Boolean(isDm && initialSelectedNodeId));
   const [dismissedVirtualIds, setDismissedVirtualIds] = useState<ReadonlySet<string>>(
@@ -162,7 +165,7 @@ export const CastleWorkspaceView: React.FC<CastleWorkspaceViewProps> = ({
       />
 
       <div className="relative flex min-h-0 flex-1 flex-col lg:flex-row">
-        <CastleRadialTree
+        <CastleView
           nodes={displayNodes}
           isDm={isDm}
           partySilver={castle.silver}

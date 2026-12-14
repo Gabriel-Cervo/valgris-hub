@@ -29,6 +29,7 @@ interface EngravedIconProps {
   isHiddenLocked?: boolean;
   /** Tamanho em unidades do SVG (renderizado centralizado em 0,0) */
   size?: number;
+  zine?: boolean;
 }
 
 interface WoodcutPalette {
@@ -53,10 +54,16 @@ export const CastleEngravedIcon: React.FC<EngravedIconProps> = ({
   status,
   isHiddenLocked = false,
   size = 46,
+  zine = false,
 }) => {
   const scale = size / 48;
 
-  const palette: WoodcutPalette = isHiddenLocked
+  const palette: WoodcutPalette = zine ? {
+    ivory: 'var(--z-paper)',
+    royal: 'var(--z-rule)',
+    bright: 'var(--z-app)',
+    ink: 'var(--z-black)',
+  } : isHiddenLocked
     ? {
         ivory: '#3D3B44',
         royal: '#1E2028',

@@ -17,6 +17,7 @@ export interface CastleNodeTooltipProps {
   node: DisplayCastleNode | null;
   isDm: boolean;
   pinned?: boolean;
+  relations?: React.ReactNode;
   /** Prata guardada no cofre do castelo (mostrada na visão de jogador, em nós disponíveis) */
   partySilver?: number;
   /** Anima entrada apenas quando a lâmina abre do nada (skip-delay ao trocar de nó) */
@@ -174,6 +175,7 @@ export const CastleNodeTooltip: React.FC<CastleNodeTooltipProps> = ({
   node,
   isDm,
   pinned = false,
+  relations,
   partySilver,
   animateEntrance = true,
   onClose,
@@ -306,6 +308,7 @@ export const CastleNodeTooltip: React.FC<CastleNodeTooltipProps> = ({
 
       {/* Corpo com divisórias duras 3px */}
       <div className="px-4 pb-4 text-[14px] leading-[1.55]">
+        {relations}
         {node.description ? (
           <p className="border-t-[3px] border-z-rule py-2.5 text-z-ink2">
             {renderInlineMarkdown(node.description)}

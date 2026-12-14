@@ -15,7 +15,6 @@ import {
 
 const MIN_ZOOM = 0.65;
 const MAX_ZOOM = 3.5;
-const MOBILE_START_ZOOM = 2.8;
 
 export interface CastleRadialTreeProps {
   nodes: DisplayCastleNode[];
@@ -136,16 +135,11 @@ export const CastleRadialTree: React.FC<CastleRadialTreeProps> = ({
     if (id && !hoveredId) update();
     else hoverTimer.current = window.setTimeout(update, id ? 160 : 650);
   };
-  const tooltipWrapRef = useRef<HTMLDivElement>(null);
   const [focusedId, setFocusedId] = useState<string | null>(null);
-  // No celular a árvore inteira vira um grão: abre aproximada no coração do castelo (arraste e pinça para navegar)
-  const [zoom, setZoom] = useState<number>(() =>
-    typeof window !== 'undefined' && window.matchMedia('(max-width: 639px)').matches ? MOBILE_START_ZOOM : 1
-  );
+  const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState<boolean>(false);
-  // Proporção real do palco (largura/altura). No celular o palco é alto e estreito: usar a proporção
-  // 16:9 fixa deixava uma faixa fina de árvore no meio de um vazio enorme.
+  // Proporção real do palco (largura/altura). Acompanha a abertura do editor.
   const [stageAspect, setStageAspect] = useState<number | null>(null);
   const [showListOverlay, setShowListOverlay] = useState<boolean>(false);
 
@@ -225,22 +219,23 @@ export const CastleRadialTree: React.FC<CastleRadialTreeProps> = ({
   }, []);
 
   const handleWheel = useCallback((event: WheelEvent) => {
-    if (Math.abs(event.deltaY) < 1) return;
-    if (event.ctrlKey || event.metaKey) {
-      event.preventDefault();
-      const factor = event.deltaY < 0 ? 1.12 : 0.89;
-      setZoom((prev) => Number(clamp(prev * factor, MIN_ZOOM, MAX_ZOOM).toFixed(2)));
-      return;
-    }
-    // A roda também rola os detalhes com o ponteiro sobre a ala.
-    const target = event.target as Element | null;
-    if (!target?.closest('[data-castle-node="true"]')) return;
-    const panel = tooltipWrapRef.current?.querySelector<HTMLElement>('aside');
-    if (!panel) return;
+    const svg = svgRef.current;
+    const matrix = svg?.getScreenCTM();
+    if (!svg || !matrix || !event.deltaY) return;
     event.preventDefault();
-    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? panel.clientHeight : 1;
-    panel.scrollTop += event.deltaY * unit;
-  }, []);
+    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? svg.clientHeight : 1;
+    const delta = clamp(event.deltaY * unit, -160, 160);
+    const next = clamp(zoom * Math.exp(-delta * 0.0015), MIN_ZOOM, MAX_ZOOM);
+    if (next === zoom) return;
+
+    // Compensa a mudança de escala para manter o ponto sob o cursor no mesmo lugar.
+    const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
+    const box = svg.viewBox.baseVal;
+    const dx = (point.x - box.x - box.width / 2) * (1 - zoom / next);
+    const dy = (point.y - box.y - box.height / 2) * (1 - zoom / next);
+    setPan((prev) => ({ x: prev.x + dx, y: prev.y + dy }));
+    setZoom(next);
+  }, [zoom]);
 
   // O listener delegado do React é passivo e não cancela a rolagem da página.
   useEffect(() => {
@@ -740,7 +735,6 @@ export const CastleRadialTree: React.FC<CastleRadialTreeProps> = ({
       {/* Lâmina de detalhes do nó */}
       {activeNode ? (
         <div
-          ref={tooltipWrapRef}
           onMouseEnter={cancelHoverChange}
           onMouseLeave={() => changePreview(null)}
           className={`pointer-events-none fixed bottom-[calc(1rem+var(--mobile-nav-h))] left-4 z-30 max-h-[calc(100dvh-7rem-var(--mobile-nav-h))] max-w-[calc(100vw-2rem)] flex-col sm:absolute sm:bottom-5 ${previewRight && hoveredId && !isPinned ? 'sm:left-auto sm:right-5' : 'sm:left-5'} sm:max-h-[calc(100%-2.5rem)] ${
