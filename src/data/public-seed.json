@@ -451,7 +451,7 @@
         "item-cavalo-de-pierre"
       ],
       "cardChargesUsed": {},
-      "equipmentNotes": "Espada do castelo (`RA + 3`, crítico 5+), Armadura Real (`2 PA` + `1 PA` de *Segredo do Aço* = `3 PA`), Cavalo.",
+      "equipmentNotes": "Espada do castelo (`RA + 3`, crítico 5+), Armadura Real (`2 PA` + `1 PA` de *Segredo do Aço* = `3 PA`), Cavalo de trabalho.",
       "publicNotes": "",
       "sourceFile": "01 - O Grupo/Vivienne de Lioncourt.md"
     }
@@ -1381,13 +1381,13 @@
     {
       "id": "item-cavalo-de-pierre",
       "tipo": "item",
-      "titulo": "Cavalo de Pierre",
-      "subtitulo": "Montaria · Pierre",
+      "titulo": "Cavalo de trabalho",
+      "subtitulo": "Montaria · Tração",
       "elemento": "mundano",
       "icone": "paw",
-      "custo": "Viagem e exploração",
-      "efeito": "Com um ou dois viajantes, o cavalo cobre **9 a 12 km** em **1 Bloco de Luz** em vez de 2. Em campo aberto, concede vantagem no deslocamento.",
-      "flavor": "Na estrada gelada, o cavalo só aceita as rédeas de Pierre.",
+      "custo": "Viagem e trabalho no castelo",
+      "efeito": "Leva até duas pessoas entre hexes, com vantagem no deslocamento em campo aberto.\nGanhe **+1 passo** em testes da **Horta** ou de **reformas** quando a força do cavalo ajudar na tarefa.",
+      "flavor": "O arreio range, e você vê os músculos do peito se firmarem. Com a primeira passada, o cavalo tira a carroça do atoleiro.",
       "tamanho": "poker",
       "visibility": "public",
       "ownerSheetId": "pj-vivienne-de-lioncourt",
@@ -1397,8 +1397,8 @@
     {
       "id": "item-lanca-de-mercenario",
       "tipo": "item",
-      "titulo": "Lança de Mercenário",
-      "subtitulo": "Arma Corpo a Corpo · Jacques",
+      "titulo": "Lança",
+      "subtitulo": "Arma Corpo a Corpo",
       "elemento": "mundano",
       "icone": "swords",
       "custo": "1 ação · Corpo a corpo",

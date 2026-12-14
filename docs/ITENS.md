@@ -22,7 +22,7 @@ As 16 cartas públicas incluem equipamentos, recursos do grupo e companheiros. O
 | Carta | Uso | Descrição |
 | --- | --- | --- |
 | **Espectro, o Lobo** | Corpo a corpo | Some **1d6** a Físico + Luta nos ataques corpo a corpo. Se o dado de Espectro cair em **1**, ele se fere e deixa de ajudar até o fim da cena. Espectro anda em silêncio, sempre perto de Céline. |
-| **Cavalo de Pierre** | Viagem e exploração | Com um ou dois viajantes, o cavalo cobre **9 a 12 km** em **1 Bloco de Luz** em vez de 2. Em campo aberto, concede vantagem no deslocamento. Na estrada gelada, o cavalo só aceita as rédeas de Pierre. |
+| **Cavalo de trabalho** | Viagem e trabalho no castelo | Leva até duas pessoas entre hexes, com vantagem no deslocamento em campo aberto.<br>Ganhe **+1 passo** em testes da **Horta** ou de **reformas** quando a força do cavalo ajudar na tarefa. O arreio range, e você vê os músculos do peito se firmarem. Com a primeira passada, o cavalo tira a carroça do atoleiro. |
 
 ## Rituais e vestuário
 
@@ -39,7 +39,7 @@ As 16 cartas públicas incluem equipamentos, recursos do grupo e companheiros. O
 | **Faca de Herborista** | 1 ação · Corpo a corpo | Role **Físico + Luta**. O dano é **RA + 1**. Ao cortar ervas, raízes ou ramos, ganhe **+1 passo em Sobrevivência**. A lâmina curva cheira a seiva e confrei. |
 | **Espada do Castelo** | 1 ação · Corpo a corpo | Role **Físico + Luta**. O dano é **RA + 3**. Dois resultados de **5 ou mais** dão um sucesso crítico. Uma espada longa do arsenal do castelo. |
 | **Armadura Real** | Vestida | Você tem **2 PA**. Marque **1 PA** para reduzir o dano físico de um ataque em **10**.<br>Ganhe **+1 passo** em testes de **Emoção** com seres que possam se impressionar com a qualidade da armadura. Você ergue o braço. As placas deslizam sem ruído, e os filetes de ouro incrustados no aço se alinham à perfeição. |
-| **Lança de Mercenário** | 1 ação · Corpo a corpo | Role **Físico + Luta**. O dano é **RA + 2**. Ganhe **+1 passo** no primeiro ataque contra um inimigo que ainda não atacou você. O uso gastou a madeira de freixo. |
+| **Lança** | 1 ação · Corpo a corpo | Role **Físico + Luta**. O dano é **RA + 2**. Ganhe **+1 passo** no primeiro ataque contra um inimigo que ainda não atacou você. O uso gastou a madeira de freixo. |
 | **Faca de Guerra** | 1 ação · Corpo a corpo | Role **Físico + Luta**. O dano é **RA + 1**. A faca é fácil de esconder na bota ou sob a capa. Aço curto, sem enfeites. |
 | **Armadura Simples** | Vestida · −1 passo em Furtividade | Você tem **2 PA**. Marque **1 PA** para reduzir o dano físico de um ataque em **10**. Ao tirar a armadura, você ouve o tilintar dos anéis de ferro. O cheiro do couro úmido ficou na sua camisa. |
 

@@ -107,3 +107,26 @@ it('substitui a armadura antiga por Real na ficha sem restaurar PA gastos', () =
   expect(data.sheets[0]).toEqual({ ...sheet, equipmentNotes: 'Armadura Real, capa de viagem.' });
   expect(reviseItems(data)).toBe(data);
 });
+
+it('atualiza a montaria já atribuída e mantém a distância em hexes', () => {
+  const horse: CardData = {
+    ...model,
+    id: 'item-cavalo-de-pierre',
+    titulo: 'Cavalo de Pierre',
+    subtitulo: 'Montaria · Pierre',
+    custo: 'Viagem e exploração',
+    efeito: 'Com um ou dois viajantes, o cavalo cobre **9 a 12 km** em **1 Bloco de Luz** em vez de 2. Em campo aberto, concede vantagem no deslocamento.',
+    flavor: 'Na estrada gelada, o cavalo só aceita as rédeas de Pierre.',
+    ownerSheetId: 'pj-vivienne-de-lioncourt',
+  };
+  const sheet = { assignedCardIds: [horse.id], equipmentNotes: horse.titulo };
+  const result = reviseItems({ cards: [horse], sheets: [sheet] });
+  expect(result.cards[0]).toMatchObject({
+    titulo: 'Cavalo de trabalho',
+    ownerSheetId: horse.ownerSheetId,
+    efeito: expect.stringMatching(/hexes.*\n.*\+1 passo.*Horta.*reformas/),
+  });
+  expect(result.cards[0].efeito).not.toMatch(/km|bloco de luz/i);
+  expect(result.sheets[0]).toEqual({ ...sheet, equipmentNotes: 'Cavalo de trabalho' });
+  expect(reviseItems(result)).toBe(result);
+});

@@ -133,12 +133,15 @@
   "item-cavalo-de-pierre": {
     "versao": "13j4qab",
     "texto": {
-      "custo": "Viagem e exploração",
-      "efeito": "Com um ou dois viajantes, o cavalo cobre **9 a 12 km** em **1 Bloco de Luz** em vez de 2. Em campo aberto, concede vantagem no deslocamento.",
-      "flavor": "Na estrada gelada, o cavalo só aceita as rédeas de Pierre."
+      "titulo": "Cavalo de trabalho",
+      "subtitulo": "Montaria · Tração",
+      "custo": "Viagem e trabalho no castelo",
+      "efeito": "Leva até duas pessoas entre hexes, com vantagem no deslocamento em campo aberto.\nGanhe **+1 passo** em testes da **Horta** ou de **reformas** quando a força do cavalo ajudar na tarefa.",
+      "flavor": "O arreio range, e você vê os músculos do peito se firmarem. Com a primeira passada, o cavalo tira a carroça do atoleiro."
     },
     "anteriores": [
-      "acot8u"
+      "acot8u",
+      "195ya3u"
     ]
   },
   "item-lanca-de-mercenario": {
@@ -146,8 +149,13 @@
     "texto": {
       "custo": "1 ação · Corpo a corpo",
       "efeito": "Role **Físico + Luta**. O dano é **RA + 2**. Ganhe **+1 passo** no primeiro ataque contra um inimigo que ainda não atacou você.",
-      "flavor": "O uso gastou a madeira de freixo."
-    }
+      "flavor": "O uso gastou a madeira de freixo.",
+      "titulo": "Lança",
+      "subtitulo": "Arma Corpo a Corpo"
+    },
+    "anteriores": [
+      "1rj7dv8"
+    ]
   },
   "item-faca-de-guerra": {
     "versao": "nz2l0h",

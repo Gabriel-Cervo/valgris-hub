@@ -71,7 +71,10 @@ export function reviseItems<
       .replace('Arco (`RA + 1`), parceiro Espectro', 'Arco Curto (`RA + 1`), parceiro Espectro')
       .replaceAll('Armadura de Pierre', 'Armadura Real')
       .replaceAll('Armadura Simples Francesa', 'Armadura Simples')
-      .replaceAll('Arco de Céline', 'Arco Curto');
+      .replaceAll('Arco de Céline', 'Arco Curto')
+      .replaceAll('Lança de Mercenário', 'Lança')
+      .replaceAll('Cavalo de Pierre', 'Cavalo de trabalho')
+      .replace('de *Segredo do Aço* = `3 PA`), Cavalo.', 'de *Segredo do Aço* = `3 PA`), Cavalo de trabalho.');
     if (equipmentNotes !== sheet.equipmentNotes) {
       changed = true;
       sheet = { ...sheet, equipmentNotes };
