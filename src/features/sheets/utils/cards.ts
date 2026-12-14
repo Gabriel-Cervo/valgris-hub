@@ -27,6 +27,15 @@ export function getSheetLinkedCards(
     }
   }
 
+  // O bônus vale só na ficha de quem veste a armadura. A carta do catálogo é compartilhada.
+  const armor = findArmorCard(personalCards);
+  if (armor && sheet.abilities?.some((ability) => ability.name.trim() === 'Segredo do Aço')) {
+    personalCards[personalCards.indexOf(armor)] = {
+      ...armor,
+      cargas: getCardMaxCharges(armor) + 1,
+      custo: [armor.custo, '+1 PA de Segredo do Aço'].filter(Boolean).join(' · '),
+    };
+  }
   return { personalCards, ritualCards };
 }
 

@@ -35,13 +35,15 @@ As 16 cartas públicas incluem equipamentos, recursos do grupo e companheiros. O
 
 | Carta | Uso | Descrição |
 | --- | --- | --- |
-| **Arco de Céline** | 1 ação · Fase à distância | Role **Físico + Pontaria**. O dano é **RA + 1**. A cera protege a corda da neve. |
+| **Arco Curto** | 1 ação · Fase à distância | Role **Físico + Pontaria**. O dano é **RA + 1**. A cera protege a corda da neve. |
 | **Faca de Herborista** | 1 ação · Corpo a corpo | Role **Físico + Luta**. O dano é **RA + 1**. Ao cortar ervas, raízes ou ramos, ganhe **+1 passo em Sobrevivência**. A lâmina curva cheira a seiva e confrei. |
 | **Espada do Castelo** | 1 ação · Corpo a corpo | Role **Físico + Luta**. O dano é **RA + 3**. Dois resultados de **5 ou mais** dão um sucesso crítico. Uma espada longa do arsenal do castelo. |
-| **Armadura de Pierre** | Vestida · −1 passo em Furtividade | Você tem **3 PA**, dois da armadura e um de Segredo do Aço. Marque **1 PA** para reduzir o dano físico em **10**. Sob a capa de viagem, as placas se ajustam à cota. |
+| **Armadura Real** | Vestida | Você tem **2 PA**. Marque **1 PA** para reduzir o dano físico de um ataque em **10**.<br>Ganhe **+1 passo** em testes de **Emoção** com seres que possam se impressionar com a qualidade da armadura. Você ergue o braço. As placas deslizam sem ruído, e os filetes de ouro incrustados no aço se alinham à perfeição. |
 | **Lança de Mercenário** | 1 ação · Corpo a corpo | Role **Físico + Luta**. O dano é **RA + 2**. Ganhe **+1 passo** no primeiro ataque contra um inimigo que ainda não atacou você. O uso gastou a madeira de freixo. |
 | **Faca de Guerra** | 1 ação · Corpo a corpo | Role **Físico + Luta**. O dano é **RA + 1**. A faca é fácil de esconder na bota ou sob a capa. Aço curto, sem enfeites. |
-| **Armadura Simples Francesa** | Vestida · −1 passo em Furtividade | Você tem **2 PA**. Marque **1 PA** para reduzir o dano físico de um ataque em **10**. Anéis de ferro reforçam o couro. |
+| **Armadura Simples** | Vestida · −1 passo em Furtividade | Você tem **2 PA**. Marque **1 PA** para reduzir o dano físico de um ataque em **10**. Ao tirar a armadura, você ouve o tilintar dos anéis de ferro. O cheiro do couro úmido ficou na sua camisa. |
+
+Na ficha de Pierre, **Segredo do Aço** acrescenta 1 PA aos 2 PA da Armadura Real, totalizando **3 PA**. O bônus de Emoção pertence à armadura.
 
 ## Critérios da revisão
 

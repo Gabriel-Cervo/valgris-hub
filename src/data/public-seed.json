@@ -141,7 +141,7 @@
         "item-arco-de-celine"
       ],
       "cardChargesUsed": {},
-      "equipmentNotes": "Arco (`RA + 1`), parceiro Espectro (lobo).",
+      "equipmentNotes": "Arco Curto (`RA + 1`), parceiro Espectro (lobo).",
       "publicNotes": "- **Jogadora:** Cris *(estreia na sessão 3 — A Noite de Yule)*. - **Motivo da chegada ao Castelo de Valgris:** ouviu boatos nos vales sobre uma antiga **Torre de Conhecimento** onde os livros se escrevem sozinhos (a Biblioteca Infinita). Subiu a colina no Solstício de Inverno em busca de respostas — e de uma cura. - **Vínculo com Espectro:** o lobo silencioso que a acompanha nunca se afasta dela por um motivo que poucos suspeitam.",
       "sourceFile": "01 - O Grupo/Céline.md"
     },
@@ -451,7 +451,7 @@
         "item-cavalo-de-pierre"
       ],
       "cardChargesUsed": {},
-      "equipmentNotes": "Espada do castelo (`RA + 3`, crítico 5+), Armadura (`2 PA` + `1 PA` de *Segredo do Aço* = `3 PA`, –1 passo em Furtividade), Cavalo.",
+      "equipmentNotes": "Espada do castelo (`RA + 3`, crítico 5+), Armadura Real (`2 PA` + `1 PA` de *Segredo do Aço* = `3 PA`), Cavalo.",
       "publicNotes": "",
       "sourceFile": "01 - O Grupo/Vivienne de Lioncourt.md"
     }
@@ -1284,8 +1284,8 @@
     {
       "id": "item-arco-de-celine",
       "tipo": "item",
-      "titulo": "Arco de Céline",
-      "subtitulo": "Arma à Distância · Céline",
+      "titulo": "Arco Curto",
+      "subtitulo": "Arma à Distância",
       "elemento": "mundano",
       "icone": "bow",
       "custo": "1 ação · Fase à distância",
@@ -1364,14 +1364,14 @@
     {
       "id": "item-armadura-de-pierre",
       "tipo": "item",
-      "titulo": "Armadura de Pierre",
-      "subtitulo": "Armadura · Segredo do Aço",
+      "titulo": "Armadura Real",
+      "subtitulo": "Armadura",
       "elemento": "mundano",
       "icone": "shield",
-      "custo": "Vestida · −1 passo em Furtividade",
-      "cargas": 3,
-      "efeito": "Você tem **3 PA**, dois da armadura e um de Segredo do Aço. Marque **1 PA** para reduzir o dano físico em **10**.",
-      "flavor": "Sob a capa de viagem, as placas se ajustam à cota.",
+      "custo": "Vestida",
+      "cargas": 2,
+      "efeito": "Você tem **2 PA**. Marque **1 PA** para reduzir o dano físico de um ataque em **10**.\nGanhe **+1 passo** em testes de **Emoção** com seres que possam se impressionar com a qualidade da armadura.",
+      "flavor": "Você ergue o braço. As placas deslizam sem ruído, e os filetes de ouro incrustados no aço se alinham à perfeição.",
       "tamanho": "poker",
       "visibility": "public",
       "ownerSheetId": "pj-vivienne-de-lioncourt",
@@ -1427,14 +1427,14 @@
     {
       "id": "item-armadura-simples-francesa",
       "tipo": "item",
-      "titulo": "Armadura Simples Francesa",
-      "subtitulo": "Armadura · Jacques",
+      "titulo": "Armadura Simples",
+      "subtitulo": "Armadura",
       "elemento": "mundano",
       "icone": "shield",
       "custo": "Vestida · −1 passo em Furtividade",
       "cargas": 2,
       "efeito": "Você tem **2 PA**. Marque **1 PA** para reduzir o dano físico de um ataque em **10**.",
-      "flavor": "Anéis de ferro reforçam o couro.",
+      "flavor": "Ao tirar a armadura, você ouve o tilintar dos anéis de ferro. O cheiro do couro úmido ficou na sua camisa.",
       "tamanho": "poker",
       "visibility": "public",
       "origem": "04 - Mundo/Pessoas/Jacques.md",

@@ -5,7 +5,8 @@ import catalog from './item-public.json';
 type Revision = {
   versao: string;
   anteriores?: string[];
-  texto: Pick<CardData, 'custo' | 'efeito' | 'flavor'> | null;
+  texto: (Pick<CardData, 'custo' | 'efeito' | 'flavor'> &
+    Partial<Pick<CardData, 'titulo' | 'subtitulo' | 'cargas'>>) | null;
 };
 
 // Inclui os modelos antigos mesmo quando a mesa mudou o subtítulo.
@@ -22,7 +23,11 @@ const retired = new Set([
 export function reviseItems<
   T extends {
     cards: CardData[];
-    sheets: { assignedCardIds: string[]; cardChargesUsed?: Record<string, number> }[];
+    sheets: {
+      assignedCardIds: string[];
+      cardChargesUsed?: Record<string, number>;
+      equipmentNotes?: string;
+    }[];
   },
 >(data: T, revisions: Record<string, Revision> = catalog): T {
   const removed = new Set(retired);
@@ -58,6 +63,19 @@ export function reviseItems<
   const sheets = data.sheets.map((sheet) => {
     const ids = sheet.assignedCardIds ?? [];
     const used = sheet.cardChargesUsed ?? {};
+    const equipmentNotes = sheet.equipmentNotes
+      ?.replace(
+        'Armadura (`2 PA` + `1 PA` de *Segredo do Aço* = `3 PA`, –1 passo em Furtividade)',
+        'Armadura Real (`2 PA` + `1 PA` de *Segredo do Aço* = `3 PA`)'
+      )
+      .replace('Arco (`RA + 1`), parceiro Espectro', 'Arco Curto (`RA + 1`), parceiro Espectro')
+      .replaceAll('Armadura de Pierre', 'Armadura Real')
+      .replaceAll('Armadura Simples Francesa', 'Armadura Simples')
+      .replaceAll('Arco de Céline', 'Arco Curto');
+    if (equipmentNotes !== sheet.equipmentNotes) {
+      changed = true;
+      sheet = { ...sheet, equipmentNotes };
+    }
     if (!ids.some((id) => removed.has(id)) && !Object.keys(used).some((id) => removed.has(id)))
       return sheet;
     changed = true;

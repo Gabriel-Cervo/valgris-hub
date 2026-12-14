@@ -68,10 +68,15 @@
   "item-arco-de-celine": {
     "versao": "123t941",
     "texto": {
+      "titulo": "Arco Curto",
+      "subtitulo": "Arma à Distância",
       "custo": "1 ação · Fase à distância",
       "efeito": "Role **Físico + Pontaria**. O dano é **RA + 1**.",
       "flavor": "A cera protege a corda da neve."
-    }
+    },
+    "anteriores": [
+      "1kk64ef"
+    ]
   },
   "item-faca-de-herborista": {
     "versao": "1kos12",
@@ -114,10 +119,16 @@
   "item-armadura-de-pierre": {
     "versao": "p2loyr",
     "texto": {
-      "custo": "Vestida · −1 passo em Furtividade",
-      "efeito": "Você tem **3 PA**, dois da armadura e um de Segredo do Aço. Marque **1 PA** para reduzir o dano físico em **10**.",
-      "flavor": "Sob a capa de viagem, as placas se ajustam à cota."
-    }
+      "titulo": "Armadura Real",
+      "cargas": 2,
+      "subtitulo": "Armadura",
+      "custo": "Vestida",
+      "efeito": "Você tem **2 PA**. Marque **1 PA** para reduzir o dano físico de um ataque em **10**.\nGanhe **+1 passo** em testes de **Emoção** com seres que possam se impressionar com a qualidade da armadura.",
+      "flavor": "Você ergue o braço. As placas deslizam sem ruído, e os filetes de ouro incrustados no aço se alinham à perfeição."
+    },
+    "anteriores": [
+      "1cddkmy"
+    ]
   },
   "item-cavalo-de-pierre": {
     "versao": "13j4qab",
@@ -149,9 +160,14 @@
   "item-armadura-simples-francesa": {
     "versao": "h9d2gc",
     "texto": {
+      "titulo": "Armadura Simples",
+      "subtitulo": "Armadura",
       "custo": "Vestida · −1 passo em Furtividade",
       "efeito": "Você tem **2 PA**. Marque **1 PA** para reduzir o dano físico de um ataque em **10**.",
-      "flavor": "Anéis de ferro reforçam o couro."
-    }
+      "flavor": "Ao tirar a armadura, você ouve o tilintar dos anéis de ferro. O cheiro do couro úmido ficou na sua camisa."
+    },
+    "anteriores": [
+      "1xdlzi6"
+    ]
   }
 }

@@ -77,3 +77,33 @@ it('retira novos artefatos do catálogo mesmo com elemento mundano', () => {
   const result = reviseItems({ cards: [artifact, custom], sheets: [] });
   expect(result.cards).toEqual([custom]);
 });
+
+it('substitui a armadura antiga por Real na ficha sem restaurar PA gastos', () => {
+  const armor: CardData = {
+    ...model,
+    id: 'item-armadura-de-pierre',
+    titulo: 'Armadura de Pierre',
+    subtitulo: 'Armadura · Segredo do Aço',
+    custo: 'Vestida · −1 passo em Furtividade',
+    cargas: 3,
+    efeito: 'Você tem **3 PA**, dois da armadura e um de Segredo do Aço. Marque **1 PA** para reduzir o dano físico em **10**.',
+    flavor: 'Sob a capa de viagem, as placas se ajustam à cota.',
+    ownerSheetId: 'pj-vivienne-de-lioncourt',
+  };
+  const sheet = {
+    assignedCardIds: [armor.id],
+    cardChargesUsed: { [armor.id]: 2 },
+    equipmentNotes: 'Armadura de Pierre, capa de viagem.',
+  };
+  const data = reviseItems({ cards: [armor], sheets: [sheet] });
+  expect(data.cards).toHaveLength(1);
+  expect(data.cards[0]).toMatchObject({
+    titulo: 'Armadura Real',
+    subtitulo: 'Armadura',
+    cargas: 2,
+    ownerSheetId: armor.ownerSheetId,
+    efeito: expect.stringContaining('Emoção'),
+  });
+  expect(data.sheets[0]).toEqual({ ...sheet, equipmentNotes: 'Armadura Real, capa de viagem.' });
+  expect(reviseItems(data)).toBe(data);
+});

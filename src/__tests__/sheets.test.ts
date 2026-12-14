@@ -626,3 +626,29 @@ describe('armadura: barra de PA e cargas da carta são a mesma coisa', () => {
     expect(syncArmorPatch(base, null, { pa: { current: 0 } }).cardChargesUsed).toBeUndefined();
   });
 });
+
+it('soma Segredo do Aço só na ficha e permite gastar o terceiro PA', () => {
+  const armor: CardData = {
+    id: 'item-armadura-de-pierre',
+    tipo: 'item',
+    titulo: 'Armadura Real',
+    elemento: 'mundano',
+    tamanho: 'poker',
+    icone: 'shield',
+    efeito: 'Você tem 2 PA.',
+    cargas: 2,
+  };
+  const wearer = {
+    ...vivienne,
+    assignedCardIds: [armor.id],
+    cardChargesUsed: { [armor.id]: 2 },
+  };
+  const [equipped] = getSheetLinkedCards(wearer, [armor]).personalCards;
+  expect(equipped.custo).toContain('+1 PA de Segredo do Aço');
+  expect(syncArmorSheet(wearer, equipped).pa).toMatchObject({ current: 1, max: 3 });
+  const spent = syncArmorPatch(wearer, equipped, { pa: { current: 0, max: 3 } });
+  expect(spent.cardChargesUsed?.[armor.id]).toBe(3);
+  const [ordinary] = getSheetLinkedCards({ ...wearer, abilities: [] }, [armor]).personalCards;
+  expect(ordinary.cargas).toBe(2);
+  expect(armor.cargas).toBe(2);
+});
