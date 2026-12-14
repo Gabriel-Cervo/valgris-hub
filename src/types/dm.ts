@@ -262,8 +262,8 @@ export interface TravelState {
   /** Vigílias de 6h dentro do dia (0..3) */
   watch: number;
   weather?: string;
-  /** Horas já percorridas na vigília atual (0 a 5). */
-  hours?: number;
+  /** Ausente usa o dado do castelo na partida. Nulo indica provisões esgotadas. */
+  journeySupply?: DieStep | null;
   /** Sugestões privadas ainda fora do diário. */
   pendingOptions?: Array<{ id: string; tableName: string; text: string }>;
   pendingHex?: { q: number; r: number };

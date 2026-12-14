@@ -1,7 +1,9 @@
 /** Viagem no hexcrawl (só Mestre): terreno do hex, eventos por região, vigílias, dias e clima. */
 import { hexDistance } from '../features/hexcrawl/hexMath';
 import { drawScene, hasLandmark } from './travel-scenes';
-import { rollSingleDie } from './op2-rules';
+import { rollSupplyDieCheck, SUPPLY_DIE_LADDER } from '../features/sheets/utils/rest';
+import type { DieStep } from '../types/sheet';
+import { DIE_SIDES, rollSingleDie } from './op2-rules';
 import type { CampaignState } from '../types/campaign';
 import type { CampaignCalendar, DmState, RollTable, TravelState } from '../types/dm';
 import type { AtmospherePreset, HexTile } from '../types/hexcrawl';
@@ -122,16 +124,34 @@ function encounterRisk(hex: HexTile) {
   return hasLandmark(hex) ? 0 : 2;
 }
 
-export function planTrip(from: { q: number; r: number }, hex: HexTile, scale: number, region: string) {
-  const km = hexDistance(from, hex) * scale;
-  const slow = ['montanha', 'rio', 'pântano de morte'].includes(region);
-  const speed = region === 'estrada' ? 4 : slow ? 1.5 : 3;
-  return { km, hours: Math.ceil(km / speed), risk: encounterRisk(hex) };
+export function planTrip(from: { q: number; r: number }, hex: HexTile) {
+  return { hexes: hexDistance(from, hex), risk: encounterRisk(hex) };
 }
 
-export function travelTime(travel: TravelState) {
-  const hour = (6 + travel.watch * 6 + (travel.hours ?? 0)) % 24;
-  return watchLabel(travel.watch) + ' · ' + String(hour).padStart(2, '0') + 'h';
+export function journeySupply(state: CampaignState): DieStep | null {
+  const current = state.dm?.travel?.journeySupply;
+  if (current !== undefined) return current;
+  const die = state.castle.supplyDie;
+  return SUPPLY_DIE_LADDER.includes(die) ? die : 'd6';
+}
+
+export function setJourneySupply(state: CampaignState, die: DieStep | null): CampaignState {
+  if (!state.dm) return state;
+  const travel = { ...(state.dm.travel ?? INITIAL_TRAVEL), journeySupply: die };
+  return { ...state, dm: { ...state.dm, travel } };
+}
+
+function checkSupplies(state: CampaignState, hexes: number, roll: DieRoller) {
+  let die = journeySupply(state);
+  const results: string[] = [];
+  for (let i = 0; i < hexes && die; i++) {
+    const check = rollSupplyDieCheck(die, roll(DIE_SIDES[die]));
+    results.push(check.die + ' = ' + check.rolled);
+    die = check.nextDie;
+  }
+  const distance = hexes + (hexes === 1 ? ' hex' : ' hexes');
+  const rolls = results.length ? results.join(', ') + ' → ' : '';
+  return { die, text: distance + ' · Suprimento ' + rolls + (die ?? 'esgotado') };
 }
 
 export function applyPartyMove(
@@ -140,12 +160,11 @@ export function applyPartyMove(
   tables: readonly RollTable[],
   atmosphere: AtmospherePreset,
   roller: DieRoller = rollSingleDie,
-  hours = 6,
   camping = false
 ): MoveResult {
   const region = regionOfHex(hex, dm.hexRegions);
-  const elapsed = (dm.travel?.hours ?? 0) + hours;
-  const { travel, daysAdvanced } = advanceTravel(dm.travel, Math.floor(elapsed / 6));
+  const watches = camping ? WATCHES_PER_DAY - (dm.travel?.watch ?? 0) : 0;
+  const { travel, daysAdvanced } = advanceTravel(dm.travel, watches);
   const calendar = daysAdvanced ? advanceCalendar(dm.calendar, daysAdvanced) : dm.calendar;
   const season = currentSeason({ calendar }, atmosphere);
   const weather = daysAdvanced || !travel.weather ? rollWeather(tables, season, roller) : travel.weather;
@@ -154,7 +173,6 @@ export function applyPartyMove(
   const scene = die && die <= risk ? drawScene(region, camping, roller) : undefined;
   const nextTravel: TravelState = {
     ...travel,
-    hours: elapsed % 6,
     weather,
     pendingOptions: scene ? [scene] : undefined,
     pendingHex: scene ? { q: hex.q, r: hex.r } : undefined,
@@ -162,8 +180,8 @@ export function applyPartyMove(
   const where = (hex.title.trim() + ' (' + hex.q + ', ' + hex.r + ')').trim();
   const outcome = die ? ' · d6 = ' + die + (scene ? ' (encontro sugerido)' : ' (sem incidente)') : '';
   const logText = (camping ? 'Acampamento em ' : 'Grupo em ') + where +
-    ' · ' + region + ' · +' + hours + 'h · dia ' + (travel.days + 1) + ' · ' +
-    travelTime(nextTravel) + (weather ? ' · ' + weather : '') + outcome;
+    ' · ' + region + ' · dia ' + (travel.days + 1) + ' · ' +
+    watchLabel(nextTravel.watch) + (weather ? ' · ' + weather : '') + outcome;
   return { dm: { ...dm, travel: nextTravel, ...(calendar ? { calendar } : {}) }, region, logText, daysAdvanced };
 }
 
@@ -233,21 +251,26 @@ export function moveParty(
   if (!state.dm || !hexDistance(state.hexcrawl.partyHex, coord)) return state;
   const hex = state.hexcrawl.hexes.find((h) => h.q === coord.q && h.r === coord.r);
   if (!hex) return state;
-  const region = regionOfHex(hex, state.dm.hexRegions);
-  const plan = planTrip(state.hexcrawl.partyHex, hex, state.hexcrawl.hexScaleKm, region);
-  return finishTrip(state, hex, plan.hours, false, roller);
+  return finishTrip(state, hex, false, roller);
 }
 
 export function campOnState(state: CampaignState, roller?: DieRoller): CampaignState {
   const here = state.hexcrawl.hexes.find((h) => !hexDistance(h, state.hexcrawl.partyHex));
   if (!here || !state.dm) return state;
-  const travel = state.dm.travel ?? INITIAL_TRAVEL;
-  return finishTrip(state, here, 24 - travel.watch * 6 - (travel.hours ?? 0), true, roller);
+  return finishTrip(state, here, true, roller);
 }
 
-function finishTrip(state: CampaignState, hex: HexTile, hours: number, camping: boolean, roller?: DieRoller) {
+function finishTrip(state: CampaignState, hex: HexTile, camping: boolean, roller = rollSingleDie) {
   if (!state.dm || state.dm.travel?.pendingOptions?.length) return state;
-  const result = applyPartyMove(state.dm, hex, allTables(state.dm.tables), state.hexcrawl.atmosphere, roller, hours, camping);
+  const result = applyPartyMove(
+    state.dm, hex, allTables(state.dm.tables), state.hexcrawl.atmosphere, roller, camping
+  );
+  if (!camping && result.dm.travel) {
+    const { hexes } = planTrip(state.hexcrawl.partyHex, hex);
+    const supply = checkSupplies(state, hexes, roller);
+    result.dm.travel.journeySupply = supply.die;
+    result.logText += ' · ' + supply.text;
+  }
   let next: CampaignState = {
     ...state,
     hexcrawl: { ...state.hexcrawl, partyHex: { q: hex.q, r: hex.r } },

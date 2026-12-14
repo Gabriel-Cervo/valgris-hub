@@ -23,8 +23,11 @@ test('Mapa permite acampar no hex atual e consultar a chegada', async ({ page },
     await page.waitForTimeout(3200);
     await page.screenshot({ path: 'docs/design/a3-mapa' + (mobile ? '-celular' : '') + '.png' });
   }
+  const supply = panel.getByLabel('Suprimento da viagem');
+  const before = await supply.inputValue();
   await panel.getByRole('button', { name: /Acampar/ }).click();
-  await expect(panel.getByText(/Dia 2 · Manhã · 06h/)).toBeVisible();
+  await expect(supply).toHaveValue(before);
+  await expect(panel.getByText(/Dia 2 · Manhã/)).toBeVisible();
   await expect(panel.getByText(/Acampamento em Castelo de Valgris/)).toBeVisible();
   expect(await panel.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
   await page.keyboard.press('Escape');

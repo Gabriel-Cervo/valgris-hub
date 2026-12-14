@@ -17,6 +17,7 @@ import {
   moveParty,
   campOnState,
   planTrip,
+  setJourneySupply,
   travelAction,
   applyPartyMove,
   deriveRegion,
@@ -112,13 +113,13 @@ describe('viagem no hexcrawl (B1)', () => {
     expect(rollWeather(FACTORY_TABLES, 'verão', seq(6))).toMatch(/Granizo/);
   });
 
-  it('mover o grupo gasta uma vigília, sorteia clima, preserva o local marcado e vira o calendário no dia novo', () => {
+  it('acampar na madrugada renova o clima e vira o calendário no dia novo', () => {
     const dm = {
       ...(createInitialCampaignState().dm as DmState),
       travel: { days: 0, watch: 3 },
       calendar: { year: 1243, dayOfYear: dayOfYearOf(12, 20) },
     };
-    const result = applyPartyMove(dm, hex({ title: 'Ponte Velha' }), FACTORY_TABLES, 'yule', seq(2));
+    const result = applyPartyMove(dm, hex({ title: 'Ponte Velha' }), FACTORY_TABLES, 'yule', seq(2), true);
     expect(result.daysAdvanced).toBe(1);
     expect(result.dm.travel).toMatchObject({ days: 1, watch: 0, pendingHex: undefined });
     expect(result.dm.travel?.weather).toBeTruthy();
@@ -139,17 +140,44 @@ describe('travessias e acampamento', () => {
 
   it('calcula o percurso direto e reconhece pontos mesmo sem miniatura', () => {
     const from = { q: 0, r: 0 };
-    expect(planTrip(from, hex(dest), 3, 'estrada').hours).toBe(4);
-    expect(planTrip(from, hex(dest), 3, 'montanha').hours).toBe(10);
+    expect(planTrip(from, hex(dest)).hexes).toBe(5);
+    expect(planTrip(from, hex({ q: -2, r: 3 })).hexes).toBe(3);
     for (const point of [{ title: 'Mina' }, { poiModel: 'tower' }, { rumorTitle: 'Sino' }]) {
-      expect(planTrip(from, hex(point), 3, 'campo').risk).toBe(0);
+      expect(planTrip(from, hex(point)).risk).toBe(0);
     }
+  });
+
+  it('testa cada hex sem cobrar a origem e aplica a queda antes do próximo dado', () => {
+    const state = start();
+    state.hexcrawl.hexScaleKm = 100;
+    state.castle.supplyDie = 'd8';
+    state.dm!.travel = { days: 1, watch: 2, weather: 'Sol' };
+    state.hexcrawl.hexes.at(-1)!.title = 'Destino marcado';
+    const sides: number[] = [];
+    const rolls = seq(2, 6, 1, 4, 3);
+    const moved = moveParty(state, dest, (n) => {
+      sides.push(n);
+      return rolls();
+    });
+    expect(sides).toEqual([8, 6, 6, 4, 4]);
+    expect(moved.dm?.travel).toMatchObject({ days: 1, watch: 2, journeySupply: 'd4' });
+    expect(moved.dm?.sessionLog?.at(-1)?.text).toContain('5 hexes');
+    expect(moved.castle.supplyDie).toBe('d8');
+    expect(campOnState(moved, seq(1)).dm?.travel?.journeySupply).toBe('d4');
+  });
+
+  it('mantém o esgotamento até o Mestre repor as provisões', () => {
+    const moved = moveParty(setJourneySupply(start(), 'd4'), dest, seq(2));
+    expect(moved.dm?.travel?.journeySupply).toBeNull();
+    const back = moveParty(dismissEventOnState(moved), { q: 0, r: 0 }, seq(4));
+    expect(back.dm?.travel?.journeySupply).toBeNull();
+    expect(setJourneySupply(back, 'd6').dm?.travel?.journeySupply).toBe('d6');
   });
 
   it('oferece uma cena de floresta e protege a escolha até registrar ou dispensar', () => {
     const state = start();
     const moved = moveParty(state, dest, seq(1));
-    expect(moved.dm?.travel?.hours).toBe(5);
+    expect(moved.dm?.travel?.watch).toBe(0);
     const scene = moved.dm!.travel!.pendingOptions![0];
     expect(scene.text).toContain('filhotes');
     expect(JSON.stringify(moved.dm?.sessionLog)).not.toContain(scene.text);
@@ -177,7 +205,7 @@ describe('travessias e acampamento', () => {
     expect(moveParty(moved, dest)).toBe(moved);
     const camp = campOnState(moved, seq(1));
     expect(camp.hexcrawl.partyHex).toEqual(dest);
-    expect(camp.dm?.travel).toMatchObject({ days: 1, watch: 0, hours: 0 });
+    expect(camp.dm?.travel).toMatchObject({ days: 1, watch: 0, journeySupply: moved.dm?.travel?.journeySupply });
     expect(camp.dm?.travel?.pendingOptions?.[0].tableName).toContain('Acampamento');
     expect(campOnState(moved, seq(2)).dm?.travel?.pendingOptions).toBeUndefined();
   });

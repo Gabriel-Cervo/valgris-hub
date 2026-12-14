@@ -19,10 +19,13 @@ import {
   rollEventOnState,
   rollWeather,
   setCalendarOnState,
-  travelTime,
+  watchLabel,
+  journeySupply,
+  setJourneySupply,
   travelAction,
   campOnState,
 } from '../../../lib/travel';
+import { SUPPLY_DIE_LADDER } from '../../sheets/utils/rest';
 import { allTables } from '../../../lib/factory-tables';
 import type { CampaignState } from '../../../types';
 
@@ -39,6 +42,7 @@ interface TravelPanelProps {
 export const TravelPanel: React.FC<TravelPanelProps> = ({ state, onUpdateState, compact = false }) => {
   const dm = state.dm;
   if (!dm) return null;
+  const supply = journeySupply(state);
   const travel = dm.travel ?? INITIAL_TRAVEL;
   const calendar = normalizeCalendar(dm.calendar);
   const date = calendarDate(calendar);
@@ -146,7 +150,7 @@ export const TravelPanel: React.FC<TravelPanelProps> = ({ state, onUpdateState, 
         <h2 className="z-tag--pink w-fit text-[14px]">Viagem</h2>
         <div className="flex flex-wrap items-center gap-3">
           <span className="font-anton text-[22px] uppercase leading-none tracking-[0.03em] text-z-paper tabular-nums">
-            Dia {travel.days + 1} · {travelTime(travel)}
+            Dia {travel.days + 1} · {watchLabel(travel.watch)}
           </span>
           <div className="flex items-center gap-1.5">
             <button type="button" onClick={() => setWatches(-1)} className="z-btn flex h-8 w-8 items-center justify-center p-0" aria-label="Voltar uma vigília">
@@ -175,12 +179,33 @@ export const TravelPanel: React.FC<TravelPanelProps> = ({ state, onUpdateState, 
             : 'Grupo fora do mapa.'}
         </p>
 
+        <div className="space-y-1 border-t-2 border-z-rule pt-3">
+          <label className="flex flex-wrap items-center justify-between gap-2 text-[14px] text-z-paper">
+            Suprimento da viagem
+            <select
+              className="z-input min-h-[40px] px-2 text-[16px]"
+              value={supply ?? ''}
+              onChange={(event) => {
+                const die = SUPPLY_DIE_LADDER.find((d) => d === event.target.value);
+                onUpdateState((prev) => setJourneySupply(prev, die ?? null));
+              }}
+            >
+              {SUPPLY_DIE_LADDER.map((die) => <option key={die}>{die}</option>)}
+              <option value="">Esgotado</option>
+            </select>
+          </label>
+          <p className="text-[13px] text-z-ink2">
+            {supply
+              ? '1 teste automático por hex. Com 1 ou 2, o dado cai um passo. No d4, as provisões acabam.'
+              : 'Sem provisões. Ajuste o dado ao reabastecer para retomar os testes.'}
+          </p>
+        </div>
         {last && <p role="status" className="border-l-4 border-z-app pl-3 text-[14px] text-z-paper">{last.text}</p>}
         {!options.length && (
           <div className="space-y-2">
             <div className="flex flex-wrap gap-2">
               <button type="button" onClick={() => onUpdateState(travelAction(campOnState))} className="z-btn-primary ctl-md gap-2" disabled={!here}>
-                <Moon className="h-4 w-4" aria-hidden="true" /> Acampar até 06h
+                <Moon className="h-4 w-4" aria-hidden="true" /> Acampar até amanhã
               </button>
               <button type="button" onClick={rollEvent} className="z-btn ctl-md gap-2" disabled={!here}>
                 <Dices className="h-4 w-4" aria-hidden="true" /> Rolar evento
@@ -188,7 +213,7 @@ export const TravelPanel: React.FC<TravelPanelProps> = ({ state, onUpdateState, 
             </div>
             <p className="text-[13px] text-z-ink2">
               O grupo acorda na próxima manhã. Um resultado de 1 no d6 traz um encontro.
-              Role Suprimento uma vez no dia, ao acampar, e convide alguém a contar uma lembrança na Fogueira.
+              Acampar não gasta Suprimento.
             </p>
           </div>
         )}

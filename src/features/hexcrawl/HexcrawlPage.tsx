@@ -294,7 +294,6 @@ export function HexcrawlPage() {
       {selectedHex && isGmView ? (
         <GmDrawer
           hex={selectedHex}
-          scale={map.hexScaleKm}
           pending={Boolean(state.dm?.travel?.pendingOptions?.length)}
           partyHex={map.partyHex}
           onUpdateHex={handleUpdateHex}

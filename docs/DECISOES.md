@@ -66,9 +66,9 @@ Regra geral: **evitar mudar o schema do Supabase.** Dado novo entra num campo JS
 ### Mapa e viagem (B1)
 
 - O mapa completo de referência fica em `src/data/vosges-map.json`. Na próxima sincronização privada, `mergeVaultIntoCampaign` atualiza a descrição de cada local dos Vosges apenas quando posição, nome e texto anterior conferem. Visibilidade, rumores, anotações e edições da mesa ficam intactos. O build recebe só a semente sanitizada.
-- **Regra em teste.** O Mestre escolhe um destino direto. A distância axial multiplicada pela escala do mapa usa o ritmo do terreno de chegada. São 4 km/h na estrada, 3 na mata e no campo e 1,5 no rio, montanha ou pântano. Arredonde o trecho para cima em horas. Para explorar cada hex, faça paradas. A viagem começa às 06h e cada vigília dura seis horas. `dm.travel.hours` guarda as horas dentro da vigília (zero nas campanhas antigas). A próxima manhã avança a data e renova o clima.
+- **Suprimento por hex.** Cada deslocamento direto usa a distância axial, sem contar a origem. O app testa o dado uma vez por hex, inclusive na chegada a um ponto marcado. Em 1 ou 2, desce um passo antes do próximo teste. No d4, esgota e suspende os testes até a reposição. O dado inicial vem do castelo. O Mestre pode ajustar a reserva em `dm.travel.journeySupply` (nulo quando esgotada), sem alterar o castelo. Acampar não consome outra ração. A escala em km é apenas referência geográfica. O Mestre avança as vigílias manualmente ou acampa até a manhã seguinte.
 - **Encontros em teste.** Na chegada sem ponto (nome, descrição, rumor ou miniatura), 1–2 no d6 sugere uma cena do terreno. Acampar em qualquer hex vai até as próximas 06h e sugere uma cena no 1. Descanso em abrigo continua separado. Os ganchos de `travel-scenes.ts` são propostas de improviso. A cena sorteada fica em `dm.travel.pendingOptions` até a escolha do Mestre. Só a cena aceita entra no diário, junto ao registro do trajeto. As tabelas manuais continuam disponíveis.
-- A mesa resolve papéis, teste por trecho longo, pontos de ameaça por viagem, Fogueira e Suprimento conforme o homebrew. Nenhuma rolagem automática desconta recursos ou dispara combate.
+- A mesa resolve papéis, teste por trecho longo, pontos de ameaça por viagem, Fogueira e benefícios de papéis conforme o homebrew. Os encontros não disparam combate automaticamente.
 
 ## 5. Produção
 

@@ -12,7 +12,6 @@ import {
 interface GmDrawerProps {
   hex: HexTile;
   partyHex: AxialCoord;
-  scale: number;
   pending: boolean;
   onUpdateHex: (q: number, r: number, patch: Partial<HexTile>) => void;
   onMoveParty: (coord: AxialCoord) => void;
@@ -116,7 +115,6 @@ function GroupedSelect({
 export function GmDrawer({
   hex,
   partyHex,
-  scale,
   pending,
   onUpdateHex,
   onMoveParty,
@@ -128,7 +126,7 @@ export function GmDrawer({
   const baseId = useId();
   const [tab, setTab] = useState<'info' | '3d'>('info');
   const terrain = region || deriveRegion(hex);
-  const trip = planTrip(partyHex, hex, scale, terrain);
+  const trip = planTrip(partyHex, hex);
   const isPartyHere = partyHex.q === hex.q && partyHex.r === hex.r;
 
   const [draft, setDraft] = useState<TextDraft>(() => ({
@@ -272,11 +270,11 @@ export function GmDrawer({
 
         <div className="border-l-4 border-z-app pl-3 text-[14px] tabular-nums text-z-paper">
           <p className="font-anton uppercase tracking-wide text-z-app">
-            {isPartyHere ? 'Grupo aqui' : trip.km + ' km · ' + trip.hours + ' h'} · {terrain}
+            {isPartyHere ? 'Grupo aqui' : trip.hexes + (trip.hexes === 1 ? ' hex' : ' hexes')} · {terrain}
           </p>
           {!isPartyHere && (
             <p className="text-[13px] text-z-ink2">
-              Trajeto direto pelo terreno de chegada. {trip.risk ? 'Encontro em 1–2 no d6.' : 'Local marcado, sem sorteio.'}
+              Suprimento · {trip.hexes === 1 ? '1 teste' : trip.hexes + ' testes'}. {trip.risk ? 'Encontro em 1–2 no d6.' : 'Local marcado, sem sorteio.'}
             </p>
           )}
         </div>
