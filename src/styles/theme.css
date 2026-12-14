@@ -325,6 +325,27 @@ textarea:focus-visible,
 }
 
 /* ── Inputs Zine ── */
+/* No Safari, a linha de base da Special Elite fica alta nos controles nativos.
+   Reutiliza o mesmo arquivo sem alterar a fonte do restante da página. */
+@layer base {
+  @supports (-webkit-hyphens: none) {
+    @font-face {
+      font-family: 'Special Elite Campos';
+      src: url('@fontsource/special-elite/files/special-elite-latin-400-normal.woff2') format('woff2');
+      font-display: swap;
+      ascent-override: 87%;
+      descent-override: 17%;
+    }
+
+    input,
+    select,
+    textarea {
+      --font-typewriter: 'Special Elite Campos', 'Special Elite', ui-monospace, monospace;
+      font-family: var(--font-typewriter);
+    }
+  }
+}
+
 .z-input {
   background-color: var(--z-black);
   border: 2px solid var(--line-default);
