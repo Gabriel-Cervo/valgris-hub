@@ -4,7 +4,7 @@ Fonte única de regras visuais do app. Vale para **todas** as telas (Fichas, Car
 
 Este documento é escrito para **quem vai contribuir** (pessoas e agentes de IA). Se você só tem 2 minutos, leia a §0 e a §3 (guia de cores).
 
-- **Temas.** O Caderno claro é o padrão. O escuro preserva a paleta A3. A escolha vale para o aparelho e é aplicada em `src/main.tsx` antes de montar a interface. Consulte a §2 para os pares de cores.
+- **Temas.** O Caderno abre no tema escuro com a paleta A3 por padrão. O tema claro é opcional. A escolha vale para o aparelho e é aplicada em `src/main.tsx` antes de montar a interface. Consulte a §2 para os pares de cores.
 - **Código é a verdade:** tokens em [`src/styles/theme.css`](./src/styles/theme.css) e [`tailwind.config.js`](./tailwind.config.js); cor de atribuição em [`utils/profile.ts`](./src/features/sheets/utils/profile.ts) (`screenAccent` e `PROFILE_ACCENTS`). Em caso de conflito, o código vence e este arquivo deve ser corrigido no mesmo PR.
 - **Galeria de prints (paleta A3):** [`docs/design/`](./docs/design/) — ver §9.
 - **Protótipos históricos (estrutura/layout ainda valem, cores NÃO):** [`docs/prototypes/zine/`](./docs/prototypes/zine/) e [`fase2/`](./docs/prototypes/zine/fase2/) estão na paleta vívida antiga. A comparação das variações de paleta está em [`docs/prototypes/zine/matte/`](./docs/prototypes/zine/matte/) (A3 foi a aprovada).

@@ -2,7 +2,7 @@ import { readString, writeString } from './storage';
 
 const KEY = 'valgris-hub:theme:v1';
 
-export function applyTheme(dark = readString(KEY) === 'dark') {
+export function applyTheme(dark = readString(KEY) !== 'light') {
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   document.querySelector('meta[name="theme-color"]')?.setAttribute(
     'content',

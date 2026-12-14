@@ -189,8 +189,8 @@ test('PV mantém o rosa da ficha nas duas larguras da barra lateral', async ({ p
     if (expandido) await menu.getByTitle('Expandir menu').click();
     for (const ficha of await fichas.all()) {
       const barras = ficha.locator('span.h-full');
-      await expect(barras.first()).toHaveCSS('background-color', 'rgb(144, 36, 62)');
-      if (expandido) await expect(barras.last()).toHaveCSS('background-color', 'rgb(32, 85, 117)');
+      await expect(barras.first()).toHaveCSS('background-color', 'rgb(214, 90, 110)');
+      if (expandido) await expect(barras.last()).toHaveCSS('background-color', 'rgb(90, 158, 196)');
     }
     await expect(fichas).toHaveCount(total);
   }

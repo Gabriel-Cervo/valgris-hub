@@ -92,17 +92,17 @@ test.describe('menu lateral (desktop)', () => {
   });
 });
 
-test('tema claro inicial e preferência persistente no aparelho', async ({ page }) => {
+test('tema escuro inicial e preferência persistente no aparelho', async ({ page }) => {
   await page.goto('/');
   await entrarComoMestre(page);
   const html = page.locator('html');
-  await expect(html).toHaveAttribute('data-theme', 'light');
-  await page.getByRole('button', { name: 'Usar tema escuro' }).click();
-  await expect(html).toHaveAttribute('data-theme', 'dark');
-  await page.reload();
   await expect(html).toHaveAttribute('data-theme', 'dark');
   await page.getByRole('button', { name: 'Usar tema claro' }).click();
   await expect(html).toHaveAttribute('data-theme', 'light');
+  await page.reload();
+  await expect(html).toHaveAttribute('data-theme', 'light');
+  await page.getByRole('button', { name: 'Usar tema escuro' }).click();
+  await expect(html).toHaveAttribute('data-theme', 'dark');
 });
 
 test('atalhos são reordenados, persistentes e separados por papel', async ({ page }, info) => {

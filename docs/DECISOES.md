@@ -20,7 +20,7 @@ App web único para a campanha *França Medieval* (Ordem Paranormal 2, Playtest 
 4. **Modo Local de reserva.** Sem `.env`, tudo funciona com `localStorage` + `BroadcastChannel` (é assim que rodam os testes e o e2e).
 5. **O vault é a fonte.** `sync:vault` lê o Obsidian, `push:vault` funde o vault na campanha viva e o app exporta `.md` de volta. Quando o vault e o app divergem em dado do vault (ex.: pontos de interesse esgotados), vale o vault.
 6. **Fichas OP2 Beta 1.2:** Físico/Mente/Emoção de d4 a d20, PV/PD/PA, 20 perícias + aptidões, dons, rituais, cartas com cargas, rolador com RA/RB, Pavor, lesões e traumas, PDF A4 que é um "print" da ficha digital.
-7. **Caderno v5.2.** Tema claro por padrão, escuro com a paleta A3. A barra lateral abre expandida no primeiro acesso. A estrela leva o módulo para **Na sessão**, na ordem de fixação. Mapa começa fixado para todos e Improviso também para o Mestre. As permissões de cada papel são aplicadas antes de montar a lista. Impressão e cartas de tamanho fixo preservam a paleta A3.
+7. **Caderno v5.2.** Tema escuro com a paleta A3 por padrão. O tema claro continua disponível. A barra lateral abre expandida no primeiro acesso. A estrela leva o módulo para **Na sessão**, na ordem de fixação. Mapa começa fixado para todos e Improviso também para o Mestre. As permissões de cada papel são aplicadas antes de montar a lista. Impressão e cartas de tamanho fixo preservam a paleta A3.
 
 ## 2. Fora de escopo (decisão da mesa)
 
