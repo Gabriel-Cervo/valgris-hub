@@ -1,13 +1,12 @@
 # Itens da campanha
 
-As 16 cartas públicas incluem equipamentos, recursos do grupo e companheiros. Os nomes nas cartas indicam a origem. Consulte a ficha para saber quem tem cada item agora.
+As 15 cartas públicas incluem equipamentos, recursos do grupo e companheiros. Os nomes nas cartas indicam a origem. Consulte a ficha para saber quem tem cada item agora.
 
 ## Cura e outros consumíveis
 
 | Carta | Uso | Descrição |
 | --- | --- | --- |
 | **Bálsamo de Ervas Secas** | 1 ação · Alcance curto · Uso único | Escolha você ou um aliado em alcance curto. Quem receber o bálsamo recupera **2d4 PV**. O grupo encontrou o bálsamo nos aposentos de Henri, mordomo de Valgris. |
-| **Bálsamo de Confrei** | 1 ação · Uso único | Recupere **2d4 PV** ou aplique o bálsamo em um aliado para que ele recupere **2d4 PV**. Nesse caso, ele precisa ficar parado nesta rodada. Louis mistura folhas de confrei, banha e resina de pinheiro. |
 | **Tônico de Urtiga-Feroz** | 1 ação · Uso único | Beba o tônico para ganhar **+1 passo em Físico** até o fim da cena. A urtiga arde na garganta. |
 | **Pote de Vespa** | 1 ação · À distância · Uso único | Role **Mente + Sobrevivência**. O dano é **RA + 1**. Se sobreviver, o alvo perde a próxima ação espantando as vespas. O barro zumbe sob o lacre de cera. |
 
@@ -49,4 +48,4 @@ Na ficha de Pierre, **Segredo do Aço** acrescenta 1 PA aos 2 PA da Armadura Rea
 
 Utensílio e Vestimenta dependem da escolha de um objeto e de uma perícia. Os artefatos paranormais ficam de fora durante a fase de pouco contato com o paranormal. A Bênção de Odile valia apenas para a sessão em que foi concedida.
 
-O Bálsamo cicatrizante do preparo do castelo tem o mesmo efeito do Bálsamo de Ervas Secas. A carta genérica fica fora do catálogo e o preparo continua disponível. O Bálsamo de Confrei tem uma condição própria para curar aliados.
+O Bálsamo cicatrizante do preparo do castelo tem o mesmo efeito do Bálsamo de Ervas Secas. A carta genérica fica fora do catálogo e o preparo continua disponível. O Arsenal de Herborista usa a mesma carta de Ervas Secas do grupo.

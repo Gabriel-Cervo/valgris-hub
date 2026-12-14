@@ -248,7 +248,7 @@
           "id": "hab-2-arsenal-de-herborista",
           "name": "Arsenal de Herborista",
           "source": "vocacao",
-          "desc": "Gasta uma ação para usar 1 preparado (uso único cada): Tônico de urtiga-feroz (+1 passo em Físico na cena); Bálsamo de confrei (recupera 2d4 PV; outro alvo precisa ficar parado na rodada); Pote de vespa (ataque à distância com Sobrevivência)."
+          "desc": "Gasta uma ação para usar 1 preparado (uso único cada): Tônico de urtiga-feroz (+1 passo em Físico na cena); Bálsamo de Ervas Secas (recupera 2d4 PV em você ou em um aliado em alcance curto); Pote de vespa (ataque à distância com Sobrevivência)."
         },
         {
           "id": "hab-3-instinto-de-sobrevivencia",
@@ -267,7 +267,7 @@
         "item-runas-pagas-de-louis",
         "item-pote-de-vespa",
         "item-tonico-de-urtiga-feroz",
-        "item-balsamo-de-confrei"
+        "item-balsamo-de-ervas-secas"
       ],
       "cardChargesUsed": {},
       "equipmentNotes": "Faca (`RA + 1`), preparados do *Arsenal de Herborista*, Runas pagãs.",
@@ -516,23 +516,6 @@
       "cargas": "unico",
       "efeito": "Beba o tônico para ganhar **+1 passo em Físico** até o fim da cena.",
       "flavor": "A urtiga arde na garganta.",
-      "tamanho": "poker",
-      "visibility": "public",
-      "ownerSheetId": "pj-louis",
-      "origem": "Louis",
-      "sourceFile": "01 - O Grupo/Louis.md"
-    },
-    {
-      "id": "item-balsamo-de-confrei",
-      "tipo": "item",
-      "titulo": "Bálsamo de Confrei",
-      "subtitulo": "Arsenal de Herborista · Louis",
-      "elemento": "mundano",
-      "icone": "bandage",
-      "custo": "1 ação",
-      "cargas": "unico",
-      "efeito": "Recupere **2d4 PV** ou aplique o bálsamo em um aliado para que ele recupere **2d4 PV**. Nesse caso, ele precisa ficar parado nesta rodada.",
-      "flavor": "Louis mistura folhas de confrei, banha e resina de pinheiro.",
       "tamanho": "poker",
       "visibility": "public",
       "ownerSheetId": "pj-louis",

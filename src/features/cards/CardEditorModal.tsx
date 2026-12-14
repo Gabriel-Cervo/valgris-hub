@@ -266,7 +266,7 @@ export const CardEditorModal: React.FC<CardEditorModalProps> = ({
                   required
                   value={titulo}
                   onChange={(e) => setTitulo(e.target.value)}
-                  placeholder="Ex.: Bálsamo de Confrei…"
+                  placeholder="Ex.: Bálsamo de Ervas Secas…"
                   className="z-input mt-1 w-full px-2.5 py-2 text-[13px]"
                 />
               </label>

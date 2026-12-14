@@ -247,24 +247,6 @@ function parseItems(vaultPath: string): CardData[] {
       origem: 'Louis',
       sourceFile: '01 - O Grupo/Louis.md',
     },
-    {
-      id: 'item-balsamo-de-confrei',
-      tipo: 'item',
-      titulo: 'Bálsamo de Confrei',
-      subtitulo: 'Arsenal de Herborista · Louis',
-      elemento: 'mundano',
-      icone: 'bandage',
-      custo: '1 ação · Uso único',
-      cargas: 'unico',
-      efeito:
-        'Recupera **2d4 PV** em si mesmo ou num aliado (outro alvo precisa permanecer parado nesta rodada).',
-      flavor: 'Folhas maceradas em banha e resina de pinheiro dos Vosges.',
-      tamanho: 'poker',
-      visibility: 'public',
-      ownerSheetId: 'pj-louis',
-      origem: 'Louis',
-      sourceFile: '01 - O Grupo/Louis.md',
-    },
   ];
 
   const seen = new Set(cards.map((c) => c.id));
@@ -1169,6 +1151,8 @@ export function buildVaultSnapshot(vaultPath: string): VaultSnapshot {
       .filter((c) => c.ownerSheetId === sheet.id)
       .map((c) => c.id);
     const merged = new Set([...sheet.assignedCardIds, ...ownedIds]);
+    // O Arsenal de Herborista usa a mesma carta de bálsamo do grupo.
+    if (sheet.id === 'pj-louis') merged.add('item-balsamo-de-ervas-secas');
     sheet.assignedCardIds = Array.from(merged);
   }
 

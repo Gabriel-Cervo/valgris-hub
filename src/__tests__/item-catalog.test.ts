@@ -130,3 +130,27 @@ it('atualiza a montaria já atribuída e mantém a distância em hexes', () => {
   expect(result.sheets[0]).toEqual({ ...sheet, equipmentNotes: 'Cavalo de trabalho' });
   expect(reviseItems(result)).toBe(result);
 });
+
+it('unifica os bálsamos sem duplicar o vínculo nem restaurar o uso', () => {
+  const old = 'item-balsamo-de-confrei';
+  const current = 'item-balsamo-de-ervas-secas';
+  const balm: CardData = { ...model, id: old, ownerSheetId: 'pj-louis', cargas: 'unico' };
+  const sheet = {
+    id: 'pj-louis',
+    assignedCardIds: [old, current],
+    cardChargesUsed: { [old]: 1, [current]: 0 },
+    abilities: [{
+      name: 'Arsenal de Herborista',
+      desc: 'Bálsamo de confrei (recupera 2d4 PV; outro alvo precisa ficar parado na rodada)',
+    }],
+  };
+  for (const cards of [[balm], [balm, { ...model, id: current }]]) {
+    const result = reviseItems({ cards, sheets: [sheet] });
+    expect(result.cards.map((card) => card.id)).toEqual([current]);
+    expect(result.sheets[0].assignedCardIds).toEqual([current]);
+    expect(result.sheets[0].cardChargesUsed).toEqual({ [current]: 1 });
+    expect(result.sheets[0].abilities[0].desc).toContain('Bálsamo de Ervas Secas');
+    expect(result.sheets[0].abilities[0].desc).not.toContain('parado');
+    expect(reviseItems(result)).toBe(result);
+  }
+});

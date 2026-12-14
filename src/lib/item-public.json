@@ -46,17 +46,6 @@
       "flavor": "A urtiga arde na garganta."
     }
   },
-  "item-balsamo-de-confrei": {
-    "versao": "oc1rbh",
-    "texto": {
-      "custo": "1 ação",
-      "efeito": "Recupere **2d4 PV** ou aplique o bálsamo em um aliado para que ele recupere **2d4 PV**. Nesse caso, ele precisa ficar parado nesta rodada.",
-      "flavor": "Louis mistura folhas de confrei, banha e resina de pinheiro."
-    },
-    "anteriores": [
-      "15o6smp"
-    ]
-  },
   "item-espectro-o-lobo": {
     "versao": "aiszbt",
     "texto": {

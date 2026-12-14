@@ -7,7 +7,9 @@ test('itens da galeria exibem o efeito completo', async ({ page }, info) => {
   await openTab(page, 'Cartas');
   const buttons = page.getByRole('button', { name: 'Inspecionar', exact: true });
   await expect(buttons.first()).toBeVisible();
-  const balm = page.locator('.codex-page').filter({ hasText: 'Bálsamo de Confrei' });
+  const balm = page.locator('.codex-page').filter({ hasText: 'Bálsamo de Ervas Secas' });
+  await expect(balm).toHaveCount(1);
+  await expect(page.locator('.codex-page').filter({ hasText: 'Bálsamo de Confrei' })).toHaveCount(0);
   await expect(balm.locator('.codex-meta').first()).toContainText('1 ação');
   await expect(balm.locator('.codex-foot')).toContainText('Mundano');
   await expect(balm.locator('.codex-uses i')).toHaveCount(1);
