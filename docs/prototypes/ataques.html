@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="pt-BR">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Valgris · Estudos de ataques</title>
+  <link rel="stylesheet" href="../../src/styles/theme.css" />
+  <style>
+    @font-face {
+      font-family: Anton;
+      src: url(../../node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2);
+    }
+    @font-face {
+      font-family: Elite;
+      src: url(../../node_modules/@fontsource/special-elite/files/special-elite-latin-400-normal.woff2);
+    }
+    @font-face {
+      font-family: Gothic;
+      src: url(../../node_modules/@fontsource/unifrakturcook/files/unifrakturcook-latin-700-normal.woff2);
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: auto;
+      max-width: 1320px;
+      padding: clamp(12px, 3vw, 40px);
+      background: var(--z-black);
+      color: var(--z-paper);
+      font: 1rem/1.45 Elite;
+      overflow-wrap: anywhere;
+      font-variant-numeric: tabular-nums;
+    }
+    header,
+    nav,
+    summary,
+    .pair {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    header {
+      border-top: 4px solid var(--z-app);
+      padding: 18px 0;
+    }
+    h1 {
+      font: 700 3rem/1 Gothic;
+      margin: 6px 0;
+    }
+    h2,
+    b,
+    button,
+    summary,
+    small,
+    strong {
+      font: 400 1rem/1.35 Anton;
+      text-transform: uppercase;
+      letter-spacing: 0.035em;
+    }
+    small,
+    h2 {
+      color: var(--z-app);
+    }
+    h2 {
+      margin: 0 0 12px;
+      font-size: 1.25rem;
+    }
+    button {
+      cursor: pointer;
+      color: inherit;
+      background: none;
+      border: 1px solid var(--z-ink-2);
+      padding: 9px 14px;
+    }
+    button[aria-pressed='true'],
+    button:hover {
+      background: var(--z-app);
+      color: var(--z-black);
+    }
+    main {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
+      gap: 24px;
+      margin: 22px 0;
+    }
+    details {
+      padding: 14px;
+      background: var(--bg-surface);
+      border: 3px solid var(--z-rule);
+    }
+    summary {
+      cursor: pointer;
+      border-top: 3px solid;
+      padding: 12px 0;
+    }
+    summary:after {
+      content: '+';
+    }
+    details[open] summary:after {
+      content: '−';
+    }
+    summary b,
+    .B .damage {
+      background: var(--z-paper);
+      color: var(--z-black);
+      padding: 4px 9px;
+    }
+    .row {
+      display: grid;
+      gap: 6px;
+      padding: 15px 0;
+      border-top: 1px solid var(--z-rule);
+    }
+    strong,
+    .value {
+      font: 400 1.25rem/1.35 Anton;
+      text-transform: uppercase;
+    }
+    .note,
+    footer,
+    .skill {
+      color: var(--z-ink-2);
+    }
+    .note {
+      margin: 3px 0 0;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 122px), 1fr));
+      gap: 8px;
+    }
+    .stats > div {
+      display: grid;
+      align-content: center;
+      padding: 6px 10px;
+      border-left: 3px solid;
+    }
+    .A .stats {
+      background: color-mix(in srgb, var(--z-paper) 6%, transparent);
+      margin-top: 4px;
+    }
+    .B .row {
+      border: 1px solid var(--z-ink-2);
+      padding: 12px;
+      margin: 6px 0 14px;
+    }
+    .B .stats > div {
+      border: 0;
+      padding: 6px;
+    }
+    .C .row {
+      gap: 4px;
+      padding: 11px 0;
+    }
+    .C .pair b {
+      color: var(--z-ink-2);
+    }
+    .C .value {
+      margin-left: auto;
+    }
+    footer {
+      border-top: 1px solid var(--z-rule);
+      padding-top: 16px;
+    }
+    :root.large {
+      font-size: 120%;
+    }
+    body.narrow main {
+      grid-template-columns: min(100%, 358px);
+      justify-content: center;
+    }
+  </style>
+  <header>
+    <div>
+      <small>Valgris / Ficha do jogador</small>
+      <h1>Ataques</h1>
+    </div>
+    <nav aria-label="Visualização">
+      <button aria-pressed="false">Celular</button><button aria-pressed="false">Texto +20%</button
+      ><button aria-pressed="false">Tema claro</button>
+    </nav>
+  </header>
+  <main></main>
+  <footer>
+    Estudo visual com dados fictícios. Abra e feche cada lista para comparar. As rolagens estão
+    desativadas.
+  </footer>
+  <script>
+    const exemplos = [
+      [
+        'Eco da cripta',
+        'Mente + Ocultismo',
+        'D10 + D8',
+        'RA + 2',
+        'O eco persiste até o fim da rodada.',
+      ],
+      ['Clarão', 'Emoção + Arte', 'D8 + D6', 'RA', ''],
+      [
+        'Juramento da última vigília',
+        'Físico + Luta',
+        'D12 + D10',
+        'RA + 1D4',
+        'Uma vez por cena, escolha um aliado para receber o mesmo bônus.',
+      ],
+    ];
+    function linha(tipo, [nome, pericia, dados, dano, nota]) {
+      const titulo = '<strong>' + nome + '</strong>';
+      const base = '<span class="skill">' + pericia + '</span>';
+      const teste = '<b>Teste</b><span class="value">' + dados + '</span>';
+      const efeito = '<b>Dano</b><span class="value">' + dano + '</span>';
+      const stats =
+        '<div class="stats"><div>' + teste + '</div><div class="damage">' + efeito + '</div></div>';
+      const modelos = {
+        A: titulo + base + stats,
+        B: titulo + stats + base,
+        C:
+          titulo +
+          '<div class="pair">' +
+          teste +
+          '</div><div class="pair">' +
+          efeito +
+          '</div>' +
+          base,
+      };
+      return (
+        '<div class="row">' +
+        modelos[tipo] +
+        (nota ? '<p class="note">' + nota + '</p>' : '') +
+        '</div>'
+      );
+    }
+    for (const [tipo, nome] of Object.entries({
+      A: 'Colunas',
+      B: 'Cartões',
+      C: 'Lista alinhada',
+    })) {
+      document
+        .querySelector('main')
+        .insertAdjacentHTML(
+          'beforeend',
+          `<section class="${tipo}"><h2>${tipo} / ${nome}</h2><details open><summary><b>Ataques · 03</b></summary>${exemplos.map((item) => linha(tipo, item)).join('')}</details></section>`
+        );
+    }
+    const raiz = document.documentElement;
+    const acoes = [
+      (ativo) => document.body.classList.toggle('narrow', ativo),
+      (ativo) => raiz.classList.toggle('large', ativo),
+      (ativo) => (raiz.dataset.theme = ativo ? 'light' : 'dark'),
+    ];
+    document.querySelectorAll('button').forEach(
+      (botao, i) =>
+        (botao.onclick = () => {
+          const ativo = botao.getAttribute('aria-pressed') === 'false';
+          botao.setAttribute('aria-pressed', String(ativo));
+          acoes[i](ativo);
+        })
+    );
+  </script>
+</html>
