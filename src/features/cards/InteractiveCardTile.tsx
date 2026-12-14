@@ -10,15 +10,14 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import type { CardData, CharacterSheet, ElementType } from '../../types';
-import { CARD_TYPE_LABELS, ELEMENT_PALETTES } from './palettes';
+import { CARD_SIZE_SPECS } from './printLayout';
 import {
   computeNextChargesUsed,
   getCardOwnerLabel,
   getTotalCharges,
   isGroupCard,
 } from './cardLogic';
-import { CardIcon } from './CardIcon';
-import { RichText } from './RichText';
+import { CardFace } from './CardFace';
 import { CardBack } from './CardBack';
 import type { ElementBackStyles } from './RitualCardBack';
 
@@ -56,7 +55,7 @@ export const InteractiveCardTile: React.FC<InteractiveCardTileProps> = ({
   const [flipped, setFlipped] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  const palette = ELEMENT_PALETTES[card.elemento];
+  const size = CARD_SIZE_SPECS[card.tamanho];
   const totalCharges = getTotalCharges(card);
   const isSpentSingle = card.cargas === 'unico' && chargesUsed >= 1;
   const ownerLabel = getCardOwnerLabel(card, sheets);
@@ -102,185 +101,20 @@ export const InteractiveCardTile: React.FC<InteractiveCardTileProps> = ({
           </span>
         </button>
       ) : (
-        <button
-          type="button"
-          onClick={() => onInspect(card)}
-          className="relative z-10 flex-1 min-h-[312px] flex flex-col justify-between p-4 text-left cursor-pointer"
-        >
-          <div>
-            {/* Top metadata line: type + elemental .z-tag + owner/DM badge */}
-            <div className="flex items-center justify-between gap-2 pb-2.5 border-b-[2px] border-z-rule text-[13px]">
-              <span className="inline-flex items-center gap-2 min-w-0">
-                <span className="font-anton text-[13px] text-z-ink3 truncate">
-                  {CARD_TYPE_LABELS[card.tipo]}
-                </span>
-                {card.elemento !== 'mundano' ? (
-                  <span
-                    className="z-tag px-1.5 py-0 text-[13px]"
-                    style={{
-                      backgroundColor: palette.uiAccent,
-                      borderColor: palette.uiAccent,
-                      color: '#14110f',
-                    }}
-                  >
-                    {palette.label}
-                  </span>
-                ) : null}
-              </span>
-
-              <span className="inline-flex items-center gap-1.5 shrink-0 truncate max-w-[140px]">
-                {isHidden && isDmView ? (
-                  <span className="font-anton text-[13px] text-z-app2">Só DM</span>
-                ) : null}
-                {isHidden && isDmView && ownerLabel !== 'Catálogo Geral' ? (
-                  <span className="text-z-ink3" aria-hidden="true">
-                    ·
-                  </span>
-                ) : null}
-                {!(isHidden && isDmView && ownerLabel === 'Catálogo Geral') ? (
-                  <span
-                    className={`truncate text-[13px] ${
-                      isGroup
-                        ? 'text-z-app'
-                        : ownerLabel === 'Catálogo Geral'
-                          ? 'text-z-ink3'
-                          : 'text-z-ink2'
-                    }`}
-                  >
-                    {ownerLabel === 'Catálogo Geral' ? 'Catálogo' : ownerLabel}
-                  </span>
-                ) : null}
-              </span>
-            </div>
-
-            {/* Title + icon */}
-            <div className="mt-3 flex items-start justify-between gap-2.5">
-              <div className="flex items-start gap-2 min-w-0 flex-1">
-                <CardIcon
-                  name={card.icone}
-                  size={18}
-                  strokeWidth={1.8}
-                  className="shrink-0 mt-[3px] text-z-app"
-                />
-                <div className="min-w-0 flex-1">
-                  <h3 className="font-anton text-[22px] leading-[1.1] text-z-paper line-clamp-2">
-                    {card.titulo}
-                  </h3>
-                  {card.subtitulo ? (
-                    <p className="text-[13px] text-z-ink3 truncate mt-0.5">
-                      {card.subtitulo}
-                    </p>
-                  ) : null}
-                </div>
-              </div>
-
-              {card.tipo === 'ritual' && card.circulo ? (
-                <span className="shrink-0 font-anton text-[13px] text-z-app">
-                  {card.circulo}
-                </span>
-              ) : null}
-              {card.tipo === 'ala' ? (
-                <span
-                  className={`shrink-0 font-anton text-[13px] ${
-                    card.ativa ? 'text-z-app' : 'text-z-ink3'
-                  }`}
-                >
-                  {card.ativa ? 'Ativa' : 'Ruínas'}
-                </span>
-              ) : null}
-              {card.tipo === 'condicao' && card.codigo ? (
-                <span className="shrink-0 font-anton text-[13px] text-z-ink3 tabular-nums">
-                  {card.codigo}
-                </span>
-              ) : null}
-            </div>
-
-            {/* Ritual or Cost strip */}
-            {card.tipo === 'ritual' ? (
-              <div className="mt-3 grid grid-cols-3 divide-x-[2px] divide-z-rule border-y-[2px] border-z-rule py-2 text-center text-[13px]">
-                <div className="px-1">
-                  <div className="text-z-ink3">Custo · DT</div>
-                  <div className="font-anton text-z-app tabular-nums">
-                    {card.custo ?? '3 PD'} · {card.dt ?? 'DT 7'}
-                  </div>
-                </div>
-                <div className="px-1 min-w-0">
-                  <div className="text-z-ink3">Alcance</div>
-                  <div className="text-z-paper truncate">
-                    {card.alcance ?? 'Curto'}
-                  </div>
-                </div>
-                <div className="px-1 min-w-0">
-                  <div className="text-z-ink3">Duração</div>
-                  <div className="text-z-paper truncate">
-                    {card.duracao ?? 'Cena'}
-                  </div>
-                </div>
-              </div>
-            ) : card.custo ? (
-              <div className="mt-3 border-y-[2px] border-z-rule py-2 text-[13px] text-z-ink2 leading-[1.4]">
-                <RichText
-                  text={card.custo}
-                  codeBg="rgba(232, 184, 60, 0.14)"
-                  codeColor="#e8b83c"
-                  codeScale="1em"
-                />
-              </div>
-            ) : null}
+        <div className="flex flex-1 flex-col items-center justify-between">
+          <button
+            type="button"
+            className="block w-full max-w-[360px]"
+            style={{ aspectRatio: `${size.widthMm} / ${size.heightMm}` }}
+            onClick={() => onInspect(card)}
+          >
+            <CardFace card={card} chargesUsed={chargesUsed} />
+          </button>
+          <div className="flex w-full items-center justify-between gap-2 px-3 py-2 text-[13px] text-z-ink2">
+            <span className={isGroup ? 'text-z-app' : undefined}>{ownerLabel}</span>
+            {isHidden && isDmView && <span className="font-anton text-z-app2">Só Mestre</span>}
           </div>
-
-          {/* Rule Body */}
-          <div className="my-3.5 flex-1 text-[14px] leading-[1.55] text-z-ink2">
-            {card.tipo === 'ala' ? (
-              <div className="space-y-2.5">
-                <div>
-                  <div className="font-anton text-[14px] text-z-paper mb-0.5">
-                    Benefício permanente
-                  </div>
-                  <p className="line-clamp-3">
-                    <RichText
-                      text={card.beneficio || card.efeito}
-                      codeBg="rgba(232, 184, 60, 0.14)"
-                      codeColor="#e8b83c"
-                      codeScale="1em"
-                    />
-                  </p>
-                </div>
-                {card.preparo ? (
-                  <div className="pl-3 border-l-[3px] border-z-app2">
-                    <div className="font-anton text-[13px] text-z-app2 mb-0.5">
-                      Preparo (1×/jornada)
-                    </div>
-                    <p className="line-clamp-2 text-[14px] text-z-ink2">
-                      <RichText
-                        text={card.preparo}
-                        codeBg="rgba(232, 184, 60, 0.14)"
-                        codeColor="#e8b83c"
-                        codeScale="1em"
-                      />
-                    </p>
-                  </div>
-                ) : null}
-              </div>
-            ) : (
-              <p className="line-clamp-5">
-                <RichText
-                  text={card.efeito}
-                  codeBg="rgba(232, 184, 60, 0.14)"
-                  codeColor="#e8b83c"
-                  codeScale="1em"
-                />
-              </p>
-            )}
-          </div>
-
-          {/* Flavor Quote */}
-          {card.flavor ? (
-            <p className="font-typewriter italic text-[13px] leading-[1.4] text-z-ink3 border-t-[2px] border-z-rule pt-2.5 line-clamp-2">
-              “{card.flavor}”
-            </p>
-          ) : null}
-        </button>
+        </div>
       )}
 
       {/* Interactive Charges Bar (0ms instant toggle) */}

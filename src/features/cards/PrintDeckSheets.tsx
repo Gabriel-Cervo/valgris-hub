@@ -14,9 +14,8 @@ import {
   buildPrintSheets,
   type PrintSheet,
 } from './printLayout';
-import { ELEMENT_PALETTES } from './palettes';
 import { CardFace } from './CardFace';
-import { CardBack, usesParchmentPlateBack } from './CardBack';
+import { CardBack } from './CardBack';
 import type { ElementBackStyles } from './RitualCardBack';
 
 interface PrintDeckSheetsProps {
@@ -171,7 +170,6 @@ const CardSlotBox: React.FC<{
   onToggleFlip,
 }) => {
   const spec = CARD_SIZE_SPECS[size];
-  const palette = ELEMENT_PALETTES[card.elemento];
   const effectiveSide: 'front' | 'back' = isFlipped
     ? side === 'front'
       ? 'back'
@@ -185,13 +183,6 @@ const CardSlotBox: React.FC<{
     left: bleed ? BLEED_MM : 0,
   };
 
-  const bleedBg =
-    effectiveSide === 'back'
-      ? usesParchmentPlateBack(card, ritualBackVariants)
-        ? palette.backPlateEdge
-        : palette.backBg
-      : '#14110f';
-
   return (
     <div
       className="group/slot"
@@ -202,7 +193,7 @@ const CardSlotBox: React.FC<{
         paddingRight: `${b.right}mm`,
         paddingBottom: `${b.bottom}mm`,
         paddingLeft: `${b.left}mm`,
-        backgroundColor: bleedBg,
+        backgroundColor: 'var(--z-paper)',
         position: 'relative',
         overflow: 'hidden',
       }}

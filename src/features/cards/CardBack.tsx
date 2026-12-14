@@ -3,7 +3,6 @@ import type { CardData, ElementType } from '../../types/cards';
 import { ELEMENT_PALETTES } from './palettes';
 import {
   RitualCardBack,
-  isIllustratedElement,
   type ElementBackStyles,
 } from './RitualCardBack';
 
@@ -11,20 +10,6 @@ interface CardBackProps {
   card: CardData;
   customRitualBacks?: Partial<Record<ElementType, string>>;
   ritualBackVariants?: ElementBackStyles;
-}
-
-/**
- * Returns true when this card's back renders a light tinted-parchment plate
- * (used by PrintDeckSheets to match bleed edge color seamlessly).
- */
-export function usesParchmentPlateBack(
-  card: CardData,
-  ritualBackVariants?: ElementBackStyles
-): boolean {
-  if (card.tipo === 'boato') return false;
-  if (ritualBackVariants?.[card.elemento] === 'heraldic') return false;
-  if (card.tipo === 'ritual' || card.tipo === 'ala') return true;
-  return isIllustratedElement(card.elemento);
 }
 
 export const CardBack: React.FC<CardBackProps> = ({
@@ -50,8 +35,8 @@ export const CardBack: React.FC<CardBackProps> = ({
       <div
         className="texto-fixo w-full h-full relative flex flex-col items-center justify-center overflow-hidden select-none"
         style={{
-          backgroundColor: '#14110f',
-          color: '#eee4d2',
+          backgroundColor: 'var(--z-paper)',
+          color: 'var(--z-black)',
           WebkitPrintColorAdjust: 'exact',
           printColorAdjust: 'exact',
         }}
@@ -74,10 +59,10 @@ export const CardBack: React.FC<CardBackProps> = ({
         >
           <span className="font-gothic text-[20px] text-[#14110f] leading-none">V</span>
         </div>
-        <div className="font-anton text-[10px] tracking-[0.14em] uppercase text-[#eee4d2]">
+        <div className="font-anton text-[10px] tracking-[0.14em] uppercase">
           Boato Secreto
         </div>
-        <div className="font-typewriter text-[7.5px] text-[#e8b83c] mt-0.5 text-center px-2">
+        <div className="font-typewriter text-[7.5px] mt-0.5 text-center px-2">
           Vosges · Século XIII
         </div>
       </div>
@@ -107,13 +92,13 @@ export const CardBack: React.FC<CardBackProps> = ({
   }
 
   // Mundano & Medo Items/Conditions: verso Zine v5 chapado
-  const zineLine = card.elemento === 'medo' ? '#eee4d2' : '#e8b83c';
+  const zineLine = card.elemento === 'medo' ? palette.backPlateFrame : '#e8b83c';
   return (
     <div
       className="texto-fixo w-full h-full relative flex flex-col items-center justify-center overflow-hidden select-none"
       style={{
-        backgroundColor: '#14110f',
-        color: '#eee4d2',
+        backgroundColor: 'var(--z-paper)',
+        color: 'var(--z-black)',
         WebkitPrintColorAdjust: 'exact',
         printColorAdjust: 'exact',
       }}
@@ -152,13 +137,13 @@ export const CardBack: React.FC<CardBackProps> = ({
       </svg>
       <div
         className="font-anton uppercase tracking-[0.14em] text-[10px]"
-        style={{ color: '#eee4d2' }}
+        style={{ color: 'var(--z-black)' }}
       >
         {card.tipo === 'condicao' ? 'Estado de Mesa' : 'França Medieval'}
       </div>
       <div
         className="font-typewriter text-[7.5px] mt-0.5"
-        style={{ color: zineLine }}
+        style={{ color: palette.backPlateInk }}
       >
         {palette.label} · OP2
       </div>

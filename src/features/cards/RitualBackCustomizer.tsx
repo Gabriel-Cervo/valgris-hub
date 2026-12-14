@@ -72,7 +72,7 @@ export const RitualBackCustomizer: React.FC<RitualBackCustomizerProps> = ({
     {
       id: 'heraldic',
       label: 'Heráldico SVG',
-      title: 'Verso heráldico vetorial escuro com filigrana elemental',
+      title: 'Verso heráldico vetorial com filigrana elemental',
     },
   ];
 

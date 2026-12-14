@@ -4,18 +4,6 @@ export interface ElementPalette {
   id: ElementType;
   label: string;
   motto: string;
-  /** Deep card back ground color (bleed-safe) */
-  backBg: string;
-  /** Secondary depth color for card back radial glow */
-  backGlow: string;
-  /** Metallic / ink stroke on card back */
-  backLine: string;
-  /** Secondary highlight on card back */
-  backHighlight: string;
-  /** Tinted parchment center ground for illustrated grimoire card backs */
-  backPlateBg: string;
-  /** Soft aged tinted edge for illustrated card backs (bleed-safe) */
-  backPlateEdge: string;
   /** Editorial frame hairline color on illustrated card backs */
   backPlateFrame: string;
   /** Deep caption & ornament ink color on illustrated card backs */
@@ -32,12 +20,6 @@ export const ELEMENT_PALETTES: Record<ElementType, ElementPalette> = {
     id: 'mundano',
     label: 'Mundano',
     motto: 'Ferro, Pedra & Pergaminho',
-    backBg: '#14110f',
-    backGlow: '#1d1915',
-    backLine: '#e8b83c',
-    backHighlight: '#eee4d2',
-    backPlateBg: '#F6F1E6',
-    backPlateEdge: '#E4D8C1',
     backPlateFrame: '#8A6329',
     backPlateInk: '#2B2116',
     uiAccent: '#968F84',
@@ -49,12 +31,6 @@ export const ELEMENT_PALETTES: Record<ElementType, ElementPalette> = {
     id: 'sangue',
     label: 'Sangue',
     motto: 'Tudo começa pelo Sangue.',
-    backBg: '#14110f',
-    backGlow: '#1d1915',
-    backLine: '#d65a6e',
-    backHighlight: '#eee4d2',
-    backPlateBg: '#F9ECEB',
-    backPlateEdge: '#EBD1CF',
     backPlateFrame: '#8E1A22',
     backPlateInk: '#580C13',
     uiAccent: '#d65a6e',
@@ -66,12 +42,6 @@ export const ELEMENT_PALETTES: Record<ElementType, ElementPalette> = {
     id: 'morte',
     label: 'Morte',
     motto: 'Tudo tem um começo e um fim.',
-    backBg: '#14110f',
-    backGlow: '#1d1915',
-    backLine: '#bfb3a0',
-    backHighlight: '#eee4d2',
-    backPlateBg: '#F1EFE9',
-    backPlateEdge: '#DCD8CD',
     backPlateFrame: '#36342F',
     backPlateInk: '#171614',
     uiAccent: '#bfb3a0',
@@ -83,12 +53,6 @@ export const ELEMENT_PALETTES: Record<ElementType, ElementPalette> = {
     id: 'conhecimento',
     label: 'Conhecimento',
     motto: 'Saber tudo é perder tudo.',
-    backBg: '#14110f',
-    backGlow: '#1d1915',
-    backLine: '#e8b83c',
-    backHighlight: '#eee4d2',
-    backPlateBg: '#FAF3E1',
-    backPlateEdge: '#EAD9B3',
     backPlateFrame: '#9A6914',
     backPlateInk: '#472E06',
     uiAccent: '#e8b83c',
@@ -100,12 +64,6 @@ export const ELEMENT_PALETTES: Record<ElementType, ElementPalette> = {
     id: 'energia',
     label: 'Energia',
     motto: 'O caos é inevitável.',
-    backBg: '#14110f',
-    backGlow: '#1d1915',
-    backLine: '#5a9ec4',
-    backHighlight: '#eee4d2',
-    backPlateBg: '#F3EEFA',
-    backPlateEdge: '#DDD4F0',
     backPlateFrame: '#5A31A6',
     backPlateInk: '#261154',
     uiAccent: '#5a9ec4',
@@ -117,12 +75,6 @@ export const ELEMENT_PALETTES: Record<ElementType, ElementPalette> = {
     id: 'medo',
     label: 'Medo',
     motto: 'O Medo é infinito.',
-    backBg: '#14110f',
-    backGlow: '#1d1915',
-    backLine: '#eee4d2',
-    backHighlight: '#eee4d2',
-    backPlateBg: '#EDF4F8',
-    backPlateEdge: '#D2E0EA',
     backPlateFrame: '#2A495E',
     backPlateInk: '#11222E',
     uiAccent: '#eee4d2',

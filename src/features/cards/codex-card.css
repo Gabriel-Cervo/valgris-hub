@@ -1,0 +1,164 @@
+.codex-card {
+  container-type: size;
+  width: 100%;
+  height: 100%;
+  background: var(--z-paper);
+  color: var(--z-black);
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+/* A referência tem 304 unidades de largura. Os em acompanham o ajuste de texto. */
+.codex-page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  padding: 6.9cqw 7.9cqw;
+  outline: max(3px, 1cqw) double;
+  outline-offset: -3cqw;
+  font:
+    normal calc(100cqw / 304) Georgia,
+    'Times New Roman',
+    serif;
+  letter-spacing: normal;
+  text-align: center;
+  text-transform: none;
+  overflow-wrap: anywhere;
+}
+.codex-page > * {
+  flex: none;
+}
+.codex-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.9em;
+  font: 13em/1.4 var(--font-anton);
+  text-align: left;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.codex-cost {
+  max-width: 54%;
+  text-align: right;
+  font:
+    italic 1.23em/1.15 Georgia,
+    serif;
+  text-transform: none;
+  letter-spacing: normal;
+}
+.codex-icon {
+  margin: 11em auto 9em;
+}
+.codex-icon svg {
+  width: 44em;
+  height: 44em;
+}
+.codex-title {
+  font-size: 24em;
+  line-height: 1.06;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  text-wrap: balance;
+  padding-bottom: 0.5em;
+  border-bottom: 1px solid;
+}
+.codex-effect {
+  font-size: 17em;
+  line-height: 1.27;
+  margin: 0.7em 0 0.5em;
+  text-align: left;
+}
+.codex-effect::first-letter {
+  float: left;
+  font: 2.41em/0.88 var(--font-gothic);
+  margin: 0.05em 0.12em 0 0;
+}
+.codex-note {
+  margin-top: auto;
+  font:
+    italic 14em/1.23 Georgia,
+    serif;
+}
+.codex-foot {
+  font-size: 12em;
+  border-top: 1px solid;
+  padding-top: 0.67em;
+  margin-top: auto;
+  align-items: center;
+}
+.codex-note + .codex-foot {
+  margin-top: 1em;
+}
+.codex-uses {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.4em;
+  flex-wrap: wrap;
+}
+.codex-uses i {
+  width: 1.17em;
+  height: 1.17em;
+  border: max(1px, 0.5cqw) solid;
+}
+
+.codex-card:is([data-kind='ritual'], [data-kind='ala']) .codex-icon {
+  margin: 6em auto;
+}
+.codex-card:is([data-kind='ritual'], [data-kind='ala']) .codex-icon svg {
+  width: 34em;
+  height: 34em;
+}
+.codex-details,
+.codex-extra {
+  font-size: 15em;
+  line-height: 1.23;
+  padding: 0.5em 0;
+  border-bottom: 1px solid;
+}
+.codex-details + .codex-effect {
+  margin-top: 0.5em;
+}
+.codex-extra {
+  text-align: left;
+  border-top: 1px solid;
+  border-bottom: 0;
+}
+.codex-label {
+  font: 13em/1.3 var(--font-anton);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-top: 0.5em;
+}
+.codex-extra .codex-label,
+.codex-details .codex-label {
+  font-size: 0.86em;
+  margin: 0 0 0.25em;
+}
+.codex-label + .codex-effect {
+  margin-top: 0.25em;
+}
+.codex-training {
+  margin-top: auto;
+  padding: 0.6em 0;
+  align-items: center;
+}
+.codex-training > span:first-child {
+  flex: 1;
+  padding-bottom: 1.35em;
+  border-bottom: 1px solid;
+}
+.codex-training + .codex-foot {
+  margin-top: 0.5em;
+}
+
+.codex-card[data-kind='ala'] .codex-cost {
+  flex: none;
+}
+.codex-page .font-typewriter {
+  padding: 0;
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+}

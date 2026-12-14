@@ -45,8 +45,8 @@ interface RitualCardBackProps {
 /**
  * Grimoire / Copperplate elemental card backs for Valgris Press.
  * Uses transparent extracted concept art for Sangue, Morte, Conhecimento,
- * and Energia (Arte 1 & Arte 2) over tinted cotton-parchment plates,
- * plus engraved SVG Medo/Mundano plates and optional dark Heraldic SVG mode.
+ * and Energia (Arte 1 & Arte 2) over the same paper as the front,
+ * plus engraved SVG Medo/Mundano plates and optional Heraldic SVG mode.
  */
 export const RitualCardBack: React.FC<RitualCardBackProps> = ({
   elemento,
@@ -62,7 +62,7 @@ export const RitualCardBack: React.FC<RitualCardBackProps> = ({
     return (
       <div
         className="texto-fixo w-full h-full relative overflow-hidden"
-        style={{ backgroundColor: palette.backPlateEdge }}
+        style={{ backgroundColor: 'var(--z-paper)' }}
       >
         <img
           src={customImageUrl}
@@ -73,24 +73,23 @@ export const RitualCardBack: React.FC<RitualCardBackProps> = ({
     );
   }
 
-  // Dark Heraldic SVG option (user-selectable in Ateliê)
+  // Heraldic SVG option (user-selectable in Ateliê)
   if (variant === 'heraldic') {
     return (
       <div
         className="texto-fixo w-full h-full relative flex flex-col items-center justify-center overflow-hidden select-none"
         style={{
-          backgroundColor: palette.backBg,
-          backgroundImage: `radial-gradient(ellipse at 50% 45%, ${palette.backGlow} 0%, ${palette.backBg} 78%)`,
-          color: palette.backHighlight,
+          backgroundColor: 'var(--z-paper)',
+          color: palette.backPlateInk,
         }}
       >
         <div
           className="absolute inset-[3mm] pointer-events-none"
-          style={{ border: `1.5px solid ${palette.backLine}80` }}
+          style={{ border: `1.5px solid ${palette.backPlateFrame}80` }}
         />
         <div
           className="absolute inset-[4.4mm] pointer-events-none"
-          style={{ border: `1px solid ${palette.backLine}48` }}
+          style={{ border: `1px solid ${palette.backPlateFrame}48` }}
         />
         <svg
           width="52"
@@ -103,7 +102,7 @@ export const RitualCardBack: React.FC<RitualCardBackProps> = ({
             cx="32"
             cy="32"
             r="26"
-            stroke={palette.backLine}
+            stroke={palette.backPlateFrame}
             strokeWidth="0.9"
             strokeOpacity="0.55"
           />
@@ -111,35 +110,35 @@ export const RitualCardBack: React.FC<RitualCardBackProps> = ({
             cx="32"
             cy="32"
             r="20"
-            stroke={palette.backLine}
+            stroke={palette.backPlateFrame}
             strokeWidth="0.6"
             strokeDasharray="3 3"
             strokeOpacity="0.5"
           />
           <polygon
             points="32,6 38,26 58,32 38,38 32,58 26,38 6,32 26,26"
-            stroke={palette.backLine}
+            stroke={palette.backPlateFrame}
             strokeWidth="1.25"
-            fill={`${palette.backLine}24`}
+            fill={`${palette.backPlateFrame}24`}
           />
           <circle
             cx="32"
             cy="32"
             r="7.5"
-            stroke={palette.backHighlight}
+            stroke={palette.backPlateInk}
             strokeWidth="1.15"
           />
-          <circle cx="32" cy="32" r="2.4" fill={palette.backHighlight} />
+          <circle cx="32" cy="32" r="2.4" fill={palette.backPlateInk} />
         </svg>
         <div
           className="font-anton uppercase tracking-[0.16em] text-[10px] text-center px-2"
-          style={{ color: palette.backHighlight }}
+          style={{ color: palette.backPlateInk }}
         >
           {caption}
         </div>
         <div
           className="font-typewriter italic text-[7.5px] mt-1 opacity-85 text-center px-3"
-          style={{ color: palette.backLine }}
+          style={{ color: palette.backPlateInk }}
         >
           {palette.motto}
         </div>
@@ -155,8 +154,7 @@ export const RitualCardBack: React.FC<RitualCardBackProps> = ({
     <div
       className="texto-fixo w-full h-full relative overflow-hidden select-none"
       style={{
-        backgroundColor: palette.backPlateEdge,
-        backgroundImage: `radial-gradient(ellipse at 50% 44%, ${palette.backPlateBg} 0%, ${palette.backPlateBg} 52%, ${palette.backPlateEdge} 100%)`,
+        backgroundColor: 'var(--z-paper)',
       }}
     >
       {/* Subtle archival parchment cross-hatch grain */}
