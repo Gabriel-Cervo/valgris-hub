@@ -500,7 +500,7 @@ export const RestInterludeModal: React.FC<RestInterludeModalProps> = ({
                   Dado de Suprimento (opcional)
                 </div>
                 <p className="text-[13px] text-z-ink3">
-                  Em 1–2 o dado cai um passo (d12 → d10 → d8 → d6 → d4).
+                  Em 1–2 o dado cai um passo ({[...SUPPLY_DIE_LADDER].reverse().join(' → ')}).
                 </p>
               </div>
 

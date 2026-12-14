@@ -483,6 +483,7 @@ describe('Assistente de Descanso & Interlúdio (Homebrew OP2)', () => {
   });
 
   it('rola Dado de Suprimento reduzindo passo em 1–2 (d12->d10->d8->d6->d4->esgotado) e mantendo em 3+', () => {
+    expect(rollSupplyDieCheck('d20', 2).nextDie).toBe('d12');
     expect(rollSupplyDieCheck('d12', 1)).toEqual({
       die: 'd12',
       rolled: 1,

@@ -177,7 +177,7 @@ export function buildRestLogEntry(
   };
 }
 
-export const SUPPLY_DIE_LADDER: readonly DieStep[] = ['d4', 'd6', 'd8', 'd10', 'd12'] as const;
+export const SUPPLY_DIE_LADDER: readonly DieStep[] = ['d4', 'd6', 'd8', 'd10', 'd12', 'd20'] as const;
 
 export interface SupplyDieRollOutcome {
   die: DieStep;
@@ -188,7 +188,7 @@ export interface SupplyDieRollOutcome {
 }
 
 /**
- * Rola o Dado de Suprimento (d12 -> d10 -> d8 -> d6 -> d4 -> esgotado).
+ * Rola o Dado de Suprimento (d20 -> d12 -> d10 -> d8 -> d6 -> d4 -> esgotado).
  * Em resultado 1 ou 2, sinaliza queda de passo.
  */
 export function rollSupplyDieCheck(
