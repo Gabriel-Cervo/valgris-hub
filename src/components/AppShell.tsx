@@ -1,6 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { readJson, readString, writeJson, writeString } from '../lib/storage';
 import {
+  Sun,
+  Moon,
+  Star,
   ALargeSmall,
   Castle,
   ChevronDown,
@@ -22,6 +25,7 @@ import {
   X,
   UserRound,
 } from 'lucide-react';
+import { toggleTheme } from '../lib/theme';
 import { preloadTab } from '../lib/module-loaders';
 import {
   DM_SUBTAB_CHANGED_EVENT,
@@ -72,14 +76,25 @@ const NAV_ITEMS: readonly NavItem[] = [
 const SIDEBAR_KEY = 'valgris-hub:sidebar-collapsed:v2';
 
 /** Itens do menu lateral que têm subitens e podem ser mostrados/escondidos. */
-type SideGroup = 'sheets' | 'dm' | 'access';
+type SideGroup = 'sheets' | 'access';
 const SIDE_GROUPS_KEY = 'valgris-hub:sidebar-groups-closed:v1';
-const SIDE_GROUP_OF: Partial<Record<AppTab, SideGroup>> = { sheets: 'sheets', dm: 'dm' };
+const DESKTOP_ITEMS = [
+  ...NAV_ITEMS,
+  { id: 'improv', label: 'Improviso', icon: Sparkles, dmOnly: true },
+] as const;
+const pinsKey = (role: string) => `valgris-hub:pins:v1:${role}`;
+
+function loadPins(role: string) {
+  const saved = readJson<unknown>(pinsKey(role), null);
+  return Array.isArray(saved)
+    ? saved.filter((id): id is string => typeof id === 'string')
+    : role === 'dm' ? ['hexcrawl', 'improv'] : ['hexcrawl'];
+}
 
 function readClosedGroups(): SideGroup[] {
   const raw = readJson<unknown>(SIDE_GROUPS_KEY, []);
   return Array.isArray(raw)
-    ? raw.filter((g): g is SideGroup => g === 'sheets' || g === 'dm' || g === 'access')
+    ? raw.filter((g): g is SideGroup => g === 'sheets' || g === 'access')
     : [];
 }
 
@@ -109,11 +124,30 @@ export const AppShell: React.FC<AppShellProps> = ({
   const [welcomeDismissible, setWelcomeDismissible] = useState<boolean>(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [legibilityOpen, setLegibilityOpen] = useState(false);
-  const [collapsed, setCollapsed] = useState<boolean>(() => {
-    // Recolhido por padrão; só abre se a pessoa já tiver aberto antes neste aparelho
-    return readString(SIDEBAR_KEY) !== '0';
-  });
-  // Grupos com subitens (Fichas, Ferramentas, Acessos): abertos por padrão, lembrados no aparelho
+  const [collapsed, setCollapsed] = useState(() => readString(SIDEBAR_KEY) === '1');
+  const [dark, setDark] = useState(
+    () => typeof document !== 'undefined' && document.documentElement.dataset.theme === 'dark'
+  );
+  const themeButton = () => {
+    const Icon = dark ? Sun : Moon;
+    const label = dark ? 'Usar tema claro' : 'Usar tema escuro';
+    return (
+      <button type="button" aria-label={label} title={label} className="side-group-toggle h-10 self-center"
+        onClick={() => setDark(toggleTheme())}>
+        <Icon aria-hidden="true" className="h-5 w-5" />
+      </button>
+    );
+  };
+  const [preferences, setPreferences] = useState(() => ({
+    dm: loadPins('dm'),
+    player: loadPins('player'),
+  }));
+  const pins = preferences[effectiveRole];
+  const togglePin = (id: string) => {
+    const next = pins.includes(id) ? pins.filter((key) => key !== id) : [...pins, id];
+    setPreferences({ ...preferences, [effectiveRole]: next });
+    writeJson(pinsKey(effectiveRole), next);
+  };
   const [closedGroups, setClosedGroups] = useState<SideGroup[]>(readClosedGroups);
   const isGroupOpen = (group: SideGroup) => !closedGroups.includes(group);
   const toggleGroup = (group: SideGroup) => {
@@ -158,7 +192,10 @@ export const AppShell: React.FC<AppShellProps> = ({
     onSelectTab('dm');
   };
 
-  const visibleNavItems = NAV_ITEMS.filter((item) => !item.dmOnly || effectiveRole === 'dm');
+  const visible = DESKTOP_ITEMS.filter((item) => !item.dmOnly || effectiveRole === 'dm');
+  const pinned = visible.filter(item => pins.includes(item.id))
+    .sort((a, b) => pins.indexOf(a.id) - pins.indexOf(b.id));
+  const visibleNavItems = [...pinned, ...visible.filter(item => !pins.includes(item.id))];
   // As Ferramentas ficam no menu "Mais" do celular; as Cartas só aparecem para o Mestre
   const mobileTabs = NAV_ITEMS.filter(
     (item) => item.id !== 'dm' && (!item.dmOnly || effectiveRole === 'dm')
@@ -211,10 +248,10 @@ export const AppShell: React.FC<AppShellProps> = ({
 
   const brandMark = (size: number) => (
     <svg width={size} height={size} viewBox="0 0 32 32" fill="none" aria-hidden="true" className="shrink-0">
-      <rect x="2" y="2" width="28" height="28" stroke="#e8b83c" strokeWidth="2.5" />
+      <rect x="2" y="2" width="28" height="28" stroke="var(--z-app)" strokeWidth="2.5" />
       <path
         d="M10 10L16 23L22 10"
-        stroke="#eee4d2"
+        stroke="var(--z-paper)"
         strokeWidth="2.6"
         strokeLinecap="square"
         strokeLinejoin="miter"
@@ -242,28 +279,28 @@ export const AppShell: React.FC<AppShellProps> = ({
       {/* Desktop: menu lateral (aberto 248px / recolhido 72px) */}
       <aside
         aria-label="Menu do app"
-        className={`app-sidebar no-print sticky top-0 hidden h-[100dvh] shrink-0 flex-col gap-6 overflow-y-auto overflow-x-hidden border-r-[3px] border-z-rule bg-z-black px-3 pb-4 scroll-pt-16 md:flex ${
+        className={`app-sidebar no-print sticky top-0 hidden h-[100dvh] shrink-0 flex-col gap-3 overflow-y-auto overflow-x-hidden border-r-[3px] border-z-rule bg-z-black px-3 pb-4 scroll-pt-16 md:flex ${
           collapsed ? 'w-[72px]' : 'w-[248px]'
         }`}
         data-collapsed={collapsed ? 'true' : undefined}
       >
         <div className={`sticky top-0 z-10 flex h-16 shrink-0 items-center gap-3 bg-z-black ${collapsed ? 'justify-center' : 'px-1.5'}`}>
-          {!collapsed ? brandMark(28) : null}
           {!collapsed ? (
             <div className="flex min-w-0 flex-col leading-tight">
-              <span className="app-brand text-[26px] leading-none text-z-paper">Valgris</span>
+              <span className="app-brand text-[32px] leading-none text-z-paper">Valgris</span>
               <span className="truncate font-typewriter text-[13px] text-z-ink3">
                 {state.meta.title}
               </span>
             </div>
           ) : null}
+          {!collapsed && <div className="ml-auto">{themeButton()}</div>}
           <button
             type="button"
             onClick={toggleCollapsed}
             aria-label={collapsed ? 'Expandir menu' : 'Recolher menu'}
             aria-expanded={!collapsed}
             title={collapsed ? 'Expandir menu' : 'Recolher menu'}
-            className={`side-group-toggle h-10 ${collapsed ? '' : 'ml-auto'}`}
+            className="side-group-toggle h-10"
           >
             {collapsed ? (
               <PanelLeftOpen className="h-4 w-4 shrink-0" aria-hidden={true} />
@@ -274,19 +311,25 @@ export const AppShell: React.FC<AppShellProps> = ({
         </div>
 
         <nav aria-label="Módulos da campanha" className="app-nav flex flex-col gap-1">
-          {visibleNavItems.map((item) => {
+          {collapsed && themeButton()}
+          {visibleNavItems.map((item, index) => {
             const Icon = item.icon;
-            const active = activeTab === item.id && !(item.id === 'dm' && improvOpen);
-            const group = SIDE_GROUP_OF[item.id];
-            const hasSubitems =
-              group === 'dm' || (group === 'sheets' && state.sheets.length > 0);
-            const groupOpen = group ? isGroupOpen(group) : false;
+            const tab = item.id === 'improv' ? 'dm' : item.id;
+            const active = activeTab === tab && (item.id === 'improv' ? improvOpen : !improvOpen);
+            const group = item.id === 'sheets' && state.sheets.length ? 'sheets' : null;
+            const groupOpen = !!group && isGroupOpen(group);
+            const fixed = index < pinned.length;
+            const label = `${fixed ? 'Desafixar' : 'Fixar'} ${item.label}`;
             return (
               <div key={item.id} className="flex flex-col">
+                {!collapsed && (index === 0 || index === pinned.length) && (
+                  <span className="notebook-section">{fixed ? 'Na sessão' : 'Acervo'}</span>
+                )}
                 <div className="flex items-stretch">
                   <button
                     type="button"
                     onClick={() => {
+                      if (item.id === 'improv') return openImprov();
                       // Ferramentas abre a última seção que não seja o Improviso (ele tem item próprio)
                       if (item.id === 'dm' && dmSubTab === 'improv') {
                         requestDmSubTab('encounter');
@@ -294,8 +337,8 @@ export const AppShell: React.FC<AppShellProps> = ({
                       }
                       onSelectTab(item.id);
                     }}
-                    onPointerEnter={() => preloadTab(item.id)}
-                    onFocus={() => preloadTab(item.id)}
+                    onPointerEnter={() => preloadTab(tab)}
+                    onFocus={() => preloadTab(tab)}
                     aria-current={active ? 'page' : undefined}
                     aria-label={collapsed ? item.label : undefined}
                     title={collapsed ? item.label : undefined}
@@ -305,7 +348,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                     <Icon aria-hidden={true} className="h-[18px] w-[18px] shrink-0" />
                     {!collapsed ? <span className="truncate">{item.label}</span> : null}
                   </button>
-                  {group && hasSubitems && !collapsed ? (
+                  {group && !collapsed ? (
                     <button
                       type="button"
                       onClick={() => toggleGroup(group)}
@@ -321,26 +364,15 @@ export const AppShell: React.FC<AppShellProps> = ({
                       />
                     </button>
                   ) : null}
+                  {!collapsed && (
+                    <button type="button" className="side-group-toggle" aria-label={label}
+                      title={label} onClick={() => togglePin(item.id)}>
+                      <Star aria-hidden="true" size={16} fill={fixed ? 'currentColor' : 'none'} />
+                    </button>
+                  )}
                 </div>
-
-                {group && hasSubitems ? (
+                {group ? (
                   <div id={`side-group-${group}`} className="flex flex-col">
-                    {groupOpen && item.id === 'dm' ? (
-                      <button
-                        type="button"
-                        onClick={openImprov}
-                        onPointerEnter={() => preloadTab('dm')}
-                        onFocus={() => preloadTab('dm')}
-                        aria-current={improvOpen ? 'page' : undefined}
-                        aria-label={collapsed ? 'Improviso' : undefined}
-                        title={collapsed ? 'Improviso' : 'Tabelas, NPC na hora, viagem, relógios…'}
-                        className={`side-sub-btn ${improvOpen ? 'is-active' : ''}`}
-                      >
-                        <Sparkles aria-hidden={true} className="h-4 w-4 shrink-0" />
-                        {!collapsed ? <span className="truncate">Improviso</span> : null}
-                      </button>
-                    ) : null}
-
                     {groupOpen && item.id === 'sheets' ? (
                       <PartyVitalsBar
                         variant="sidebar"
@@ -516,6 +548,7 @@ export const AppShell: React.FC<AppShellProps> = ({
             {brandMark(22)}
             <span className="app-brand text-[22px] leading-none text-z-paper">Valgris</span>
           </div>
+          {themeButton()}
           <SyncStatusBadge sync={sync} saving={saving} problemsOnly />
         </div>
       </header>
@@ -605,7 +638,7 @@ export const AppShell: React.FC<AppShellProps> = ({
           <div
             role="dialog"
             aria-label="Mais opções"
-            className="more-sheet absolute inset-x-0 flex flex-col gap-0.5 border-t-[3px] border-[var(--main)] bg-[#1d1915] px-2 pb-3 pt-3"
+            className="more-sheet absolute inset-x-0 flex flex-col gap-0.5 border-t-[3px] border-[var(--main)] bg-surface px-2 pb-3 pt-3"
             style={{ bottom: 'var(--mobile-nav-h)' }}
             onClick={(e) => e.stopPropagation()}
           >

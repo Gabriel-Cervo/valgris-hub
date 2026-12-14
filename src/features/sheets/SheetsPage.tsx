@@ -23,7 +23,7 @@ import {
   getSheetLinkedCards,
   syncArmorPatch,
   syncArmorSheet,
-  profileAccent,
+  screenAccent,
   resolveInitialSheetId,
   type DiceRollDraft,
 } from './sheet-utils';
@@ -210,7 +210,7 @@ export const SheetsPage: React.FC = () => {
     }));
   };
 
-  const sheetAccent = profileAccent(activeSheet.profile);
+  const sheetAccent = screenAccent(activeSheet.profile);
 
   return (
     <>

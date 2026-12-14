@@ -88,7 +88,7 @@ export const NotesAndRolls: React.FC<NotesAndRollsProps> = ({
                     <span
                       className={
                         roll.isCritSuccess
-                          ? 'text-[#6bbd7a]'
+                          ? 'text-z-ok'
                           : roll.isCritFailure
                             ? 'text-z-app2'
                             : 'text-z-paper'

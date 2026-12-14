@@ -36,7 +36,7 @@ export const ExportItemRow: React.FC<ExportItemRowProps> = ({
     <div className="flex shrink-0 items-center gap-1">
       <button type="button" onClick={onCopy} className="z-btn p-1.5" aria-label={copyLabel}>
         {copied ? (
-          <Check className="h-3.5 w-3.5 text-[#6bbd7a]" aria-hidden="true" />
+          <Check className="h-3.5 w-3.5 text-z-ok" aria-hidden="true" />
         ) : (
           <Copy className="h-3.5 w-3.5" aria-hidden="true" />
         )}

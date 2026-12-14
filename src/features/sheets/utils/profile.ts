@@ -11,8 +11,14 @@ export const PROFILE_ACCENTS: Record<ProfileType, string> = {
 export const ATTR_COLOR: Record<AttributeKey, string> = {
   fisico: 'var(--z-app-2)',
   mente: 'var(--z-mind)',
-  emocao: PROFILE_ACCENTS.Vigilante,
+  emocao: 'var(--status-ok)',
 };
+
+export function screenAccent(profile: ProfileType | string | undefined): string {
+  if (profile === 'Executor') return 'var(--z-app-2)';
+  if (profile === 'Analista') return 'var(--z-mind)';
+  return 'var(--status-ok)';
+}
 
 export function profileAccent(profile: ProfileType | string | undefined): string {
   if (!profile) return PROFILE_ACCENTS.Vigilante;

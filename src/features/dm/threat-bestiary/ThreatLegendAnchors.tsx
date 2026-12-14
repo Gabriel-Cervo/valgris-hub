@@ -34,11 +34,11 @@ export const ThreatLegendAnchors: React.FC<ThreatLegendAnchorsProps> = ({
                 key={idx}
                 type="button"
                 onClick={() => toggleAnchor(selectedThreat.id, idx)}
-                className="flex w-full items-start gap-3 py-2.5 text-left hover:bg-[#14110f]"
+                className="flex w-full items-start gap-3 py-2.5 text-left hover:bg-z-black"
               >
                 {checked ? (
                   <CheckSquare
-                    className="mt-0.5 h-4 w-4 shrink-0 text-[#6bbd7a]"
+                    className="mt-0.5 h-4 w-4 shrink-0 text-z-ok"
                     aria-hidden="true"
                   />
                 ) : (
@@ -58,7 +58,7 @@ export const ThreatLegendAnchors: React.FC<ThreatLegendAnchorsProps> = ({
                     </span>
                     <span
                       className={`font-anton text-[12px] uppercase tracking-[0.05em] ${
-                        checked ? 'text-[#6bbd7a]' : 'text-z-app'
+                        checked ? 'text-z-ok' : 'text-z-app'
                       }`}
                     >
                       {checked ? 'Destruída' : 'Ativa'}

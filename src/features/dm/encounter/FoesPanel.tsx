@@ -130,7 +130,7 @@ export const FoesPanel: React.FC<FoesPanelProps> = ({
             return (
               <div
                 key={cmb.id}
-                className={`border-y-2 border-r-2 border-l-[6px] border-z-rule border-l-z-app2 bg-[#1d1915] p-4 ${
+                className={`border-y-2 border-r-2 border-l-[6px] border-z-rule border-l-z-app2 bg-surface p-4 ${
                   defeated ? 'opacity-50' : ''
                 }`}
               >
@@ -154,7 +154,7 @@ export const FoesPanel: React.FC<FoesPanelProps> = ({
                       className="flex h-6 w-6 shrink-0 items-center justify-center text-z-ink3 hover:text-z-paper"
                     >
                       {cmb.actedThisRound ? (
-                        <CheckSquare className="h-4 w-4 text-[#6bbd7a]" aria-hidden="true" />
+                        <CheckSquare className="h-4 w-4 text-z-ok" aria-hidden="true" />
                       ) : (
                         <Square className="h-4 w-4" aria-hidden="true" />
                       )}

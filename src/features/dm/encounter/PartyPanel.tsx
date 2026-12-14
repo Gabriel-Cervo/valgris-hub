@@ -1,7 +1,7 @@
 import { clamp } from '../../../lib/math';
 import React from 'react';
 import type { CharacterSheet, PlayerSheetPatch } from '../../../types';
-import { profileAccent } from '../../sheets/sheet-utils';
+import { screenAccent } from '../../sheets/sheet-utils';
 import { StatStepper } from './StatStepper';
 
 interface PartyPanelProps {
@@ -30,7 +30,7 @@ export const PartyPanel: React.FC<PartyPanelProps> = ({ sheets, onUpdateSheet })
       <div className="divide-y-2 divide-z-rule border-y-2 border-z-rule">
         {sheets.map((sheet) => {
           const allMarks = [...sheet.conditions, ...sheet.lesions, ...sheet.traumas];
-          const accent = profileAccent(sheet.profile);
+          const accent = screenAccent(sheet.profile);
 
           return (
             <div key={sheet.id} className="py-4">

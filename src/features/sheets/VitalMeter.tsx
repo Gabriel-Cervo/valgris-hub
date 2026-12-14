@@ -289,7 +289,7 @@ export const VitalMeter: React.FC<VitalMeterProps> = ({
                         borderStyle: isNonLethal ? 'dashed' : 'solid',
                         borderColor: isFilled
                           ? isNonLethal
-                            ? '#14110f'
+                            ? 'var(--z-black)'
                             : meta.fillColor
                           : 'var(--z-empty)',
                       }}

@@ -19,7 +19,7 @@ const StatusLabel: React.FC<{ isUpdate: boolean; update: string; fresh: string }
   update,
   fresh,
 }) => (
-  <span className={`shrink-0 font-medium ${isUpdate ? 'text-z-app' : 'text-[#6bbd7a]'}`}>
+  <span className={`shrink-0 font-medium ${isUpdate ? 'text-z-app' : 'text-z-ok'}`}>
     {isUpdate ? update : fresh}
   </span>
 );
@@ -111,7 +111,7 @@ export const PendingImportRow: React.FC<{ item: PendingImportFile; existingIds: 
                 : pluralizePt(p.rows.length, 'vínculo de reputação', 'vínculos de reputação')}
           </span>
         </div>
-        <span className="shrink-0 font-medium text-[#6bbd7a]">Crônica</span>
+        <span className="shrink-0 font-medium text-z-ok">Crônica</span>
       </div>
     );
   }
@@ -127,7 +127,7 @@ export const PendingImportRow: React.FC<{ item: PendingImportFile; existingIds: 
             {pluralizePt(p.secrets.length, 'segredo', 'segredos')}
           </span>
         </div>
-        <span className="shrink-0 font-medium text-[#6bbd7a]">Improviso</span>
+        <span className="shrink-0 font-medium text-z-ok">Improviso</span>
       </div>
     );
   }
@@ -142,7 +142,7 @@ export const PendingImportRow: React.FC<{ item: PendingImportFile; existingIds: 
           {p.cards.length > 3 ? '…' : ''})
         </span>
       </div>
-      <span className="shrink-0 font-medium text-[#6bbd7a]">Baralho</span>
+      <span className="shrink-0 font-medium text-z-ok">Baralho</span>
     </div>
   );
 };

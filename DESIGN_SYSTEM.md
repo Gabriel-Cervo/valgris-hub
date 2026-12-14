@@ -1,11 +1,11 @@
-# Valgris Hub — Sistema de Design `v5.1` · "Zine do Fim" · paleta fosca A3
+# Valgris Hub — Sistema de Design `v5.2` · Caderno e Zine do Fim
 
 Fonte única de regras visuais do app. Vale para **todas** as telas (Fichas, Cartas, Castelo, Mapa, Ferramentas do Mestre, Improviso, Modo TV) em desktop `1440px` / `1280px`, celular `390px` e impressão A4.
 
 Este documento é escrito para **quem vai contribuir** (pessoas e agentes de IA). Se você só tem 2 minutos, leia a §0 e a §3 (guia de cores).
 
-- **Estado atual:** paleta **A3 "fosca / terrosa"**, aplicada no commit `bc59f7b`. Ela **substitui** a paleta vívida original da v5 (`#0b0b0b` / `#ffe600` / `#ff2fa0`). Se você vir esses hexes antigos em qualquer lugar (inclusive cartas e impressão), é resíduo a corrigir.
-- **Código é a verdade:** tokens em [`src/styles/theme.css`](./src/styles/theme.css) e [`tailwind.config.js`](./tailwind.config.js); cor de atribuição em [`src/features/sheets/sheet-utils.ts`](./src/features/sheets/sheet-utils.ts) (`PROFILE_ACCENTS`). Em caso de conflito, o código vence e este arquivo deve ser corrigido no mesmo PR.
+- **Temas.** O Caderno claro é o padrão. O escuro preserva a paleta A3. A escolha vale para o aparelho e é aplicada em `src/main.tsx` antes de montar a interface. Consulte a §2 para os pares de cores.
+- **Código é a verdade:** tokens em [`src/styles/theme.css`](./src/styles/theme.css) e [`tailwind.config.js`](./tailwind.config.js); cor de atribuição em [`utils/profile.ts`](./src/features/sheets/utils/profile.ts) (`screenAccent` e `PROFILE_ACCENTS`). Em caso de conflito, o código vence e este arquivo deve ser corrigido no mesmo PR.
 - **Galeria de prints (paleta A3):** [`docs/design/`](./docs/design/) — ver §9.
 - **Protótipos históricos (estrutura/layout ainda valem, cores NÃO):** [`docs/prototypes/zine/`](./docs/prototypes/zine/) e [`fase2/`](./docs/prototypes/zine/fase2/) estão na paleta vívida antiga. A comparação das variações de paleta está em [`docs/prototypes/zine/matte/`](./docs/prototypes/zine/matte/) (A3 foi a aprovada).
 - **Arquivo:** [`docs/archive/DESIGN_SYSTEM-v4-R3.md`](./docs/archive/DESIGN_SYSTEM-v4-R3.md) (R3, névoa cinza). Referência de gosto: [`docs/skills-taste-digest.md`](./docs/skills-taste-digest.md).
@@ -18,13 +18,13 @@ Este documento é escrito para **quem vai contribuir** (pessoas e agentes de IA)
 
 | Pergunta | Resposta |
 | --- | --- |
-| Fundo da página? | `bg-z-black` (`#14110f`, marrom-preto quente, **não** `#000`). |
-| Painel / modal / gaveta? | `.z-panel` (`#1d1915`, borda `3px` `--z-rule`). |
+| Fundo da página? | `bg-z-black` (papel no claro, marrom-preto no escuro). |
+| Painel / modal / gaveta? | `.z-panel` (`--bg-surface`, borda `3px` `--z-rule`). |
 | Texto principal / secundário / dica? | `text-z-paper` / `text-z-ink2` / `text-z-ink3`. |
-| Destaque principal (fora da ficha)? | `z-app` âmbar `#e8b83c`. |
-| Destaque secundário / alerta / "só o mestre vê"? | `z-app2` rosa-queimado `#d65a6e`. |
+| Destaque principal (fora da ficha)? | `z-app` âmbar. |
+| Destaque secundário / alerta / "só o mestre vê"? | `z-app2` rosa-queimado. |
 | Dentro da ficha? | Preto, papel e **`--main`** da atribuição, mais as **zonas de cor** (§3.7): Vida em rosa, PD em azul, Ataques em papel, Alforge em âmbar. Nada de amarelo nem rosa avulsos fora dessas zonas. |
-| Texto sobre cor chapada? | **Sempre** `#14110f` (`text-z-black`). |
+| Texto sobre cor chapada? | `text-z-black` acompanha o fundo do tema. |
 | Cantos? | Raio `0`. Sombras? Duras, sem blur. |
 | Fontes? | Gótica (títulos), Anton CAIXA ALTA (controles), Special Elite (texto), Garamond só em carta. |
 | Botão principal? | `.z-btn-primary`, **no máximo 1 por visão**. |
@@ -33,16 +33,35 @@ Este documento é escrito para **quem vai contribuir** (pessoas e agentes de IA)
 
 ## 1. Direção
 
-- **Fanzine punk de terror em xerox, agora em papel envelhecido:** fundo marrom-preto chapado (`#14110f`), tinta de papel creme (`#eee4d2`), tipografia gótica + condensada pesada + máquina de escrever, blocos levemente tortos como papel colado, **raio `0` em tudo** e **sombras duras** deslocadas (sem `blur`).
+- **Fanzine punk de terror em xerox, agora em papel envelhecido:** papel creme e tinta marrom-preta, invertidos no escuro, tipografia gótica + condensada pesada + máquina de escrever, blocos levemente tortos como papel colado, **raio `0` em tudo** e **sombras duras** deslocadas (sem `blur`).
 - **Por que A3?** A paleta vívida original (amarelo/rosa/verde néon sobre preto puro) cansava a vista numa mesa de RPG por horas e brigava com a luz do ambiente. A3 mantém o mesmo contraste de hierarquia, mas com cores **menos saturadas e quentes** (comparativo em [`docs/prototypes/zine/matte/paleta-fosca-v2.png`](./docs/prototypes/zine/matte/paleta-fosca-v2.png)).
 - **`--main` dentro da ficha, com zonas de cor:** a cor da atribuição (Vigilante verde, Executor rosa, Analista azul) marca a identidade, perícias e dons. Blocos funcionais usam a própria cor (§3.7) para a ficha não ficar de um tom só: Vida rosa-sangue, Determinação azul, Ataques papel, Alforge âmbar. Sem vermelho puro.
-- **Fora da ficha:** `z-app` (âmbar) como destaque principal e `z-app2` (rosa-queimado) como secundário. Texto sobre qualquer um dos dois é **sempre** `#14110f`.
+- **Fora da ficha:** `z-app` (âmbar) como destaque principal e `z-app2` (rosa-queimado) como secundário. Texto sobre qualquer um dos dois usa `text-z-black`.
 
 ![Entrada do app](./docs/design/a3-entrada.png)
 
 ---
 
 ## 2. Tokens (a única lista de cores permitida)
+
+### 2.0 Temas de tela
+
+Os nomes históricos dos tokens indicam funções. `z-black` acompanha o fundo e `z-paper` acompanha a tinta. As tabelas de valores das §§2.1–2.4 e as medições da §3.3 usam A3 como referência. Na tela, `html[data-theme="light"]` aplica os valores claros abaixo. Use as classes em ambos os temas.
+
+| Função | Token Tailwind | Claro | Escuro |
+| --- | --- | --- | --- |
+| Fundo e texto sobre destaque | `z-black` | `#eee4d2` | `#14110f` |
+| Tinta | `z-paper` | `#14110f` | `#eee4d2` |
+| Painel e realce | `surface`, `surface-hover` | `#f8f0df`, `#e0d2ba` | `#1d1915`, `#26211b` |
+| Texto auxiliar | `z-ink2`, `z-ink3` | `#40372c`, `#584a3d` | `#bfb3a0`, `#9b8f7b` |
+| Perícia d4 | `ink-faint` | `#625342` | `#8a7f6c` |
+| Fios e espaços vazios | `z-rule`, `z-empty` | `#bdad95`, `#8a785f` | `#342d26`, `#5c5246` |
+| Âmbar | `z-app` | `#704300` | `#e8b83c` |
+| Rosa, PV e Executor | `z-app2` | `#90243e` | `#d65a6e` |
+| Azul, PD e Analista | `z-mind` | `#205575` | `#5a9ec4` |
+| Verde e Vigilante | `z-ok` (`--status-ok`) | `#245c39` | `#6bbd7a` |
+
+Os canais `--base-rgb`, `--surface-rgb` e `--rose-rgb` permitem transparência nas classes Tailwind. O contraste alto trabalha sobre o tema escolhido. Cartas de tamanho fixo, prévias A4 e impressão mantêm A3. Para verificar, alterne o tema com uma carta aberta e confira a prévia de impressão.
 
 ### 2.1 Superfícies, tinta e fios
 
@@ -55,7 +74,7 @@ Este documento é escrito para **quem vai contribuir** (pessoas e agentes de IA)
 | `--z-paper` | `text-z-paper` `bg-z-paper` | `#eee4d2` | Tinta principal: títulos, valores, etiqueta "papel". |
 | `--z-ink-2` | `text-z-ink2` | `#bfb3a0` | Texto corrido (descrições, notas, citações). |
 | `--z-ink-3` | `text-z-ink3` | `#9b8f7b` | Metadados, dicas, controles inativos. |
-| `--z-muted-skill` | `text-ink-faint` | `#8a7f6c` | Perícias `d4` e texto desbotado. **Só sobre `#14110f`** (ver contraste). |
+| `--z-muted-skill` | `text-ink-faint` | `#8a7f6c` | Perícias `d4` e texto desbotado. **Só sobre `bg-z-black`** (ver contraste). |
 | `--z-rule` | `border-z-rule` | `#342d26` | Fios de `3px`, bordas de painéis e controles. |
 | `--line-default` | `border-line` | `#3f372e` | Borda um pouco mais forte (campos). |
 | `--z-empty` | `border-z-empty` | `#5c5246` | Quadrados vazios (PV/PD/PA gastos), nós trancados. |
@@ -66,7 +85,7 @@ Este documento é escrito para **quem vai contribuir** (pessoas e agentes de IA)
 | --- | --- | --- | --- |
 | `--z-app` | `bg-z-app` `text-z-app` `border-z-app` | `#e8b83c` (âmbar) | Destaque **principal** fora da ficha: aba ativa, ação principal, nó ativo, título de painel. |
 | `--z-app-2` | `bg-z-app2` `text-z-app2` `border-z-app2` | `#d65a6e` (rosa-queimado) | Destaque **secundário**: Atenção, perigo, rumores, oponentes, "só o mestre vê", moradores. |
-| `--main` | `bg-z-main` `text-z-main` | por atribuição (§2.3) | **Única** cor de destaque **dentro da ficha**. Definida no contêiner raiz via `profileAccent(sheet.profile)`. Fora da ficha vale `--z-app`. |
+| `--main` | `bg-z-main` `text-z-main` | por atribuição (§2.3) | **Única** cor de destaque **dentro da ficha**. Definida no contêiner raiz via `screenAccent(sheet.profile)`. Fora da ficha vale `--z-app`. |
 | `--main-wash` | — | `color-mix(--main 10%, transparent)` | Realce sutil em hover/rolagem na ficha. |
 
 ### 2.3 Cor por atribuição (`CharacterSheet.profile`)
@@ -77,7 +96,7 @@ Este documento é escrito para **quem vai contribuir** (pessoas e agentes de IA)
 | `Executor` | `#d65a6e` | `#14110f` | rosa-queimado (mesmo `z-app2`) |
 | `Analista` | `#5a9ec4` | `#14110f` | azul-aço |
 
-> Atribuição desconhecida cai em Vigilante. Para mudar essas cores, edite `PROFILE_ACCENTS` em `sheet-utils.ts` **e** esta tabela (há teste em `src/__tests__/sheets.test.ts`).
+> Atribuição desconhecida cai em Vigilante. Para mudar essas cores, revise os tokens em `theme.css` e `PROFILE_ACCENTS` em `utils/profile.ts` **e** esta tabela (há teste em `src/__tests__/sheets.test.ts`).
 
 ### 2.4 Elementos (etiquetas de carta) e status
 
@@ -162,7 +181,7 @@ Texto **sobre cor chapada**: sempre `#14110f` (`text-z-black`). Nunca papel sobr
   <span className="z-tag z-tag--pink">Só o mestre vê</span>
 </div>
 
-{/* Estado ativo: chapado + texto preto, aria-pressed faz o resto */}
+{/* Estado ativo: chapado + texto `text-z-black`, aria-pressed faz o resto */}
 <button className="z-btn ctl-sm" aria-pressed={ativo}>Combate</button>
 
 {/* Metadado e dica */}
@@ -237,7 +256,7 @@ A ficha toda em `--main` cansava e escondia a hierarquia. Cada bloco funcional a
 | `.zine-zone-paper` | `z-paper` `#eee4d2` | Ataques (etiqueta, nomes, realce). |
 | `.zine-zone-gear` | `z-app` âmbar `#e8b83c` | Alforge (etiqueta, cargas `■ □`, realce). |
 
-A Folha A4 (`printable-a4/`) repete essas zonas no estilo inline. Cada zona recalcula `--main-wash` (o valor da raiz seria âmbar); `.zine-sheet` também recalcula para a cor da atribuição. Texto sobre qualquer zona chapada continua `#14110f`. Zona nova? Documente aqui e em §8.
+A Folha A4 (`printable-a4/`) repete essas zonas no estilo inline. Cada zona recalcula `--main-wash` (o valor da raiz seria âmbar); `.zine-sheet` também recalcula para a cor da atribuição. Texto sobre zona chapada usa `text-z-black`. Zona nova? Documente aqui e em §8.
 
 ---
 
@@ -270,14 +289,14 @@ Quatro famílias, subconjunto `latin`, sem Google Fonts:
 
 | Componente | Visual | Use quando | Não use quando |
 | --- | --- | --- | --- |
-| `.z-btn` | Anton caixa alta, borda `2px` `--z-rule`, fundo `#14110f`. `aria-pressed="true"`/`.is-active` → chapado `--main`/`z-app` + texto preto. | Ação comum, filtro, alternador, aba em grupo. Combine com `ctl-sm` (28px), `ctl-md` (32px) ou `ctl-lg` (40px). | A ação é a principal da tela. |
-| `.z-btn-primary` | Chapado `--main` (ficha) / `z-app`, texto `#14110f`, sombra dura `4px`; `:active` desce `2px`. | A **uma** ação principal da visão (Rolar dados, Novo nó, Avançar fase). | Mais de 1 por visão; ação destrutiva. |
+| `.z-btn` | Anton caixa alta, borda `2px` `--z-rule`, fundo `--z-black`. `aria-pressed="true"`/`.is-active` → chapado `--main`/`z-app` + texto `text-z-black`. | Ação comum, filtro, alternador, aba em grupo. Combine com `ctl-sm` (28px), `ctl-md` (32px) ou `ctl-lg` (40px). | A ação é a principal da tela. |
+| `.z-btn-primary` | Chapado `--main` (ficha) / `z-app`, texto `text-z-black`, sombra dura `4px`; `:active` desce `2px`. | A **uma** ação principal da visão (Rolar dados, Novo nó, Avançar fase). | Mais de 1 por visão; ação destrutiva. |
 | `.z-btn-ghost` | Special Elite `--z-ink-3`, transparente, sublinhado no hover. | Cancelar, fechar, ação discreta. | Qualquer ação que precise ser descoberta rápido. |
 | Ação destrutiva / alerta forte | Não existe `.z-btn-danger`. Use `.z-btn` com `border-z-app2 text-z-app2`, ou chapado `bg-z-app2 text-z-black` quando for confirmação final. | Apagar, limpar, "Grupo está aqui". | Ação neutra. |
 | `.z-tag` | Etiqueta Anton `14–18px`, chapada `--main`; variantes `--paper`, `--pink`, `--outline`, `--muted`; rotação `±1,5deg`. | Rótulo de seção, condição, lesão, elemento, "só o mestre vê". | Frases longas. |
 | `.z-title` | UnifrakturCook minúscula, cor `--main` (ou `text-z-app`/`text-z-paper`). | Título de página, seção recolhível, cabeçalho de painel. | Rótulos de campo (use Special Elite). |
 | `.z-panel` | `#1d1915`, borda `3px` `--z-rule`; `.z-panel--shadow` adiciona sombra dura `6px`. | Modal, gaveta, cartão, HUD, painel do Escudo. | Aninhar painel dentro de painel. |
-| `.z-input` | Fundo `#14110f`, borda `2px` `#333`, foco `--main`, Special Elite `16px`. | Texto, `select`, `textarea`. | — |
+| `.z-input` | Fundo `--z-black`, borda `2px` `--line-default`, foco `--main`, Special Elite `16px`. | Texto, `select`, `textarea`. | — |
 
 - **Toque (WCAG 2.2 AA):** todo controle `≥ 24×24px` (mesmo com `.no-hit`). Em `(pointer: coarse)` botões ganham alvo invisível de `44px`.
 - **Foco visível:** `outline: 3px solid var(--main)` com `offset 2px`. Nunca remova.
@@ -338,13 +357,13 @@ A Folha A4 mantém a ordenação por dado decrescente com desempate alfabético.
 
 ## 8. Padrões por módulo
 
-| Módulo | Aplicação (v5.1 / A3) |
+| Módulo | Aplicação (v5.2) |
 | --- | --- |
-| **Shell & Entrada** (`AppShell`, `WelcomeGate`) | Fundo `#14110f`, barra lateral com fio `3px` e apenas uma barra por personagem, PV sempre rosa (`z-app2`) mesmo recolhida, PD azul (`z-mind`) quando expandida, cabeçalho fixo com botão de recolher ao lado de Valgris ou expandir no topo, seção **Outros** com Acessibilidade e depois Buscar (só Mestre), aba ativa chapada `z-app` com texto preto, abas inferiores no celular com borda superior `3px` âmbar, entrada com blocos tortos âmbar (Mestre) e rosa (Jogador) e, se houver data marcada, a faixa âmbar da próxima sessão. |
+| **Shell & Entrada** (`AppShell`, `WelcomeGate`) | Caderno aberto no primeiro acesso, cabeçalho fixo com alternância de tema e controle de largura. Estrela cheia em **Na sessão**, vazia em **Acervo**. Improviso tem atalho independente. O módulo atual recebe uma faixa inclinada de tinta com letras âmbar no claro e tinta escura sobre papel no escuro. Fichas mantém PV e PD. Acessos e Outros ficam abaixo dos módulos. No celular, tema no topo e módulos na base. |
 | **Fichas** (`features/sheets`) | `--main` da atribuição com zonas de cor (§3.7). Grade com 1, 2 ou 3 colunas conforme a largura útil. No desktop, Alforge e prata ficam abaixo do retrato, recursos e ataques no meio, perícias e dons à direita. No celular, o Alforge segue os ataques. No desktop, o resultado fica fixo por 6 segundos e abre o histórico ao clicar. Retrato P&B em retícula, dados poligonais em rosa, azul e verde, PD azul, PV/PD/PA em quadrados (`role="slider"`), com o PA extra de Segredo do Aço indicado na carta equipada, perícias em lista com cabeçalhos clicáveis e seta de ordenação (§7). A linha abre a consulta do teste. Ataques separam nome, teste, dano e efeito. Dons em acordeão (dom com espaços, como o Ímpeto, mostra a barra sempre à vista com +1 / Usar / Apagar), **ataques** e **alforge** com etiqueta recolhível (`.zine-th`, lembrado por aparelho; Pavor e DT ficam à vista), alforge só com os itens do PJ (os do grupo ficam fora da ficha), com `CardFace` via `createPortal` e sem o texto livre de equipamento, carimbo de rolagem. No computador, condições, lesões e traumas mostram seus efeitos abaixo do retrato, a preparação escolhida ganha destaque e os dons mostram custo e saldo insuficiente antes de abrir. O modo sessão oculta agendamento, edição estrutural e exportação enquanto a tela está aberta. História, diário, objetivos, relações e relógios são recolhíveis no verso. No celular, as marcas ficam no rodapé. Acima da barra de ações, cartão `.z-panel` da próxima sessão (`NextSessionCard`: Mestre marca e vê presenças; jogador responde Confirmo / Não vou). Verso (`SheetBack`), recap público e modais herdam `--main`. No verso, diário secreto e objetivos pessoais só para o jogador dono da ficha (etiqueta “Só você vê”). O assistente de descanso tem abas Descanso · Fogueira · Tempo no Castelo (aba ativa âmbar, 1 `.z-btn-primary` por aba). |
 | **Folha A4** (`PrintableSheetA4`) | "Print" da ficha em A4 paisagem, frente e verso (2 páginas), `print-color-adjust: exact`. **Verso** (`printable-a4/BackPage`): história e notas públicas com pautas, vínculos com 3 pontos vazados (rosa e rótulo "negativa" nas relações negativas) e relógios pessoais vazados, mais linhas em branco; nunca notas do Mestre nem diário privado. **Frente:** 3 colunas, dons abertos com a barra de espaços (`trackMax`) em linha própria. Mesmas zonas de cor da ficha (§3.7): vida rosa, determinação e ataques papel, alforge âmbar, o resto na cor da atribuição. O bloco da identidade acompanha o conteúdo e o resto da coluna vira pautas de anotações. O alforge da frente mostra só os itens que cabem inteiros (medidos no navegador); os demais vão para "alforge · continuação" no verso, com aviso "+N no verso" ao lado da etiqueta. Sem carimbo de rolagem (`.zine-stamp` some na impressão). Campos à mão: linha sublinhada (`border-bottom: 2px`). Quadrados vazados. |
 | **Cartas** (`features/cards`) | Moldura A3 (âmbar, filtros `.z-btn`, tiles com borda `3px`); faces, versos e folhas de impressão também em A3 (§3.6). A galeria, o alforge, a inspeção, o editor e o Ateliê compartilham o Códice para itens, condições, rituais, alas e boatos. Dono, visibilidade e controles ficam fora da moldura. O Arsenal de Herborista e o grupo compartilham a carta de Bálsamo de Ervas Secas. |
-| **Castelo** (`features/castle`) | Árvore radial em blocos de papel colado, com cinco estados: ativa = âmbar + texto preto; em obra = borda âmbar `3px` + "em obra" (o jogador vê o que libera, sem botão de restaurar); disponível = borda papel `2px` + requisitos cumpridos e preço; trancada = tracejado `z-empty` + cadeado; desconhecida = tracejado + "?" (revelada depois de falar com NPCs; o jogador não vê nada dela); ativa parada (falta repor) = "parada" no bloco e aviso rosa na lâmina. Moradores em rosa; contatos dos vales em rosa no setor próprio "contatos", ligados ao núcleo. A árvore ocupa o espaço abaixo da barra. A prévia permanece aberta no trajeto até a lâmina, que rola independentemente do editor, com o ponteiro sobre a ala ou os detalhes. A lâmina da ala lista os **requisitos** em checklist (quadrado `2px` vazio ou âmbar cheio, nome, tipo e formas de conseguir em `z-ink3`, contador `1 / 4`); o Mestre marca tocando no item, e a ala pedida se cumpre sozinha. Depois vêm Reposição (com "Marcar parada" para o Mestre), Benefício e Preparo. Nomes dos setores em gótica `z-ink3` a 80%, com Bruxaria e religião no alto e Abrigo embaixo, calculados para ficar fora dos blocos de cada setor. Barra de topo: prata no cofre do castelo, dado de Suprimento (ícone de trigo) e etiquetas de contagem por estado. A Atenção não aparece no app: fica no planejamento de sessão do Mestre. |
+| **Castelo** (`features/castle`) | Árvore radial em blocos de papel colado, com cinco estados: ativa = âmbar + texto `text-z-black`; em obra = borda âmbar `3px` + "em obra" (o jogador vê o que libera, sem botão de restaurar); disponível = borda papel `2px` + requisitos cumpridos e preço; trancada = tracejado `z-empty` + cadeado; desconhecida = tracejado + "?" (revelada depois de falar com NPCs; o jogador não vê nada dela); ativa parada (falta repor) = "parada" no bloco e aviso rosa na lâmina. Moradores em rosa; contatos dos vales em rosa no setor próprio "contatos", ligados ao núcleo. A árvore ocupa o espaço abaixo da barra. A prévia permanece aberta no trajeto até a lâmina, que rola independentemente do editor, com o ponteiro sobre a ala ou os detalhes. A lâmina da ala lista os **requisitos** em checklist (quadrado `2px` vazio ou âmbar cheio, nome, tipo e formas de conseguir em `z-ink3`, contador `1 / 4`); o Mestre marca tocando no item, e a ala pedida se cumpre sozinha. Depois vêm Reposição (com "Marcar parada" para o Mestre), Benefício e Preparo. Nomes dos setores em gótica `z-ink3` a 80%, com Bruxaria e religião no alto e Abrigo embaixo, calculados para ficar fora dos blocos de cada setor. Barra de topo: prata no cofre do castelo, dado de Suprimento (ícone de trigo) e etiquetas de contagem por estado. A Atenção não aparece no app: fica no planejamento de sessão do Mestre. |
 | **Mapa** (`features/hexcrawl`) | Placa âmbar sobre a cena. O editor mostra hexes, testes de Suprimento e risco na chegada antes de Viajar. O painel Viagem ocupa o lugar do editor e destaca o resultado com uma régua âmbar. Apenas o Mestre vê essas ações. O jogador vê o `HexCard` preto com borda papel e rumores em rosa. |
 | **Ferramentas** (`features/dm`, antigo Escudo DM) | Título gótico âmbar, abas `.z-btn`, faixa de cena, grupo com losango na cor da atribuição + PV rosa / PD papel só em número, com ajuste `−` [valor] `+` (`StatStepper`), oponentes com borda rosa; no bestiário, cada ameaça da lista tem atalho `.z-btn` (espadas) que põe 1 no encontro atual, Membrana e Contagem Regressiva em quadrados rosa. No Encontro, faixa **cenas preparadas** no topo (gótica `z-ink3`, uma `.z-btn` por cena com contagem de oponentes e desafios; a carregada fica `is-active`; Salvar/Atualizar, Salvar como nova, Cena em branco; quadrado rosa quando há mudança não salva) e bloco **Desafios na cena** (`.z-tag` âmbar, cartões com fio esquerdo âmbar e pistas num `details`). **Desafios e Pontos:** lista recolhível (trilho de `44px` com “Mostrar lista” vertical; lembrada por aparelho), agrupada por caso · cena, com filtro “Na cena” ao lado da busca; cada item tem atalho `.z-btn` (claquete) que põe o desafio na cena de destino sem abri-lo, como o das ameaças (vira check `is-active` quando já está lá). Na ficha do desafio, seletor **Cena de destino** (cena atual ou uma preparada) ao lado de “Pôr na cena”, o `.z-btn-primary` (vira “Na cena” `is-active`); a linha “Está em …” lista todas as cenas com o desafio; estado e exportação numa segunda linha `ctl-sm`. Na ficha, **Desafios de Acesso** vêm antes do Quadro de Informações; as pistas trancadas por um desafio ficam logo abaixo dele (recuo com fio esquerdo `z-rule`, rótulo “Pistas atrás deste bloqueio” / “Pistas liberadas”) e o quadro mostra só as livres. No editor, cada pista tem o seletor “Livre / Atrás de: …”. **Improviso** (`dm/improv`, subitem no menu lateral): subabas, tabelas agrupadas por tipo (Clima, NPC, Viagem, Complicações paranormais…) com seletor Tipo; dentro do grupo o nome não repete o tipo (Clima → “Primavera”, não “Clima — primavera”; o Resumo da sessão e o Cmd+K seguem com o nome inteiro), atividade por PJ. **NPCs** e **Linha do Tempo** (`dm/chronicle`, só leitura): cartões `.z-panel` com etiqueta de atitude e `details`; linha vertical com marco âmbar (sessão) ou vazado (evento). |
 | **Estrelas e Desejos** (`SessionFeedbackDialog`, `SessionFeedbackPrompt`) | Mestre: diálogo compacto com a situação por PJ, estrelas com fio âmbar e desejos com fio rosa. Jogador: folha ancorada embaixo no celular, dois campos `16px`, Enviar (primário) e Pular. |
@@ -354,6 +373,8 @@ A Folha A4 mantém a ordenação por dado decrescente com desempate alfabético.
 ---
 
 ## 9. Galeria de referência (`docs/design/`)
+
+A referência atual da navegação está em [Caderno claro](./docs/design/caderno-claro.png), [escuro](./docs/design/caderno-escuro.png) e [celular](./docs/design/caderno-celular.png). A galeria A3 abaixo registra as telas anteriores à nova navegação.
 
 | Arquivo | Mostra |
 | --- | --- |
@@ -400,10 +421,10 @@ Entre como Mestre (senha da mesa nos testes `e2e/helpers.ts`) e capture `1440×9
 
 ## 11. Checklist binário (antes de cada entrega visual)
 
-- [ ] Fundo `#14110f` chapado, raio `0` (zero `rounded-*`), sombras duras sem blur.
+- [ ] Fundo `bg-z-black` chapado nos dois temas, raio `0` (zero `rounded-*`), sombras duras sem blur.
 - [ ] Nenhum hex avulso fora de `theme.css`/`tailwind.config.js`/`sheet-utils.ts` (inclusive nas cartas). Nada de `#0b0b0b`, `#f2f2f2`, `#ffe600`, `#ff2fa0`, `#35e06a`, `#3ba3ff` em UI nova.
-- [ ] Dentro da ficha: preto, papel, `--main` e zonas de §3.7; fora: `z-app` + `z-app2`. Texto sobre cor chapada = `#14110f`.
-- [ ] Contraste: nada de `z-rule`/`z-empty` em texto; `ink-faint` só sobre `#14110f`.
+- [ ] Dentro da ficha: preto, papel, `--main` e zonas de §3.7; fora: `z-app` + `z-app2`. Texto sobre cor chapada = `text-z-black`.
+- [ ] Contraste: nada de `z-rule`/`z-empty` em texto; `ink-faint` só sobre `bg-z-black`.
 - [ ] Fontes 100% locais; EB Garamond só em carta/Ateliê.
 - [ ] Controles com `.z-btn*`/`.z-tag`/`.z-panel`/`.z-input`; piso `13px` (`16px` em input no celular); sem `font-bold` nem `transition-all`; no máximo 1 `.z-btn-primary` por visão.
 - [ ] Números dinâmicos com `tabular-nums`; alvos `≥ 24×24px`.

@@ -29,7 +29,7 @@ export const ImportDropZone: React.FC<ImportDropZoneProps> = ({ onFiles }) => {
       className={`border-2 border-dashed p-5 text-center ${
         dragActive
           ? 'border-z-app bg-z-black'
-          : 'border-z-rule bg-[#1d1915] hover:border-z-paper'
+          : 'border-z-rule bg-surface hover:border-z-paper'
       }`}
     >
       <Upload className="mx-auto mb-2 h-5 w-5 text-z-app" aria-hidden="true" />

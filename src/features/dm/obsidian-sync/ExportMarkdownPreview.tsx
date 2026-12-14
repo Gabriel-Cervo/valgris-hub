@@ -15,7 +15,7 @@ export const ExportMarkdownPreview: React.FC<ExportMarkdownPreviewProps> = ({
   copied,
   onCopy,
 }) => (
-  <div className="flex flex-col border border-z-rule bg-[#1d1915] p-3">
+  <div className="flex flex-col border border-z-rule bg-surface p-3">
     <div className="mb-2 flex items-center justify-between gap-2 text-[13px]">
       <span className="truncate font-medium text-ink">
         {title || 'Prévia do Markdown Obsidian'}
@@ -23,7 +23,7 @@ export const ExportMarkdownPreview: React.FC<ExportMarkdownPreviewProps> = ({
       {markdown ? (
         <button type="button" onClick={onCopy} className="z-btn-ghost ctl-sm shrink-0 gap-1">
           {copied ? (
-            <Check className="h-3.5 w-3.5 text-[#6bbd7a]" aria-hidden="true" />
+            <Check className="h-3.5 w-3.5 text-z-ok" aria-hidden="true" />
           ) : (
             <Copy className="h-3.5 w-3.5" aria-hidden="true" />
           )}

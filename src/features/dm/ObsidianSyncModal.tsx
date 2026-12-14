@@ -203,7 +203,7 @@ export const ObsidianSyncModal: React.FC<ObsidianSyncModalProps> = ({
                 <div
                   role="status"
                   aria-live="polite"
-                  className="border-l-2 border-l-[#4E9F6E] bg-[#1d1915] px-4 py-2.5 text-[13px] font-medium text-[#6bbd7a]"
+                  className="border-l-2 border-l-[#4E9F6E] bg-surface px-4 py-2.5 text-[13px] font-medium text-z-ok"
                 >
                   {importMessage}
                 </div>
@@ -247,7 +247,7 @@ export const ObsidianSyncModal: React.FC<ObsidianSyncModalProps> = ({
                     </button>
                   </div>
 
-                  <div className="divide-y divide-z-rule border-y border-z-rule bg-[#1d1915]">
+                  <div className="divide-y divide-z-rule border-y border-z-rule bg-surface">
                     {allPending.map((item) => (
                       <PendingImportRow key={item.id} item={item} existingIds={existingIds} />
                     ))}
@@ -313,7 +313,7 @@ export const ObsidianSyncModal: React.FC<ObsidianSyncModalProps> = ({
 
               <div className="grid gap-4 lg:grid-cols-2">
                 {/* Lista de exportação */}
-                <div className="max-h-[400px] divide-y divide-z-rule overflow-y-auto border-y border-z-rule bg-[#1d1915]">
+                <div className="max-h-[400px] divide-y divide-z-rule overflow-y-auto border-y border-z-rule bg-surface">
                   {exportSection === 'threats' &&
                     threats.map((t) => {
                       const md = exportThreatToMarkdown(t);

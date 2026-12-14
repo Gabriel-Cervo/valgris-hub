@@ -42,11 +42,11 @@ export const PoiInteractionsResources: React.FC<PoiInteractionsResourcesProps> =
                   key={idx}
                   type="button"
                   onClick={() => toggleResourceTaken(selectedPoi, idx)}
-                  className="flex w-full items-start gap-2.5 py-2.5 text-left text-[14px] hover:bg-[#14110f]"
+                  className="flex w-full items-start gap-2.5 py-2.5 text-left text-[14px] hover:bg-z-black"
                 >
                   {taken ? (
                     <CheckSquare
-                      className="mt-0.5 h-4 w-4 shrink-0 text-[#6bbd7a]"
+                      className="mt-0.5 h-4 w-4 shrink-0 text-z-ok"
                       aria-hidden="true"
                     />
                   ) : (

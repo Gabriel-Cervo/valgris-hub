@@ -253,13 +253,13 @@ export const SheetBack: React.FC<SheetBackProps> = ({
         {isDm ? (
           <section
             aria-labelledby="section-dm-notes"
-            className="border-[3px] border-dashed border-z-app2 bg-[#1d1915]"
+            className="border-[3px] border-dashed border-z-app2 bg-surface"
           >
             <button
               type="button"
               onClick={() => setDmNotesOpen((v) => !v)}
               aria-expanded={dmNotesOpen}
-              className="flex w-full items-center justify-between px-4 py-3.5 text-left [@media(hover:hover)]:hover:bg-[#26211b]"
+              className="flex w-full items-center justify-between px-4 py-3.5 text-left [@media(hover:hover)]:hover:bg-surface-hover"
             >
               <div className="flex flex-wrap items-center gap-2.5">
                 <ShieldAlert className="h-4 w-4 shrink-0 text-z-app2" aria-hidden="true" />
@@ -281,7 +281,7 @@ export const SheetBack: React.FC<SheetBackProps> = ({
             </button>
 
             {dmNotesOpen ? (
-              <div className="space-y-4 border-t-[3px] border-z-rule bg-[#1d1915] p-4">
+              <div className="space-y-4 border-t-[3px] border-z-rule bg-surface p-4">
                 <div>
                   <label
                     htmlFor="sheet-secret-notes"

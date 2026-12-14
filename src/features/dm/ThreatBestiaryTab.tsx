@@ -221,14 +221,14 @@ export const ThreatBestiaryTab: React.FC<ThreatBestiaryTabProps> = ({
           role="status"
           aria-live="polite"
           className={
-            addedFlash?.from === 'list' ? 'mb-2 font-typewriter text-[13px] text-[#6bbd7a]' : 'sr-only'
+            addedFlash?.from === 'list' ? 'mb-2 font-typewriter text-[13px] text-z-ok' : 'sr-only'
           }
         >
           {addedFlash?.from === 'list' ? addedFlash.text : ''}
         </p>
 
         {/* Lista de Ameaças */}
-        <div className="flex-1 divide-y divide-z-rule overflow-y-auto border-y-2 border-z-paper bg-[#1d1915]">
+        <div className="flex-1 divide-y divide-z-rule overflow-y-auto border-y-2 border-z-paper bg-surface">
           {filteredThreats.length === 0 ? (
             <div className="p-5 text-center font-typewriter text-[13px] text-z-ink3">
               Nenhuma ameaça corresponde aos filtros.
@@ -342,7 +342,7 @@ export const ThreatBestiaryTab: React.FC<ThreatBestiaryTabProps> = ({
                     title="Copiar Markdown no formato Template - Criatura.md"
                   >
                     {copiedId === selectedThreat.id ? (
-                      <Check className="h-3.5 w-3.5 shrink-0 text-[#6bbd7a]" aria-hidden="true" />
+                      <Check className="h-3.5 w-3.5 shrink-0 text-z-ok" aria-hidden="true" />
                     ) : (
                       <Copy className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     )}
@@ -384,7 +384,7 @@ export const ThreatBestiaryTab: React.FC<ThreatBestiaryTabProps> = ({
               </div>
 
               {addedFlash?.from === 'detail' ? (
-                <p role="status" aria-live="polite" className="mt-2.5 font-typewriter text-[13px] text-[#6bbd7a]">
+                <p role="status" aria-live="polite" className="mt-2.5 font-typewriter text-[13px] text-z-ok">
                   {addedFlash.text}
                 </p>
               ) : null}

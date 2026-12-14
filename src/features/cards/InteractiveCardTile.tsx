@@ -70,7 +70,7 @@ export const InteractiveCardTile: React.FC<InteractiveCardTileProps> = ({
 
   return (
     <article
-      className={`relative flex flex-col border-[3px] bg-[#1d1915] overflow-hidden transition-[border-color,box-shadow] duration-150 ${
+      className={`relative flex flex-col border-[3px] bg-surface overflow-hidden transition-[border-color,box-shadow] duration-150 ${
         isHidden ? 'border-z-app2' : 'border-z-rule'
       } [@media(hover:hover)_and_(pointer:fine)]:hover:border-z-app [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-[4px_4px_0_#e8b83c]`}
     >

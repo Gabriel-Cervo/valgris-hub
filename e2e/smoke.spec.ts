@@ -184,12 +184,13 @@ test('PV mantém o rosa da ficha nas duas larguras da barra lateral', async ({ p
   const fichas = menu.getByRole('tab');
   await expect(fichas.first()).toBeVisible();
   const total = await fichas.count();
+  await menu.getByTitle('Recolher menu').click();
   for (const expandido of [false, true]) {
     if (expandido) await menu.getByTitle('Expandir menu').click();
     for (const ficha of await fichas.all()) {
       const barras = ficha.locator('span.h-full');
-      await expect(barras.first()).toHaveCSS('background-color', 'rgb(214, 90, 110)');
-      if (expandido) await expect(barras.last()).toHaveCSS('background-color', 'rgb(90, 158, 196)');
+      await expect(barras.first()).toHaveCSS('background-color', 'rgb(144, 36, 62)');
+      if (expandido) await expect(barras.last()).toHaveCSS('background-color', 'rgb(32, 85, 117)');
     }
     await expect(fichas).toHaveCount(total);
   }
@@ -230,7 +231,7 @@ test('a ficha cabe com o menu aberto e a rolagem aparece na tela', async ({ page
   test.skip(info.project.name === 'celular', 'Menu lateral do computador');
   await page.setViewportSize({ width: 1024, height: 768 });
   await page.goto('/?view=player&sheet=pj-louis');
-  await page.getByTitle('Expandir menu').click();
+  await expect(page.getByTitle('Recolher menu')).toBeVisible();
   const pericias = page.locator('.zine-skill-btn');
   await pericias.first().waitFor();
   await page.evaluate(() => document.fonts.ready);

@@ -21,7 +21,7 @@ import { VitalMeter } from './VitalMeter';
 import {
   getCardChargesUsed,
   getCardMaxCharges,
-  profileAccent,
+  screenAccent,
   toggleCardChargePip,
   type DiceRollDraft,
 } from './sheet-utils';
@@ -234,7 +234,7 @@ export const SheetFront: React.FC<SheetFrontProps> = ({
     />
   );
 
-  const accent = profileAccent(sheet.profile);
+  const accent = screenAccent(sheet.profile);
   const stampAnimClass =
     stamp && rollTick > 0 ? (rollTick % 2 === 1 ? 'zine-stamp-a' : 'zine-stamp-b') : '';
   const slamClass = shouldSlam ? 'zine-col-slam' : '';

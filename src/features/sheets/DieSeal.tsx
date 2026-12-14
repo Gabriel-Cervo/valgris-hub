@@ -26,7 +26,7 @@ const ZINE_SHAPES: Record<DieStep, DiePolygonSpec> = {
 
 /**
  * Dado poligonal Zine: preenchido com `fillColor` (`var(--main)` ou `#eee4d2`),
- * contorno `#14110f` de 3px, faceta interna sutil e texto `dN` em Anton preto.
+ * contorno `var(--z-black)` de 3px, faceta interna sutil e texto `dN` em Anton na cor de fundo.
  */
 export const DieSeal: React.FC<DieSealProps> = ({
   step,
@@ -46,7 +46,7 @@ export const DieSeal: React.FC<DieSealProps> = ({
       <polygon
         points={spec.points}
         fill={fillColor}
-        stroke="#14110f"
+        stroke="var(--z-black)"
         strokeWidth="3"
         strokeLinejoin="miter"
       />
@@ -54,7 +54,7 @@ export const DieSeal: React.FC<DieSealProps> = ({
         <polyline
           points={spec.facet}
           fill="none"
-          stroke="#14110f"
+          stroke="var(--z-black)"
           strokeWidth="2.5"
           opacity="0.35"
         />
@@ -63,7 +63,7 @@ export const DieSeal: React.FC<DieSealProps> = ({
         x="50"
         y={spec.textY}
         textAnchor="middle"
-        fill="#14110f"
+        fill="var(--z-black)"
         fontFamily="var(--font-anton)"
         fontSize={step === 'd10' || step === 'd12' || step === 'd20' ? 26 : 28}
       >

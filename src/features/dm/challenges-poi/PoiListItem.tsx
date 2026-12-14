@@ -6,7 +6,7 @@ import { normalizePoiState } from '../dm-utils';
 const STATE_TEXT_CLASS: Record<string, string> = {
   Intacto: 'text-z-ink2',
   Investigado: 'text-z-app',
-  Esgotado: 'text-[#6bbd7a]',
+  Esgotado: 'text-z-ok',
 };
 
 interface PoiListItemProps {

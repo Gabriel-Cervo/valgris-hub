@@ -7,7 +7,7 @@ import {
   getCharacterMonogram,
   getSheetActiveMarksCount,
   getSheetVitalState,
-  profileAccent,
+  screenAccent,
 } from './sheet-utils';
 
 export interface PartyVitalsBarProps {
@@ -22,7 +22,7 @@ export interface PartyVitalsBarProps {
 }
 
 const STATUS_DOT: Record<CharacterSheet['status'], string> = {
-  ativo: 'bg-[#6bbd7a]',
+  ativo: 'bg-z-ok',
   ferido: 'bg-z-app',
   moribundo: 'bg-z-app2',
   inativo: 'bg-z-empty',
@@ -78,7 +78,7 @@ export const PartyVitalsBar: React.FC<PartyVitalsBarProps> = ({
   const activeSheet = sheets.find((s) => s.id === activeSheetId) ?? sheets[0];
   const activeVital = getSheetVitalState(activeSheet);
   const activeMarks = getSheetActiveMarksCount(activeSheet);
-  const activeColor = profileAccent(activeSheet.profile);
+  const activeColor = screenAccent(activeSheet.profile);
 
   const handlePick = (sheetId: string) => {
     if (!canSwitch) return;
@@ -95,7 +95,7 @@ export const PartyVitalsBar: React.FC<PartyVitalsBarProps> = ({
     const pdPct = getRatioPercent(sheet.pd.current, sheet.pd.max);
     const marksTooltip = buildMarksTooltip(sheet);
     const shortName = getShortName(sheet);
-    const pcColor = profileAccent(sheet.profile);
+    const pcColor = screenAccent(sheet.profile);
     const title = `${shortName} · PV ${sheet.pv.current}/${sheet.pv.max} · PD ${sheet.pd.current}/${sheet.pd.max} · ${STATUS_LABELS[sheet.status]} (${VITAL_STATE_LABELS[vitalState]})${marksTooltip ? ` · ${marksTooltip}` : ''}`;
 
     if (variant === 'sidebar' && collapsed) {
@@ -109,7 +109,7 @@ export const PartyVitalsBar: React.FC<PartyVitalsBarProps> = ({
           onClick={() => handlePick(sheet.id)}
           title={title}
           className={`relative mx-auto flex h-10 w-10 items-center justify-center overflow-hidden border-2 bg-z-black transition-colors duration-150 ${
-            selected ? 'bg-[#1a1713]' : 'border-z-rule hover:border-z-paper'
+            selected ? 'bg-surface' : 'border-z-rule hover:border-z-paper'
           } disabled:cursor-default`}
           style={selected ? { borderColor: pcColor } : undefined}
         >
@@ -169,14 +169,14 @@ export const PartyVitalsBar: React.FC<PartyVitalsBarProps> = ({
         title={title}
         className={`relative flex w-full min-w-0 items-center gap-2.5 border-2 border-l-4 px-2.5 py-2 text-left transition-colors duration-150 ${
           selected
-            ? 'border-z-rule bg-[#1a1713] text-z-paper'
-            : 'border-transparent bg-z-black text-z-ink3 hover:border-z-rule hover:bg-[#1d1915] hover:text-z-paper'
+            ? 'border-z-rule bg-surface text-z-paper'
+            : 'border-transparent bg-z-black text-z-ink3 hover:border-z-rule hover:bg-surface hover:text-z-paper'
         } disabled:cursor-default`}
         style={{ borderLeftColor: selected ? pcColor : 'var(--z-rule)' }}
       >
         {/* Miniatura / monograma quadrado Zine */}
         <span
-          className={`relative flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden border-2 border-z-rule bg-[#1d1915] ${
+          className={`relative flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden border-2 border-z-rule bg-surface ${
             vitalState === 'morrendo' ? 'opacity-60' : ''
           }`}
           style={selected ? { borderColor: pcColor } : undefined}
@@ -303,7 +303,7 @@ export const PartyVitalsBar: React.FC<PartyVitalsBarProps> = ({
         <div className="flex items-center justify-between gap-2 px-1 py-2">
           <div className="flex min-w-0 items-center gap-2.5">
             <span
-              className={`relative flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden border-2 bg-[#1d1915] ${
+              className={`relative flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden border-2 bg-surface ${
                 activeVital === 'morrendo' ? 'opacity-60' : ''
               }`}
               style={{ borderColor: activeColor }}

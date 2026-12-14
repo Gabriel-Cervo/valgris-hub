@@ -17,10 +17,10 @@ export const PoiInfoRow: React.FC<PoiInfoRowProps> = ({ entry, dt, skill, onTogg
     <button
       type="button"
       onClick={onToggle}
-      className="flex w-full items-start gap-3 py-2.5 text-left hover:bg-[#14110f]"
+      className="flex w-full items-start gap-3 py-2.5 text-left hover:bg-z-black"
     >
       {revealed ? (
-        <CheckSquare className="mt-0.5 h-4 w-4 shrink-0 text-[#6bbd7a]" aria-hidden="true" />
+        <CheckSquare className="mt-0.5 h-4 w-4 shrink-0 text-z-ok" aria-hidden="true" />
       ) : (
         <Square className="mt-0.5 h-4 w-4 shrink-0 text-z-ink3" aria-hidden="true" />
       )}
@@ -43,7 +43,7 @@ export const PoiInfoRow: React.FC<PoiInfoRowProps> = ({ entry, dt, skill, onTogg
       </div>
       <span
         className={`shrink-0 font-anton text-[12px] uppercase tracking-[0.04em] ${
-          revealed ? 'text-[#6bbd7a]' : 'text-z-ink3'
+          revealed ? 'text-z-ok' : 'text-z-ink3'
         }`}
       >
         {revealed ? 'Entregue' : 'Oculta'}

@@ -443,7 +443,7 @@ export const DmScreenPage: React.FC = () => {
               title="Copia estado dos PJs, recursos, Castelo, Mapa 3D, encontro e rolagens públicas em Markdown, para colar em ## 2. Ao Vivo / ## 3. Pós-Sessão, e baixa o .md"
             >
               {summaryCopied ? (
-                <Check className="h-3.5 w-3.5 shrink-0 text-[#6bbd7a]" aria-hidden="true" />
+                <Check className="h-3.5 w-3.5 shrink-0 text-z-ok" aria-hidden="true" />
               ) : (
                 <ClipboardCopy className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               )}
@@ -497,7 +497,7 @@ export const DmScreenPage: React.FC = () => {
             <span
               className={`border-2 px-2 py-0.5 font-anton uppercase tracking-[0.04em] ${
                 lastRoll.isCritSuccess
-                  ? 'border-[#6bbd7a] bg-z-black text-[#6bbd7a]'
+                  ? 'border-z-ok bg-z-black text-z-ok'
                   : lastRoll.isCritFailure
                     ? 'border-z-app2 bg-z-app2 text-z-black'
                     : 'border-z-paper bg-z-black text-z-paper'

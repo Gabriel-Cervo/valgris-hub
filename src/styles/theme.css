@@ -53,7 +53,8 @@
   }
 }
 
-:root {
+:root, .texto-fixo, .a4-preview-wrapper {
+  --base-rgb: 20 17 15;
   color-scheme: dark;
 
   /* ── Tokens canônicos Zine do Fim (v5) ── */
@@ -65,7 +66,8 @@
   --z-rule: #342d26;
   --z-empty: #5c5246;
   --z-app: #e8b83c;
-  --z-app-2: #d65a6e;
+  --rose-rgb: 214 90 110;
+  --z-app-2: rgb(var(--rose-rgb));
   --z-mind: #5a9ec4;
   --main: var(--z-app);
   --main-wash: color-mix(in srgb, var(--main) 10%, transparent);
@@ -73,7 +75,8 @@
   /* ── Superfícies (mapeadas para preto chapado / painel #111) ── */
   --bg-void: #14110f;
   --bg-canvas: #14110f;
-  --bg-surface: #1d1915;
+  --surface-rgb: 29 25 21;
+  --bg-surface: rgb(var(--surface-rgb));
   --bg-surface-hover: #26211b;
   --bg-surface-translucent: #1d1915;
   --bg-input: #14110f;
@@ -311,7 +314,7 @@ textarea:focus-visible,
 
 @layer components {
   .z-panel {
-    background-color: #1d1915;
+    background-color: var(--bg-surface);
     border: 3px solid var(--z-rule);
     border-radius: 0px;
   }
@@ -809,7 +812,7 @@ textarea:focus-visible,
 .zine-portrait-frame {
   position: relative;
   border: 6px solid var(--z-black);
-  background-color: #1d1915;
+  background-color: var(--bg-surface);
   overflow: hidden;
   box-shadow: 8px 8px 0 var(--z-black);
 }
@@ -1137,7 +1140,7 @@ textarea:focus-visible,
   display: none;
 }
 
-/* Subitem do menu lateral (Improviso, dentro de Ferramentas): recuado, menor, fio à esquerda */
+/* Subitens de Acessos. */
 .side-sub-btn {
   display: flex;
   align-items: center;
@@ -1321,7 +1324,7 @@ textarea:focus-visible,
 }
 
 .welcome-pc:hover:not(:disabled) {
-  background-color: #1a1713;
+  background-color: var(--bg-surface-hover);
   border-color: var(--z-app);
 }
 
@@ -1417,4 +1420,83 @@ textarea:focus-visible,
   .card-tile-footer .card-tile-label {
     display: none;
   }
+}
+
+/* Caderno. A impressão e as peças de tamanho fixo conservam a paleta A3. */
+@media screen {
+  :root[data-theme='light'] {
+    color-scheme: light;
+    --base-rgb: 238 228 210;
+    --z-black: #eee4d2;
+    --z-paper: #14110f;
+    --z-ink-2: #40372c;
+    --z-ink-3: #584a3d;
+    --z-muted-skill: #625342;
+    --z-rule: #bdad95;
+    --z-empty: #8a785f;
+    --line-default: #a28f75;
+    --bg-void: var(--z-black);
+    --bg-canvas: var(--z-black);
+    --bg-input: #fff9ee;
+    --surface-rgb: 248 240 223;
+    --bg-surface-hover: #e0d2ba;
+    --bg-surface-translucent: var(--bg-surface);
+    --z-app: #704300;
+    --rose-rgb: 144 36 62;
+    --z-mind: #205575;
+    --status-ok: #245c39;
+    --status-warn: var(--z-app);
+    --status-danger: var(--z-app-2);
+    --accent-hover: #573300;
+    --accent-ink: var(--z-black);
+  }
+
+  :root[data-theme='light'][data-contraste='alto'] {
+    --z-paper: #000;
+    --z-ink-2: #211c18;
+    --z-ink-3: #312820;
+    --z-muted-skill: #40372c;
+    --z-rule: #706150;
+    --z-empty: #594c3b;
+    --line-default: var(--z-rule);
+  }
+}
+
+.app-sidebar > div:first-child {
+  border-bottom: 4px double var(--z-paper);
+}
+
+.notebook-section {
+  margin: 8px 0 3px;
+  padding: 0 6px 3px;
+  font-family: var(--font-anton);
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--z-paper);
+}
+
+.app-nav .side-nav-btn {
+  font-family: var(--font-typewriter);
+  font-size: 16px;
+  padding-inline: 8px;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--z-paper);
+}
+
+.app-nav .side-nav-btn.is-active {
+  background: var(--z-paper);
+  border-color: var(--z-paper);
+  color: var(--z-black);
+  transform: rotate(-1deg);
+}
+
+[data-theme='light'] .app-nav .side-nav-btn.is-active {
+  color: #e8b83c;
+}
+
+.app-sidebar .side-group-toggle:hover,
+.app-sidebar .side-tool:hover {
+  background: var(--bg-surface-hover);
 }

@@ -357,7 +357,7 @@ export const ChallengesPoiTab: React.FC<ChallengesPoiTabProps> = ({
           </div>
 
           {/* Lista de POIs agrupada por caso e cena */}
-          <div className="flex-1 overflow-y-auto border-y-2 border-z-paper bg-[#1d1915]">
+          <div className="flex-1 overflow-y-auto border-y-2 border-z-paper bg-surface">
             {visibleChallenges.length === 0 ? (
               <div className="p-5 text-center font-typewriter text-[13px] text-z-ink3">
                 {onlyInScene
@@ -367,7 +367,7 @@ export const ChallengesPoiTab: React.FC<ChallengesPoiTabProps> = ({
             ) : (
               groups.map((group) => (
                 <section key={group.label} aria-label={group.label}>
-                  <h3 className="sticky top-0 z-[1] border-b-2 border-z-rule bg-[#1d1915] px-3 pb-1 pt-2.5 font-typewriter text-[12px] leading-snug text-z-ink3">
+                  <h3 className="sticky top-0 z-[1] border-b-2 border-z-rule bg-surface px-3 pb-1 pt-2.5 font-typewriter text-[12px] leading-snug text-z-ink3">
                     {group.label}
                   </h3>
                   <div className="divide-y divide-z-rule">
@@ -495,7 +495,7 @@ export const ChallengesPoiTab: React.FC<ChallengesPoiTabProps> = ({
                     className="z-btn ctl-sm gap-1.5"
                   >
                     {copiedId === selectedPoi.id ? (
-                      <Check className="h-3.5 w-3.5 shrink-0 text-[#6bbd7a]" aria-hidden="true" />
+                      <Check className="h-3.5 w-3.5 shrink-0 text-z-ok" aria-hidden="true" />
                     ) : (
                       <Copy className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     )}
@@ -563,7 +563,7 @@ export const ChallengesPoiTab: React.FC<ChallengesPoiTabProps> = ({
                 <p
                   role="status"
                   aria-live="polite"
-                  className="font-typewriter text-[13px] text-[#6bbd7a]"
+                  className="font-typewriter text-[13px] text-z-ok"
                 >
                   {sceneFlash}
                 </p>

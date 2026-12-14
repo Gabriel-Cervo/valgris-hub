@@ -275,7 +275,7 @@ export const LesionTraumaModal: React.FC<LesionTraumaModalProps> = ({
                         className={
                           isHighlighted
                             ? 'bg-z-app2/15'
-                            : '[@media(hover:hover)]:hover:bg-[#26211b]'
+                            : '[@media(hover:hover)]:hover:bg-surface-hover'
                         }
                       >
                         <td className="tabular-nums py-2.5 pr-3 font-anton text-[15px] text-z-paper">
@@ -326,7 +326,7 @@ export const LesionTraumaModal: React.FC<LesionTraumaModalProps> = ({
                       className={`flex w-full items-start justify-between gap-3 py-3 text-left ${
                         active
                           ? 'border-l-[4px] border-l-z-main bg-z-black px-3'
-                          : 'px-1 [@media(hover:hover)]:hover:bg-[#26211b]'
+                          : 'px-1 [@media(hover:hover)]:hover:bg-surface-hover'
                       } disabled:cursor-default`}
                     >
                       <div className="min-w-0">

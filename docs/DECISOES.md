@@ -20,7 +20,7 @@ App web único para a campanha *França Medieval* (Ordem Paranormal 2, Playtest 
 4. **Modo Local de reserva.** Sem `.env`, tudo funciona com `localStorage` + `BroadcastChannel` (é assim que rodam os testes e o e2e).
 5. **O vault é a fonte.** `sync:vault` lê o Obsidian, `push:vault` funde o vault na campanha viva e o app exporta `.md` de volta. Quando o vault e o app divergem em dado do vault (ex.: pontos de interesse esgotados), vale o vault.
 6. **Fichas OP2 Beta 1.2:** Físico/Mente/Emoção de d4 a d20, PV/PD/PA, 20 perícias + aptidões, dons, rituais, cartas com cargas, rolador com RA/RB, Pavor, lesões e traumas, PDF A4 que é um "print" da ficha digital.
-7. **Visual "Zine do Fim" v5.1, paleta fosca A3.** Escolhida por cansar menos a vista em horas de mesa que a paleta néon anterior. Detalhes e regras em `DESIGN_SYSTEM.md`. Dentro da ficha, a cor da atribuição divide espaço com zonas de cor por bloco (§3.7), para a ficha não ficar de um tom só.
+7. **Caderno v5.2.** Tema claro por padrão, escuro com a paleta A3. A barra lateral abre expandida no primeiro acesso. A estrela leva o módulo para **Na sessão**, na ordem de fixação. Mapa começa fixado para todos e Improviso também para o Mestre. As permissões de cada papel são aplicadas antes de montar a lista. Impressão e cartas de tamanho fixo preservam a paleta A3.
 
 ## 2. Fora de escopo (decisão da mesa)
 
@@ -35,6 +35,7 @@ Regra geral: **evitar mudar o schema do Supabase.** Dado novo entra num campo JS
 | Tudo que é só do Mestre (tabelas, segredos, relógios, diário da sessão, NPCs, linha do tempo, regiões do mapa…) | `dm` (JSON) | A visão do jogador zera `dm` inteiro. Campo novo do Mestre: cubra em `sanitize.ts` e nos testes (veja `AGENTS.md`). |
 | Recap "Na última sessão", próxima sessão, combate na TV | `meta.recap`, `meta.vaultRecap`, `meta.nextSession`, `meta.tableCombat` | `meta` já passa pelo `sanitize_campaign_data`; nada de migração. |
 | Presença na próxima sessão | `sheets[].nextSessionRsvp` | Única exceção que pediu migração (`supabase/migrations-2026-12-12-presenca-na-sessao.sql`, aplicada). |
+| Tema e atalhos da barra | `localStorage` do aparelho. `valgris-hub:theme:v1` guarda o tema, `valgris-hub:pins:v1:dm` e `valgris-hub:pins:v1:player` guardam os IDs dos módulos por papel. A prévia do jogador usa os atalhos de jogador. |
 | Diário secreto e objetivos do jogador | `localStorage` do aparelho (`lib/private-diary.ts`) | Privado por construção: não vai ao Supabase, ao Resumo, ao `.md` nem ao PDF. Não sincroniza entre aparelhos. |
 | Preenchimento das barras de dons (ex.: Ímpeto) | `cardChargesUsed['dom:<id>']`; o tamanho em `AbilityEntry.trackMax` | O RPC do jogador já aceita esse mapa. O vault declara o tamanho no nome (`Ímpeto (Perfil — 5 espaços)`). |
 | Estrelas e Desejos | Canal privado dos sussurros (`blind_roll` com `skillHint` `estrela-desejo`) | Reaproveita um canal privado que já existe, sem schema novo. Janela de 16 h. |

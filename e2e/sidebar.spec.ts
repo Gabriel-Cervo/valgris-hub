@@ -91,3 +91,32 @@ test.describe('menu lateral (desktop)', () => {
     await expect(page).toHaveURL(/aba=/);
   });
 });
+
+test('tema claro inicial e preferência persistente no aparelho', async ({ page }) => {
+  await page.goto('/');
+  await entrarComoMestre(page);
+  const html = page.locator('html');
+  await expect(html).toHaveAttribute('data-theme', 'light');
+  await page.getByRole('button', { name: 'Usar tema escuro' }).click();
+  await expect(html).toHaveAttribute('data-theme', 'dark');
+  await page.reload();
+  await expect(html).toHaveAttribute('data-theme', 'dark');
+  await page.getByRole('button', { name: 'Usar tema claro' }).click();
+  await expect(html).toHaveAttribute('data-theme', 'light');
+});
+
+test('atalhos são reordenados, persistentes e separados por papel', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'A barra lateral só aparece no computador.');
+  await page.goto('/');
+  await entrarComoMestre(page);
+  const nav = page.getByRole('navigation', { name: 'Módulos da campanha', exact: true });
+  await nav.getByRole('button', { name: 'Desafixar Mapa' }).click();
+  await nav.getByRole('button', { name: 'Fixar Castelo' }).click();
+  await page.reload();
+  await expect(nav.locator('.side-nav-btn').first()).toHaveText('Improviso');
+  await expect(nav.locator('.side-nav-btn').nth(1)).toHaveText('Castelo');
+  await page.getByRole('button', { name: 'Ver Jogador' }).click();
+  await expect(nav.getByRole('button', { name: 'Desafixar Mapa' })).toBeVisible();
+  await expect(nav.getByText('Improviso')).toHaveCount(0);
+  await expect(nav.getByRole('button', { name: 'Fixar Castelo' })).toBeVisible();
+});

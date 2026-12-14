@@ -8,7 +8,9 @@ import './styles/theme.css';
 import './styles/print.css';
 import { App } from './App';
 import { applyLegibility, loadLegibility } from './lib/legibility';
+import { applyTheme } from './lib/theme';
 
+applyTheme();
 // Antes da primeira pintura, para o texto não "pular" de tamanho
 applyLegibility(loadLegibility());
 

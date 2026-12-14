@@ -85,7 +85,7 @@ export const ScenePoisPanel: React.FC<ScenePoisPanelProps> = ({
             return (
               <li
                 key={poi.id}
-                className="border-y-2 border-r-2 border-l-[6px] border-z-rule border-l-z-app bg-[#1d1915] p-4"
+                className="border-y-2 border-r-2 border-l-[6px] border-z-rule border-l-z-app bg-surface p-4"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
