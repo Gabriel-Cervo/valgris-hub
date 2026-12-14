@@ -1,4 +1,3 @@
-import { useDesktopSheet } from './useDesktopSheet';
 import React, { useEffect, useState } from 'react';
 import { newId } from '../../lib/id';
 import { Plus, Trash2 } from 'lucide-react';
@@ -22,7 +21,7 @@ interface SheetAttacksSectionProps {
 
 /**
  * Ataques + Pavor/DT no estilo Zine do Fim: etiqueta "ataques" recolhível, nome em Anton,
- * fórmula em Special Elite, fio 3px no topo. A zona é papel (`.zine-zone-paper`), para não
+ * fórmula em Anton, fio 3px no topo. A zona é papel (`.zine-zone-paper`), para não
  * repetir a cor da atribuição dos dons e perícias.
  */
 export const SheetAttacksSection: React.FC<SheetAttacksSectionProps> = ({
@@ -35,7 +34,6 @@ export const SheetAttacksSection: React.FC<SheetAttacksSectionProps> = ({
   onOpenRoller,
   onCycleDread,
 }) => {
-  const desktop = useDesktopSheet();
   const offerUndo = useUndoToast();
   const [addingAttack, setAddingAttack] = useState(false);
   const [newAttackName, setNewAttackName] = useState('');
@@ -124,48 +122,29 @@ export const SheetAttacksSection: React.FC<SheetAttacksSectionProps> = ({
           const note = repeats ? atk.desc.slice(formula.length).replace(/^[. ·]+/, '') : atk.desc;
 
           return (
-            <div key={atk.id} className="group flex items-start justify-between gap-2 md:mb-3">
+            <div key={atk.id} className="group flex items-start justify-between gap-2 mb-2">
               <button
                 type="button"
                 onClick={() => onOpenRoller(draft)}
                 title={`Rolar ataque ${atk.name} (${draft.dice.join(' + ')})`}
-                className="min-w-0 flex-1 bg-transparent p-0 text-left transition-colors duration-150 hover:bg-[var(--main-wash)]"
+                className="grid min-w-0 flex-1 gap-1.5 bg-transparent p-0 text-left text-[16px] leading-snug tabular-nums transition-colors duration-150 hover:bg-[var(--main-wash)] [overflow-wrap:anywhere]"
               >
-                {desktop ? (
-                  <>
-                    <span className="block break-words border-b border-z-rule pb-1 font-anton text-[22px] leading-tight text-z-paper">
-                      {atk.name}
-                    </span>
-                    <span className="mt-1 flex flex-wrap items-baseline justify-between gap-x-2">
-                      <span>{attrLabel} + {skillLabel}</span>
-                      <span className="font-anton uppercase text-z-paper">{draft.dice.join(' + ')}</span>
-                    </span>
-                    <span className="my-1 flex items-baseline justify-between gap-2 font-anton uppercase text-z-paper">
-                      Dano <span className="text-[20px]">{atk.damageFormula || '—'}</span>
-                    </span>
-                    {note && (
-                      <span className="block text-[14px] text-z-ink2">
-                        <InlineMarkdown text={note} />
-                      </span>
-                    )}
-                  </>
-                ) : (
-                  <>
-                    <span
-                      className="font-anton mr-2 text-[20px] leading-tight lg:text-[22px]"
-                      style={{ color: 'var(--main)' }}
-                    >
-                      {atk.name}
-                    </span>
-                    <span className="text-z-ink2">
-                      {attrLabel} + {skillLabel} · {atk.damageFormula}
-                    </span>
-                    {atk.desc ? (
-                      <span className="block text-[14px] text-z-ink3">
-                        <InlineMarkdown text={atk.desc} />
-                      </span>
-                    ) : null}
-                  </>
+                <span className="font-anton text-[20px] uppercase text-z-paper">{atk.name}</span>
+                <span>{attrLabel} + {skillLabel}</span>
+                <span className="flex flex-wrap gap-2 font-anton uppercase text-z-paper">
+                  <span className="min-w-0 flex-[1_1_6em] py-1">
+                    Teste
+                    <span className="block text-[20px]">{draft.dice.join(' + ')}</span>
+                  </span>
+                  <span className="min-w-0 flex-[1_1_6em] bg-z-paper px-2 py-1 text-z-black">
+                    Dano
+                    <span className="block text-[20px]">{atk.damageFormula || '—'}</span>
+                  </span>
+                </span>
+                {note && (
+                  <span>
+                    <InlineMarkdown text={note} />
+                  </span>
                 )}
               </button>
 
