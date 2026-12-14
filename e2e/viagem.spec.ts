@@ -1,10 +1,14 @@
 import { expect, test } from '@playwright/test';
 import { entrarComoMestre } from './helpers';
 
-test.use({ deviceScaleFactor: 2 });
+// A captura em alta resolução multiplica o custo do WebGL no runner sem GPU.
+test.use({ deviceScaleFactor: process.env.PRINT_MAPA ? 2 : 1 });
 
 test('Mapa permite acampar no hex atual e consultar a chegada', async ({ page }, info) => {
   const mobile = info.project.name === 'celular';
+  if (!mobile && !process.env.PRINT_MAPA) {
+    await page.setViewportSize({ width: 1024, height: 700 });
+  }
   if (process.env.PRINT_MAPA) {
     await page.setViewportSize(mobile ? { width: 390, height: 844 } : { width: 1440, height: 900 });
   }
