@@ -3,6 +3,10 @@ import { expect, test, type Page } from '@playwright/test';
 import { entrarComoMestre } from './helpers';
 
 async function semViolacoes(page: Page) {
+  // O axe deve medir as cores finais das abas após a troca de seleção.
+  await page.locator('[role="dialog"] [role="tab"]').evaluateAll(async (abas) => {
+    await Promise.all(abas.flatMap((aba) => aba.getAnimations().map((anim) => anim.finished)));
+  });
   const result = await new AxeBuilder({ page })
     .include('[role="dialog"]')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])

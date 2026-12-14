@@ -217,6 +217,8 @@ test('realçar e rolar uma perícia mantém o nome e os dados no lugar', async (
     pericia.locator(':scope > span').evaluateAll((itens) =>
       itens.map((item) => item.getBoundingClientRect().toJSON())
     );
+  // O hover rola a página se a perícia estiver fora da janela. Meça após essa rolagem.
+  await pericia.scrollIntoViewIfNeeded();
   const antes = await posicoes();
   await pericia.hover();
   await aguardarAnimacoes();
