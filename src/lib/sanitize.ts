@@ -309,6 +309,7 @@ export function sanitizeCampaignForPlayer(raw: CampaignState): CampaignState {
     cards: sanitizeCardsForPlayer(raw.cards),
     castle: sanitizeCastleForPlayer(raw.castle),
     hexcrawl: sanitizeHexMapForPlayer(raw.hexcrawl),
+    // Inclui horas de viagem, encontros pendentes e o diário do Mestre.
     dm: null,
     rollHistory: sanitizeRollHistoryForPlayer(raw.rollHistory),
   };

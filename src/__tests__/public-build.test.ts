@@ -9,6 +9,8 @@ const seed = publicSeed as unknown as CampaignState;
 describe('semente pública (build publicado)', () => {
   it('não traz nenhum estado do mestre', () => {
     expect(seed.dm).toBeNull();
+    expect(JSON.stringify(seed)).not.toContain('pendingOptions');
+    expect(seed.hexcrawl).toEqual(sanitizeCampaignForPlayer(createInitialCampaignState()).hexcrawl);
     expect(seed.cards.some((card) => isCardHiddenForPlayer(card))).toBe(false);
   });
 

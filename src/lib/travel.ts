@@ -1,4 +1,7 @@
 /** Viagem no hexcrawl (só Mestre): terreno do hex, eventos por região, vigílias, dias e clima. */
+import { hexDistance } from '../features/hexcrawl/hexMath';
+import { drawScene, hasLandmark } from './travel-scenes';
+import { rollSingleDie } from './op2-rules';
 import type { CampaignState } from '../types/campaign';
 import type { CampaignCalendar, DmState, RollTable, TravelState } from '../types/dm';
 import type { AtmospherePreset, HexTile } from '../types/hexcrawl';
@@ -37,6 +40,7 @@ export function deriveRegion(hex: Pick<HexTile, 'baseTile' | 'terrainFeature'>):
   const feature = hex.terrainFeature ?? '';
   if (base.startsWith('water') || base.startsWith('river') || feature.startsWith('water')) return 'rio';
   if (base.startsWith('road')) return 'estrada';
+  if (feature.startsWith('hills') && feature.includes('trees')) return 'floresta';
   if (feature.startsWith('mountain') || feature.startsWith('hills') || feature.startsWith('rock')) return 'montanha';
   if (feature.includes('trees')) return 'floresta';
   return 'campo';
@@ -114,36 +118,53 @@ export interface MoveResult {
   daysAdvanced: number;
 }
 
-/**
- * Efeito de mover o grupo para um hex: gasta uma vigília, vira o dia (e o calendário, se houver),
- * sorteia o clima da estação e deixa o hex pendente para o Mestre rolar um evento.
- */
+function encounterRisk(hex: HexTile) {
+  return hasLandmark(hex) ? 0 : 2;
+}
+
+export function planTrip(from: { q: number; r: number }, hex: HexTile, scale: number, region: string) {
+  const km = hexDistance(from, hex) * scale;
+  const slow = ['montanha', 'rio', 'pântano de morte'].includes(region);
+  const speed = region === 'estrada' ? 4 : slow ? 1.5 : 3;
+  return { km, hours: Math.ceil(km / speed), risk: encounterRisk(hex) };
+}
+
+export function travelTime(travel: TravelState) {
+  const hour = (6 + travel.watch * 6 + (travel.hours ?? 0)) % 24;
+  return watchLabel(travel.watch) + ' · ' + String(hour).padStart(2, '0') + 'h';
+}
+
 export function applyPartyMove(
   dm: DmState,
   hex: HexTile,
   tables: readonly RollTable[],
   atmosphere: AtmospherePreset,
-  roller?: DieRoller
+  roller: DieRoller = rollSingleDie,
+  hours = 6,
+  camping = false
 ): MoveResult {
   const region = regionOfHex(hex, dm.hexRegions);
-  const { travel, daysAdvanced } = advanceTravel(dm.travel, 1);
-  const calendar = daysAdvanced > 0 && dm.calendar ? advanceCalendar(dm.calendar, daysAdvanced) : dm.calendar;
-  const season = calendar ? seasonOf(normalizeCalendar(calendar).dayOfYear) : seasonFromAtmosphere(atmosphere);
-  const weather = daysAdvanced > 0 || !travel.weather ? rollWeather(tables, season, roller) : travel.weather;
+  const elapsed = (dm.travel?.hours ?? 0) + hours;
+  const { travel, daysAdvanced } = advanceTravel(dm.travel, Math.floor(elapsed / 6));
+  const calendar = daysAdvanced ? advanceCalendar(dm.calendar, daysAdvanced) : dm.calendar;
+  const season = currentSeason({ calendar }, atmosphere);
+  const weather = daysAdvanced || !travel.weather ? rollWeather(tables, season, roller) : travel.weather;
+  const risk = camping ? 1 : encounterRisk(hex);
+  const die = risk ? roller(6) : 0;
+  const scene = die && die <= risk ? drawScene(region, camping, roller) : undefined;
   const nextTravel: TravelState = {
     ...travel,
+    hours: elapsed % 6,
     weather,
-    pendingOptions: undefined,
-    pendingHex: { q: hex.q, r: hex.r },
+    pendingOptions: scene ? [scene] : undefined,
+    pendingHex: scene ? { q: hex.q, r: hex.r } : undefined,
   };
-  const where = hex.title?.trim() ? `${hex.title.trim()} (${hex.q}, ${hex.r})` : `(${hex.q}, ${hex.r})`;
-  const logText = `Grupo em ${where} · ${region} · dia ${nextTravel.days + 1}, ${watchLabel(nextTravel.watch).toLowerCase()}${weather ? ` · ${weather}` : ''}`;
-  return {
-    dm: { ...dm, travel: nextTravel, ...(calendar ? { calendar } : {}) },
-    region,
-    logText,
-    daysAdvanced,
-  };
+  const where = (hex.title.trim() + ' (' + hex.q + ', ' + hex.r + ')').trim();
+  const outcome = die ? ' · d6 = ' + die + (scene ? ' (encontro sugerido)' : ' (sem incidente)') : '';
+  const logText = (camping ? 'Acampamento em ' : 'Grupo em ') + where +
+    ' · ' + region + ' · +' + hours + 'h · dia ' + (travel.days + 1) + ' · ' +
+    travelTime(nextTravel) + (weather ? ' · ' + weather : '') + outcome;
+  return { dm: { ...dm, travel: nextTravel, ...(calendar ? { calendar } : {}) }, region, logText, daysAdvanced };
 }
 
 // ── Operações sobre o estado inteiro (usadas pela UI do mapa e do Escudo) ──
@@ -172,21 +193,66 @@ export function advanceDaysOnState(state: CampaignState, days: number, reason: s
   };
 }
 
+/**
+ * A fila do Mestre reaplica cada ação na prévia, na gravação e após conflitos.
+ * Reutiliza os dados e IDs da mesma escolha sem congelar o restante da campanha.
+ */
+export function travelAction(
+  action: (state: CampaignState, roll: DieRoller) => CampaignState,
+  roller: DieRoller = rollSingleDie
+) {
+  const rolls = new Map<string, number>();
+  const ids = new Map<string, string>();
+  return (state: CampaignState): CampaignState => {
+    let index = 0;
+    const next = action(state, (sides) => {
+      const key = index++ + '/' + sides;
+      const value = rolls.get(key) ?? roller(sides);
+      rolls.set(key, value);
+      return value;
+    });
+    const options = next.dm?.travel?.pendingOptions;
+    if (!next.dm || !next.dm.travel || !options || options === state.dm?.travel?.pendingOptions) {
+      return next;
+    }
+    const pendingOptions = options.map((option) => {
+      const id = ids.get(option.text) ?? option.id;
+      ids.set(option.text, id);
+      return { ...option, id };
+    });
+    return { ...next, dm: { ...next.dm, travel: { ...next.dm.travel, pendingOptions } } };
+  };
+}
+
 /** Mover o peão: muda o hex do grupo e aplica o efeito da viagem (só Mestre). */
 export function moveParty(
   state: CampaignState,
   coord: { q: number; r: number },
   roller?: DieRoller
 ): CampaignState {
-  const moved: CampaignState = {
-    ...state,
-    hexcrawl: { ...state.hexcrawl, partyHex: { q: coord.q, r: coord.r } },
-  };
+  if (!state.dm || !hexDistance(state.hexcrawl.partyHex, coord)) return state;
   const hex = state.hexcrawl.hexes.find((h) => h.q === coord.q && h.r === coord.r);
-  if (!moved.dm || !hex) return moved;
-  const tables = allTables(moved.dm.tables);
-  const result = applyPartyMove(moved.dm, hex, tables, state.hexcrawl.atmosphere, roller);
-  let next: CampaignState = { ...moved, dm: appendLog(result.dm, 'viagem', result.logText) };
+  if (!hex) return state;
+  const region = regionOfHex(hex, state.dm.hexRegions);
+  const plan = planTrip(state.hexcrawl.partyHex, hex, state.hexcrawl.hexScaleKm, region);
+  return finishTrip(state, hex, plan.hours, false, roller);
+}
+
+export function campOnState(state: CampaignState, roller?: DieRoller): CampaignState {
+  const here = state.hexcrawl.hexes.find((h) => !hexDistance(h, state.hexcrawl.partyHex));
+  if (!here || !state.dm) return state;
+  const travel = state.dm.travel ?? INITIAL_TRAVEL;
+  return finishTrip(state, here, 24 - travel.watch * 6 - (travel.hours ?? 0), true, roller);
+}
+
+function finishTrip(state: CampaignState, hex: HexTile, hours: number, camping: boolean, roller?: DieRoller) {
+  if (!state.dm || state.dm.travel?.pendingOptions?.length) return state;
+  const result = applyPartyMove(state.dm, hex, allTables(state.dm.tables), state.hexcrawl.atmosphere, roller, hours, camping);
+  let next: CampaignState = {
+    ...state,
+    hexcrawl: { ...state.hexcrawl, partyHex: { q: hex.q, r: hex.r } },
+    dm: appendLog(result.dm, 'viagem', result.logText),
+  };
   if (result.daysAdvanced > 0 && next.dm?.calendar) {
     next = setCalendarOnState(next, next.dm.calendar);
   }

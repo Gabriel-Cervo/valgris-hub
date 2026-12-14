@@ -50,7 +50,7 @@ describe('dados de preparo do Mestre nunca chegam ao jogador', () => {
           omens: ['PRESSAGIO-PRIVADO'],
         },
       ],
-      travel: { days: 3, watch: 1, weather: 'CLIMA-PRIVADO' },
+      travel: { days: 3, watch: 1, hours: 3, weather: 'CLIMA-PRIVADO', pendingOptions: [{ id: 'e', tableName: 'mata', text: 'ENCONTRO-PRIVADO' }] },
       calendar: { year: 1243, dayOfYear: 350 },
       hexRegions: { '0,0': 'TERRENO-PRIVADO-DO-MESTRE' },
       npcs: [
@@ -92,6 +92,7 @@ describe('dados de preparo do Mestre nunca chegam ao jogador', () => {
       'RELOGIO-PRIVADO',
       'PRESSAGIO-PRIVADO',
       'CLIMA-PRIVADO',
+      'ENCONTRO-PRIVADO',
       'TERRENO-PRIVADO-DO-MESTRE',
       'NPC-RECORRENTE-DO-MESTRE',
       'ATITUDE-PRIVADA',

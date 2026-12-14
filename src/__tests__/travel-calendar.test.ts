@@ -12,6 +12,12 @@ import { FACTORY_TABLES } from '../lib/factory-tables';
 import { createInitialCampaignState } from '../lib/seed-campaign';
 import {
   advanceTravel,
+  chooseEventOnState,
+  dismissEventOnState,
+  moveParty,
+  campOnState,
+  planTrip,
+  travelAction,
   applyPartyMove,
   deriveRegion,
   regionOfHex,
@@ -106,7 +112,7 @@ describe('viagem no hexcrawl (B1)', () => {
     expect(rollWeather(FACTORY_TABLES, 'verão', seq(6))).toMatch(/Granizo/);
   });
 
-  it('mover o grupo gasta uma vigília, sorteia clima, marca o hex pendente e vira o calendário no dia novo', () => {
+  it('mover o grupo gasta uma vigília, sorteia clima, preserva o local marcado e vira o calendário no dia novo', () => {
     const dm = {
       ...(createInitialCampaignState().dm as DmState),
       travel: { days: 0, watch: 3 },
@@ -114,11 +120,65 @@ describe('viagem no hexcrawl (B1)', () => {
     };
     const result = applyPartyMove(dm, hex({ title: 'Ponte Velha' }), FACTORY_TABLES, 'yule', seq(2));
     expect(result.daysAdvanced).toBe(1);
-    expect(result.dm.travel).toMatchObject({ days: 1, watch: 0, pendingHex: { q: 1, r: 0 } });
+    expect(result.dm.travel).toMatchObject({ days: 1, watch: 0, pendingHex: undefined });
     expect(result.dm.travel?.weather).toBeTruthy();
     expect(calendarDate(result.dm.calendar!)).toMatchObject({ day: 21, festival: 'Yule (solstício de inverno)' });
     expect(result.logText).toContain('Ponte Velha (1, 0)');
     // não mexe no dm original
     expect(dm.travel).toEqual({ days: 0, watch: 3 });
+  });
+});
+
+describe('travessias e acampamento', () => {
+  const start = () => {
+    const state = createInitialCampaignState();
+    state.hexcrawl.hexes.push(hex({ q: 5, terrainFeature: 'trees_a_large' }));
+    return state;
+  };
+  const dest = { q: 5, r: 0 };
+
+  it('calcula o percurso direto e reconhece pontos mesmo sem miniatura', () => {
+    const from = { q: 0, r: 0 };
+    expect(planTrip(from, hex(dest), 3, 'estrada').hours).toBe(4);
+    expect(planTrip(from, hex(dest), 3, 'montanha').hours).toBe(10);
+    for (const point of [{ title: 'Mina' }, { poiModel: 'tower' }, { rumorTitle: 'Sino' }]) {
+      expect(planTrip(from, hex(point), 3, 'campo').risk).toBe(0);
+    }
+  });
+
+  it('oferece uma cena de floresta e protege a escolha até registrar ou dispensar', () => {
+    const state = start();
+    const moved = moveParty(state, dest, seq(1));
+    expect(moved.dm?.travel?.hours).toBe(5);
+    const scene = moved.dm!.travel!.pendingOptions![0];
+    expect(scene.text).toContain('filhotes');
+    expect(JSON.stringify(moved.dm?.sessionLog)).not.toContain(scene.text);
+    expect(campOnState(moved)).toBe(moved);
+    expect(moveParty(moved, state.hexcrawl.partyHex)).toBe(moved);
+    expect(dismissEventOnState(moved).dm?.travel?.pendingOptions).toBeUndefined();
+    const chosen = chooseEventOnState(moved, scene.id);
+    expect(chosen.dm?.sessionLog?.at(-1)?.text).toContain(scene.text);
+    expect(chooseEventOnState(chosen, scene.id)).toBe(chosen);
+  });
+
+  it('mantém o encontro escolhido quando a fila reaplica o movimento sobre outra revisão', () => {
+    const state = start();
+    const move = travelAction((prev, roll) => moveParty(prev, dest, roll), seq(1, 1, 1, 5));
+    const preview = move(state);
+    const saved = move(structuredClone(state));
+    expect(saved.dm?.travel).toEqual(preview.dm?.travel);
+    const id = preview.dm!.travel!.pendingOptions![0].id;
+    expect(chooseEventOnState(saved, id).dm?.travel?.pendingOptions).toBeUndefined();
+  });
+
+  it('permite uma passagem tranquila e acampa até a manhã seguinte sem mover o grupo', () => {
+    const moved = moveParty(start(), dest, seq(3));
+    expect(moved.dm?.travel?.pendingOptions).toBeUndefined();
+    expect(moveParty(moved, dest)).toBe(moved);
+    const camp = campOnState(moved, seq(1));
+    expect(camp.hexcrawl.partyHex).toEqual(dest);
+    expect(camp.dm?.travel).toMatchObject({ days: 1, watch: 0, hours: 0 });
+    expect(camp.dm?.travel?.pendingOptions?.[0].tableName).toContain('Acampamento');
+    expect(campOnState(moved, seq(2)).dm?.travel?.pendingOptions).toBeUndefined();
   });
 });
