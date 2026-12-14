@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Compass, Eye, Lock, MapPin, RotateCw, X } from 'lucide-react';
 import type { AxialCoord, HexTile, VisibilityState } from '../../../types';
-import { REGION_OPTIONS } from '../../../lib/travel';
+import { deriveRegion, planTrip, REGION_OPTIONS } from '../../../lib/travel';
 import {
   BASE_TILES,
   POI_MODELS,
@@ -12,6 +12,8 @@ import {
 interface GmDrawerProps {
   hex: HexTile;
   partyHex: AxialCoord;
+  scale: number;
+  pending: boolean;
   onUpdateHex: (q: number, r: number, patch: Partial<HexTile>) => void;
   onMoveParty: (coord: AxialCoord) => void;
   onRevealNeighbors: (coord: AxialCoord) => void;
@@ -24,32 +26,22 @@ interface GmDrawerProps {
 const VISIBILITY_OPTIONS: Array<{
   state: VisibilityState;
   label: string;
-  barClass: string;
-  textClass: string;
 }> = [
   {
     state: 'hidden',
     label: 'Oculto',
-    barClass: 'bg-ink-muted',
-    textClass: 'text-ink',
   },
   {
     state: 'rumored',
     label: 'Rumor',
-    barClass: 'bg-brass',
-    textClass: 'text-brass',
   },
   {
     state: 'terrain',
     label: 'Terreno',
-    barClass: 'bg-valgris-bright',
-    textClass: 'text-valgris-bright',
   },
   {
     state: 'populated',
     label: 'Populado',
-    barClass: 'bg-[#4E9F6E]',
-    textClass: 'text-[#6EC28F]',
   },
 ];
 
@@ -85,7 +77,7 @@ function GroupedSelect({
   return (
     <div>
       <div className="mb-1.5 flex items-center justify-between gap-2">
-        <label htmlFor={id} className="text-[13px] font-medium text-ink-secondary">
+        <label htmlFor={id} className="text-[13px] font-medium text-z-ink2">
           {label}
         </label>
         <button
@@ -102,7 +94,7 @@ function GroupedSelect({
         id={id}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="z-input w-full px-3 py-2 text-[14px]"
+        className="z-input w-full px-3 py-2 text-[16px] sm:text-[14px]"
       >
         {allowNone ? <option value="">Nenhum</option> : null}
         {groups.map((grp) => (
@@ -124,6 +116,8 @@ function GroupedSelect({
 export function GmDrawer({
   hex,
   partyHex,
+  scale,
+  pending,
   onUpdateHex,
   onMoveParty,
   onRevealNeighbors,
@@ -133,6 +127,8 @@ export function GmDrawer({
 }: GmDrawerProps) {
   const baseId = useId();
   const [tab, setTab] = useState<'info' | '3d'>('info');
+  const terrain = region || deriveRegion(hex);
+  const trip = planTrip(partyHex, hex, scale, terrain);
   const isPartyHere = partyHex.q === hex.q && partyHex.r === hex.r;
 
   const [draft, setDraft] = useState<TextDraft>(() => ({
@@ -217,7 +213,7 @@ export function GmDrawer({
   return (
     <aside
       aria-label="Editor do hexágono"
-      className="zine-drop z-panel absolute bottom-3 right-3 top-[4.75rem] z-20 flex w-[calc(100%-1.5rem)] max-w-sm flex-col overflow-hidden border-z-paper bg-z-black shadow-[-6px_6px_0_#e8b83c]"
+      className="zine-drop z-panel absolute bottom-3 right-3 top-[4.75rem] z-20 flex w-[calc(100%-1.5rem)] max-w-sm flex-col overflow-y-auto border-z-paper bg-z-black shadow-[-6px_6px_0_var(--z-app)]"
     >
       {/* Cabeçalho Zine */}
       <div className="flex items-start justify-between gap-3 border-b-[3px] border-z-rule px-4 pb-3 pt-4">
@@ -235,7 +231,7 @@ export function GmDrawer({
             flushPending();
             onClose();
           }}
-          className="z-btn flex h-8 w-8 shrink-0 items-center justify-center p-0"
+          className="z-btn flex h-10 w-10 shrink-0 items-center justify-center p-0"
           aria-label="Fechar editor do hexágono"
         >
           <X className="h-4 w-4" aria-hidden="true" />
@@ -261,7 +257,7 @@ export function GmDrawer({
                 key={opt.state}
                 type="button"
                 onClick={() => patchImmediate({ visibility: opt.state })}
-                className={`min-h-[36px] px-1 py-1.5 text-center font-anton text-[13px] ${
+                className={`min-h-[40px] px-1 py-1.5 text-center font-anton text-[13px] ${
                   active
                     ? 'bg-z-app text-z-black'
                     : 'text-z-ink3 hover:text-z-paper'
@@ -274,12 +270,21 @@ export function GmDrawer({
           })}
         </div>
 
-        {/* 1 ação primária (amarela) + 1 secundária rosa */}
+        <div className="border-l-4 border-z-app pl-3 text-[14px] tabular-nums text-z-paper">
+          <p className="font-anton uppercase tracking-wide text-z-app">
+            {isPartyHere ? 'Grupo aqui' : trip.km + ' km · ' + trip.hours + ' h'} · {terrain}
+          </p>
+          {!isPartyHere && (
+            <p className="text-[13px] text-z-ink2">
+              Trajeto direto pelo terreno de chegada. {trip.risk ? 'Encontro em 1–2 no d6.' : 'Local marcado, sem sorteio.'}
+            </p>
+          )}
+        </div>
         <div className="grid grid-cols-2 gap-2.5 pt-0.5">
           <button
             type="button"
             onClick={() => onRevealNeighbors({ q: hex.q, r: hex.r })}
-            className="z-btn-primary ctl-md min-h-[38px] gap-1.5"
+            className="z-btn ctl-md min-h-[40px] gap-1.5"
             title="Revela o terreno dos 6 hexágonos vizinhos ainda ocultos"
           >
             <Compass className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -288,23 +293,23 @@ export function GmDrawer({
 
           <button
             type="button"
-            onClick={() => onMoveParty({ q: hex.q, r: hex.r })}
-            disabled={isPartyHere}
-            className="z-btn ctl-md min-h-[38px] gap-1.5 border-z-app2 text-z-app2"
+            onClick={() => { flushPending(); onMoveParty({ q: hex.q, r: hex.r }); }}
+            disabled={isPartyHere && !pending}
+            className="z-btn-primary ctl-md min-h-[40px] gap-1.5"
           >
             <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span>{isPartyHere ? 'Grupo está aqui' : 'Mover grupo'}</span>
+            <span>{pending ? 'Ver encontro' : isPartyHere ? 'Grupo aqui' : 'Viajar'}</span>
           </button>
 
           {onSetRegion ? (
-            <label className="flex items-center gap-2 font-typewriter text-[13px] text-z-ink2">
+            <label className="col-span-2 flex flex-wrap items-center gap-2 font-typewriter text-[13px] text-z-ink2">
               Terreno de viagem
               <select
                 value={region}
                 onChange={(e) => onSetRegion(e.target.value)}
-                className="z-input min-h-[38px] px-2 text-[16px] sm:text-[14px]"
+                className="z-input min-h-[40px] px-2 text-[16px] sm:text-[14px]"
               >
-                <option value="">Automático</option>
+                <option value="">Auto · {deriveRegion(hex)}</option>
                 {REGION_OPTIONS.map((r) => (
                   <option key={r} value={r}>
                     {r}
@@ -321,7 +326,7 @@ export function GmDrawer({
         <button
           type="button"
           onClick={() => setTab('info')}
-          className={`min-h-[38px] border-b-[4px] py-2 text-center font-anton text-[14px] ${
+          className={`min-h-[40px] border-b-[4px] py-2 text-center font-anton text-[14px] ${
             tab === 'info' ? 'border-z-app text-z-paper' : 'border-transparent text-z-ink3 hover:text-z-paper'
           }`}
           aria-pressed={tab === 'info'}
@@ -331,7 +336,7 @@ export function GmDrawer({
         <button
           type="button"
           onClick={() => setTab('3d')}
-          className={`min-h-[38px] border-b-[4px] py-2 text-center font-anton text-[14px] ${
+          className={`min-h-[40px] border-b-[4px] py-2 text-center font-anton text-[14px] ${
             tab === '3d' ? 'border-z-app text-z-paper' : 'border-transparent text-z-ink3 hover:text-z-paper'
           }`}
           aria-pressed={tab === '3d'}
@@ -341,7 +346,7 @@ export function GmDrawer({
       </div>
 
       {/* Conteúdo rolável com overscroll contido */}
-      <div className="flex-1 space-y-4 overflow-y-auto overscroll-contain p-4">
+      <div className="shrink-0 space-y-4 p-4">
         {tab === 'info' ? (
           <>
             <div>
@@ -358,7 +363,7 @@ export function GmDrawer({
                 onChange={(e) => handleTextChange('title', e.target.value)}
                 onBlur={flushPending}
                 placeholder="Castelo de Valgris…"
-                className="z-input w-full px-3 py-2 text-[14px]"
+                className="z-input w-full px-3 py-2 text-[16px] sm:text-[14px]"
               />
             </div>
 
@@ -376,7 +381,7 @@ export function GmDrawer({
                 onChange={(e) => handleTextChange('description', e.target.value)}
                 onBlur={flushPending}
                 placeholder="Descrição exibida aos jogadores ao descobrir o local…"
-                className="z-input w-full resize-none px-3 py-2 text-[14px] leading-relaxed"
+                className="z-input w-full resize-none px-3 py-2 text-[16px] sm:text-[14px] leading-relaxed"
               />
             </div>
 
@@ -396,7 +401,7 @@ export function GmDrawer({
                   onChange={(e) => handleTextChange('rumorTitle', e.target.value)}
                   onBlur={flushPending}
                   placeholder="Ruínas ao sudeste?…"
-                  className="z-input w-full px-3 py-2 text-[14px]"
+                  className="z-input w-full px-3 py-2 text-[16px] sm:text-[14px]"
                 />
               </div>
               <div>
@@ -413,12 +418,12 @@ export function GmDrawer({
                   onChange={(e) => handleTextChange('rumorDescription', e.target.value)}
                   onBlur={flushPending}
                   placeholder="O que ouviram falar antes de chegar lá…"
-                  className="z-input w-full resize-none px-3 py-2 text-[14px] leading-relaxed"
+                  className="z-input w-full resize-none px-3 py-2 text-[16px] sm:text-[14px] leading-relaxed"
                 />
               </div>
             </div>
 
-            <div className="space-y-1.5 border-[2px] border-dashed border-z-app2 bg-[#1d1915] p-3">
+            <div className="space-y-1.5 border-[2px] border-dashed border-z-app2 bg-z-black p-3">
               <label
                 htmlFor={`${baseId}-secret`}
                 className="flex items-center gap-1.5 font-anton text-[14px] text-z-app2"
@@ -433,7 +438,7 @@ export function GmDrawer({
                 onChange={(e) => handleTextChange('secretNotes', e.target.value)}
                 onBlur={flushPending}
                 placeholder="Armadilhas, criaturas, ganchos e segredos ocultos dos jogadores…"
-                className="z-input w-full resize-none px-3 py-2 text-[14px] leading-relaxed"
+                className="z-input w-full resize-none px-3 py-2 text-[16px] sm:text-[14px] leading-relaxed"
               />
             </div>
           </>
@@ -456,7 +461,7 @@ export function GmDrawer({
                 step={1}
                 value={hex.heightLevel}
                 onChange={(e) => patchImmediate({ heightLevel: Number(e.target.value) })}
-                className="w-full accent-[#e8b83c]"
+                className="w-full accent-z-app"
               />
             </div>
 
@@ -512,7 +517,7 @@ export function GmDrawer({
                   step={0.05}
                   value={hex.poiScale ?? 0.85}
                   onChange={(e) => patchImmediate({ poiScale: Number(e.target.value) })}
-                  className="w-full accent-[#e8b83c]"
+                  className="w-full accent-z-app"
                 />
               </div>
             ) : null}

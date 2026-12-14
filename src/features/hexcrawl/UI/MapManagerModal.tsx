@@ -152,7 +152,7 @@ export function MapManagerModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-[4px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-z-black/90 p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -199,11 +199,11 @@ export function MapManagerModal({
 
         {/* Seção 1: Mapa atual */}
         <section className="space-y-3.5">
-          <h3 className="text-[15px] font-medium text-ink">Mapa atual</h3>
+          <h3 className="text-[15px] font-medium text-z-paper">Mapa atual</h3>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div>
-              <label htmlFor={`${baseId}-title`} className="mb-1 block text-[13px] text-ink-muted">
+              <label htmlFor={`${baseId}-title`} className="mb-1 block text-[13px] text-z-ink3">
                 Título
               </label>
               <input
@@ -212,12 +212,12 @@ export function MapManagerModal({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 onBlur={handleSaveMeta}
-                className="z-input w-full px-3 py-2 text-[14px]"
+                className="z-input w-full px-3 py-2 text-[16px] sm:text-[14px]"
                 placeholder="Vosges do Norte…"
               />
             </div>
             <div>
-              <label htmlFor={`${baseId}-sub`} className="mb-1 block text-[13px] text-ink-muted">
+              <label htmlFor={`${baseId}-sub`} className="mb-1 block text-[13px] text-z-ink3">
                 Subtítulo
               </label>
               <input
@@ -226,12 +226,12 @@ export function MapManagerModal({
                 value={subtitle}
                 onChange={(e) => setSubtitle(e.target.value)}
                 onBlur={handleSaveMeta}
-                className="z-input w-full px-3 py-2 text-[14px]"
+                className="z-input w-full px-3 py-2 text-[16px] sm:text-[14px]"
                 placeholder="França Medieval · Séc. XIII…"
               />
             </div>
             <div>
-              <label htmlFor={`${baseId}-scale`} className="mb-1 block text-[13px] text-ink-muted">
+              <label htmlFor={`${baseId}-scale`} className="mb-1 block text-[13px] text-z-ink3">
                 Escala (km/hex)
               </label>
               <input
@@ -243,7 +243,7 @@ export function MapManagerModal({
                 value={scaleKm}
                 onChange={(e) => setScaleKm(Math.max(1, Number(e.target.value)))}
                 onBlur={handleSaveMeta}
-                className="z-input w-full px-3 py-2 text-[14px] tabular-nums"
+                className="z-input w-full px-3 py-2 text-[16px] sm:text-[14px] tabular-nums"
               />
             </div>
           </div>
@@ -271,7 +271,7 @@ export function MapManagerModal({
               onClick={handleExport}
               className="z-btn ctl-lg min-h-[38px] gap-1.5"
             >
-              <Download className="h-3.5 w-3.5 shrink-0 text-brass" aria-hidden="true" />
+              <Download className="h-3.5 w-3.5 shrink-0 text-z-app" aria-hidden="true" />
               <span>Exportar JSON</span>
             </button>
 
@@ -291,13 +291,13 @@ export function MapManagerModal({
 
         {/* Seção 2: Criar novo mapa */}
         <section className="space-y-3.5">
-          <h3 className="text-[15px] font-medium text-ink">Criar novo mapa em branco</h3>
+          <h3 className="text-[15px] font-medium text-z-paper">Criar novo mapa em branco</h3>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <label
                 htmlFor={`${baseId}-new-title`}
-                className="mb-1 block text-[13px] text-ink-muted"
+                className="mb-1 block text-[13px] text-z-ink3"
               >
                 Nome da região
               </label>
@@ -307,13 +307,13 @@ export function MapManagerModal({
                 value={newTitle}
                 onChange={(e) => setNewTitle(e.target.value)}
                 placeholder="Vale do Reno…"
-                className="z-input w-full px-3 py-2 text-[14px]"
+                className="z-input w-full px-3 py-2 text-[16px] sm:text-[14px]"
               />
             </div>
             <div>
               <label
                 htmlFor={`${baseId}-new-sub`}
-                className="mb-1 block text-[13px] text-ink-muted"
+                className="mb-1 block text-[13px] text-z-ink3"
               >
                 Campanha / Época
               </label>
@@ -323,7 +323,7 @@ export function MapManagerModal({
                 value={newSubtitle}
                 onChange={(e) => setNewSubtitle(e.target.value)}
                 placeholder="França Medieval…"
-                className="z-input w-full px-3 py-2 text-[14px]"
+                className="z-input w-full px-3 py-2 text-[16px] sm:text-[14px]"
               />
             </div>
           </div>
@@ -332,7 +332,7 @@ export function MapManagerModal({
             <div>
               <label
                 htmlFor={`${baseId}-new-radius`}
-                className="mb-1 block text-[13px] tabular-nums text-ink-muted"
+                className="mb-1 block text-[13px] tabular-nums text-z-ink3"
               >
                 Raio ({newRadius} anéis)
               </label>
@@ -344,13 +344,13 @@ export function MapManagerModal({
                 max={7}
                 value={newRadius}
                 onChange={(e) => setNewRadius(Math.min(7, Math.max(2, Number(e.target.value))))}
-                className="z-input w-full px-3 py-2 text-[14px] tabular-nums"
+                className="z-input w-full px-3 py-2 text-[16px] sm:text-[14px] tabular-nums"
               />
             </div>
             <div>
               <label
                 htmlFor={`${baseId}-new-scale`}
-                className="mb-1 block text-[13px] text-ink-muted"
+                className="mb-1 block text-[13px] text-z-ink3"
               >
                 Escala (km/hex)
               </label>
@@ -362,13 +362,13 @@ export function MapManagerModal({
                 max={50}
                 value={newScaleKm}
                 onChange={(e) => setNewScaleKm(Math.max(1, Number(e.target.value)))}
-                className="z-input w-full px-3 py-2 text-[14px] tabular-nums"
+                className="z-input w-full px-3 py-2 text-[16px] sm:text-[14px] tabular-nums"
               />
             </div>
             <div>
               <label
                 htmlFor={`${baseId}-new-atmo`}
-                className="mb-1 block text-[13px] text-ink-muted"
+                className="mb-1 block text-[13px] text-z-ink3"
               >
                 Atmosfera
               </label>
@@ -376,7 +376,7 @@ export function MapManagerModal({
                 id={`${baseId}-new-atmo`}
                 value={newAtmosphere}
                 onChange={(e) => setNewAtmosphere(e.target.value as AtmospherePreset)}
-                className="z-input w-full px-3 py-2 text-[14px]"
+                className="z-input w-full px-3 py-2 text-[16px] sm:text-[14px]"
               >
                 <option value="sunny">Sol</option>
                 <option value="yule">Yule</option>
@@ -392,7 +392,7 @@ export function MapManagerModal({
               disabled={busy}
               className="z-btn ctl-lg min-h-[38px] gap-1.5"
             >
-              <Plus className="h-3.5 w-3.5 shrink-0 text-crimson-text" aria-hidden="true" />
+              <Plus className="h-3.5 w-3.5 shrink-0 text-z-app2" aria-hidden="true" />
               <span>Criar mapa novo</span>
             </button>
           </div>

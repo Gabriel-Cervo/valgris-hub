@@ -19,7 +19,7 @@ export function HexCard({ hex, partyHex, hexScaleKm, onClose }: HexCardProps) {
     hex.visibility === 'populated'
       ? hex.title || 'Região explorada'
       : isRumored
-        ? hex.rumorTitle || hex.title || 'Rumor local'
+        ? hex.rumorTitle || 'Rumor local'
         : 'Terreno explorado';
 
   const body =
@@ -27,7 +27,6 @@ export function HexCard({ hex, partyHex, hexScaleKm, onClose }: HexCardProps) {
       ? hex.description || 'Área conhecida pelo grupo.'
       : isRumored
         ? hex.rumorDescription ||
-          hex.description ||
           'Boatos indicam que há algo a investigar nesta direção.'
         : 'Terreno mapeado pelo grupo, sem pontos de interesse marcados.';
 
@@ -43,8 +42,8 @@ export function HexCard({ hex, partyHex, hexScaleKm, onClose }: HexCardProps) {
   return (
     <aside
       key={`${hex.q},${hex.r}`}
-      className={`zine-drop z-panel absolute bottom-4 left-4 right-4 z-20 mx-auto max-w-md border-z-paper bg-z-black p-4 sm:left-4 sm:right-auto sm:mx-0 sm:p-5 ${
-        isRumored ? 'shadow-[6px_6px_0_#d65a6e]' : 'shadow-[6px_6px_0_#e8b83c]'
+      className={`zine-drop z-panel absolute bottom-4 left-4 right-4 z-20 mx-auto max-h-[65%] overflow-y-auto max-w-md border-z-paper bg-z-black p-4 sm:left-4 sm:right-auto sm:mx-0 sm:p-5 ${
+        isRumored ? 'shadow-[6px_6px_0_var(--z-app-2)]' : 'shadow-[6px_6px_0_var(--z-app)]'
       }`}
     >
       <div className="flex items-start justify-between gap-3">
@@ -53,7 +52,7 @@ export function HexCard({ hex, partyHex, hexScaleKm, onClose }: HexCardProps) {
             <span className="z-tag z-tag--pink mb-1.5 text-[13px]">Rumor local</span>
           ) : null}
           <h2 className="font-gothic text-[28px] leading-none text-z-paper">
-            {isRumored ? `? ${heading}` : heading}
+            {heading}
           </h2>
           <p className="mt-1.5 text-[13px] tabular-nums text-z-ink3">
             {metaParts.join(' · ')}
@@ -63,7 +62,7 @@ export function HexCard({ hex, partyHex, hexScaleKm, onClose }: HexCardProps) {
         <button
           type="button"
           onClick={onClose}
-          className="z-btn-ghost flex h-8 w-8 shrink-0 items-center justify-center p-0"
+          className="z-btn-ghost flex h-10 w-10 shrink-0 items-center justify-center p-0"
           aria-label="Fechar detalhes do hexágono"
         >
           <X className="h-4 w-4" aria-hidden="true" />

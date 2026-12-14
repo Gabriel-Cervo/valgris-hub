@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { LocateFixed, Compass, Monitor } from 'lucide-react';
 import { TravelPanel } from '../dm/travel/TravelPanel';
-import { moveParty } from '../../lib/travel';
+import { moveParty, travelAction } from '../../lib/travel';
 import { displayUrl } from '../../lib/display-view';
 import { getDefaultVosgesMap } from '@campaign-seed';
 import { useCampaignState, useCampaignActions } from '../../lib/store';
@@ -40,13 +40,15 @@ export function HexcrawlPage() {
       if (e.key !== 'Escape') return;
       if (managerOpen) {
         setManagerOpen(false);
+      } else if (travelOpen) {
+        setTravelOpen(false);
       } else if (selectedKey) {
         setSelectedKey(null);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [managerOpen, selectedKey]);
+  }, [managerOpen, selectedKey, travelOpen]);
 
   const selectedHex = useMemo(() => {
     if (!map || !selectedKey) return null;
@@ -83,7 +85,9 @@ export function HexcrawlPage() {
   const handleMoveParty = useCallback(
     (coord: AxialCoord) => {
       if (!isGmView) return;
-      void updateCampaign((prev) => moveParty(prev, coord));
+      setSelectedKey(null);
+      setTravelOpen(true);
+      void updateCampaign(travelAction((prev, roll) => moveParty(prev, coord, roll)));
     },
     [isGmView, updateCampaign]
   );
@@ -155,6 +159,7 @@ export function HexcrawlPage() {
         ...prev,
         hexcrawl: nextMap,
       }));
+      setTravelOpen(false);
       setSelectedKey(hexKey(nextMap.partyHex.q, nextMap.partyHex.r));
     },
     [isGmView, updateCampaign]
@@ -174,7 +179,10 @@ export function HexcrawlPage() {
   }, [isGmView, updateCampaign]);
 
   const handleSelectHex = useCallback(
-    (h: HexTile | null) => setSelectedKey(h ? hexKey(h.q, h.r) : null),
+    (h: HexTile | null) => {
+      setTravelOpen(false);
+      setSelectedKey(h ? hexKey(h.q, h.r) : null);
+    },
     []
   );
 
@@ -254,26 +262,28 @@ export function HexcrawlPage() {
       {/* Viagem e calendário (só Mestre) */}
       {isGmView && state.dm ? (
         <div className="absolute left-3 top-[calc(5.25rem+(var(--text-scale,1)-1)*9rem)] z-20 flex max-w-[calc(100%-1.5rem)] flex-col items-start gap-2 sm:left-4 sm:top-[calc(6.25rem+(var(--text-scale,1)-1)*9rem)]">
-          <button
-            type="button"
-            onClick={() => setTravelOpen((v) => !v)}
-            aria-expanded={travelOpen}
-            className="z-btn ctl-md gap-1.5 bg-z-black"
-          >
-            <Compass className="h-4 w-4 shrink-0" aria-hidden="true" />
-            Viagem
-          </button>
-          <button
-            type="button"
-            onClick={() => window.open(displayUrl(), '_blank', 'noopener')}
-            className="z-btn ctl-md gap-1.5 bg-z-black"
-            title="Abre a tela da mesa (somente leitura) em outra janela"
-          >
-            <Monitor className="h-4 w-4 shrink-0" aria-hidden="true" />
-            Tela da mesa
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => { setSelectedKey(null); setTravelOpen((v) => !v); }}
+              aria-expanded={travelOpen}
+              className="z-btn ctl-md gap-1.5 bg-z-black"
+            >
+              <Compass className="h-4 w-4 shrink-0" aria-hidden="true" />
+              {travelOpen ? 'Fechar viagem' : state.dm.travel?.pendingOptions?.length ? 'Viagem · encontro' : 'Viagem'}
+            </button>
+            <button
+              type="button"
+              onClick={() => window.open(displayUrl(), '_blank', 'noopener')}
+              className="z-btn ctl-md gap-1.5 bg-z-black"
+              title="Abre a tela da mesa (somente leitura) em outra janela"
+            >
+              <Monitor className="h-4 w-4 shrink-0" aria-hidden="true" />
+              Tela da mesa
+            </button>
+          </div>
           {travelOpen ? (
-            <div className="max-h-[70vh] w-[min(26rem,100%)] overflow-y-auto border-[3px] border-z-rule bg-z-black p-3">
+            <div className="z-panel max-h-[calc(100dvh-var(--app-top-h)-var(--mobile-nav-h)-13rem)] w-[min(26rem,100%)] overflow-y-auto overscroll-contain border-z-paper bg-z-black p-4 shadow-[5px_5px_0_var(--z-app)]">
               <TravelPanel compact state={state} onUpdateState={(fn) => void updateCampaign(fn)} />
             </div>
           ) : null}
@@ -284,6 +294,8 @@ export function HexcrawlPage() {
       {selectedHex && isGmView ? (
         <GmDrawer
           hex={selectedHex}
+          scale={map.hexScaleKm}
+          pending={Boolean(state.dm?.travel?.pendingOptions?.length)}
           partyHex={map.partyHex}
           onUpdateHex={handleUpdateHex}
           onMoveParty={handleMoveParty}

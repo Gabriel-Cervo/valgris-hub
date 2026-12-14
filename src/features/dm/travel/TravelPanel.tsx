@@ -19,7 +19,9 @@ import {
   rollEventOnState,
   rollWeather,
   setCalendarOnState,
-  watchLabel,
+  travelTime,
+  travelAction,
+  campOnState,
 } from '../../../lib/travel';
 import { allTables } from '../../../lib/factory-tables';
 import type { CampaignState } from '../../../types';
@@ -45,6 +47,7 @@ export const TravelPanel: React.FC<TravelPanelProps> = ({ state, onUpdateState, 
     (h) => h.q === state.hexcrawl.partyHex.q && h.r === state.hexcrawl.partyHex.r
   );
   const region = here ? regionOfHex(here, dm.hexRegions) : null;
+  const last = dm.sessionLog?.slice().reverse().find((entry) => entry.kind === 'viagem');
   const options = travel.pendingOptions ?? [];
 
   const setWatches = (delta: number) =>
@@ -56,17 +59,20 @@ export const TravelPanel: React.FC<TravelPanelProps> = ({ state, onUpdateState, 
       return next;
     });
 
+  const rollEvent = () =>
+    onUpdateState(travelAction((prev, roll) => rollEventOnState(prev, 3, roll)));
+
   const rollNewWeather = () =>
-    onUpdateState((prev) => {
+    onUpdateState(travelAction((prev, roll) => {
       if (!prev.dm) return prev;
       const season = calendarDate(normalizeCalendar(prev.dm.calendar)).season;
-      const weather = rollWeather(allTables(prev.dm.tables), season);
+      const weather = rollWeather(allTables(prev.dm.tables), season, roll);
       return { ...prev, dm: { ...prev.dm, travel: { ...(prev.dm.travel ?? INITIAL_TRAVEL), weather } } };
-    });
+    }));
 
   return (
-    <section aria-label="Viagem e calendário" className={compact ? 'space-y-3' : 'grid items-start gap-8 lg:grid-cols-2'}>
-      <div className="space-y-3">
+    <section aria-label="Viagem e calendário" className={compact ? 'flex flex-col gap-4' : 'grid items-start gap-8 lg:grid-cols-2'}>
+      <div className={compact ? 'order-last space-y-3 border-t-2 border-z-rule pt-3' : 'space-y-3'}>
         <h2 className="z-tag text-[14px]">Calendário</h2>
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
           <span className="font-anton text-[26px] uppercase leading-none tracking-[0.03em] text-z-paper tabular-nums">
@@ -81,8 +87,7 @@ export const TravelPanel: React.FC<TravelPanelProps> = ({ state, onUpdateState, 
             : `Próxima festa: ${festivalSoon.name}, em ${festivalSoon.inDays} dia${festivalSoon.inDays === 1 ? '' : 's'}.`}
         </p>
         <div className="flex flex-wrap items-center gap-1.5">
-          <button type="button" onClick={() => onUpdateState((p) => advanceDaysOnState(p, 1, 'Descanso'))} className="z-btn ctl-md gap-1.5" title="Descanso longo: passa um dia no mundo">
-            <Moon className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <button type="button" onClick={() => onUpdateState((p) => advanceDaysOnState(p, 1, 'Descanso'))} className="z-btn ctl-md gap-1.5" title="Descanso em abrigo, sem encontro">
             Descanso (+1 dia)
           </button>
           <button type="button" onClick={() => onUpdateState((p) => advanceDaysOnState(p, 1, 'Dia passado'))} className="z-btn ctl-md gap-1.5">
@@ -141,7 +146,7 @@ export const TravelPanel: React.FC<TravelPanelProps> = ({ state, onUpdateState, 
         <h2 className="z-tag--pink w-fit text-[14px]">Viagem</h2>
         <div className="flex flex-wrap items-center gap-3">
           <span className="font-anton text-[22px] uppercase leading-none tracking-[0.03em] text-z-paper tabular-nums">
-            Dia {travel.days + 1} · {watchLabel(travel.watch)}
+            Dia {travel.days + 1} · {travelTime(travel)}
           </span>
           <div className="flex items-center gap-1.5">
             <button type="button" onClick={() => setWatches(-1)} className="z-btn flex h-8 w-8 items-center justify-center p-0" aria-label="Voltar uma vigília">
@@ -170,17 +175,26 @@ export const TravelPanel: React.FC<TravelPanelProps> = ({ state, onUpdateState, 
             : 'Grupo fora do mapa.'}
         </p>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <button type="button" onClick={() => onUpdateState((p) => rollEventOnState(p, 3))} className="z-btn-primary ctl-md gap-2" disabled={!here}>
-            <Dices className="h-4 w-4 shrink-0" aria-hidden="true" />
-            {options.length > 0 ? 'Rolar de novo' : 'Rolar evento de viagem'}
-          </button>
-          {travel.pendingHex ? <span className="z-tag--pink">hex novo sem evento</span> : null}
-        </div>
-
+        {last && <p role="status" className="border-l-4 border-z-app pl-3 text-[14px] text-z-paper">{last.text}</p>}
+        {!options.length && (
+          <div className="space-y-2">
+            <div className="flex flex-wrap gap-2">
+              <button type="button" onClick={() => onUpdateState(travelAction(campOnState))} className="z-btn-primary ctl-md gap-2" disabled={!here}>
+                <Moon className="h-4 w-4" aria-hidden="true" /> Acampar até 06h
+              </button>
+              <button type="button" onClick={rollEvent} className="z-btn ctl-md gap-2" disabled={!here}>
+                <Dices className="h-4 w-4" aria-hidden="true" /> Rolar evento
+              </button>
+            </div>
+            <p className="text-[13px] text-z-ink2">
+              O grupo acorda na próxima manhã. Um resultado de 1 no d6 traz um encontro.
+              Role Suprimento uma vez no dia, ao acampar, e convide alguém a contar uma lembrança na Fogueira.
+            </p>
+          </div>
+        )}
         {options.length > 0 ? (
           <div role="status" aria-live="polite" className="space-y-2">
-            <p className="font-typewriter text-[13px] text-z-ink3">Escolha uma opção (ou ignore):</p>
+            <p className="font-typewriter text-[13px] text-z-ink3">Só o Mestre vê. Escolha uma cena para o diário.</p>
             <ul className="space-y-2">
               {options.map((o) => (
                 <li key={o.id} className="z-panel flex items-start justify-between gap-3 border-l-[6px] border-l-z-app px-3 py-2.5">
@@ -196,10 +210,18 @@ export const TravelPanel: React.FC<TravelPanelProps> = ({ state, onUpdateState, 
             </ul>
             <button type="button" onClick={() => onUpdateState(dismissEventOnState)} className="z-btn-ghost ctl-sm gap-1.5">
               <X className="h-3.5 w-3.5" aria-hidden="true" />
-              Ignorar eventos
+              Seguir sem encontro
+            </button>
+            <button type="button" onClick={rollEvent} className="z-btn ctl-sm">
+              Outras cenas do terreno
             </button>
           </div>
         ) : null}
+        <details className="border-t-2 border-z-rule pt-2 text-[14px] text-z-ink2">
+          <summary className="cursor-pointer py-1 text-z-app">Como conduzir um trecho longo</summary>
+          <p>Distribuam Caminho, Vigia, Provisões e Moral, Sinais e Contato. Peça um teste pelo papel em risco. DT 7 na estrada com bom tempo ou 10 na mata, montanha ou inverno.</p>
+          <p className="mt-2">Na falha, escolha uma consequência. Use um encontro, some 1 ponto às contagens ativas ou desconte 1d4 PV ou PD, até o mínimo de 1. O Vigia pode evitar um encontro uma vez por viagem.</p>
+        </details>
       </div>
       {compact ? null : (
         <p className="col-span-full max-w-3xl font-typewriter text-[13px] text-z-ink3">
