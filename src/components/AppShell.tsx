@@ -242,13 +242,13 @@ export const AppShell: React.FC<AppShellProps> = ({
       {/* Desktop: menu lateral (aberto 248px / recolhido 72px) */}
       <aside
         aria-label="Menu do app"
-        className={`app-sidebar no-print sticky top-0 hidden h-[100dvh] shrink-0 flex-col gap-6 overflow-y-auto overflow-x-hidden border-r-[3px] border-z-rule bg-z-black px-3 py-4 md:flex ${
+        className={`app-sidebar no-print sticky top-0 hidden h-[100dvh] shrink-0 flex-col gap-6 overflow-y-auto overflow-x-hidden border-r-[3px] border-z-rule bg-z-black px-3 pb-4 scroll-pt-16 md:flex ${
           collapsed ? 'w-[72px]' : 'w-[248px]'
         }`}
         data-collapsed={collapsed ? 'true' : undefined}
       >
-        <div className={`flex h-10 shrink-0 items-center gap-3 ${collapsed ? 'justify-center' : 'px-1.5'}`}>
-          {brandMark(28)}
+        <div className={`sticky top-0 z-10 flex h-16 shrink-0 items-center gap-3 bg-z-black ${collapsed ? 'justify-center' : 'px-1.5'}`}>
+          {!collapsed ? brandMark(28) : null}
           {!collapsed ? (
             <div className="flex min-w-0 flex-col leading-tight">
               <span className="app-brand text-[26px] leading-none text-z-paper">Valgris</span>
@@ -257,6 +257,20 @@ export const AppShell: React.FC<AppShellProps> = ({
               </span>
             </div>
           ) : null}
+          <button
+            type="button"
+            onClick={toggleCollapsed}
+            aria-label={collapsed ? 'Expandir menu' : 'Recolher menu'}
+            aria-expanded={!collapsed}
+            title={collapsed ? 'Expandir menu' : 'Recolher menu'}
+            className={`side-group-toggle h-10 ${collapsed ? '' : 'ml-auto'}`}
+          >
+            {collapsed ? (
+              <PanelLeftOpen className="h-4 w-4 shrink-0" aria-hidden={true} />
+            ) : (
+              <PanelLeftClose className="h-4 w-4 shrink-0" aria-hidden={true} />
+            )}
+          </button>
         </div>
 
         <nav aria-label="Módulos da campanha" className="app-nav flex flex-col gap-1">
@@ -423,36 +437,39 @@ export const AppShell: React.FC<AppShellProps> = ({
         ) : null}
 
         <div className="mt-auto flex flex-col gap-1 border-t border-line-subtle pt-3">
-          {effectiveRole === 'dm' && onOpenCommandPalette ? (
+          <div role="group" aria-label="Outros" className="flex flex-col gap-1">
+            {!collapsed ? (
+              <span className="px-2 font-anton text-[13px] uppercase text-z-ink3">Outros</span>
+            ) : null}
             <button
               type="button"
-              onClick={onOpenCommandPalette}
-              aria-label="Buscar ⌘K"
-              title="Buscar ameaças, cartas, regras, hexes… (Cmd+K / Ctrl+K)"
+              onClick={() => setLegibilityOpen(true)}
+              aria-haspopup="dialog"
+              aria-label={collapsed ? 'Acessibilidade' : undefined}
+              title="Tamanho do texto e contraste"
               className="side-tool"
             >
-              <Search className="h-4 w-4 shrink-0 text-brass" aria-hidden={true} />
-              {!collapsed ? (
-                <>
-                  <span>Buscar</span>
-                  <kbd className="ml-auto font-ui text-[13px] text-ink-muted">⌘K</kbd>
-                </>
-              ) : null}
+              <ALargeSmall className="h-4 w-4 shrink-0" aria-hidden={true} />
+              {!collapsed ? <span>Acessibilidade</span> : null}
             </button>
-          ) : null}
-
-
-          <button
-            type="button"
-            onClick={() => setLegibilityOpen(true)}
-            aria-haspopup="dialog"
-            aria-label={collapsed ? 'Acessibilidade' : undefined}
-            title="Tamanho do texto e contraste"
-            className="side-tool"
-          >
-            <ALargeSmall className="h-4 w-4 shrink-0" aria-hidden={true} />
-            {!collapsed ? <span>Acessibilidade</span> : null}
-          </button>
+            {effectiveRole === 'dm' && onOpenCommandPalette ? (
+              <button
+                type="button"
+                onClick={onOpenCommandPalette}
+                aria-label="Buscar ⌘K"
+                title="Buscar ameaças, cartas, regras, hexes… (Cmd+K / Ctrl+K)"
+                className="side-tool"
+              >
+                <Search className="h-4 w-4 shrink-0 text-brass" aria-hidden={true} />
+                {!collapsed ? (
+                  <>
+                    <span>Buscar</span>
+                    <kbd className="ml-auto font-ui text-[13px] text-ink-muted">⌘K</kbd>
+                  </>
+                ) : null}
+              </button>
+            ) : null}
+          </div>
 
           {/* Estado do sync só aparece quando há problema (sem internet, erro, desconectado) */}
           <div
@@ -484,22 +501,6 @@ export const AppShell: React.FC<AppShellProps> = ({
                 <span className="font-typewriter text-[13px] text-z-ink3">trocar</span>
               </span>
             ) : null}
-          </button>
-
-          <button
-            type="button"
-            onClick={toggleCollapsed}
-            aria-label={collapsed ? 'Expandir menu' : undefined}
-            aria-expanded={!collapsed}
-            title={collapsed ? 'Expandir menu' : 'Recolher menu'}
-            className="side-tool"
-          >
-            {collapsed ? (
-              <PanelLeftOpen className="h-4 w-4 shrink-0" aria-hidden={true} />
-            ) : (
-              <PanelLeftClose className="h-4 w-4 shrink-0" aria-hidden={true} />
-            )}
-            {!collapsed ? <span>Recolher</span> : null}
           </button>
         </div>
       </aside>

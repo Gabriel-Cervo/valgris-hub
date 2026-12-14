@@ -10,6 +10,19 @@ test.describe('menu lateral (desktop)', () => {
     if (await expand.count()) await expand.click();
   });
 
+  test('Outros mantém a ordem e o controle fica no topo durante a rolagem', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 480 });
+    const barra = page.getByRole('complementary', { name: 'Menu do app' });
+    const expandir = barra.getByRole('button', { name: 'Expandir menu' });
+    const outros = barra.getByRole('group', { name: 'Outros' });
+    await expect(outros.getByRole('button')).toHaveText(['Acessibilidade', /Buscar/]);
+    await barra.evaluate((el) => el.scrollTo(0, el.scrollHeight));
+    const recolher = barra.getByRole('button', { name: 'Recolher menu' });
+    await expect(recolher).toBeInViewport({ ratio: 1 });
+    await recolher.click();
+    await expect(expandir).toBeInViewport({ ratio: 1 });
+  });
+
   test('Acessos agrupa Sussurros, Links e PINs e Ver Jogador, e esconde/mostra', async ({
     page,
   }) => {
