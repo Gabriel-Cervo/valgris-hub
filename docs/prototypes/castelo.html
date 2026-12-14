@@ -1,0 +1,867 @@
+<!doctype html>
+<html lang="pt-BR">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Valgris · Castelo no celular</title>
+  <link rel="stylesheet" href="../../src/styles/theme.css" />
+  <style>
+    @font-face {
+      font-family: Anton;
+      src: url(../../node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2);
+    }
+    @font-face {
+      font-family: Elite;
+      src: url(../../node_modules/@fontsource/special-elite/files/special-elite-latin-400-normal.woff2);
+    }
+    @font-face {
+      font-family: Gothic;
+      src: url(../../node_modules/@fontsource/unifrakturcook/files/unifrakturcook-latin-700-normal.woff2);
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body,
+    dialog,
+    button {
+      background: var(--z-black);
+      color: var(--z-paper);
+      font:
+        16px/1.4 Elite,
+        monospace;
+      overflow-wrap: anywhere;
+    }
+    body {
+      margin: auto;
+      max-width: 420px;
+      padding: 14px;
+    }
+    nav,
+    .row,
+    summary,
+    header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    nav {
+      gap: 4px;
+    }
+    button,
+    summary {
+      cursor: pointer;
+      min-height: 46px;
+    }
+    button {
+      border: 1px solid var(--z-paper);
+      padding: 8px;
+    }
+    nav button {
+      flex: 1;
+      font: 16px Anton;
+      text-transform: uppercase;
+    }
+    [aria-pressed='true'],
+    .active {
+      background: var(--z-app);
+      color: var(--z-black);
+      border-color: var(--z-app);
+    }
+    header {
+      margin: 20px 0 12px;
+      border-bottom: 3px double var(--z-paper);
+      padding-bottom: 12px;
+    }
+    svg {
+      width: 46px;
+      height: 46px;
+      flex: none;
+    }
+    header svg,
+    dialog svg {
+      width: 62px;
+      height: 62px;
+    }
+    h1 {
+      font: 32px/1 Gothic;
+      margin: 0 0 6px;
+    }
+    small {
+      display: block;
+      font-size: 14px;
+      margin-top: 4px;
+    }
+    h2,
+    summary,
+    strong {
+      font: 20px/1.25 Anton;
+      text-transform: uppercase;
+    }
+    h2,
+    summary,
+    header small {
+      color: var(--z-app);
+    }
+    h2 {
+      margin: 18px 0 10px;
+    }
+    .row {
+      width: 100%;
+      text-align: left;
+      margin-bottom: 10px;
+      position: relative;
+      min-height: 76px;
+    }
+    .row span {
+      flex: 1;
+    }
+    .row:after {
+      content: '›';
+      font: 26px Arial;
+    }
+    .work {
+      border: 3px solid var(--z-app);
+    }
+    .work small {
+      color: var(--z-app);
+    }
+    .work span:after {
+      content: '';
+      display: block;
+      height: 5px;
+      background: linear-gradient(90deg, var(--z-app) 49%, var(--z-rule) 49%);
+      margin-top: 7px;
+    }
+    .tree {
+      padding-left: 22px;
+      border-left: 2px solid var(--z-app);
+      margin-left: 6px;
+    }
+    .tree button:before {
+      content: '';
+      position: absolute;
+      right: 100%;
+      width: 24px;
+      border-top: 2px solid var(--z-app);
+    }
+    .child {
+      margin-left: 24px;
+      width: calc(100% - 24px);
+    }
+    .tree .child:before {
+      width: 14px;
+      height: calc(50% + 15px);
+      top: -14px;
+      border-top: 0;
+      border-left: 2px solid var(--z-app);
+      border-bottom: 2px solid var(--z-app);
+    }
+    .tree .child:has(+ .child):before {
+      height: calc(100% + 15px);
+      border-bottom: 0;
+      background: linear-gradient(var(--z-app), var(--z-app)) left calc(50% + 7px) / 100% 2px no-repeat;
+    }
+    .tree .child {
+      border-left: 5px double;
+    }
+    summary {
+      padding: 12px 0;
+      min-height: 62px;
+    }
+    summary:after {
+      content: '+';
+      margin-left: auto;
+    }
+    [open] summary:after {
+      content: '−';
+    }
+    details {
+      border-top: 1px solid var(--z-ink-2);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .grid button {
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      text-align: center;
+      gap: 4px;
+    }
+    .grid button:after {
+      display: none;
+    }
+    .grid strong {
+      font-size: 18px;
+    }
+    dialog {
+      width: min(94%, 400px);
+      border: 2px solid var(--z-app);
+      margin: auto auto 12px;
+      padding: 18px;
+      max-height: 90dvh;
+    }
+    dialog::backdrop {
+      background: rgb(var(--base-rgb) / 0.85);
+    }
+    dialog button {
+      width: 100%;
+    }
+    footer {
+      margin-top: 24px;
+      color: var(--z-ink-2);
+      font-size: 14px;
+    }
+  </style>
+  <nav aria-label="Protótipos">
+    <button>A · Árvore</button><button>B · Setores</button><button>C · Obras</button>
+  </nav>
+  <header>
+    <svg aria-hidden="true"><use href="#castle" /></svg>
+    <div>
+      <h1>Castelo de Valgris</h1>
+      <small>2 ativas · 1 em obra · 9 livres</small>
+    </div>
+  </header>
+  <main></main>
+  <footer>Protótipo de celular · Progresso simulado</footer>
+  <dialog aria-labelledby="nome">
+    <article></article>
+    <form method="dialog"><button>Voltar ao castelo</button></form>
+  </dialog>
+  <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+    <symbol id="castle" viewBox="-26 -26 52 52">
+      <g transform="scale(0.958)" aria-hidden="true">
+        <g>
+          <path
+            d="M -21 17 V -4 H -13 V -15 L 0 -24 L 13 -15 V -4 H 21 V 17 Z"
+            fill="var(--z-rule)"
+            transform="translate(2.2, 1.5)"
+            opacity="0.88"
+          ></path>
+          <path
+            d="M -20 17 V -5 H -16 V -10 H -12 V -5 H -9 V -14 L 0 -23 L 9 -14 V -5 H 12 V -10 H 16 V -5 H 20 V 17 Z"
+            fill="var(--z-paper)"
+            stroke="var(--z-black)"
+            stroke-width="2.2"
+            stroke-linejoin="round"
+          ></path>
+          <path d="M -9 -11 H 9" stroke="var(--z-black)" stroke-width="2.2"></path>
+          <path
+            d="M -16 -1 V 5 M 16 -1 V 5"
+            stroke="var(--z-black)"
+            stroke-width="2.6"
+            stroke-linecap="round"
+          ></path>
+          <path
+            d="M -4 -8 V -2 M 4 -8 V -2"
+            stroke="var(--z-rule)"
+            stroke-width="2.6"
+            stroke-linecap="round"
+          ></path>
+          <path d="M -6.5 17 V 6 A 6.5 6.5 0 0 1 6.5 6 V 17 Z" fill="var(--z-black)"></path>
+          <path
+            d="M 0 1 V 17 M -6 9 H 6 M -6 13 H 6"
+            stroke="var(--z-app)"
+            stroke-width="1.4"
+          ></path>
+          <path
+            d="M 0 -23 V -27 M -3.5 -25 H 3.5"
+            stroke="var(--z-app)"
+            stroke-width="2"
+            stroke-linecap="round"
+          ></path>
+          <path
+            d="M -24 18 H 24"
+            stroke="var(--z-paper)"
+            stroke-width="2.4"
+            stroke-linecap="round"
+          ></path>
+        </g>
+      </g>
+    </symbol>
+    <symbol id="book" viewBox="-26 -26 52 52">
+      <g transform="scale(0.958)" aria-hidden="true">
+        <g>
+          <path
+            d="M -22 -4 C -14 -9 -6 -9 0 -4 C 6 -9 14 -9 22 -4 V 15 C 14 11 6 11 0 16 C -6 11 -14 11 -22 15 Z"
+            fill="var(--z-rule)"
+            transform="translate(0, 2.5)"
+          ></path>
+          <path
+            d="M 0 -6 C -6 -11 -14 -11 -20 -6 V 13 C -14 9 -6 9 0 14 C 6 9 14 9 20 13 V -6 C 14 -11 6 -11 0 -6 Z"
+            fill="var(--z-paper)"
+            stroke="var(--z-black)"
+            stroke-width="2.2"
+            stroke-linejoin="round"
+          ></path>
+          <path d="M 0 -6 V 14" stroke="var(--z-black)" stroke-width="2.4"></path>
+          <path
+            d="M -15 -1 H -5 M -15 3.5 H -5 M -14 8 H -6 M 5 -1 H 15 M 5 3.5 H 15 M 6 8 H 14"
+            stroke="var(--z-black)"
+            stroke-width="1.7"
+            stroke-linecap="round"
+          ></path>
+          <path
+            d="M -11 -16 Q 0 -24 11 -16 Q 0 -9 -11 -16 Z"
+            fill="var(--z-rule)"
+            stroke="var(--z-paper)"
+            stroke-width="1.9"
+            stroke-linejoin="round"
+          ></path>
+          <circle cx="0" cy="-16" r="2.8" fill="var(--z-paper)"></circle>
+          <circle cx="0" cy="-16" r="1.2" fill="var(--z-black)"></circle>
+        </g>
+      </g>
+    </symbol>
+    <symbol id="flame" viewBox="-26 -26 52 52">
+      <g transform="scale(0.958)" aria-hidden="true">
+        <g>
+          <path
+            d="M -16 17 V -4 C -16 -14 0 -23 0 -23 C 0 -23 16 -14 16 -4 V 17 Z"
+            fill="var(--z-rule)"
+            stroke="var(--z-paper)"
+            stroke-width="2.2"
+            stroke-linejoin="round"
+          ></path>
+          <circle
+            cx="0"
+            cy="-6"
+            r="7.5"
+            fill="var(--z-black)"
+            stroke="var(--z-app)"
+            stroke-width="1.4"
+          ></circle>
+          <path
+            d="M -2.2 -16 H 2.2 V -8.2 H 9 V -3.8 H 2.2 V 12 H -2.2 V -3.8 H -9 V -8.2 H -2.2 Z"
+            fill="var(--z-paper)"
+          ></path>
+          <path
+            d="M -20 17 H 20"
+            stroke="var(--z-paper)"
+            stroke-width="2.6"
+            stroke-linecap="round"
+          ></path>
+        </g>
+      </g>
+    </symbol>
+    <symbol id="well" viewBox="-26 -26 52 52">
+      <g transform="scale(0.958)" aria-hidden="true">
+        <g>
+          <path
+            d="M -14 18 V -14 M 14 18 V -14"
+            stroke="var(--z-black)"
+            stroke-width="5"
+            stroke-linecap="round"
+          ></path>
+          <path
+            d="M -14 18 V -14 M 14 18 V -14"
+            stroke="var(--z-paper)"
+            stroke-width="2.6"
+            stroke-linecap="round"
+          ></path>
+          <path
+            d="M -18 -15 H 18"
+            stroke="var(--z-paper)"
+            stroke-width="3.2"
+            stroke-linecap="round"
+          ></path>
+          <path d="M 0 -15 V -2" stroke="var(--z-paper)" stroke-width="1.6"></path>
+          <path
+            d="M -4 -3 H 4 L 3 4 H -3 Z"
+            fill="var(--z-rule)"
+            stroke="var(--z-paper)"
+            stroke-width="1.4"
+            stroke-linejoin="round"
+          ></path>
+          <path
+            d="M -19 6 H 19 V 20 H -19 Z"
+            fill="var(--z-paper)"
+            stroke="var(--z-black)"
+            stroke-width="2.2"
+            stroke-linejoin="round"
+          ></path>
+          <path
+            d="M -19 13 H 19 M -9 6 V 13 M 6 6 V 13 M -2 13 V 20 M 12 13 V 20"
+            stroke="var(--z-black)"
+            stroke-width="1.8"
+          ></path>
+        </g>
+      </g>
+    </symbol>
+    <symbol id="wheat" viewBox="-26 -26 52 52">
+      <g transform="scale(0.958)" aria-hidden="true">
+        <g>
+          <path
+            d="M 0 10 C -13 8 -19 -1 -17 -12 C -7 -11 -1 -4 0 5 Z"
+            fill="var(--z-rule)"
+            stroke="var(--z-black)"
+            stroke-width="1.8"
+          ></path>
+          <path
+            d="M 0 6 C 13 4 19 -5 17 -16 C 7 -15 1 -8 0 1 Z"
+            fill="var(--z-paper)"
+            stroke="var(--z-black)"
+            stroke-width="2"
+            stroke-linejoin="round"
+          ></path>
+          <path
+            d="M 0 -5 C -10 -8 -13 -16 -7 -23 C -1 -20 1 -13 0 -5 Z"
+            fill="var(--z-paper)"
+            stroke="var(--z-black)"
+            stroke-width="2"
+          ></path>
+          <path
+            d="M 0 -7 C 9 -10 12 -17 7 -24 C 1 -21 -1 -14 0 -7 Z"
+            fill="var(--z-rule)"
+            stroke="var(--z-paper)"
+            stroke-width="1.6"
+          ></path>
+          <path
+            d="M 0 19 V -18"
+            stroke="var(--z-black)"
+            stroke-width="2.4"
+            stroke-linecap="round"
+          ></path>
+          <path
+            d="M -14 18 Q 0 13 14 18"
+            fill="none"
+            stroke="var(--z-paper)"
+            stroke-width="2.4"
+            stroke-linecap="round"
+          ></path>
+        </g>
+      </g>
+    </symbol>
+    <symbol id="hen" viewBox="-26 -26 52 52">
+      <g transform="scale(0.958)" aria-hidden="true">
+        <g>
+          <path
+            d="M -16 2 C -16 -6 -10 -10 -4 -9 L 2 -15 C 6 -19 13 -17 13 -11 L 18 -8 L 13 -6 C 14 6 6 16 -4 16 C -12 16 -17 10 -16 2 Z"
+            fill="var(--z-paper)"
+            stroke="var(--z-black)"
+            stroke-width="2.2"
+            stroke-linejoin="round"
+          ></path>
+          <path
+            d="M 4 -17 L 6 -22 L 9 -18 L 12 -21 L 12 -15"
+            fill="var(--z-rule)"
+            stroke="var(--z-black)"
+            stroke-width="1.4"
+            stroke-linejoin="round"
+          ></path>
+          <circle cx="8.5" cy="-11" r="1.6" fill="var(--z-black)"></circle>
+          <path
+            d="M -12 2 C -6 -3 3 -2 6 4 C 2 10 -6 11 -12 2 Z"
+            fill="var(--z-rule)"
+            stroke="var(--z-black)"
+            stroke-width="1.6"
+          ></path>
+          <path
+            d="M -3 16 V 21 M 3 15 V 21 M -6 21 H 6"
+            stroke="var(--z-paper)"
+            stroke-width="2"
+            stroke-linecap="round"
+          ></path>
+        </g>
+      </g>
+    </symbol>
+    <symbol id="paw" viewBox="-26 -26 52 52">
+      <g transform="scale(0.958)" aria-hidden="true">
+        <g>
+          <path
+            d="M -14 16 C -20 5 -18 -11 -8 -18 C -2 -22 7 -21 13 -14 C 19 -7 19 5 14 16"
+            fill="none"
+            stroke="var(--z-rule)"
+            stroke-width="4.2"
+            stroke-linecap="round"
+          ></path>
+          <path
+            d="M -11 17 L -10 1 C -10 -6 -6 -13 1 -16 L 5 -21 L 7 -14 L 15 -7 L 11 0 L 4 -2 C 3 4 7 9 9 17 Z"
+            fill="var(--z-paper)"
+            stroke="var(--z-black)"
+            stroke-width="2.2"
+            stroke-linejoin="round"
+          ></path>
+          <path
+            d="M -6 -8 C -9 -3 -9 3 -6 10 M -2 -11 C -5 -6 -5 0 -3 6"
+            fill="none"
+            stroke="var(--z-black)"
+            stroke-width="1.7"
+            stroke-linecap="round"
+          ></path>
+          <circle cx="5.5" cy="-9.5" r="1.8" fill="var(--z-black)"></circle>
+        </g>
+      </g>
+    </symbol>
+    <symbol id="bandage" viewBox="-26 -26 52 52">
+      <g transform="scale(0.958)" aria-hidden="true">
+        <g>
+          <path
+            d="M 0 19 C -13 11 -20 3 -20 -6 C -20 -15 -13 -19 -6 -17 C -2.5 -16 0 -11.5 0 -11.5 C 0 -11.5 2.5 -16 6 -17 C 13 -19 20 -15 20 -6 C 20 3 13 11 0 19 Z"
+            fill="var(--z-rule)"
+            stroke="var(--z-paper)"
+            stroke-width="2.2"
+            stroke-linejoin="round"
+          ></path>
+          <path
+            d="M -3.4 -8.5 H 3.4 V -2.4 H 9.5 V 4.4 H 3.4 V 10.5 H -3.4 V 4.4 H -9.5 V -2.4 H -3.4 Z"
+            fill="var(--z-paper)"
+            stroke="var(--z-black)"
+            stroke-width="1.6"
+            stroke-linejoin="round"
+          ></path>
+        </g>
+      </g>
+    </symbol>
+    <symbol id="mortar" viewBox="-26 -26 52 52">
+      <g transform="scale(0.958)" aria-hidden="true">
+        <g>
+          <path
+            d="M 0 19 C -13 11 -20 3 -20 -6 C -20 -15 -13 -19 -6 -17 C -2.5 -16 0 -11.5 0 -11.5 C 0 -11.5 2.5 -16 6 -17 C 13 -19 20 -15 20 -6 C 20 3 13 11 0 19 Z"
+            fill="var(--z-rule)"
+            stroke="var(--z-paper)"
+            stroke-width="2.2"
+            stroke-linejoin="round"
+          ></path>
+          <path
+            d="M -3.4 -8.5 H 3.4 V -2.4 H 9.5 V 4.4 H 3.4 V 10.5 H -3.4 V 4.4 H -9.5 V -2.4 H -3.4 Z"
+            fill="var(--z-paper)"
+            stroke="var(--z-black)"
+            stroke-width="1.6"
+            stroke-linejoin="round"
+          ></path>
+        </g>
+      </g>
+    </symbol>
+    <symbol id="sun" viewBox="-26 -26 52 52">
+      <g transform="scale(0.958)" aria-hidden="true">
+        <g>
+          <path
+            d="M -16 17 V -4 C -16 -14 0 -23 0 -23 C 0 -23 16 -14 16 -4 V 17 Z"
+            fill="var(--z-rule)"
+            stroke="var(--z-paper)"
+            stroke-width="2.2"
+            stroke-linejoin="round"
+          ></path>
+          <circle
+            cx="0"
+            cy="-6"
+            r="7.5"
+            fill="var(--z-black)"
+            stroke="var(--z-app)"
+            stroke-width="1.4"
+          ></circle>
+          <path
+            d="M -2.2 -16 H 2.2 V -8.2 H 9 V -3.8 H 2.2 V 12 H -2.2 V -3.8 H -9 V -8.2 H -2.2 Z"
+            fill="var(--z-paper)"
+          ></path>
+          <path
+            d="M -20 17 H 20"
+            stroke="var(--z-paper)"
+            stroke-width="2.6"
+            stroke-linecap="round"
+          ></path>
+        </g>
+      </g>
+    </symbol>
+    <symbol id="crown" viewBox="-26 -26 52 52">
+      <g transform="scale(0.958)" aria-hidden="true">
+        <g>
+          <path
+            d="M -20 -1 H 20 L 15 7 H -15 Z"
+            fill="var(--z-paper)"
+            stroke="var(--z-black)"
+            stroke-width="2.1"
+            stroke-linejoin="round"
+          ></path>
+          <path
+            d="M -14 7 V 18 M 14 7 V 18 M -19 18 H -8 M 8 18 H 19"
+            stroke="var(--z-paper)"
+            stroke-width="2.6"
+            stroke-linecap="round"
+          ></path>
+          <path
+            d="M -10 7 H 10 V 14 H -10 Z"
+            fill="var(--z-rule)"
+            stroke="var(--z-black)"
+            stroke-width="1.6"
+          ></path>
+          <path
+            d="M -9 -1 V -10 M 0 -1 V -14 M 9 -1 V -10"
+            stroke="var(--z-paper)"
+            stroke-width="2.2"
+            stroke-linecap="round"
+          ></path>
+          <circle cx="-9" cy="-14" r="2.5" fill="var(--z-app)"></circle>
+          <circle cx="0" cy="-19" r="3.2" fill="var(--z-paper)"></circle>
+          <circle cx="9" cy="-14" r="2.5" fill="var(--z-app)"></circle>
+        </g>
+      </g>
+    </symbol>
+    <symbol id="hammer" viewBox="-26 -26 52 52">
+      <g transform="scale(0.958)" aria-hidden="true">
+        <g>
+          <path
+            d="M -7 8 L -12 18 H 13 L 9 8 Z"
+            fill="var(--z-rule)"
+            stroke="var(--z-black)"
+            stroke-width="2"
+            stroke-linejoin="round"
+          ></path>
+          <path
+            d="M -21 1 L -11 1 L -8 -3 H 16 C 19 -3 21 0 19 4 L 11 9 H -9 L -13 5 Z"
+            fill="var(--z-paper)"
+            stroke="var(--z-black)"
+            stroke-width="2.2"
+            stroke-linejoin="round"
+          ></path>
+          <path
+            d="M -10 -19 L 5 -6"
+            stroke="var(--z-paper)"
+            stroke-width="3"
+            stroke-linecap="round"
+          ></path>
+          <path
+            d="M -16 -14 L -6 -23 L 1 -16 L -9 -7 Z"
+            fill="var(--z-paper)"
+            stroke="var(--z-black)"
+            stroke-width="2"
+            stroke-linejoin="round"
+          ></path>
+          <path
+            d="M 8 -14 L 14 -20 M 14 -8 L 20 -11 M 5 -18 L 7 -24"
+            stroke="var(--z-app)"
+            stroke-width="2.2"
+            stroke-linecap="round"
+          ></path>
+        </g>
+      </g>
+    </symbol>
+    <symbol id="shield" viewBox="-26 -26 52 52">
+      <g transform="scale(0.958)" aria-hidden="true">
+        <g>
+          <path
+            d="M -17 -16 H -10 V -11 H -4 V -16 H 4 V -11 H 10 V -16 H 17 V 0 C 17 11 7 18 0 21 C -7 18 -17 11 -17 0 Z"
+            fill="var(--z-paper)"
+            stroke="var(--z-black)"
+            stroke-width="2.2"
+            stroke-linejoin="round"
+          ></path>
+          <path
+            d="M 0 -16 H 4 V -11 H 10 V -16 H 17 V 0 C 17 11 7 18 0 21 Z"
+            fill="var(--z-rule)"
+            stroke="var(--z-black)"
+            stroke-width="1.6"
+          ></path>
+          <path
+            d="M -9 -3 H 9 M -9 4 H 9 M -4 -7 V 11 M 4 -7 V 11"
+            stroke="var(--z-black)"
+            stroke-width="2"
+            stroke-linecap="round"
+          ></path>
+        </g>
+      </g>
+    </symbol>
+  </svg>
+  <script>
+    const alas = [
+      {
+        title: 'Castelo de Valgris',
+        branch: 'nucleo',
+        icon: 'castle',
+        costSilver: 0,
+        items: [],
+        parents: [],
+        benefit:
+          'Abrigo seguro entre jornadas. Membrana Estável fora da Torre Pequena; ponto de partida para reconstrução e Tempo no Castelo.',
+      },
+      {
+        title: 'A Biblioteca Infinita',
+        branch: 'arcano',
+        icon: 'book',
+        costSilver: 0,
+        items: [],
+        parents: [0],
+        benefit:
+          'Consulta de Tarot (22 Arcanos Maiores · Push Your Luck) limitada pelo passo de Bruxaria (d4: 1 · d6: 2 · d8: 3 · d10: 4 · d12: 5). Guarda verdades sobre o Castelo, o Outro Lado e os Vosges.',
+      },
+      {
+        title: 'Cozinha e Despensa',
+        branch: 'sustento',
+        icon: 'flame',
+        costSilver: 4,
+        items: [],
+        parents: [0],
+        benefit: 'Comida quente e abrigo seco; o grupo parte com Dado de Suprimento d6 mesmo a pé',
+      },
+      {
+        title: 'Poço',
+        branch: 'sustento',
+        icon: 'well',
+        costSilver: 1,
+        items: ['Tábuas e corda das ruínas', 'Consertar a roldana e o balde'],
+        parents: [0],
+        benefit: 'Água limpa no Castelo. A complicação Escassez / Inverno não seca a água',
+      },
+      {
+        title: 'Horta',
+        branch: 'sustento',
+        icon: 'wheat',
+        costSilver: 5,
+        items: [
+          'Poço',
+          'Ferramentas de lavoura (pá, enxada, foice)',
+          'Sementes e mudas',
+          'Preparar os canteiros',
+        ],
+        parents: [3],
+        benefit:
+          'Legumes e ervas comuns; as ervas contam como requisito do Boticário. Só planta na primavera',
+      },
+      {
+        title: 'Galinheiro',
+        branch: 'sustento',
+        icon: 'hen',
+        costSilver: 4,
+        items: ['Madeira pro cercado', 'Galinhas', 'Grão pra começar'],
+        parents: [2],
+        benefit: 'Ovos o ano todo, inclusive no inverno',
+      },
+      {
+        title: 'Estábulo (Nv. 1)',
+        branch: 'guerra',
+        icon: 'paw',
+        costSilver: 8,
+        items: ['Telhado das baias (madeira)', 'Feno e forragem', 'Baias e cocho'],
+        parents: [0],
+        benefit:
+          'Baias pras montarias. Com todos montados, a viagem custa –1 ponto (mín. 1); o passo de Suprimento vem da tabela de montarias',
+      },
+      {
+        title: 'Enfermaria',
+        branch: 'abrigo',
+        icon: 'bandage',
+        costSilver: 6,
+        items: ['Poço', 'Leitos e palha limpa', 'Bandagens e panos', 'Alguém que cuide'],
+        parents: [3],
+        benefit:
+          '+1 passo em Medicina para tratar lesões e doenças no abrigo; acelera recuperação de sequelas',
+      },
+      {
+        title: 'Boticário',
+        branch: 'sustento',
+        icon: 'mortar',
+        costSilver: 6,
+        items: ['Almofariz e pilão', 'Frascos', 'Ervas'],
+        parents: [3],
+        benefit:
+          'Prepara bálsamos: no Tempo no Castelo, Medicina ou Ofício (Alquimia) DT 10 faz 1 bálsamo 2d4 PV',
+      },
+      {
+        title: 'Capela',
+        branch: 'arcano',
+        icon: 'sun',
+        costSilver: 5,
+        items: ['Cal e pedra pro altar', 'Velas e óleo', 'Limpar a capela'],
+        parents: [0],
+        benefit:
+          'Com missa na fase de abrigo, o descanso recupera PD total (em vez de metade) e Tratar trauma ganha +1 passo. A missa sai de um PJ (Bruxaria DT 10) ou de um capelão morador, sem teste',
+      },
+      {
+        title: 'Salão Comunal e Alojamentos',
+        branch: 'abrigo',
+        icon: 'crown',
+        costSilver: 10,
+        items: ['Telhado e lareira (madeira e carvão)', 'Mobília', 'Limpar e enfeitar o salão'],
+        parents: [0],
+        benefit:
+          'Sem o Salão, cabem 2 moradores além do Jacques; com ele, até 6. +1 passo ao Fortalecer relação',
+      },
+      {
+        title: 'Oficina',
+        branch: 'abrigo',
+        icon: 'hammer',
+        costSilver: 5,
+        items: ['Ferramentas de carpintaria (serrote, formão, plaina)', 'Bancada'],
+        parents: [0],
+        benefit:
+          'No Tempo no Castelo, recolha e prepare madeira para adiantar outra obra. A madeira sai de graça. Marque o requisito quando reunir também os outros materiais.',
+      },
+      {
+        title: 'Muralha e Portão',
+        branch: 'guerra',
+        icon: 'shield',
+        costSilver: 20,
+        items: ['Pedra e cal', 'Madeira pesada e ferragens do portão', 'Turma de pedreiros'],
+        parents: [9, 6],
+        benefit:
+          'Protege o Castelo contra invasões. As complicações Cobrador feudal e Salteadores só acontecem se uma 2ª rolagem também cair',
+      },
+    ];
+    const main = document.querySelector('main');
+    const modal = document.querySelector('dialog');
+    const tabs = [...document.querySelectorAll('nav button')];
+    const icon = (n) => `<svg aria-hidden="true"><use href="#${n.icon}"/></svg>`;
+    function state(i) {
+      const n = alas[i];
+      if (i < 3) return 'Ativa';
+      return (
+        (i === 3 ? 'Em obra · 1' : '0') +
+        '/' +
+        n.items.length +
+        ' · ' +
+        n.costSilver +
+        (n.costSilver === 1 ? ' prata' : ' pratas')
+      );
+    }
+    function card(i, tree = false) {
+      const n = alas[i];
+      const child = tree && n.parents[0] > 0;
+      return `<button data-id="${i}" class="row ${i < 3 ? 'active' : i === 3 ? 'work' : ''} ${child ? 'child' : ''}">${icon(n)}<span><strong>${n.title}</strong><small>${state(i)}</small>${tree && i === 12 ? '<small>Também ligado ao Estábulo</small>' : ''}</span></button>`;
+    }
+    const list = (ids) => ids.map((i) => card(i)).join('');
+    const sectors = {
+      Sustento: [3, 4, 8, 5, 2],
+      'Abrigo e Comunidade': [7, 10, 11],
+      'Bruxaria e religião': [1, 9],
+      'Defesa e Guerra': [6, 12],
+    };
+    function show(mode) {
+      tabs.forEach((tab, i) => tab.setAttribute('aria-pressed', i === mode));
+      if (mode === 0)
+        main.innerHTML =
+          '<h2>Ramos do castelo</h2><div class="tree">' +
+          [3, 4, 8, 7, 2, 5, 9, 12, 6, 11, 10, 1].map((i) => card(i, true)).join('') +
+          '</div>';
+      if (mode === 1)
+        main.innerHTML = Object.entries(sectors)
+          .map(
+            ([name, ids], i) =>
+              `<details ${i ? '' : 'open'}><summary>${name} · ${ids.length}</summary>${list(ids)}</details>`
+          )
+          .join('');
+      if (mode === 2)
+        main.innerHTML =
+          '<h2>Em obra</h2>' +
+          card(3) +
+          '<h2>Disponíveis · por preço</h2><div class="grid">' +
+          list([5, 4, 9, 11, 7, 8, 6, 10, 12]) +
+          '</div><h2>Ativas</h2>' +
+          list([2, 1]);
+    }
+    tabs.forEach((tab, i) => (tab.onclick = () => show(i)));
+    main.onclick = (e) => {
+      const button = e.target.closest('button');
+      if (!button) return;
+      const i = Number(button.dataset.id),
+        n = alas[i];
+      modal.querySelector('article').innerHTML =
+        icon(n) +
+        `<h2 id="nome">${n.title}</h2>${state(i)}<p>${n.benefit}</p>Ligação com ${n.parents.map((p) => alas[p].title).join(' e ')}<ul>${n.items.map((item, j) => '<li>' + (i === 3 && !j ? '✓ ' : '') + item + '</li>').join('')}</ul>`;
+      modal.showModal();
+    };
+    show(0);
+  </script>
+</html>
