@@ -83,3 +83,18 @@ describe('mergeVaultIntoCampaign', () => {
     expect(mergeVaultIntoCampaign(prev, snap())).toBe(prev);
   });
 });
+
+it('renova só as descrições originais dos Vosges e preserva a exploração da mesa', () => {
+  const state = createInitialCampaignState();
+  const castle = state.hexcrawl.hexes.find((h) => h.q === 0 && h.r === 0)!;
+  const fresh = castle.description;
+  castle.description = 'Refúgio de arenito vermelho-acinzentado no alto da colina dos Vosges. Cozinha acesa e arrumada, Salão pronto para as guirlandas e o banquete de Yule, e a Torre Pequena da Biblioteca Infinita.';
+  castle.visibility = 'rumored';
+  const forest = state.hexcrawl.hexes.find((h) => h.title === 'Bosque do Gautier')!;
+  forest.description = 'Texto da mesa';
+  const updated = mergeVaultIntoCampaign(state, snap());
+  expect(updated.hexcrawl.hexes).toContainEqual({ ...castle, description: fresh });
+  expect(updated.hexcrawl.hexes).toContainEqual(forest);
+  expect(vaultFingerprint(updated)).not.toEqual(vaultFingerprint(state));
+  expect(mergeVaultIntoCampaign(updated, snap()).hexcrawl).toEqual(updated.hexcrawl);
+});

@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+import vosges from '../data/vosges-map.json';
 import type { CampaignState, CastleNode, CastleRequirement, VaultSnapshot } from '../types';
 import type { RollTable, ThreatEntry } from '../types/dm';
 import type { CaseSecret } from '../types/dm';
@@ -48,11 +50,40 @@ export function mergeCastleNodes(prev: readonly CastleNode[], next: readonly Cas
   return [...merged, ...structuredClone(appCreated)];
 }
 
+// Só no push privado. Identifica as descrições originais sem duplicar os textos antigos.
+const originalDescriptions: Record<string, string> = {
+  '-4,4': '0697eea9f3abbdf4be6805fab19fb3c8346e9fa073f02d60f8ff8956a5a3fe41',
+  '-2,0': '15f91d7ccd54d9296adf1efaf89bcb624d768c5adee8d816acdbcb6835a642c3',
+  '-2,3': 'a0a135f7c567982ac5b53fef579e04cd2d7c90cf3e66925ac2ffe79edc918f18',
+  '-1,-3': 'd05eb9a58cd35587bbea3a380f270b5082423d5750384a60c8cb510e79760c26',
+  '-1,1': '2f15870cd8fec861095337ebd178ed24029221835d2830328975f6c7700f4dec',
+  '-1,2': '8aee9aa6e40162bb11ee8542a5e3776d4876255fbb11525a7c2f1d3ece374531',
+  '0,0': 'e2f658d3fddb10a9c12ad61c66733bf330827bf2a0084142eb0b7984317ac6dc',
+  '0,1': 'a215da9f6238f85c58053180932faa394993c671b79b82cce0e4b2a195bb5a0e',
+  '1,-2': '70b9725ddb16d1cf66aab750a842fc72cb876321801d0abe31150eff178ed5ee',
+  '1,3': '1e598d2e9f496bc7baa165639efad109a81026b95d10205d1c9ae54e27eefc5b',
+  '2,0': '9319a1bd98d971e47b1c1df8a2f363b6a6d50f4a8b46a4f581d578630eef78d4',
+  '4,-4': '7ead74b45cc5d728035dcdf7d0a67a7c419b84c7c124df0a02801affcd2e2b2f',
+};
+
+function refreshVosges(map: CampaignState['hexcrawl']) {
+  if (map.slug !== vosges.slug) return map;
+  const hexes = map.hexes.map((hex) => {
+    const original = originalDescriptions[hex.q + ',' + hex.r];
+    if (!original || !hex.description) return hex;
+    const fresh = vosges.hexes.find((h) => h.q === hex.q && h.r === hex.r);
+    if (!fresh || fresh.title !== hex.title || fresh.description === hex.description) return hex;
+    if (createHash('sha256').update(hex.description).digest('hex') !== original) return hex;
+    return { ...hex, description: fresh.description };
+  });
+  return { ...map, hexes };
+}
+
 /**
  * Funde o snapshot do vault na campanha viva (usado pelo `push:vault`, sem clique do Mestre).
  *
  * Só toca no que o vault escreve do lado do Mestre: ameaças, pontos de interesse, NPCs, linha do tempo,
- * tabelas do vault, segredos soltos, o recap público e os textos das alas do Castelo (veja
+ * tabelas do vault, segredos soltos, o recap público e as descrições originais dos Vosges e os textos das alas do Castelo (veja
  * `mergeCastleNodes`). Fichas, cartas, prata, recursos, encontro, diário e o que o Mestre criou na
  * tela ficam como estão.
  */
@@ -85,6 +116,7 @@ export function mergeVaultIntoCampaign(prev: CampaignState, snap: VaultSnapshot)
       vaultSyncedAt: snap.generatedAt,
       vaultRecap: buildPublicRecap(snap.timeline ?? []),
     },
+    hexcrawl: refreshVosges(prev.hexcrawl),
     castle: snap.castle?.nodes?.length
       ? { ...prev.castle, nodes: mergeCastleNodes(prev.castle.nodes, snap.castle.nodes) }
       : prev.castle,
@@ -114,6 +146,7 @@ export function vaultFingerprint(state: CampaignState): string {
     dm?.secrets,
     meta.vaultRecap,
     state.castle?.nodes,
+    state.hexcrawl.hexes.map((hex) => hex.description),
   ]);
 }
 

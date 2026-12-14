@@ -2690,7 +2690,7 @@
         "poiRotation": 1,
         "visibility": "populated",
         "title": "Bosque do Gautier",
-        "description": "Clareira de carvoaria entre faias e pinheiros abaixo do castelo, com telheiro de palha abrigando vacas e ovelhas. Escambo com Gautier de açúcar bruto, barbante cru, lenha, carvão, leite fresco e notícias das estradas.",
+        "description": "Na clareira abaixo do castelo, vacas e ovelhas se abrigam sob um telheiro de palha. Gautier troca lenha, carvão, leite, açúcar bruto e barbante. Também traz notícias da estrada.",
         "lat": 49.02116,
         "lon": 7.75144,
         "poiScale": 0.86
@@ -2813,7 +2813,7 @@
         "poiRotation": 0,
         "visibility": "populated",
         "title": "Castelo de Valgris",
-        "description": "Refúgio de arenito vermelho-acinzentado no alto da colina dos Vosges. Cozinha acesa e arrumada, Salão pronto para as guirlandas e o banquete de Yule, e a Torre Pequena da Biblioteca Infinita.",
+        "description": "Do alto da colina, as muralhas de arenito vermelho e cinza dominam os Vosges. O fogo já arde na cozinha. Na Torre Pequena fica a Biblioteca Infinita.",
         "lat": 49.0445,
         "lon": 7.772,
         "poiScale": 0.74

@@ -63,6 +63,10 @@ Regra geral: **evitar mudar o schema do Supabase.** Dado novo entra num campo JS
 - **Atenção do Castelo** saiu do app: fica no planejamento de sessão do Mestre, em papel. O campo `castle.attention` continua no dado (vault, `.md`, prancha A4) por compatibilidade.
 - **Legibilidade** (tamanho de texto e contraste) é por aparelho. Cartas, folhas A4 e rótulos SVG do Castelo não crescem.
 
+### Mapa e viagem (B1)
+
+- O mapa completo de referência fica em `src/data/vosges-map.json`. Na próxima sincronização privada, `mergeVaultIntoCampaign` atualiza a descrição de cada local dos Vosges apenas quando posição, nome e texto anterior conferem. Visibilidade, rumores, anotações e edições da mesa ficam intactos. O build recebe só a semente sanitizada.
+
 ## 5. Produção
 
 - App: `https://valgris-hub.vercel.app`. Publica a cada push na `main`; as prévias ficam atrás do SSO da Vercel.
