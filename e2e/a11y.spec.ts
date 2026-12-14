@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { entrarComoMestre } from './helpers';
+import { entrarComoMestre, openTab } from './helpers';
 
 /**
  * Acessibilidade das 5 abas (WCAG 2.2 AA, via axe), no desktop e no celular.
@@ -10,8 +10,15 @@ const TABS = ['fichas', 'cartas', 'castelo', 'mapa', 'escudo'] as const;
 
 for (const tab of TABS) {
   test(`aba ${tab} passa no axe (WCAG 2.2 AA)`, async ({ page }) => {
-    await page.goto(`/?aba=${tab}`);
+    // Antes do login o app redireciona as duas abas privadas para Fichas.
+    const privateTab = tab === 'cartas' || tab === 'escudo';
+    await page.goto(privateTab ? '/' : `/?aba=${tab}`);
     await entrarComoMestre(page);
+    if (privateTab) {
+      await openTab(page, tab === 'cartas' ? 'Cartas' : 'Ferramentas');
+      const label = tab === 'cartas' ? 'Modo do módulo Cartas' : 'Seções das Ferramentas';
+      await expect(page.getByLabel(label, { exact: true })).toBeVisible();
+    }
     await expect(page.getByText('Carregando módulo…')).toHaveCount(0, { timeout: 20_000 });
     if (tab === 'mapa') await expect(page.locator('canvas').first()).toBeVisible({ timeout: 30_000 });
     // O mouse fica onde estava "Entrar como Mestre"; o hover gira o botão de baixo (perícia,

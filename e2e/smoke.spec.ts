@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { entrarComoMestre } from './helpers';
+import { entrarComoMestre, openTab } from './helpers';
 
 /** Junta erros do console e da página; o teste falha se algum aparecer. */
 function watchErrors(page: Page): string[] {
@@ -13,21 +13,6 @@ function watchErrors(page: Page): string[] {
     errors.push(text);
   });
   return errors;
-}
-
-async function openTab(page: Page, name: string) {
-  const isMobile = (page.viewportSize()?.width ?? 1280) < 768;
-  const nav = page.getByRole('navigation', {
-    name: isMobile ? 'Módulos da campanha (mobile)' : 'Módulos da campanha',
-    exact: true,
-  });
-  if (isMobile && name === 'Ferramentas') {
-    await nav.getByRole('button', { name: 'Mais', exact: true }).click();
-    await page.getByRole('dialog', { name: 'Mais opções' }).getByRole('button', { name }).click();
-  } else {
-    await nav.getByRole('button', { name, exact: true }).click();
-  }
-  await expect(page.getByText('Carregando módulo…')).toHaveCount(0, { timeout: 20_000 });
 }
 
 test('mestre abre as 5 abas sem erro', async ({ page }) => {
