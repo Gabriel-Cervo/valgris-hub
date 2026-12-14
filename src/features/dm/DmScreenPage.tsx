@@ -327,144 +327,148 @@ export const DmScreenPage: React.FC = () => {
         )
     : undefined;
 
-  const showSideSplit = activeSubTab !== 'encounter' && splitEncounterOpen;
+  const isImprov = activeSubTab === 'improv';
+  const showSideSplit = !isImprov && activeSubTab !== 'encounter' && splitEncounterOpen;
 
   return (
     <div className="mx-auto max-w-[1600px] space-y-5 px-4 py-4 sm:px-6">
-      {/* Cabeçalho Zine das Ferramentas */}
-      <header className="border-b-[3px] border-z-paper pb-4">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div className="min-w-0">
-            <h1 className="z-title text-[26px] leading-none text-z-paper sm:text-[30px]">
-              {activeSubTab === 'improv' ? 'Improviso' : 'Ferramentas do Mestre'}
-            </h1>
-            <p className="mt-2 font-typewriter text-[13px] tabular-nums text-z-ink3">
-              Rodada {dm.encounter.round} · {currentPhaseObj.shortLabel} ·{' '}
-              {pluralizePt(dm.encounter.combatants.length, 'oponente ativo', 'oponentes ativos')}
-            </p>
-          </div>
+      {isImprov ? (
+        <h1 className="z-title text-[26px] leading-none text-z-paper sm:text-[30px]">Improviso</h1>
+      ) : (
+        <header className="border-b-[3px] border-z-paper pb-4">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="w-full">
+              <h1 className="z-title text-[26px] leading-none text-z-paper sm:text-[30px]">
+                Ferramentas do Mestre
+              </h1>
+              <p className="mt-2 font-typewriter text-[13px] tabular-nums text-z-ink3">
+                Rodada {dm.encounter.round} · {currentPhaseObj.shortLabel} ·{' '}
+                {pluralizePt(dm.encounter.combatants.length, 'oponente ativo', 'oponentes ativos')}
+              </p>
+            </div>
 
-          {/* Sub-abas Zine com Encontro ao Vivo em 1º lugar */}
-          <nav
-            aria-label="Seções das Ferramentas"
-            className="flex flex-wrap items-center gap-1.5 max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:[&>*]:shrink-0 max-sm:-mx-4 max-sm:w-[calc(100%+2rem)] max-sm:px-4 max-sm:pb-1"
-          >
-            {(
-              [
-                {
-                  id: 'encounter',
-                  label: 'Encontro ao Vivo',
-                  count: dm.encounter.combatants.length,
-                  icon: Swords,
-                },
-                {
-                  id: 'threats',
-                  label: 'Ameaças',
-                  count: dm.threats.length,
-                  icon: Skull,
-                },
-                {
-                  id: 'challenges',
-                  label: 'Desafios e Pontos',
-                  count: dm.challenges.length,
-                  icon: Compass,
-                },
-                {
-                  id: 'npcs',
-                  label: 'NPCs',
-                  count: dm.npcs?.length ?? 0,
-                  icon: Users,
-                },
-                {
-                  id: 'timeline',
-                  label: 'Linha do Tempo',
-                  count: dm.timeline?.length ?? 0,
-                  icon: History,
-                },
-              ] as const
-            ).map((tab) => {
-              const Icon = tab.icon;
-              const active = activeSubTab === tab.id;
-              return (
+            {/* Sub-abas Zine com Encontro ao Vivo em 1º lugar */}
+            <nav
+              aria-label="Seções das Ferramentas"
+              className="flex flex-wrap items-center gap-1.5 max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:[&>*]:shrink-0 max-sm:-mx-4 max-sm:w-[calc(100%+2rem)] max-sm:px-4 max-sm:pb-1"
+            >
+              {(
+                [
+                  {
+                    id: 'encounter',
+                    label: 'Encontro ao Vivo',
+                    count: dm.encounter.combatants.length,
+                    icon: Swords,
+                  },
+                  {
+                    id: 'threats',
+                    label: 'Ameaças',
+                    count: dm.threats.length,
+                    icon: Skull,
+                  },
+                  {
+                    id: 'challenges',
+                    label: 'Desafios e Pontos',
+                    count: dm.challenges.length,
+                    icon: Compass,
+                  },
+                  {
+                    id: 'npcs',
+                    label: 'NPCs',
+                    count: dm.npcs?.length ?? 0,
+                    icon: Users,
+                  },
+                  {
+                    id: 'timeline',
+                    label: 'Linha do Tempo',
+                    count: dm.timeline?.length ?? 0,
+                    icon: History,
+                  },
+                ] as const
+              ).map((tab) => {
+                const Icon = tab.icon;
+                const active = activeSubTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setActiveSubTab(tab.id)}
+                    aria-current={active ? 'page' : undefined}
+                    className={`z-btn ctl-md gap-2 ${active ? 'is-active' : ''}`}
+                  >
+                    <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>{tab.label}</span>
+                    <span className="tabular-nums opacity-80">({tab.count})</span>
+                  </button>
+                );
+              })}
+            </nav>
+
+            {/* Ações secundárias */}
+            <div className="flex flex-wrap items-center gap-2 max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:[&>*]:shrink-0 max-sm:-mx-4 max-sm:w-[calc(100%+2rem)] max-sm:px-4 max-sm:pb-1">
+              {activeSubTab !== 'encounter' && (
                 <button
-                  key={tab.id}
                   type="button"
-                  onClick={() => setActiveSubTab(tab.id)}
-                  aria-current={active ? 'page' : undefined}
-                  className={`z-btn ctl-md gap-2 ${active ? 'is-active' : ''}`}
+                  onClick={() => setSplitEncounterOpen((v) => !v)}
+                  aria-pressed={splitEncounterOpen}
+                  className={`z-btn ctl-md hidden gap-1.5 xl:inline-flex ${
+                    splitEncounterOpen ? 'is-active' : ''
+                  }`}
+                  title="Exibir ou ocultar painel lateral de encontro"
                 >
-                  <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>{tab.label}</span>
-                  <span className="tabular-nums opacity-80">({tab.count})</span>
+                  {splitEncounterOpen ? (
+                    <PanelRightClose className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  ) : (
+                    <PanelRightOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  )}
+                  Encontro lateral
                 </button>
-              );
-            })}
-          </nav>
+              )}
 
-          {/* Ações secundárias */}
-          <div className="flex flex-wrap items-center gap-2 max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:[&>*]:shrink-0 max-sm:-mx-4 max-sm:w-[calc(100%+2rem)] max-sm:px-4 max-sm:pb-1">
-            {activeSubTab !== 'encounter' && (
               <button
                 type="button"
-                onClick={() => setSplitEncounterOpen((v) => !v)}
-                aria-pressed={splitEncounterOpen}
-                className={`z-btn ctl-md hidden gap-1.5 xl:inline-flex ${
-                  splitEncounterOpen ? 'is-active' : ''
-                }`}
-                title="Exibir ou ocultar painel lateral de encontro"
+                onClick={() => setObsidianOpen(true)}
+                className="z-btn ctl-md gap-1.5"
               >
-                {splitEncounterOpen ? (
-                  <PanelRightClose className="h-4 w-4 shrink-0" aria-hidden="true" />
-                ) : (
-                  <PanelRightOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
-                )}
-                Encontro lateral
+                <FileCode2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                Obsidian
               </button>
-            )}
 
-            <button
-              type="button"
-              onClick={() => setObsidianOpen(true)}
-              className="z-btn ctl-md gap-1.5"
-            >
-              <FileCode2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              Obsidian
-            </button>
+              <button type="button" onClick={() => setFeedbackOpen(true)} className="z-btn ctl-md gap-1.5">
+                <Star className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                Encerrar sessão
+              </button>
 
-            <button type="button" onClick={() => setFeedbackOpen(true)} className="z-btn ctl-md gap-1.5">
-              <Star className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              Encerrar sessão
-            </button>
+              <button
+                type="button"
+                onClick={() => void handleExportSummary()}
+                className="z-btn ctl-md gap-1.5"
+                title="Copia estado dos PJs, recursos, Castelo, Mapa 3D, encontro e rolagens públicas em Markdown, para colar em ## 2. Ao Vivo / ## 3. Pós-Sessão, e baixa o .md"
+              >
+                {summaryCopied ? (
+                  <Check className="h-3.5 w-3.5 shrink-0 text-z-ok" aria-hidden="true" />
+                ) : (
+                  <ClipboardCopy className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                )}
+                <span className="btn-swap-label">
+                  <span className={summaryCopied ? 'invisible' : ''}>Resumo da sessão</span>
+                  <span className={summaryCopied ? '' : 'invisible'}>Copiado</span>
+                </span>
+              </button>
 
-            <button
-              type="button"
-              onClick={() => void handleExportSummary()}
-              className="z-btn ctl-md gap-1.5"
-              title="Copia estado dos PJs, recursos, Castelo, Mapa 3D, encontro e rolagens públicas em Markdown, para colar em ## 2. Ao Vivo / ## 3. Pós-Sessão, e baixa o .md"
-            >
-              {summaryCopied ? (
-                <Check className="h-3.5 w-3.5 shrink-0 text-z-ok" aria-hidden="true" />
-              ) : (
-                <ClipboardCopy className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              )}
-              <span className="btn-swap-label">
-                <span className={summaryCopied ? 'invisible' : ''}>Resumo da sessão</span>
-                <span className={summaryCopied ? '' : 'invisible'}>Copiado</span>
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setPinsOpen(true)}
-              className="z-btn ctl-md gap-1.5"
-              title="Gerenciar PINs e links dos jogadores"
-            >
-              <KeyRound className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              PINs
-            </button>
+              <button
+                type="button"
+                onClick={() => setPinsOpen(true)}
+                className="z-btn ctl-md gap-1.5"
+                title="Gerenciar PINs e links dos jogadores"
+              >
+                <KeyRound className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                PINs
+              </button>
+            </div>
           </div>
-        </div>
-      </header>
+        </header>
+      )}
 
       {/* Faixa de resultado da última rolagem */}
       {lastRoll ? (
@@ -565,7 +569,7 @@ export const DmScreenPage: React.FC = () => {
             />
           )}
 
-          {activeSubTab === 'improv' && (
+          {isImprov && (
             <ImprovTab state={state} dm={dm} onUpdateDm={handleUpdateDm} onUpdateState={(fn) => void updateCampaign(fn)} />
           )}
 

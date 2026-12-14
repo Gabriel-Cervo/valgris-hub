@@ -30,7 +30,6 @@ async function abrirImproviso(page: Page) {
       .click();
     await page.getByRole('dialog', { name: 'Mais opções' }).getByRole('button', { name: 'Improviso' }).click();
   } else {
-    // Improviso é subitem das Ferramentas no menu lateral
     await page
       .getByRole('navigation', { name: 'Módulos da campanha', exact: true })
       .getByRole('button', { name: 'Improviso', exact: true })
@@ -58,6 +57,7 @@ async function semRolagemHorizontal(page: Page) {
 
 test('Improviso: rola uma tabela com um toque, rerrola e fixa no resumo', async ({ page }) => {
   await abrirImproviso(page);
+  await expect(page.getByRole('navigation', { name: 'Seções das Ferramentas' })).toHaveCount(0);
   await page.getByRole('button', { name: /^Reação/ }).click();
   const resultado = page.getByRole('status').filter({ hasText: /2d6 = \d+/ });
   await expect(resultado).toBeVisible();
