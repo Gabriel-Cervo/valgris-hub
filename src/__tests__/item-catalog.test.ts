@@ -27,3 +27,29 @@ it('retira apenas o modelo original sem vínculo', () => {
   const linked = { cards: [model], sheets: [{ assignedCardIds: [model.id] }] };
   expect(reviseItems(linked)).toBe(linked);
 });
+
+it('preserva modelos com cargas gastas na carta ou na ficha', () => {
+  const used = { cards: [{ ...model, cargasUsadas: 1 }], sheets: [] };
+  expect(reviseItems(used)).toBe(used);
+  const sheet = { assignedCardIds: [], cardChargesUsed: { [model.id]: 1 } };
+  const data = { cards: [model], sheets: [sheet] };
+  expect(reviseItems(data)).toBe(data);
+});
+
+it('atualiza a edição anterior do manto uma vez e respeita alterações da mesa', () => {
+  const cloak: CardData = {
+    ...model,
+    id: 'item-manto-da-coruja',
+    titulo: 'Manto da Coruja',
+    subtitulo: 'Vestimenta · Menino',
+    custo: 'Vestido',
+    efeito: 'Galhos e penas formam o rosto de uma coruja no capuz.',
+    flavor: 'De longe, parece que uma coruja pousou no menino.',
+    ownerSheetId: 'pj-menino',
+  };
+  const edited = { ...cloak, flavor: 'Costurado à mão' };
+  const result = reviseItems({ cards: [cloak, edited], sheets: [] });
+  expect(result.cards[0]).toMatchObject({ custo: 'Enquanto vestido', ownerSheetId: 'pj-menino' });
+  expect(result.cards[1]).toBe(edited);
+  expect(reviseItems(result)).toBe(result);
+});

@@ -4,6 +4,7 @@ import catalog from './item-public.json';
 
 type Revision = {
   versao: string;
+  anteriores?: string[];
   texto: Pick<CardData, 'custo' | 'efeito' | 'flavor'> | null;
 };
 
@@ -21,7 +22,7 @@ export function reviseItems<
     // Edições da mesa ou do vault têm precedência.
     const { titulo, subtitulo, custo, efeito, flavor, cargas } = card;
     const version = shortHash(JSON.stringify([titulo, subtitulo, custo, efeito, flavor, cargas]));
-    if (version !== revision.versao) return card;
+    if (version !== revision.versao && !revision.anteriores?.includes(version)) return card;
     if (!revision.texto) {
       if (
         card.ownerSheetId ||
