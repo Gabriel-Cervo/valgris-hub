@@ -53,3 +53,27 @@ it('atualiza a edição anterior do manto uma vez e respeita alterações da mes
   expect(result.cards[1]).toBe(edited);
   expect(reviseItems(result)).toBe(result);
 });
+
+it('retira artefatos e a bênção expirada das fichas, inclusive vínculos órfãos', () => {
+  const blessing = 'item-bencao-de-odile';
+  const artifact = 'item-corneta-de-ecos';
+  const runes = 'item-runas-pagas-de-louis';
+  const sheet = {
+    assignedCardIds: [blessing, artifact, runes],
+    cardChargesUsed: { [blessing]: 1, [artifact]: 0, [runes]: 2 },
+  };
+  const cards = [blessing, artifact, runes].map((id) => ({ ...model, id, ownerSheetId: 'pj' }));
+  for (const source of [cards, cards.slice(2)]) {
+    const result = reviseItems({ cards: source, sheets: [sheet] });
+    expect(result.cards).toEqual([cards[2]]);
+    expect(result.sheets).toEqual([{ assignedCardIds: [runes], cardChargesUsed: { [runes]: 2 } }]);
+    expect(reviseItems(result)).toBe(result);
+  }
+});
+
+it('retira novos artefatos do catálogo mesmo com elemento mundano', () => {
+  const artifact = { ...model, id: 'item-novo', subtitulo: 'Artefato Paranormal' };
+  const custom = { ...artifact, id: 'item-da-mesa', custom: true };
+  const result = reviseItems({ cards: [artifact, custom], sheets: [] });
+  expect(result.cards).toEqual([custom]);
+});

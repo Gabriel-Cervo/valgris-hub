@@ -1,15 +1,6 @@
 # Itens da campanha
 
-As 21 cartas públicas incluem equipamentos, recursos do grupo, companheiros e uma bênção. Os nomes nas cartas indicam a origem. Consulte a ficha para saber quem tem cada item agora.
-
-## Artefatos paranormais
-
-| Carta | Uso | Descrição |
-| --- | --- | --- |
-| **Astrolábio de Membrana** | 1 ação · Bruxaria ou Ocultismo d6 ou mais | Descubra se a Membrana local está **estável, danificada ou arruinada** e avalie o risco de manifestações. A leitura não confirma se a criatura continua por perto. Sigilos de Conhecimento cercam o mercúrio no disco de latão. |
-| **Lente de Aura** | 1 ação · 1 PD | Observe uma pessoa, lugar ou objeto pela lente ou registre a imagem numa lâmina tratada. A cor da aura revela **Sangue, Morte, Conhecimento ou Energia**, se houver. A lente combina Energia e sigilos de Conhecimento. |
-| **Sino / Turíbulo de Pulsos** | 1 ação na fase geral · 1 PD | Escolha um elemento. O pulso **atrai** criaturas desse elemento e **afasta** as do elemento oprimido. Para resistir, a criatura faz um teste oposto de Disciplina. O metal gravado se sintoniza a cada toque. |
-| **Corneta de Ecos** | 1 cena ou noite · 2 PD | Deixe a corneta no local para gravar ecos do Outro Lado por até **24 horas**. Ao ouvir os ecos, ganhe **+1 passo em Bruxaria ou Ocultismo** para identificar a criatura e seus padrões. Os ecos ficam presos no bronze gravado. |
+As 16 cartas públicas incluem equipamentos, recursos do grupo e companheiros. Os nomes nas cartas indicam a origem. Consulte a ficha para saber quem tem cada item agora.
 
 ## Cura e outros consumíveis
 
@@ -20,12 +11,11 @@ As 21 cartas públicas incluem equipamentos, recursos do grupo, companheiros e u
 | **Tônico de Urtiga-Feroz** | 1 ação · Uso único | Beba o tônico para ganhar **+1 passo em Físico** até o fim da cena. A urtiga arde na garganta. |
 | **Pote de Vespa** | 1 ação · À distância · Uso único | Role **Mente + Sobrevivência**. O dano é **RA + 1**. Se sobreviver, o alvo perde a próxima ação espantando as vespas. O barro zumbe sob o lacre de cera. |
 
-## Reconhecimento e bênção
+## Reconhecimento
 
 | Carta | Uso | Descrição |
 | --- | --- | --- |
 | **Medalha de Wissembach** | Passivo · Escambo | Mostre a medalha a aldeões e autoridades dos Vosges. O resgate das crianças de Wissembach dá credibilidade à sua palavra e facilita o **escambo**. A medalha lembra Anneli. |
-| **Bênção de Odile** | 1 ação · Uso único | Em um momento crítico, invoque a bênção para recuperar **1d10 PV** ou **1d10 PD**. Antes da partida, Odile tocou o ombro de Jacques na praça. |
 
 ## Companheiros e viagem
 
@@ -55,6 +45,6 @@ As 21 cartas públicas incluem equipamentos, recursos do grupo, companheiros e u
 
 ## Critérios da revisão
 
-Utensílio e Vestimenta dependem da escolha de um objeto e de uma perícia. Bússola de (Elemento) e Correntes Rúnicas de (Elemento) dependem da escolha de um elemento. Esses modelos ficam fora da lista até terem uma versão concreta.
+Utensílio e Vestimenta dependem da escolha de um objeto e de uma perícia. Os artefatos paranormais ficam de fora durante a fase de pouco contato com o paranormal. A Bênção de Odile valia apenas para a sessão em que foi concedida.
 
 O Bálsamo cicatrizante do preparo do castelo tem o mesmo efeito do Bálsamo de Ervas Secas. A carta genérica fica fora do catálogo e o preparo continua disponível. O Bálsamo de Confrei tem uma condição própria para curar aliados.

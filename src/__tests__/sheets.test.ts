@@ -188,10 +188,10 @@ describe('Cartas vinculadas e bolinhas de carga (○ ○ ○)', () => {
 
   it('alterna cargas clicáveis e respeita limite de uso único e múltiplas cargas', () => {
     const armor = snapshot.cards.find((c) => c.id === 'item-armadura-simples-francesa') as CardData;
-    const blessing = snapshot.cards.find((c) => c.id === 'item-bencao-de-odile') as CardData;
+    const balm = snapshot.cards.find((c) => c.id === 'item-balsamo-de-ervas-secas') as CardData;
 
     expect(getCardMaxCharges(armor)).toBe(2);
-    expect(getCardMaxCharges(blessing)).toBe(1);
+    expect(getCardMaxCharges(balm)).toBe(1);
     expect(getCardChargesUsed(jacques, armor)).toBe(0);
 
     // Clicar no pip 0 marca 1 carga gasta; clicar novamente no pip 0 desmarca para 0
