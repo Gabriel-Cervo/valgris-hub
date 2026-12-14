@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="pt-BR">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Valgris • Estudos de navegação</title>
+  <style>
+    @font-face {
+      font-family: Anton;
+      src: url('../../node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2');
+    }
+    @font-face {
+      font-family: Gótica;
+      src: url('../../node_modules/@fontsource/unifrakturcook/files/unifrakturcook-latin-700-normal.woff2');
+    }
+    @font-face {
+      font-family: Elite;
+      src: url('../../node_modules/@fontsource/special-elite/files/special-elite-latin-400-normal.woff2');
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      --bg: #14110f;
+      --paper: #eee4d2;
+      --line: #342d26;
+      --gold: #e8b83c;
+      --pink: #d65a6e;
+      --muted: #bfb3a0;
+      background: var(--bg);
+      color: var(--paper);
+      font: 16px/1.45 system-ui;
+      margin: 0;
+    }
+    main {
+      max-width: 1100px;
+      margin: auto;
+      padding: 24px;
+    }
+    header,
+    .brand,
+    footer,
+    .row,
+    button {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    header,
+    footer {
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+    h1,
+    h2,
+    button,
+    small {
+      font: 400 16px Anton;
+      text-transform: uppercase;
+      margin: 0;
+    }
+    h1 {
+      font-size: clamp(30px, 5vw, 52px);
+    }
+    h2 {
+      font-size: 25px;
+    }
+    small {
+      font-size: 13px;
+      letter-spacing: 1.6px;
+      color: var(--gold);
+    }
+    p {
+      color: var(--muted);
+      margin: 6px 0 18px;
+    }
+    a {
+      color: var(--gold);
+    }
+    button {
+      background: transparent;
+      color: inherit;
+      border: 0;
+      cursor: pointer;
+      min-height: 38px;
+      padding: 6px 10px;
+    }
+    button:hover {
+      background: var(--line);
+    }
+    button:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: -2px;
+    }
+    button[aria-pressed='true'],
+    button[aria-current] {
+      background: var(--gold);
+      color: var(--bg);
+    }
+    header button,
+    footer button,
+    .search {
+      border: 1px solid var(--line);
+    }
+    section {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 285px), 1fr));
+      gap: 24px;
+      margin: 20px 0;
+    }
+    article {
+      border-top: 2px solid var(--line);
+      padding-top: 12px;
+      display: flex;
+      flex-direction: column;
+    }
+    .stage {
+      background: repeating-linear-gradient(130deg, #1d1915 0 6px, var(--line) 6px 7px);
+      display: flex;
+      justify-content: center;
+      padding: 16px 0;
+      margin-top: auto;
+    }
+    nav {
+      width: 246px;
+      height: 654px;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      padding: 0 12px 10px;
+      overflow: auto;
+      border: 1px solid var(--line);
+      box-shadow: 5px 5px var(--bg);
+    }
+    nav > * {
+      flex-shrink: 0;
+    }
+    .brand {
+      font: 34px Gótica;
+      position: sticky;
+      top: 0;
+      background: inherit;
+      justify-content: space-between;
+      padding: 10px 6px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 10px;
+      z-index: 1;
+    }
+    svg {
+      width: 19px;
+      height: 19px;
+      flex: none;
+    }
+    .row > button:first-child {
+      flex: 1;
+    }
+    .row {
+      gap: 2px;
+    }
+    .group {
+      font: 14px Elite;
+      letter-spacing: 1px;
+      color: var(--muted);
+      padding: 17px 8px 5px;
+    }
+    .bottom {
+      margin-top: auto;
+      border-top: 1px solid var(--line);
+      padding-top: 6px;
+    }
+    .bottom button,
+    .group + button {
+      width: 100%;
+    }
+    .bottom button {
+      font: 14px Elite;
+      text-transform: none;
+      color: var(--muted);
+    }
+    .bottom button:last-child {
+      color: var(--paper);
+      font: 16px Anton;
+      text-transform: uppercase;
+    }
+    .role svg {
+      color: var(--pink);
+    }
+    .children {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      margin: 5px 9px;
+    }
+    .children button {
+      border: 1px solid var(--line);
+      justify-content: center;
+      font-size: 14px;
+    }
+    .b {
+      width: 104px;
+      padding: 0 8px 8px;
+    }
+    .b button,
+    .mini button {
+      justify-content: center;
+      width: 100%;
+      padding: 4px 0;
+    }
+    .b .row button {
+      flex-direction: column;
+      font-size: 13px;
+      gap: 3px;
+      height: 61px;
+    }
+    .b .row svg {
+      width: 22px;
+      height: 22px;
+    }
+    .b .brand,
+    .mini .brand {
+      justify-content: center;
+      padding: 8px 0;
+    }
+    .b .bottom,
+    .mini .bottom {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    .c {
+      background: var(--paper);
+      color: var(--bg);
+      --line: #bfb3a0;
+      --muted: #564839;
+    }
+    .c .brand {
+      border-bottom: 4px double var(--bg);
+    }
+    .c .group {
+      font: 15px Anton;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--bg);
+      margin-bottom: 4px;
+    }
+    .c .row button {
+      font: 17px Elite;
+      text-transform: none;
+    }
+    .c .bottom button {
+      color: var(--bg);
+    }
+    .c button[aria-current] {
+      background: var(--bg);
+      color: var(--gold);
+      transform: rotate(-1deg);
+    }
+    .mini {
+      width: 66px;
+      padding: 0 7px;
+    }
+    .mini .bottom {
+      grid-template-columns: 1fr;
+    }
+    .mini .row button {
+      height: 46px;
+    }
+    footer {
+      margin-top: 14px;
+    }
+    footer button {
+      width: 100%;
+      justify-content: center;
+    }
+    dialog {
+      background: var(--bg);
+      color: inherit;
+      border: 0;
+      width: 100%;
+      max-width: none;
+      height: 100dvh;
+      max-height: none;
+      padding: 0;
+    }
+    dialog[open] {
+      display: flex;
+      flex-direction: column;
+    }
+    dialog header {
+      padding: 8px 14px;
+      gap: 4px;
+    }
+    #scene {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+    }
+    #scene nav {
+      height: 100%;
+      flex: none;
+      box-shadow: none;
+    }
+    #map {
+      flex: 1;
+      background: url(a3-mapa.png) right center/105.4% 100% no-repeat;
+    }
+    #notice {
+      position: fixed;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--paper);
+      color: var(--bg);
+      padding: 10px;
+      z-index: 3;
+      pointer-events: none;
+    }
+    #notice:empty {
+      display: none;
+    }
+    @media (max-width: 850px) {
+      #map {
+        background-size: auto 100%;
+        background-position: 55% center;
+      }
+      main {
+        padding: 14px;
+      }
+    }
+    .pinned svg {
+      fill: currentColor;
+    }
+    #slot {
+      height: 100%;
+    }
+  </style>
+  <main>
+    <header>
+      <div>
+        <small>Valgris &nbsp; / &nbsp; Estudo de navegação</small>
+        <h1>Barra lateral</h1>
+      </div>
+      <div class="row">
+        <button data-role="1" aria-pressed="true">Mestre</button
+        ><button data-role="0" aria-pressed="false">Jogador</button>
+      </div>
+    </header>
+    <section></section>
+    <p>
+      Experimente recolher a barra, trocar de módulo e abrir as fichas. O mapa é uma captura
+      estática. As ações da mesa são simuladas.
+    </p>
+    <p>
+      Referências ·
+      <a href="https://slack.com/intl/pt-br/help/articles/115004846068">Seções do Slack</a> ·
+      <a href="https://obsidian.md/help/ribbon">Faixa do Obsidian</a> ·
+      <a href="https://linear.app/docs/favorites">Favoritos do Linear</a>
+    </p>
+  </main>
+  <dialog aria-label="Comparação no mapa">
+    <header>
+      <div class="row" id="switcher"></div>
+      <button data-close>Fechar ×</button>
+    </header>
+    <div id="scene">
+      <div id="slot"></div>
+      <div id="map"></div>
+    </div>
+  </dialog>
+  <div id="notice" role="status"></div>
+  <script>
+    const icons = {
+      0: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-scroll-text" aria-hidden="true"><path d="M15 12h-5"></path><path d="M15 8h-5"></path><path d="M19 17V5a2 2 0 0 0-2-2H4"></path><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3"></path></svg>',
+      1: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-layers" aria-hidden="true"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"></path><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"></path><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"></path></svg>',
+      2: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-castle" aria-hidden="true"><path d="M22 20v-9H2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2Z"></path><path d="M18 11V4H6v7"></path><path d="M15 22v-4a3 3 0 0 0-3-3a3 3 0 0 0-3 3v4"></path><path d="M22 11V9"></path><path d="M2 11V9"></path><path d="M6 4V2"></path><path d="M18 4V2"></path><path d="M10 4V2"></path><path d="M14 4V2"></path></svg>',
+      3: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-compass" aria-hidden="true"><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"></path><circle cx="12" cy="12" r="10"></circle></svg>',
+      4: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-shield-alert" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg>',
+      5: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sparkles" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"></path><path d="M20 3v4"></path><path d="M22 5h-4"></path><path d="M4 17v2"></path><path d="M5 18H3"></path></svg>',
+      6: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>',
+      7: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-alarge-small" aria-hidden="true"><path d="M21 14h-5"></path><path d="M16 16v-3.5a2.5 2.5 0 0 1 5 0V16"></path><path d="M4.5 13h6"></path><path d="m3 16 4.5-9 4.5 9"></path></svg>',
+      8: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-key-round" aria-hidden="true"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"></path><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"></circle></svg>',
+      9: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-user-round" aria-hidden="true"><circle cx="12" cy="8" r="5"></circle><path d="M20 21a8 8 0 0 0-16 0"></path></svg>',
+      Star: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-star" aria-hidden="true"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"></path></svg>',
+      ChevronUp:
+        '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-up" aria-hidden="true"><path d="m18 15-6-6-6 6"></path></svg>',
+      ChevronDown:
+        '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-down" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>',
+      PanelLeftOpen:
+        '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-panel-left-open" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"></rect><path d="M9 3v18"></path><path d="m14 9 3 3-3 3"></path></svg>',
+      PanelLeftClose:
+        '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-panel-left-close" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"></rect><path d="M9 3v18"></path><path d="m16 15-3-3 3-3"></path></svg>',
+    };
+    const names = ['Índice', 'Faixa', 'Caderno'];
+    const descriptions = [
+      'Mantém os nomes visíveis e agrupa as fichas em uma linha. Os controles ficam no rodapé.',
+      'Libera espaço para o mapa. Os módulos têm ícone e legenda. Abra Fichas para ver o grupo.',
+      'Destaca os atalhos da sessão no papel. Use a estrela para mover módulos para o topo.',
+    ];
+    const modules = ['Fichas', 'Cartas', 'Castelo', 'Mapa', 'Ferramentas', 'Improviso'];
+    const utilities = ['Buscar', 'Acessibilidade', 'Acessos', 'Mestre'];
+    let dm = true,
+      view = 0,
+      timer;
+    const states = names.map((_, i) => ({
+      active: 'Mapa',
+      open: i === 0,
+      mini: false,
+      pins: ['Mapa', 'Improviso'],
+    }));
+    const dialog = document.querySelector('dialog'),
+      notice = document.querySelector('#notice');
+    function btn(label, icon, action, hide = false, attr = '') {
+      return `<button title="${label}" aria-label="${label}" data-act="${action}" ${attr}>${icons[icon] || ''}${hide ? '' : label}</button>`;
+    }
+    function render(i) {
+      const s = states[i],
+        narrow = s.mini || (i === 1 && !s.open);
+      const list = modules.filter((_, j) => dm || [0, 2, 3].includes(j));
+      const group = (t) => (narrow ? '' : `<div class="group">${t}</div>`);
+      function row(t) {
+        let pinned = s.pins.includes(t);
+        let extra =
+          i === 2 && !narrow
+            ? btn(
+                (pinned ? 'Desafixar ' : 'Fixar ') + t,
+                'Star',
+                'pin' + t,
+                true,
+                pinned ? 'style="color:#14110f" class="pinned"' : ''
+              )
+            : t === 'Fichas' && !narrow
+              ? btn(
+                  s.open ? 'Ocultar grupo' : 'Mostrar grupo',
+                  s.open ? 'ChevronUp' : 'ChevronDown',
+                  'group',
+                  true
+                )
+              : '';
+        return (
+          '<div class="row">' +
+          btn(t, modules.indexOf(t), t, s.mini, s.active === t ? 'aria-current="page"' : '') +
+          extra +
+          '</div>' +
+          (t === 'Fichas' && s.open && !narrow
+            ? '<div class="children">' +
+              (dm ? ['CÉ', 'LO', 'ME', 'VI'] : ['CÉ'])
+                .map((n) => btn(n, null, n, false, s.active === n ? 'aria-current="page"' : ''))
+                .join('') +
+              '</div>'
+            : '')
+        );
+      }
+      let body = '';
+      if (i === 2 && !narrow) {
+        let top = s.pins.filter((t) => list.includes(t));
+        if (top.length) body += group('Na sessão') + top.map(row).join('');
+        if (list.length > top.length)
+          body +=
+            group('Acervo') +
+            list
+              .filter((t) => !top.includes(t))
+              .map(row)
+              .join('');
+      } else
+        list.forEach(
+          (t, j) =>
+            (body +=
+              (j === 0 ? group('Campanha') : t === 'Ferramentas' ? group('Mestre') : '') + row(t))
+        );
+      return `<nav aria-label="${names[i]}" class="${s.mini ? 'mini' : narrow ? 'b' : i === 2 ? 'c' : 'a'}"><div class="brand">${narrow ? '' : 'Valgris'}${btn(narrow ? 'Expandir' : 'Recolher', narrow ? 'PanelLeftOpen' : 'PanelLeftClose', 'toggle', true)}</div>${body}<div class="bottom">${utilities.map((t, j) => (!dm && j === 2 ? '' : btn(!dm && j === 3 ? 'Jogador' : t, j + 6, t, narrow, j === 3 ? 'class="role"' : ''))).join('')}</div></nav>`;
+    }
+    document.querySelector('section').innerHTML = names
+      .map(
+        (name, i) =>
+          `<article><h2><small>0${i + 1} /</small> ${name}</h2><p>${descriptions[i]}</p><div class="stage" data-index="${i}"></div><footer><button data-view="${i}">Ver no mapa →</button></footer></article>`
+      )
+      .join('');
+    function paint() {
+      document.querySelectorAll('.stage').forEach((el, i) => (el.innerHTML = render(i)));
+      document.querySelector('#switcher').innerHTML = names
+        .map((n, i) => `<button data-view="${i}" aria-pressed="${i === view}">${n}</button>`)
+        .join('');
+      const slot = document.querySelector('#slot');
+      slot.dataset.index = view;
+      slot.innerHTML = render(view);
+      document
+        .querySelectorAll('[data-role]')
+        .forEach((b) => b.setAttribute('aria-pressed', +b.dataset.role === Number(dm)));
+    }
+    function inform(t) {
+      clearTimeout(timer);
+      (dialog.open ? dialog : document.body).append(notice);
+      notice.textContent = t;
+      timer = setTimeout(() => (notice.textContent = ''), 1900);
+    }
+    document.onclick = (e) => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      const d = b.dataset;
+      if ('close' in d) {
+        dialog.close();
+        return;
+      }
+      if ('view' in d) {
+        view = +d.view;
+        paint();
+        dialog.showModal();
+        document.querySelector('#switcher [aria-pressed=true]').focus();
+        return;
+      }
+      if ('role' in d) {
+        dm = !!+d.role;
+        states.forEach((s) => (s.active = 'Mapa'));
+        paint();
+        return;
+      }
+      const root = b.closest('[data-index]'),
+        i = +root.dataset.index,
+        s = states[i],
+        a = d.act;
+      if (a === 'toggle') {
+        if (i === 1) {
+          s.open = !s.open;
+        } else s.mini = !s.mini;
+      } else if (a === 'group') s.open = !s.open;
+      else if (a.startsWith('pin')) {
+        let t = a.slice(3);
+        s.pins = s.pins.includes(t) ? s.pins.filter((n) => n !== t) : [...s.pins, t];
+      } else if (utilities.includes(a)) {
+        inform(b.title + ' · ação simulada');
+        return;
+      } else {
+        s.active = a;
+        if (a === 'Fichas') {
+          s.mini = false;
+          s.open = i === 2 ? !s.open : true;
+        }
+        if (dialog.open) inform('Selecionado · ' + a);
+      }
+      paint();
+      root.querySelector('[data-act="' + a + '"]')?.focus({ preventScroll: true });
+    };
+    paint();
+  </script>
+</html>
