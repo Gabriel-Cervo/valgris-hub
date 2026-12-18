@@ -56,4 +56,27 @@ describe('modo TV (C1)', () => {
     const ended = withTableCombat({ ...active, dm: { ...active.dm!, encounter: { ...active.dm!.encounter, active: false } } });
     expect(ended.meta).not.toHaveProperty('tableCombat');
   });
+
+  it('propaga tableDisplay remoto e mantém notas secretas do Castelo sanitizadas', () => {
+    const state = createInitialCampaignState();
+    state.castle.nodes[0] = { ...state.castle.nodes[0], secretNotes: 'SEGREDO-DA-ALA' };
+    state.meta.tableDisplay = {
+      curtain: true,
+      scene: 'card',
+      cardTitle: 'Abadia de Saint-Dié',
+      cardSubtitle: 'Nevoeiro espesso',
+      showCurtainQr: true,
+      overscan: true,
+    };
+    const model = buildDisplayModel(state);
+    expect(model.display).toEqual({
+      curtain: true,
+      scene: 'card',
+      cardTitle: 'Abadia de Saint-Dié',
+      cardSubtitle: 'Nevoeiro espesso',
+      showCurtainQr: true,
+      overscan: true,
+    });
+    expect(JSON.stringify(model)).not.toContain('SEGREDO-DA-ALA');
+  });
 });

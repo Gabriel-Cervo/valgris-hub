@@ -68,6 +68,18 @@ export interface TableCombat {
   foes: number;
 }
 
+export type TableDisplayScene = 'map' | 'castle' | 'card';
+
+/** Estado remoto da TV da mesa (?view=display): sempre público, sem dados do Mestre. */
+export interface TableDisplayState {
+  curtain: boolean;
+  scene: TableDisplayScene;
+  cardTitle?: string;
+  cardSubtitle?: string;
+  showCurtainQr?: boolean;
+  overscan?: boolean;
+}
+
 export interface NextSession {
   at: string;
   note?: string;
@@ -87,6 +99,8 @@ export interface CampaignMeta {
   recap?: { text: string; updatedAt: string };
   /** Faixa de combate da TV da mesa: só rodada, fase e nº de oponentes, derivados do encontro ativo */
   tableCombat?: TableCombat;
+  /** Controle remoto da TV da mesa (cortina, cena, cartão de local e margem segura). Público. */
+  tableDisplay?: TableDisplayState;
   /** Recap público derivado das notas do vault marcadas (`[!quote] Na última sessão`) */
   vaultRecap?: { text: string; date: string };
   /** Próxima sessão marcada pelo Mestre (hora local da mesa, `AAAA-MM-DDTHH:mm`). Pública. */

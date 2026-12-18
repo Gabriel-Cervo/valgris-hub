@@ -15,6 +15,7 @@ import {
   KeyRound,
   Link2,
   Menu,
+  Monitor,
   PanelLeftClose,
   PanelLeftOpen,
   Layers,
@@ -48,6 +49,7 @@ import { WelcomeGate } from './WelcomeGate';
 import { isWelcomePending } from '../lib/auth';
 import { LegibilityDialog } from './LegibilityDialog';
 import { DmWhisperButton } from './DmWhisperDrawer';
+import { TvControlModal } from './TvControlModal';
 import { UndoToastProvider } from './UndoToast';
 import { WhisperOverlay } from './WhisperOverlay';
 import { SessionFeedbackPrompt } from './SessionFeedbackPrompt';
@@ -124,6 +126,7 @@ export const AppShell: React.FC<AppShellProps> = ({
   } = useCampaign();
 
   const [accessOpen, setAccessOpen] = useState(false);
+  const [tvOpen, setTvOpen] = useState(false);
   // Ao abrir sem papel definido, pergunta "Mestre ou Jogador" antes de tudo
   const [welcomeOpen, setWelcomeOpen] = useState<boolean>(() => isWelcomePending());
   const [welcomeDismissible, setWelcomeDismissible] = useState<boolean>(false);
@@ -433,6 +436,18 @@ export const AppShell: React.FC<AppShellProps> = ({
               {isGroupOpen('access') ? (
                 <>
                   <DmWhisperButton collapsed={collapsed} />
+                  {effectiveRole === 'dm' ? (
+                    <button
+                      type="button"
+                      onClick={() => setTvOpen(true)}
+                      aria-label={collapsed ? 'Modo TV' : undefined}
+                      title="Controlar Cortina e cena da TV da mesa"
+                      className="side-sub-btn"
+                    >
+                      <Monitor className="h-4 w-4 shrink-0" aria-hidden={true} />
+                      {!collapsed ? <span className="truncate">Modo TV</span> : null}
+                    </button>
+                  ) : null}
                   <button
                     type="button"
                     onClick={() => setAccessOpen(true)}
@@ -842,6 +857,7 @@ export const AppShell: React.FC<AppShellProps> = ({
       ) : null}
 
       {legibilityOpen ? <LegibilityDialog onClose={() => setLegibilityOpen(false)} /> : null}
+      <TvControlModal open={tvOpen} onClose={() => setTvOpen(false)} />
       <AccessGate open={accessOpen} onClose={() => setAccessOpen(false)} />
       <WelcomeGate
         open={welcomeOpen && !loading}

@@ -1,6 +1,6 @@
 /** Modo TV (?view=display): só leitura, só o que a mesa toda pode ver. */
-import type { AtmospherePreset, CampaignState, HexMapData } from '../types';
-import type { TableCombat } from '../types/campaign';
+import type { AtmospherePreset, CampaignState, CastleState, HexMapData } from '../types';
+import type { TableCombat, TableDisplayState } from '../types/campaign';
 import type { EncounterState } from '../types/dm';
 import { COMBAT_PHASES } from './op2-rules';
 import { sanitizeCampaignForPlayer } from './sanitize';
@@ -47,24 +47,39 @@ export function withTableCombat(state: CampaignState): CampaignState {
   return { ...state, meta: tableCombat ? { ...meta, tableCombat } : meta };
 }
 
+export const DEFAULT_TABLE_DISPLAY: TableDisplayState = {
+  curtain: false,
+  scene: 'map',
+  showCurtainQr: false,
+  overscan: false,
+};
+
 export interface DisplayModel {
   title: string;
   atmosphere: AtmospherePreset;
   atmosphereLabel: string;
   /** Mapa já sanitizado (hexes ocultos e segredos fora) */
   map: HexMapData;
+  /** Castelo já sanitizado (sem notas do Mestre nem alas ocultas) */
+  castle: CastleState;
   party: Array<{ id: string; name: string; pv: number; pvMax: number; pd: number; pdMax: number }>;
   /** Presente só enquanto há um encontro ativo */
   combat: TableCombat | null;
+  /** Estado remoto da TV (cortina, cena, cartão de local e overscan) */
+  display: TableDisplayState;
 }
 
 export function buildDisplayModel(state: CampaignState): DisplayModel {
   const pub = sanitizeCampaignForPlayer(state);
+  const rawDisplay = pub.meta.tableDisplay;
+  const scene =
+    rawDisplay?.scene === 'castle' || rawDisplay?.scene === 'card' ? rawDisplay.scene : 'map';
   return {
     title: pub.meta.title,
     atmosphere: pub.hexcrawl.atmosphere,
     atmosphereLabel: ATMOSPHERE_LABEL[pub.hexcrawl.atmosphere] ?? '',
     map: pub.hexcrawl,
+    castle: pub.castle,
     party: pub.sheets.map((s) => ({
       id: s.id,
       name: s.name,
@@ -75,5 +90,13 @@ export function buildDisplayModel(state: CampaignState): DisplayModel {
     })),
     // Com o estado do Mestre, vale o encontro ao vivo; sem ele, o que foi publicado em `meta`
     combat: (state.dm ? tableCombatOf(state.dm.encounter) : pub.meta.tableCombat) ?? null,
+    display: {
+      curtain: Boolean(rawDisplay?.curtain),
+      scene,
+      cardTitle: rawDisplay?.cardTitle,
+      cardSubtitle: rawDisplay?.cardSubtitle,
+      showCurtainQr: Boolean(rawDisplay?.showCurtainQr),
+      overscan: Boolean(rawDisplay?.overscan),
+    },
   };
 }
