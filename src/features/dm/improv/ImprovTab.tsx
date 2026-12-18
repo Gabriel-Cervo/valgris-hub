@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Activity, BookOpenText, Coins, Compass, Dices, Hourglass, MapPin, UserRound, EyeOff } from 'lucide-react';
 import { consumeImprovRequest, IMPROV_NAV_EVENT, type ImprovNavRequest } from '../../../lib/improv-nav';
-import type { CampaignState, DmState } from '../../../types';
+import type { SendWhisperInput } from '../../../lib/campaign-repository';
+import type { CampaignState, DmState, PlayerWhisper } from '../../../types';
 import { NpcPanel } from './NpcPanel';
 import { ClocksPanel } from './ClocksPanel';
 import { PlacePanel } from './PlacePanel';
@@ -24,9 +25,10 @@ interface ImprovTabProps {
   dm: DmState;
   onUpdateDm: UpdateDm;
   onUpdateState: (updater: (prev: CampaignState) => CampaignState) => void;
+  onSendWhisper?: (input: SendWhisperInput) => Promise<PlayerWhisper | null>;
 }
 
-export const ImprovTab: React.FC<ImprovTabProps> = ({ state, dm, onUpdateDm, onUpdateState }) => {
+export const ImprovTab: React.FC<ImprovTabProps> = ({ state, dm, onUpdateDm, onUpdateState, onSendWhisper }) => {
   // Pedido de fora (Cmd+K, gaveta Mais) que chegou antes de a aba montar
   const [initialRequest] = useState<ImprovNavRequest | null>(() => consumeImprovRequest());
   const [openTableId, setOpenTableId] = useState<string | null>(initialRequest?.tableId ?? null);
@@ -109,7 +111,7 @@ export const ImprovTab: React.FC<ImprovTabProps> = ({ state, dm, onUpdateDm, onU
       {section === 'espolio' ? <LootPanel state={state} onUpdateState={onUpdateState} /> : null}
       {section === 'recap' ? <RecapPanel state={state} onUpdateState={onUpdateState} /> : null}
       {section === 'atividade' ? <ActivityPanel state={state} /> : null}
-      {section === 'segredos' ? <SecretsPanel dm={dm} sheets={state.sheets} onUpdateDm={onUpdateDm} /> : null}
+      {section === 'segredos' ? <SecretsPanel dm={dm} sheets={state.sheets} onUpdateDm={onUpdateDm} onSendWhisper={onSendWhisper} /> : null}
     </div>
   );
 };

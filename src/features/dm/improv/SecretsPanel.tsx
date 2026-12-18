@@ -1,8 +1,9 @@
 import React, { useMemo, useState } from 'react';
-import { Check, Plus, Trash2, Undo2 } from 'lucide-react';
+import { Check, MessageSquare, Plus, Trash2, Undo2 } from 'lucide-react';
 import { restoreAt, useUndoToast } from '../../../components/UndoToast';
 import { appendLog, newId } from '../../../lib/session-log';
-import type { CaseSecret, CharacterSheet, DmState } from '../../../types';
+import type { SendWhisperInput } from '../../../lib/campaign-repository';
+import type { CaseSecret, CharacterSheet, DmState, PlayerWhisper } from '../../../types';
 import { InlineMarkdown } from '../../sheets/InlineMarkdown';
 import type { UpdateDm } from './improv-types';
 
@@ -10,12 +11,14 @@ interface SecretsPanelProps {
   dm: DmState;
   sheets: CharacterSheet[];
   onUpdateDm: UpdateDm;
+  onSendWhisper?: (input: SendWhisperInput) => Promise<PlayerWhisper | null>;
 }
 
 const ALL_PCS = 'Todos';
 
-export const SecretsPanel: React.FC<SecretsPanelProps> = ({ dm, sheets, onUpdateDm }) => {
+export const SecretsPanel: React.FC<SecretsPanelProps> = ({ dm, sheets, onUpdateDm, onSendWhisper }) => {
   const offerUndo = useUndoToast();
+  const [whisperedNotice, setWhisperedNotice] = useState<string | null>(null);
   const secrets = useMemo(() => dm.secrets ?? [], [dm.secrets]);
   const cases = useMemo(
     () => Array.from(new Set(secrets.map((s) => s.caseName ?? 'Sem caso'))),
@@ -45,6 +48,21 @@ export const SecretsPanel: React.FC<SecretsPanelProps> = ({ dm, sheets, onUpdate
       const base = { ...prev, secrets: list };
       return secret.revealed ? base : appendLog(base, 'caso', `Pista revelada a ${who}: ${secret.text}`);
     });
+  };
+
+  const revealAndWhisper = async (secret: CaseSecret, sheet: CharacterSheet) => {
+    if (!onSendWhisper) return;
+    const body = secret.title ? `${secret.title}: ${secret.text}` : secret.text;
+    reveal(secret, sheet.name);
+    const created = await onSendWhisper({
+      targetSheetId: sheet.id,
+      kind: 'note',
+      text: body,
+    });
+    if (created) {
+      setWhisperedNotice(`Sussurrado para ${sheet.name}.`);
+      window.setTimeout(() => setWhisperedNotice(null), 2600);
+    }
   };
 
   const unreveal = (secret: CaseSecret) => {
@@ -106,7 +124,14 @@ export const SecretsPanel: React.FC<SecretsPanelProps> = ({ dm, sheets, onUpdate
       </div>
 
       <div>
-        <h2 className="z-tag mb-3 text-[14px]">Para entregar ({open.length})</h2>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <h2 className="z-tag text-[14px]">Para entregar ({open.length})</h2>
+          {whisperedNotice ? (
+            <span role="status" className="font-typewriter text-[13px] text-z-ok">
+              {whisperedNotice}
+            </span>
+          ) : null}
+        </div>
         {open.length === 0 ? (
           <p className="font-typewriter text-[13px] text-z-ink3">
             Nenhum segredo solto. Rode <code>npm run sync:vault</code>, importe a nota do caso no botão Obsidian ou adicione um abaixo.
@@ -143,6 +168,23 @@ export const SecretsPanel: React.FC<SecretsPanelProps> = ({ dm, sheets, onUpdate
                     </button>
                   ))}
                 </div>
+                {onSendWhisper && sheets.length > 0 ? (
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="font-typewriter text-[13px] text-z-ink3">Sussurrar a:</span>
+                    {sheets.map((sheet) => (
+                      <button
+                        key={sheet.id}
+                        type="button"
+                        onClick={() => void revealAndWhisper(s, sheet)}
+                        className="z-btn ctl-sm gap-1 border-z-app2 text-z-app2"
+                        title={`Marcar como revelado e enviar no celular de ${sheet.name}`}
+                      >
+                        <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
+                        {sheet.name}
+                      </button>
+                    ))}
+                  </div>
+                ) : null}
               </li>
             ))}
           </ul>

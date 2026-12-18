@@ -570,7 +570,7 @@ export const DmScreenPage: React.FC = () => {
           )}
 
           {isImprov && (
-            <ImprovTab state={state} dm={dm} onUpdateDm={handleUpdateDm} onUpdateState={(fn) => void updateCampaign(fn)} />
+            <ImprovTab state={state} dm={dm} onUpdateDm={handleUpdateDm} onUpdateState={(fn) => void updateCampaign(fn)} onSendWhisper={sendWhisper} />
           )}
 
           {activeSubTab === 'npcs' && (
@@ -591,6 +591,7 @@ export const DmScreenPage: React.FC = () => {
               onUpdateEncounter={handleUpdateEncounter}
               onUpdateSheet={(sheetId, patch) => void updatePlayerSheet(sheetId, patch)}
               onUpdateDm={handleUpdateDm}
+              onSendWhisper={sendWhisper}
               onSaveChallenge={handleSaveChallenge}
               onOpenChallenge={(poiId) => {
                 setFocusChallengeId(poiId);

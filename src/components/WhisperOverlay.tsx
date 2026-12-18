@@ -1,9 +1,78 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, Dices, EyeOff, Lock, X } from 'lucide-react';
-import { ATTRIBUTES, SKILL_MAP, executeOp2Roll, parseDieStep } from '../lib/op2-rules';
+import { ATTRIBUTES, DIE_SIDES, SKILL_MAP, executeOp2Roll, parseDieStep } from '../lib/op2-rules';
+import { clamp } from '../lib/math';
 import { useCampaignState, useCampaignActions } from '../lib/store';
 import type { AttributeKey, BlindRollResult, CharacterSheet, DieStep, PlayerWhisper, SkillId } from '../types';
+
+/** Monta um BlindRollResult compatível com OP2 a partir de valores rolados em dados físicos na mesa. */
+export function buildPhysicalBlindRoll(
+  label: string,
+  diceSteps: DieStep[],
+  rawValues: number[],
+  dreadStep: DieStep | null = null,
+  dreadRawValue?: number
+): BlindRollResult {
+  const normalDice = diceSteps.map((step, i) => {
+    const sides = DIE_SIDES[step];
+    const value = clamp(Math.trunc(rawValues[i] || 1), 1, sides);
+    return {
+      sides,
+      value,
+      kind: 'normal' as const,
+      cancelled: false,
+      dropped: false,
+    };
+  });
+
+  const dreadSides = dreadStep ? DIE_SIDES[dreadStep] : null;
+  const dreadVal =
+    dreadSides && dreadRawValue !== undefined
+      ? clamp(Math.trunc(dreadRawValue), 1, dreadSides)
+      : undefined;
+
+  if (dreadVal !== undefined) {
+    const match = normalDice.find((d) => d.value === dreadVal);
+    if (match) match.cancelled = true;
+  }
+
+  const activeValues = normalDice.filter((d) => !d.cancelled).map((d) => d.value);
+  const allNormal = normalDice.map((d) => d.value);
+  const ra = allNormal.length > 0 ? Math.max(...allNormal) : 0;
+  const rb = allNormal.length > 0 ? Math.min(...allNormal) : 0;
+  const total = activeValues.reduce((sum, v) => sum + v, 0);
+
+  const counts = new Map<number, number>();
+  for (const v of allNormal) counts.set(v, (counts.get(v) ?? 0) + 1);
+  const isCritSuccess = [...counts.entries()].some(([val, c]) => val >= 6 && c >= 2);
+  const isCritFailure = allNormal.length > 0 && allNormal.every((v) => v === 1);
+
+  const dice: BlindRollResult['dice'] = [
+    ...normalDice.map((d) => ({
+      sides: d.sides,
+      value: d.value,
+      kind: d.kind,
+      ...(d.cancelled ? { cancelled: true } : {}),
+    })),
+    ...(dreadSides && dreadVal !== undefined
+      ? [{ sides: dreadSides, value: dreadVal, kind: 'dread' as const }]
+      : []),
+  ];
+
+  return {
+    dice,
+    total,
+    label: `${label} (dado físico)`,
+    rolledAt: new Date().toISOString(),
+    ...(dreadVal !== undefined ? { dreadDieValue: dreadVal } : {}),
+    ...(dreadVal === 1 ? { dreadCleared: true } : {}),
+    ra,
+    rb,
+    ...(isCritSuccess ? { isCritSuccess: true } : {}),
+    ...(isCritFailure ? { isCritFailure: true } : {}),
+  };
+}
 
 export interface WhisperOverlayProps {
   className?: string;
@@ -87,6 +156,10 @@ export const WhisperOverlay: React.FC<WhisperOverlayProps> = ({ className = '' }
   const { dismissWhisper, submitBlindRoll } = useCampaignActions();
   const [busy, setBusy] = useState(false);
   const [confirmation, setConfirmation] = useState<string | null>(null);
+  const [physicalMode, setPhysicalMode] = useState(false);
+  const [physicalValues, setPhysicalValues] = useState<string[]>([]);
+  const [physicalDread, setPhysicalDread] = useState('');
+  const vibratedRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
     if (!confirmation) return;
@@ -109,12 +182,31 @@ export const WhisperOverlay: React.FC<WhisperOverlayProps> = ({ className = '' }
     [session.playerSheetId, state.sheets]
   );
 
+  const current = activeWhispers[0] ?? null;
+
+  // Vibração tátil discreta (40ms, sem som) ao chegar um novo sussurro no celular
+  useEffect(() => {
+    if (!current || vibratedRef.current.has(current.id)) return;
+    vibratedRef.current.add(current.id);
+    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+      try {
+        navigator.vibrate(40);
+      } catch {
+        // Sem suporte/permissão de vibração
+      }
+    }
+  }, [current]);
+
+  useEffect(() => {
+    setPhysicalMode(false);
+    setPhysicalValues([]);
+    setPhysicalDread('');
+  }, [current?.id]);
+
   // Portão rígido: nunca exibe no papel DM, nem para observadores sem ficha vinculada
   if (effectiveRole === 'dm' || !session.playerSheetId || typeof document === 'undefined') {
     return null;
   }
-
-  const current = activeWhispers[0] ?? null;
 
   if (!current && !confirmation) {
     return null;
@@ -171,6 +263,33 @@ export const WhisperOverlay: React.FC<WhisperOverlayProps> = ({ className = '' }
     }
   };
 
+  const poolPreview = current && current.kind === 'blind_roll' ? resolveBlindRollPool(boundSheet, current) : null;
+
+  const handlePhysicalSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!current || !poolPreview || busy) return;
+    const parsed = poolPreview.dice.map((_, i) => Number.parseInt(physicalValues[i] ?? '', 10));
+    if (parsed.some((n) => !Number.isFinite(n) || n < 1)) return;
+    const dreadStep = boundSheet?.dreadDie ?? null;
+    const dreadParsed = dreadStep ? Number.parseInt(physicalDread, 10) : undefined;
+    if (dreadStep && (!Number.isFinite(dreadParsed) || (dreadParsed ?? 0) < 1)) return;
+
+    setBusy(true);
+    try {
+      const payload = buildPhysicalBlindRoll(
+        poolPreview.label,
+        poolPreview.dice,
+        parsed,
+        dreadStep,
+        dreadParsed
+      );
+      await submitBlindRoll(current.id, payload);
+      setConfirmation('Resultado físico enviado ao Mestre');
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const requestedTest = current ? formatRequestedTest(current) : null;
 
   return createPortal(
@@ -219,17 +338,76 @@ export const WhisperOverlay: React.FC<WhisperOverlayProps> = ({ className = '' }
             </p>
           ) : null}
 
-          <div className="mt-3.5">
+          <div className="mt-3.5 space-y-2">
             {current.kind === 'blind_roll' ? (
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => void handleBlindRoll()}
-                className="z-btn-primary ctl-lg w-full gap-2"
-              >
-                <Dices className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>{busy ? 'Rolando…' : 'Rolar às cegas'}</span>
-              </button>
+              <>
+                {!physicalMode ? (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => void handleBlindRoll()}
+                    className="z-btn-primary ctl-lg w-full gap-2"
+                  >
+                    <Dices className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>{busy ? 'Rolando…' : 'Rolar às cegas'}</span>
+                  </button>
+                ) : poolPreview ? (
+                  <form onSubmit={(e) => void handlePhysicalSubmit(e)} className="space-y-2 border-t-2 border-z-rule pt-2.5">
+                    <p className="font-typewriter text-[13px] text-z-ink2">
+                      Informe os valores dos seus dados físicos ({poolPreview.dice.join(' + ')}
+                      {boundSheet?.dreadDie ? ` + Pavor ${boundSheet.dreadDie}` : ''}):
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {poolPreview.dice.map((step, idx) => (
+                        <label key={`${step}-${idx}`} className="flex flex-col gap-1 font-anton text-[13px] text-z-ink3">
+                          <span>{step}</span>
+                          <input
+                            type="number"
+                            inputMode="numeric"
+                            min={1}
+                            max={DIE_SIDES[step]}
+                            required
+                            value={physicalValues[idx] ?? ''}
+                            onChange={(e) =>
+                              setPhysicalValues((prev) => {
+                                const next = [...prev];
+                                next[idx] = e.target.value;
+                                return next;
+                              })
+                            }
+                            className="z-input w-16 px-2 py-1 text-center text-[16px] tabular-nums"
+                          />
+                        </label>
+                      ))}
+                      {boundSheet?.dreadDie ? (
+                        <label className="flex flex-col gap-1 font-anton text-[13px] text-z-app2">
+                          <span>Pavor {boundSheet.dreadDie}</span>
+                          <input
+                            type="number"
+                            inputMode="numeric"
+                            min={1}
+                            max={DIE_SIDES[boundSheet.dreadDie]}
+                            required
+                            value={physicalDread}
+                            onChange={(e) => setPhysicalDread(e.target.value)}
+                            className="z-input w-20 border-z-app2 px-2 py-1 text-center text-[16px] tabular-nums"
+                          />
+                        </label>
+                      ) : null}
+                    </div>
+                    <button type="submit" disabled={busy} className="z-btn-primary ctl-md w-full">
+                      {busy ? 'Enviando…' : 'Enviar resultado ao Mestre'}
+                    </button>
+                  </form>
+                ) : null}
+                <button
+                  type="button"
+                  onClick={() => setPhysicalMode((v) => !v)}
+                  className="z-btn-ghost ctl-sm w-full"
+                >
+                  {physicalMode ? 'Voltar para rolagem digital' : 'Usei dado físico na mesa'}
+                </button>
+              </>
             ) : (
               <button
                 type="button"

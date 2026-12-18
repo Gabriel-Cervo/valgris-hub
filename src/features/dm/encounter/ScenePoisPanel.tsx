@@ -1,11 +1,14 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowUpRight, Plus, X } from 'lucide-react';
-import type { EncounterState, PointOfInterestEntry } from '../../../types';
+import { ArrowUpRight, MessageSquare, Plus, X } from 'lucide-react';
+import type { SendWhisperInput } from '../../../lib/campaign-repository';
+import type { CharacterSheet, EncounterState, PlayerWhisper, PointOfInterestEntry } from '../../../types';
 import { normalizePoiState, scenePoiIds, togglePoiInScene } from '../dm-utils';
 
 interface ScenePoisPanelProps {
   encounter: EncounterState;
   challenges: PointOfInterestEntry[];
+  sheets?: CharacterSheet[];
+  onSendWhisper?: (input: SendWhisperInput) => Promise<PlayerWhisper | null>;
   onUpdateEncounter: (updater: (prev: EncounterState) => EncounterState) => void;
   onSaveChallenge: (poi: PointOfInterestEntry, isNew: boolean) => void;
   onOpenChallenge: (poiId: string) => void;
@@ -15,10 +18,14 @@ interface ScenePoisPanelProps {
 export const ScenePoisPanel: React.FC<ScenePoisPanelProps> = ({
   encounter,
   challenges,
+  sheets = [],
+  onSendWhisper,
   onUpdateEncounter,
   onSaveChallenge,
   onOpenChallenge,
 }) => {
+  const [whisperPickKey, setWhisperPickKey] = useState<string | null>(null);
+  const [whisperFeedback, setWhisperFeedback] = useState<string | null>(null);
   const ids = scenePoiIds(encounter);
   const byId = useMemo(() => new Map(challenges.map((c) => [c.id, c])), [challenges]);
   const inScene = ids.map((id) => byId.get(id)).filter((c): c is PointOfInterestEntry => !!c);
@@ -145,27 +152,77 @@ export const ScenePoisPanel: React.FC<ScenePoisPanelProps> = ({
                       </span>
                     </summary>
                     <ul className="mt-2 space-y-1.5">
-                      {poi.information.map((info, idx) => (
-                        <li key={`${poi.id}-${idx}`}>
-                          <label className="flex cursor-pointer items-start gap-2 text-[13px]">
-                            <input
-                              type="checkbox"
-                              checked={Boolean(info.revealed)}
-                              onChange={() => toggleInfo(poi, idx)}
-                              className="mt-0.5 h-4 w-4 shrink-0 accent-z-app"
-                            />
-                            <span
-                              className={
-                                info.revealed ? 'text-z-ink3 line-through' : 'text-z-paper'
-                              }
-                            >
-                              <span className="font-typewriter text-z-app">{info.name}</span>{' '}
-                              {info.desc}
-                            </span>
-                          </label>
-                        </li>
-                      ))}
+                      {poi.information.map((info, idx) => {
+                        const rowKey = `${poi.id}-${idx}`;
+                        const picking = whisperPickKey === rowKey;
+                        return (
+                          <li key={rowKey} className="space-y-1.5">
+                            <div className="flex items-start justify-between gap-2">
+                              <label className="flex min-w-0 flex-1 cursor-pointer items-start gap-2 text-[13px]">
+                                <input
+                                  type="checkbox"
+                                  checked={Boolean(info.revealed)}
+                                  onChange={() => toggleInfo(poi, idx)}
+                                  className="mt-0.5 h-4 w-4 shrink-0 accent-z-app"
+                                />
+                                <span
+                                  className={
+                                    info.revealed ? 'text-z-ink3 line-through' : 'text-z-paper'
+                                  }
+                                >
+                                  <span className="font-typewriter text-z-app">{info.name}</span>{' '}
+                                  {info.desc}
+                                </span>
+                              </label>
+                              {onSendWhisper && sheets.length > 0 ? (
+                                <button
+                                  type="button"
+                                  onClick={() => setWhisperPickKey(picking ? null : rowKey)}
+                                  aria-expanded={picking}
+                                  title="Sussurrar esta pista a um jogador"
+                                  aria-label={`Sussurrar pista ${info.name}`}
+                                  className={`z-btn-ghost flex h-7 w-7 shrink-0 items-center justify-center p-0 ${
+                                    picking ? 'text-z-app2' : 'text-z-ink3 hover:text-z-app2'
+                                  }`}
+                                >
+                                  <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
+                                </button>
+                              ) : null}
+                            </div>
+                            {picking ? (
+                              <div className="ml-6 flex flex-wrap items-center gap-1">
+                                <span className="font-typewriter text-[12px] text-z-ink3">Sussurrar:</span>
+                                {sheets.map((sh) => (
+                                  <button
+                                    key={sh.id}
+                                    type="button"
+                                    onClick={() => {
+                                      if (!info.revealed) toggleInfo(poi, idx);
+                                      void onSendWhisper?.({
+                                        targetSheetId: sh.id,
+                                        kind: 'note',
+                                        text: `${info.name}: ${info.desc}`,
+                                      });
+                                      setWhisperPickKey(null);
+                                      setWhisperFeedback(`Pista sussurrada para ${sh.name}.`);
+                                      window.setTimeout(() => setWhisperFeedback(null), 2400);
+                                    }}
+                                    className="z-btn ctl-sm border-z-app2 text-z-app2"
+                                  >
+                                    {sh.name}
+                                  </button>
+                                ))}
+                              </div>
+                            ) : null}
+                          </li>
+                        );
+                      })}
                     </ul>
+                    {whisperFeedback ? (
+                      <p role="status" className="mt-2 font-typewriter text-[12px] text-z-ok">
+                        {whisperFeedback}
+                      </p>
+                    ) : null}
                   </details>
                 ) : null}
               </li>

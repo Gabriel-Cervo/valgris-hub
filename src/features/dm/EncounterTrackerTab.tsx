@@ -1,8 +1,10 @@
 import React from 'react';
+import type { SendWhisperInput } from '../../lib/campaign-repository';
 import type {
   CharacterSheet,
   DmState,
   EncounterState,
+  PlayerWhisper,
   PointOfInterestEntry,
   NamedDescription,
   PlayerSheetPatch,
@@ -29,6 +31,7 @@ interface EncounterTrackerTabProps {
   onUpdateDm: (updater: (prev: DmState) => DmState) => void;
   onSaveChallenge: (poi: PointOfInterestEntry, isNew: boolean) => void;
   onOpenChallenge: (poiId: string) => void;
+  onSendWhisper?: (input: SendWhisperInput) => Promise<PlayerWhisper | null>;
   onRollAttack: (
     threat: ThreatEntry,
     attack: NamedDescription,
@@ -48,6 +51,7 @@ export const EncounterTrackerTab: React.FC<EncounterTrackerTabProps> = ({
   onUpdateDm,
   onSaveChallenge,
   onOpenChallenge,
+  onSendWhisper,
   onRollAttack,
 }) => {
   const mode = modeOf(encounter);
@@ -55,6 +59,8 @@ export const EncounterTrackerTab: React.FC<EncounterTrackerTabProps> = ({
     <ScenePoisPanel
       encounter={encounter}
       challenges={dm.challenges}
+      sheets={sheets}
+      onSendWhisper={onSendWhisper}
       onUpdateEncounter={onUpdateEncounter}
       onSaveChallenge={onSaveChallenge}
       onOpenChallenge={onOpenChallenge}

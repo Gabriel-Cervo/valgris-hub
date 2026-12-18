@@ -198,7 +198,7 @@ export const DmWhisperDrawer: React.FC<DmWhisperDrawerProps> = ({
                 <span>Rolado</span>
               </span>
             ) : w.dismissed ? (
-              <span className="inline-flex items-center gap-1 text-z-ink3">
+              <span className="inline-flex items-center gap-1 font-anton text-[13px] text-z-ok">
                 <Check className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Lido</span>
               </span>
