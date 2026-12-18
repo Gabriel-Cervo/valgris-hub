@@ -1,4 +1,5 @@
 import { clamp } from '../../lib/math';
+import { parseRelativeVitalInput } from '../../lib/vital-log';
 import React, { useEffect, useRef, useState } from 'react';
 import { Minus, Plus, RotateCcw } from 'lucide-react';
 
@@ -149,44 +150,63 @@ export const VitalMeter: React.FC<VitalMeterProps> = ({
   const saveInlineEdit = (e: React.FormEvent) => {
     e.preventDefault();
     const parsedMax = Math.max(0, Number.parseInt(draftMax, 10) || 0);
-    const parsedCur = Math.max(0, Number.parseInt(draftCurrent, 10) || 0);
     const finalMax = canEditMax ? parsedMax : safeMax;
-    const finalCur = finalMax > 0 ? Math.min(finalMax, parsedCur) : parsedCur;
+    const finalCur = parseRelativeVitalInput(draftCurrent, safeCurrent, finalMax);
     onChange({ current: finalCur, max: finalMax, nonLethal });
     setEditingNumbers(false);
   };
 
+  const applyQuickStep = (delta: number) => {
+    const nextCurrent = clamp(safeCurrent + delta, 0, safeMax > 0 ? safeMax : 99);
+    onChange({ current: nextCurrent, max: safeMax, nonLethal });
+    setDraftCurrent(String(nextCurrent));
+  };
+
   const inlineEditForm = (
-    <form onSubmit={saveInlineEdit} className="mt-2 flex flex-wrap items-center gap-1.5">
-      <input
-        type="number"
-        inputMode="numeric"
-        min={0}
-        max={99}
-        value={draftCurrent}
-        onChange={(e) => setDraftCurrent(e.target.value)}
-        aria-label={`${label} atual`}
-        className="z-input tabular-nums w-16 px-2 py-1 text-center text-[16px]"
-        autoFocus
-      />
-      <span className="font-anton text-[18px] text-z-ink3">/</span>
-      <input
-        type="number"
-        inputMode="numeric"
-        min={0}
-        max={99}
-        value={draftMax}
-        disabled={!canEditMax}
-        onChange={(e) => setDraftMax(e.target.value)}
-        aria-label={`${label} máximo`}
-        className="z-input tabular-nums w-16 px-2 py-1 text-center text-[16px] text-z-ink2 disabled:opacity-50"
-      />
-      <button type="submit" className="z-btn ctl-sm">
-        OK
-      </button>
-      <button type="button" onClick={() => setEditingNumbers(false)} className="z-btn-ghost ctl-sm">
-        Cancelar
-      </button>
+    <form onSubmit={saveInlineEdit} className="mt-2 space-y-2">
+      <div className="flex flex-wrap items-center gap-1.5">
+        {([-5, -1, 1, 5] as const).map((delta) => (
+          <button
+            key={delta}
+            type="button"
+            onClick={() => applyQuickStep(delta)}
+            className="z-btn ctl-sm tabular-nums"
+            aria-label={`${delta > 0 ? `+${delta}` : delta} em ${label}`}
+          >
+            {delta > 0 ? `+${delta}` : delta}
+          </button>
+        ))}
+      </div>
+      <div className="flex flex-wrap items-center gap-1.5">
+        <input
+          type="text"
+          inputMode="text"
+          value={draftCurrent}
+          onChange={(e) => setDraftCurrent(e.target.value)}
+          placeholder="-4, +2 ou valor"
+          aria-label={`${label} atual (aceita -N ou +N)`}
+          className="z-input tabular-nums w-24 px-2 py-1 text-center text-[16px]"
+          autoFocus
+        />
+        <span className="font-anton text-[18px] text-z-ink3">/</span>
+        <input
+          type="number"
+          inputMode="numeric"
+          min={0}
+          max={99}
+          value={draftMax}
+          disabled={!canEditMax}
+          onChange={(e) => setDraftMax(e.target.value)}
+          aria-label={`${label} máximo`}
+          className="z-input tabular-nums w-16 px-2 py-1 text-center text-[16px] text-z-ink2 disabled:opacity-50"
+        />
+        <button type="submit" className="z-btn ctl-sm">
+          OK
+        </button>
+        <button type="button" onClick={() => setEditingNumbers(false)} className="z-btn-ghost ctl-sm">
+          Cancelar
+        </button>
+      </div>
     </form>
   );
 

@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { SELECT_SHEET_EVENT, requestSheetSelection, setUrlParam, sheetFromUrl } from '../../lib/hotkeys';
 import { Dices, Download, History, Moon, Printer, Smartphone } from 'lucide-react';
+import { useUndoToast } from '../../components/UndoToast';
+import { appendVitalLog } from '../../lib/vital-log';
 import { useWakeLock } from '../../lib/wake-lock';
 import { NextSessionCard } from '../../components/NextSessionCard';
 import { applyPlayerSheetPatch } from '../../lib/sanitize';
@@ -65,6 +67,7 @@ export const SheetsPage: React.FC = () => {
   const [sessionMode, setSessionMode] = useState(false);
   const inSession = sessionMode;
   const wakeLock = useWakeLock();
+  const offerUndo = useUndoToast();
   const [side, setSide] = useState<SheetSide>('front');
   const [rollerOpen, setRollerOpen] = useState(false);
   const [rollDraft, setRollDraft] = useState<DiceRollDraft | null>(null);
@@ -134,7 +137,50 @@ export const SheetsPage: React.FC = () => {
 
   const handleUpdateOperational = (patch: PlayerSheetPatch) => {
     if (!canEditOperational) return;
-    void updatePlayerSheet(activeSheet.id, syncArmorPatch(activeSheet, armorCard, patch));
+    const synced = syncArmorPatch(activeSheet, armorCard, patch);
+    const prevPv = activeSheet.pv;
+    const prevPd = activeSheet.pd;
+    const prevPa = activeSheet.pa;
+
+    const tracked: Array<{
+      stat: 'PV' | 'PD' | 'PA';
+      from: number;
+      to: number;
+      revert: PlayerSheetPatch;
+    }> = [];
+    if (synced.pv && synced.pv.current !== prevPv.current) {
+      tracked.push({ stat: 'PV', from: prevPv.current, to: synced.pv.current, revert: { pv: prevPv } });
+    }
+    if (synced.pd && synced.pd.current !== prevPd.current) {
+      tracked.push({ stat: 'PD', from: prevPd.current, to: synced.pd.current, revert: { pd: prevPd } });
+    }
+    if (synced.pa && synced.pa.current !== prevPa.current) {
+      tracked.push({ stat: 'PA', from: prevPa.current, to: synced.pa.current, revert: { pa: prevPa } });
+    }
+
+    for (const item of tracked) {
+      appendVitalLog({
+        sheetId: activeSheet.id,
+        sheetName: activeSheet.name,
+        stat: item.stat,
+        from: item.from,
+        to: item.to,
+      });
+    }
+
+    void updatePlayerSheet(activeSheet.id, synced);
+
+    const notable = tracked.find((t) => Math.abs(t.to - t.from) >= 2 || t.to === 0);
+    if (notable) {
+      const sheetId = activeSheet.id;
+      const prevCards = activeSheet.cardChargesUsed;
+      offerUndo(`${notable.stat}: ${notable.from} → ${notable.to}.`, () => {
+        void updatePlayerSheet(sheetId, {
+          ...notable.revert,
+          ...(notable.stat === 'PA' ? { cardChargesUsed: prevCards } : {}),
+        });
+      });
+    }
   };
 
   const handleUpdateFullSheet = (updater: (prev: CharacterSheet) => CharacterSheet) => {
@@ -180,8 +226,27 @@ export const SheetsPage: React.FC = () => {
 
   const handleApplySheetRest = (sheetId: string, patch: PlayerSheetPatch, log: RollResult) => {
     if (!isDmView && !canEditOperational) return;
+    const target = state.sheets.find((s) => s.id === sheetId);
+    const revertPatch: PlayerSheetPatch | null = target
+      ? { pv: target.pv, pd: target.pd, pa: target.pa, dreadDie: target.dreadDie }
+      : null;
+    if (target) {
+      appendVitalLog({
+        sheetId: target.id,
+        sheetName: target.name,
+        stat: 'Descanso',
+        from: target.pv.current,
+        to: patch.pv?.current ?? target.pv.current,
+        detail: log.label,
+      });
+    }
     handleApplyInterlude(sheetId, patch);
     void appendRoll(log);
+    if (revertPatch) {
+      offerUndo('Descanso aplicado à ficha.', () => {
+        handleApplyInterlude(sheetId, revertPatch);
+      });
+    }
   };
 
   const handleApplyPartyRest = (patches: Array<{ sheetId: string; patch: PlayerSheetPatch; log: RollResult }>) => {

@@ -1,6 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useEscapeKey } from '../../lib/useEscapeKey';
 import { Check, Copy, EyeOff, History, Trash2, X } from 'lucide-react';
+import {
+  VITAL_LOG_EVENT,
+  clearVitalLog,
+  readVitalLog,
+  type VitalLogEntry,
+} from '../../lib/vital-log';
 import type { RollResult } from '../../types';
 import { formatRollForClipboard } from './sheet-utils';
 
@@ -34,12 +40,21 @@ export const RollHistoryDrawer: React.FC<RollHistoryDrawerProps> = ({
   onClose,
   onClearHistory,
 }) => {
+  const [drawerTab, setDrawerTab] = useState<'rolls' | 'vitals'>('rolls');
   const [onlyActiveSheet, setOnlyActiveSheet] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [confirmClear, setConfirmClear] = useState(false);
+  const [vitalLog, setVitalLog] = useState<VitalLogEntry[]>(() => readVitalLog());
 
   useEffect(() => {
-    if (!open) setConfirmClear(false);
+    if (!open) {
+      setConfirmClear(false);
+      return;
+    }
+    const refresh = () => setVitalLog(readVitalLog());
+    refresh();
+    window.addEventListener(VITAL_LOG_EVENT, refresh);
+    return () => window.removeEventListener(VITAL_LOG_EVENT, refresh);
   }, [open]);
 
   useEscapeKey(onClose, open);
@@ -48,6 +63,11 @@ export const RollHistoryDrawer: React.FC<RollHistoryDrawerProps> = ({
     if (!onlyActiveSheet || !activeSheetId) return rolls;
     return rolls.filter((r) => r.sheetId === activeSheetId);
   }, [rolls, onlyActiveSheet, activeSheetId]);
+
+  const filteredVitals = useMemo(() => {
+    if (!onlyActiveSheet || !activeSheetId) return vitalLog;
+    return vitalLog.filter((v) => v.sheetId === activeSheetId);
+  }, [vitalLog, onlyActiveSheet, activeSheetId]);
 
   if (!open) return null;
 
@@ -129,29 +149,102 @@ export const RollHistoryDrawer: React.FC<RollHistoryDrawerProps> = ({
           </div>
         </div>
 
-        {/* Filtro de escopo (0ms) */}
-        {activeSheetId ? (
-          <div className="flex items-center gap-2 border-b-[2px] border-z-rule px-5 py-2.5">
+        {/* Abas Rolagens / Vitais + Filtro de escopo (0ms) */}
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b-[2px] border-z-rule px-5 py-2.5">
+          <div role="tablist" aria-label="Tipo de histórico" className="inline-flex gap-1.5">
             <button
               type="button"
-              aria-pressed={!onlyActiveSheet}
-              onClick={() => setOnlyActiveSheet(false)}
-              className="z-btn ctl-sm"
+              role="tab"
+              aria-selected={drawerTab === 'rolls'}
+              onClick={() => setDrawerTab('rolls')}
+              className={`z-btn ctl-sm tabular-nums ${drawerTab === 'rolls' ? 'is-active' : ''}`}
             >
-              Mesa inteira
+              Rolagens ({filtered.length})
             </button>
             <button
               type="button"
-              aria-pressed={onlyActiveSheet}
-              onClick={() => setOnlyActiveSheet(true)}
-              className="z-btn ctl-sm"
+              role="tab"
+              aria-selected={drawerTab === 'vitals'}
+              onClick={() => setDrawerTab('vitals')}
+              className={`z-btn ctl-sm tabular-nums ${drawerTab === 'vitals' ? 'is-active' : ''}`}
             >
-              Esta ficha
+              Vitais ({filteredVitals.length})
             </button>
           </div>
-        ) : null}
+          {activeSheetId ? (
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                aria-pressed={!onlyActiveSheet}
+                onClick={() => setOnlyActiveSheet(false)}
+                className="z-btn ctl-sm"
+              >
+                Mesa inteira
+              </button>
+              <button
+                type="button"
+                aria-pressed={onlyActiveSheet}
+                onClick={() => setOnlyActiveSheet(true)}
+                className="z-btn ctl-sm"
+              >
+                Esta ficha
+              </button>
+            </div>
+          ) : null}
+        </div>
 
         {/* Lista */}
+        {drawerTab === 'vitals' ? (
+          <div className="flex-1 overflow-y-auto px-5 py-3">
+            {filteredVitals.length === 0 ? (
+              <div className="py-10 text-center text-[14px] text-z-ink3">
+                Nenhuma mudança de PV, PD, PA ou descanso registrada neste aparelho ainda.
+              </div>
+            ) : (
+              <>
+                <div className="mb-2 flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => clearVitalLog(onlyActiveSheet ? activeSheetId : null)}
+                    className="z-btn-ghost ctl-sm"
+                  >
+                    Limpar log local
+                  </button>
+                </div>
+                <ul className="divide-y-[2px] divide-z-rule border-y-[2px] border-z-rule">
+                  {filteredVitals.map((entry) => {
+                    const delta = entry.to - entry.from;
+                    return (
+                      <li key={entry.id} className="flex items-baseline justify-between gap-3 py-2.5">
+                        <div className="min-w-0">
+                          <span className="font-anton text-[15px] uppercase text-z-paper">
+                            {entry.stat}
+                          </span>
+                          <span className="ml-2 font-typewriter text-[14px] text-z-ink2 tabular-nums">
+                            {entry.from} → {entry.to}
+                            {delta !== 0 ? (
+                              <span className={delta < 0 ? ' text-z-app2' : ' text-z-ok'}>
+                                {' '}
+                                ({delta > 0 ? `+${delta}` : delta})
+                              </span>
+                            ) : null}
+                          </span>
+                          <p className="font-typewriter text-[13px] text-z-ink3">
+                            {entry.sheetName}
+                            {entry.detail ? ` · ${entry.detail}` : ''}
+                          </p>
+                        </div>
+                        <span className="shrink-0 font-typewriter text-[13px] text-z-ink3 tabular-nums">
+                          {formatTime(entry.at)}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </>
+            )}
+          </div>
+        ) : (
         <div className="flex-1 divide-y-[2px] divide-z-rule overflow-y-auto px-5">
           {filtered.length === 0 ? (
             <div className="py-10 text-center text-[14px] text-z-ink3">
@@ -285,6 +378,7 @@ export const RollHistoryDrawer: React.FC<RollHistoryDrawerProps> = ({
             })
           )}
         </div>
+        )}
       </aside>
     </div>
   );
