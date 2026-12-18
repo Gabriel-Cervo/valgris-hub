@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { SELECT_SHEET_EVENT, requestSheetSelection, setUrlParam, sheetFromUrl } from '../../lib/hotkeys';
-import { Dices, Download, History, Moon, Printer } from 'lucide-react';
+import { Dices, Download, History, Moon, Printer, Smartphone } from 'lucide-react';
+import { useWakeLock } from '../../lib/wake-lock';
 import { NextSessionCard } from '../../components/NextSessionCard';
 import { applyPlayerSheetPatch } from '../../lib/sanitize';
 import { useCampaignState, useCampaignActions } from '../../lib/store';
@@ -12,7 +13,6 @@ import { PartyVitalsBar } from './PartyVitalsBar';
 import { PrintPreviewModal, PrintableSheetA4 } from './PrintableSheetA4';
 import { RestInterludeModal } from './RestInterludeModal';
 import { RollHistoryDrawer } from './RollHistoryDrawer';
-import { useDesktopSheet } from './useDesktopSheet';
 import { SheetBack } from './SheetBack';
 import { SheetFront } from './SheetFront';
 import {
@@ -62,9 +62,9 @@ export const SheetsPage: React.FC = () => {
     window.addEventListener(SELECT_SHEET_EVENT, onSelect);
     return () => window.removeEventListener(SELECT_SHEET_EVENT, onSelect);
   }, []);
-  const desktop = useDesktopSheet();
   const [sessionMode, setSessionMode] = useState(false);
-  const inSession = desktop && sessionMode;
+  const inSession = sessionMode;
+  const wakeLock = useWakeLock();
   const [side, setSide] = useState<SheetSide>('front');
   const [rollerOpen, setRollerOpen] = useState(false);
   const [rollDraft, setRollDraft] = useState<DiceRollDraft | null>(null);
@@ -305,17 +305,27 @@ export const SheetsPage: React.FC = () => {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {desktop && (
+            <button
+              type="button"
+              aria-pressed={inSession}
+              className={`z-btn ctl-md ${inSession ? 'is-active' : ''}`}
+              title="Ocultar agendamento, exportação e edição estrutural durante a sessão"
+              onClick={() => setSessionMode((enabled) => !enabled)}
+            >
+              {inSession ? 'Sair do modo sessão' : 'Modo sessão'}
+            </button>
+            {inSession && wakeLock.supported ? (
               <button
                 type="button"
-                aria-pressed={inSession}
-                className={`z-btn ctl-md ${inSession ? 'is-active' : ''}`}
-                title="Ocultar agendamento, exportação e edição estrutural durante a sessão"
-                onClick={() => setSessionMode((enabled) => !enabled)}
+                aria-pressed={wakeLock.enabled}
+                className={`z-btn ctl-md gap-1.5 ${wakeLock.enabled ? 'is-active' : ''}`}
+                title={wakeLock.enabled ? 'Permitir que a tela apague normalmente' : 'Manter a tela ligada durante a mesa'}
+                onClick={wakeLock.toggle}
               >
-                {inSession ? 'Sair do modo sessão' : 'Modo sessão'}
+                <Smartphone className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>Tela ativa</span>
               </button>
-            )}
+            ) : null}
             <button
               type="button"
               onClick={() => handleOpenRoller()}

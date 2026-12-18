@@ -21,11 +21,13 @@ import {
   ScrollText,
   Search,
   ShieldAlert,
+  Smartphone,
   Sparkles,
   X,
   UserRound,
 } from 'lucide-react';
 import { toggleTheme } from '../lib/theme';
+import { useWakeLock } from '../lib/wake-lock';
 import { preloadTab } from '../lib/module-loaders';
 import {
   DM_SUBTAB_CHANGED_EVENT,
@@ -124,6 +126,7 @@ export const AppShell: React.FC<AppShellProps> = ({
   const [welcomeDismissible, setWelcomeDismissible] = useState<boolean>(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [legibilityOpen, setLegibilityOpen] = useState(false);
+  const wakeLock = useWakeLock();
   const [collapsed, setCollapsed] = useState(() => readString(SIDEBAR_KEY) === '1');
   const [dark, setDark] = useState(
     () => typeof document !== 'undefined' && document.documentElement.dataset.theme === 'dark'
@@ -484,6 +487,26 @@ export const AppShell: React.FC<AppShellProps> = ({
               <ALargeSmall className="h-4 w-4 shrink-0" aria-hidden={true} />
               {!collapsed ? <span>Acessibilidade</span> : null}
             </button>
+            {wakeLock.supported ? (
+              <button
+                type="button"
+                onClick={wakeLock.toggle}
+                aria-pressed={wakeLock.enabled}
+                aria-label={collapsed ? (wakeLock.enabled ? 'Tela ativa ligada' : 'Manter tela ativa') : undefined}
+                title={wakeLock.enabled ? 'Desligar bloqueio de descanso de tela' : 'Impedir a tela de apagar na mesa'}
+                className={`side-tool ${wakeLock.enabled ? 'text-z-app' : ''}`}
+              >
+                <Smartphone className="h-4 w-4 shrink-0" aria-hidden={true} />
+                {!collapsed ? (
+                  <>
+                    <span>Tela ativa</span>
+                    {wakeLock.enabled ? (
+                      <span className="ml-auto font-anton text-[13px] uppercase text-z-app">ON</span>
+                    ) : null}
+                  </>
+                ) : null}
+              </button>
+            ) : null}
             {effectiveRole === 'dm' && onOpenCommandPalette ? (
               <button
                 type="button"
@@ -732,6 +755,20 @@ export const AppShell: React.FC<AppShellProps> = ({
               <ALargeSmall className="h-5 w-5 shrink-0" aria-hidden={true} />
               Acessibilidade
             </button>
+            {wakeLock.supported ? (
+              <button
+                type="button"
+                className="more-row"
+                aria-pressed={wakeLock.enabled}
+                onClick={() => {
+                  wakeLock.toggle();
+                  setMoreOpen(false);
+                }}
+              >
+                <Smartphone className={`h-5 w-5 shrink-0 ${wakeLock.enabled ? 'text-z-app' : ''}`} aria-hidden={true} />
+                {wakeLock.enabled ? 'Tela ativa (ligada)' : 'Manter tela ativa'}
+              </button>
+            ) : null}
             <button
               type="button"
               className="more-row mt-2 rounded-none border-t border-line-subtle"
