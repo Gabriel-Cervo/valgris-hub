@@ -422,13 +422,45 @@ export function GmDrawer({
             </div>
 
             <div className="space-y-1.5 border-[2px] border-dashed border-z-app2 bg-z-black p-3">
-              <label
-                htmlFor={`${baseId}-secret`}
-                className="flex items-center gap-1.5 font-anton text-[14px] text-z-app2"
-              >
-                <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span>Só o mestre vê · notas secretas</span>
-              </label>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <label
+                  htmlFor={`${baseId}-secret`}
+                  className="flex items-center gap-1.5 font-anton text-[14px] text-z-app2"
+                >
+                  <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>Só o mestre vê · notas secretas</span>
+                </label>
+                {draft.secretNotes.trim() ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const secret = draft.secretNotes.trim();
+                      const nextDesc = draft.description.trim()
+                        ? `${draft.description.trim()}\n${secret}`
+                        : secret;
+                      const nextVis =
+                        hex.visibility === 'hidden' || hex.visibility === 'rumored'
+                          ? 'populated'
+                          : hex.visibility;
+                      setDraft((prev) => ({
+                        ...prev,
+                        description: nextDesc,
+                        secretNotes: '',
+                      }));
+                      onUpdateHex(hex.q, hex.r, {
+                        description: nextDesc,
+                        secretNotes: '',
+                        visibility: nextVis,
+                      });
+                    }}
+                    className="z-btn ctl-sm gap-1"
+                    title="Move as notas secretas para a descrição pública do hex"
+                  >
+                    <Eye className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>Promover para jogadores</span>
+                  </button>
+                ) : null}
+              </div>
               <textarea
                 id={`${baseId}-secret`}
                 rows={3}

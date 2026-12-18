@@ -271,9 +271,26 @@ function finishTrip(state: CampaignState, hex: HexTile, camping: boolean, roller
     result.dm.travel.journeySupply = supply.die;
     result.logText += ' · ' + supply.text;
   }
+  let nextTrail = state.hexcrawl.trail ? [...state.hexcrawl.trail] : [];
+  if (!camping) {
+    const prevHex = state.hexcrawl.partyHex;
+    const dest = { q: hex.q, r: hex.r };
+    const last = nextTrail[nextTrail.length - 1];
+    if (!last || last.q !== prevHex.q || last.r !== prevHex.r) {
+      nextTrail.push({ q: prevHex.q, r: prevHex.r });
+    }
+    if (dest.q !== prevHex.q || dest.r !== prevHex.r) {
+      nextTrail.push(dest);
+    }
+    if (nextTrail.length > 12) nextTrail = nextTrail.slice(-12);
+  }
   let next: CampaignState = {
     ...state,
-    hexcrawl: { ...state.hexcrawl, partyHex: { q: hex.q, r: hex.r } },
+    hexcrawl: {
+      ...state.hexcrawl,
+      partyHex: { q: hex.q, r: hex.r },
+      ...(nextTrail.length > 0 ? { trail: nextTrail } : {}),
+    },
     dm: appendLog(result.dm, 'viagem', result.logText),
   };
   if (result.daysAdvanced > 0 && next.dm?.calendar) {

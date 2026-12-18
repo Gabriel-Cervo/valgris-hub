@@ -106,4 +106,6 @@ export interface CastleState {
   tarotArcana: ArcanaEntry[];
   tarotLog: TarotDrawEntry[];
   clocks: ClockEntry[];
+  /** Ala marcada como "Meta da Base" para o grupo acompanhar o que falta */
+  goalNodeId?: string | null;
 }

@@ -9,6 +9,7 @@ import { hexKey } from '../hexMath';
 import { Atmosphere } from './Atmosphere';
 import { HexCell3D } from './HexCell3D';
 import { PartyToken } from './PartyToken';
+import { PartyTrail } from './PartyTrail';
 import { checkWebGLSupport, WebGLErrorBoundary } from './WebGLErrorBoundary';
 
 interface HexMapSceneProps {
@@ -223,6 +224,7 @@ export function HexMapScene({
               );
             })}
 
+            <PartyTrail trail={map.trail} hexes={map.hexes} isGmView={isGmView} />
             <PartyToken partyHex={map.partyHex} hexes={map.hexes} />
           </group>
 

@@ -1,7 +1,16 @@
 import React from 'react';
-import { Coins, Minus, Plus, PlusCircle, Wheat } from 'lucide-react';
+import { Coins, Minus, Plus, PlusCircle, Target, Wheat, X } from 'lucide-react';
 import type { DieStep } from '../../types';
 import { DIE_STEPS } from './castleUtils';
+
+export type CastleFilterKey = 'all' | 'building' | 'available' | 'stalled';
+
+export interface CastleGoalSummary {
+  id: string;
+  title: string;
+  remainingReqs: number;
+  missingSilver?: number;
+}
 
 export interface CastleStatusBarProps {
   castleName: string;
@@ -12,7 +21,14 @@ export interface CastleStatusBarProps {
   availableCount: number;
   lockedCount: number;
   unknownCount: number;
+  stalledCount?: number;
   isDm: boolean;
+  filter?: CastleFilterKey;
+  onChangeFilter?: (next: CastleFilterKey) => void;
+  goal?: CastleGoalSummary | null;
+  selectedCanBeGoal?: { id: string; title: string; isCurrentGoal: boolean } | null;
+  onSelectGoal?: (nodeId: string | null) => void;
+  onFocusNode?: (nodeId: string) => void;
   onAdjustSilver?: (delta: number) => void;
   onStepSupplyDie?: (delta: -1 | 1) => void;
   onAddNode?: () => void;
@@ -31,7 +47,14 @@ export const CastleStatusBar: React.FC<CastleStatusBarProps> = ({
   availableCount,
   lockedCount,
   unknownCount,
+  stalledCount = 0,
   isDm,
+  filter = 'all',
+  onChangeFilter,
+  goal,
+  selectedCanBeGoal,
+  onSelectGoal,
+  onFocusNode,
   onAdjustSilver,
   onStepSupplyDie,
   onAddNode,
@@ -164,6 +187,73 @@ export const CastleStatusBar: React.FC<CastleStatusBarProps> = ({
           ) : null}
         </div>
       </div>
+
+      {/* Linha secundária: Meta da Base + filtros rápidos */}
+      {(onChangeFilter || goal || selectedCanBeGoal) ? (
+        <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-2 border-t-2 border-z-rule px-4 py-2 sm:px-6">
+          {onChangeFilter ? (
+            <div role="group" aria-label="Filtrar alas do Castelo" className="flex flex-wrap items-center gap-1.5">
+              {(
+                [
+                  ['all', 'Todas'],
+                  ['building', `Em obra (${buildingCount})`],
+                  ['available', `Disponíveis (${availableCount})`],
+                  ...(stalledCount > 0 ? ([['stalled', `Paradas (${stalledCount})`]] as const) : []),
+                ] as const
+              ).map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={filter === id}
+                  onClick={() => onChangeFilter(id)}
+                  className={`z-btn ctl-sm tabular-nums ${filter === id ? 'is-active' : ''}`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          ) : <span />}
+
+          <div className="flex flex-wrap items-center gap-2 font-typewriter text-[13px]">
+            {goal ? (
+              <div className="inline-flex items-center gap-2 border-2 border-z-app bg-surface px-2.5 py-1">
+                <Target className="h-3.5 w-3.5 shrink-0 text-z-app" aria-hidden="true" />
+                <button
+                  type="button"
+                  onClick={() => onFocusNode?.(goal.id)}
+                  className="bg-transparent p-0 text-left text-z-paper hover:text-z-app"
+                >
+                  <span className="font-anton uppercase text-z-app">Meta:</span> {goal.title}
+                  {goal.remainingReqs > 0 ? ` · faltam ${goal.remainingReqs} req.` : ''}
+                  {goal.missingSilver && goal.missingSilver > 0 ? ` · ${goal.missingSilver} pratas` : ''}
+                </button>
+                {onSelectGoal ? (
+                  <button
+                    type="button"
+                    onClick={() => onSelectGoal(null)}
+                    aria-label="Limpar meta da base"
+                    className="z-btn-ghost flex h-6 w-6 items-center justify-center p-0"
+                  >
+                    <X className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                ) : null}
+              </div>
+            ) : null}
+
+            {selectedCanBeGoal && onSelectGoal && !selectedCanBeGoal.isCurrentGoal ? (
+              <button
+                type="button"
+                onClick={() => onSelectGoal(selectedCanBeGoal.id)}
+                className="z-btn ctl-sm gap-1"
+                title={`Definir ${selectedCanBeGoal.title} como próxima meta do grupo`}
+              >
+                <Target className="h-3.5 w-3.5 shrink-0 text-z-app" aria-hidden="true" />
+                <span>Fixar meta: {selectedCanBeGoal.title}</span>
+              </button>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
     </section>
   );
 };

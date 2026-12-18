@@ -149,9 +149,18 @@ export function sanitizeCastleNodeForPlayer(node: CastleNode): CastleNode {
  * Sanitiza todo o estado do Castelo de Valgris para jogadores.
  */
 export function sanitizeCastleForPlayer(castle: CastleState): CastleState {
+  const sanitizedNodes = castle.nodes.map(sanitizeCastleNodeForPlayer);
+  const goalNode = castle.goalNodeId
+    ? castle.nodes.find((n) => n.id === castle.goalNodeId)
+    : null;
+  const visibleGoalId =
+    goalNode && goalNode.status !== 'locked' && goalNode.status !== 'unknown'
+      ? goalNode.id
+      : null;
   return {
     ...castle,
-    nodes: castle.nodes.map(sanitizeCastleNodeForPlayer),
+    ...(visibleGoalId ? { goalNodeId: visibleGoalId } : { goalNodeId: null }),
+    nodes: sanitizedNodes,
     residents: castle.residents.map((r) => ({ ...r })),
     tarotArcana: castle.tarotArcana.map((a) => ({ ...a })),
     tarotLog: castle.tarotLog.map((t) => ({ ...t })),
@@ -230,9 +239,16 @@ export function sanitizeHexForPlayer(hex: HexTile): HexTile {
  * Sanitiza o mapa Hexcrawl 3D completo para jogadores.
  */
 export function sanitizeHexMapForPlayer(map: HexMapData): HexMapData {
+  const hiddenKeys = new Set(
+    map.hexes.filter((h) => h.visibility === 'hidden').map((h) => `${h.q},${h.r}`)
+  );
+  const visibleTrail = map.trail
+    ?.filter((pt) => !hiddenKeys.has(`${pt.q},${pt.r}`))
+    .map((pt) => ({ q: pt.q, r: pt.r }));
   return {
     ...map,
     partyHex: { ...map.partyHex },
+    ...(visibleTrail && visibleTrail.length > 0 ? { trail: visibleTrail } : {}),
     ...(map.regionMeta ? { regionMeta: { ...map.regionMeta } } : {}),
     hexes: map.hexes.map(sanitizeHexForPlayer),
   };

@@ -2,11 +2,13 @@ import React, { useEffect, useState } from 'react';
 import { DM_SUBTAB_CHANGED_EVENT, DM_SUBTAB_EVENT, dmSubTabFromUrl, setUrlParam, DM_SUBTAB_SLUGS, useHotkeys } from '../../lib/hotkeys';
 import { buildSessionSummaryMarkdown, localDateKey } from '../../lib/session-summary';
 import {
+  CalendarDays,
   Check,
   ClipboardCopy,
   Compass,
   Dices,
   EyeOff,
+  Plus,
   Star,
   FileCode2,
   History,
@@ -22,11 +24,14 @@ import {
 import type { ParsedObsidianNote } from '../../lib/obsidian-parser';
 import { buildPublicRecap } from '../../lib/obsidian/chronicle';
 import { feedbackRequest, feedbackRows } from '../../lib/session-feedback';
+import { calendarDate, formatCalendarDate, normalizeCalendar } from '../../lib/calendar';
+import { advanceDaysOnState, advanceTravel, INITIAL_TRAVEL, watchLabel } from '../../lib/travel';
 import { COMBAT_PHASES } from '../../lib/op2-rules';
 import { useCampaign } from '../../lib/store';
 import { getLoadedVaultSnapshot } from '@campaign-seed';
 import { restoreAt, useUndoToast } from '../../components/UndoToast';
 import type {
+  CampaignState,
   DmState,
   EncounterState,
   NamedDescription,
@@ -467,6 +472,47 @@ export const DmScreenPage: React.FC = () => {
               </button>
             </div>
           </div>
+
+          {/* Faixa compacta de tempo do mundo (Calendário · Estação · Vigília · Clima) */}
+          {(() => {
+            const cal = normalizeCalendar(dm.calendar);
+            const cDate = calendarDate(cal);
+            const tr = dm.travel ?? INITIAL_TRAVEL;
+            const handleStepWatch = () => {
+              void updateCampaign((prev) => {
+                if (!prev.dm) return prev;
+                const { travel: nextTravel, daysAdvanced } = advanceTravel(prev.dm.travel, 1);
+                let next: CampaignState = {
+                  ...prev,
+                  dm: { ...prev.dm, travel: { ...nextTravel, days: Math.max(0, nextTravel.days) } },
+                };
+                if (daysAdvanced !== 0) next = advanceDaysOnState(next, daysAdvanced, 'Vigília');
+                return next;
+              });
+            };
+            return (
+              <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t-2 border-z-rule pt-2 font-typewriter text-[13px] text-z-ink2">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <span className="inline-flex items-center gap-1.5 text-z-paper">
+                    <CalendarDays className="h-3.5 w-3.5 text-z-app" aria-hidden="true" />
+                    <span className="tabular-nums">{formatCalendarDate(cal)}</span>
+                  </span>
+                  <span className="text-z-ink3">{cDate.season}</span>
+                  <span className="text-z-app">{watchLabel(tr.watch)}</span>
+                  {tr.weather ? <span className="text-z-ink3">· {tr.weather}</span> : null}
+                </div>
+                <button
+                  type="button"
+                  onClick={handleStepWatch}
+                  className="z-btn ctl-sm gap-1"
+                  title="Avançar 1 vigília (6 horas) no relógio da campanha"
+                >
+                  <Plus className="h-3 w-3 shrink-0" aria-hidden="true" />
+                  <span>1 vigília</span>
+                </button>
+              </div>
+            );
+          })()}
         </header>
       )}
 

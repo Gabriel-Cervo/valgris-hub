@@ -7,7 +7,7 @@ import { CastleDmDrawer } from './CastleDmDrawer';
 import { useDesktopLayout } from '../../lib/useDesktopLayout';
 import { CastleSectors } from './CastleSectors';
 import { CastleRadialTree } from './CastleRadialTree';
-import { CastleStatusBar } from './CastleStatusBar';
+import { CastleStatusBar, type CastleFilterKey, type CastleGoalSummary } from './CastleStatusBar';
 import {
   buildTreeDisplayNodes,
   clampSilver,
@@ -42,6 +42,7 @@ export interface CastleWorkspaceViewProps {
   onRestoreNode?: (node: DisplayCastleNode) => void;
   /** Só o Mestre: marca ou desmarca um requisito de obra */
   onToggleRequirement?: (node: DisplayCastleNode, requirementId: string) => void;
+  onSetGoalNode?: (nodeId: string | null) => void;
   onAddNode?: (parentId?: string) => string | void;
   onDeleteNode?: (node: DisplayCastleNode) => void;
 }
@@ -55,12 +56,14 @@ export const CastleWorkspaceView: React.FC<CastleWorkspaceViewProps> = ({
   onSaveNode,
   onRestoreNode,
   onToggleRequirement,
+  onSetGoalNode,
   onAddNode,
   onDeleteNode,
 }) => {
   const CastleView = useDesktopLayout() ? CastleRadialTree : CastleSectors;
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(initialSelectedNodeId);
   const [drawerOpen, setDrawerOpen] = useState<boolean>(Boolean(isDm && initialSelectedNodeId));
+  const [filter, setFilter] = useState<CastleFilterKey>('all');
   const [dismissedVirtualIds, setDismissedVirtualIds] = useState<ReadonlySet<string>>(
     () => new Set<string>()
   );
@@ -71,17 +74,51 @@ export const CastleWorkspaceView: React.FC<CastleWorkspaceViewProps> = ({
   );
 
   const counts = useMemo(() => {
-    const tally = { active: 0, building: 0, available: 0, locked: 0, unknown: 0 };
+    const tally = { active: 0, building: 0, available: 0, locked: 0, unknown: 0, stalled: 0 };
     for (const node of displayNodes) {
       tally[node.status] += 1;
+      if (node.status === 'active' && node.stalled) tally.stalled += 1;
     }
     return tally;
   }, [displayNodes]);
+
+  const filteredNodes = useMemo(() => {
+    if (filter === 'all') return displayNodes;
+    return displayNodes.filter((n) => {
+      if (n.branch === 'nucleo') return true;
+      if (filter === 'stalled') return n.status === 'active' && Boolean(n.stalled);
+      return n.status === filter;
+    });
+  }, [displayNodes, filter]);
+
+  const goalSummary = useMemo<CastleGoalSummary | null>(() => {
+    if (!castle.goalNodeId) return null;
+    const node = displayNodes.find((n) => n.id === castle.goalNodeId);
+    if (!node || node.isHiddenFromViewer || node.status === 'active') return null;
+    const reqs = node.requirementView;
+    const remainingReqs = reqs ? reqs.total - reqs.met : 0;
+    return {
+      id: node.id,
+      title: node.title,
+      remainingReqs,
+      missingSilver: node.costSilver,
+    };
+  }, [castle.goalNodeId, displayNodes]);
 
   const selectedNode = useMemo(
     () => (selectedNodeId ? displayNodes.find((n) => n.id === selectedNodeId) ?? null : null),
     [displayNodes, selectedNodeId]
   );
+
+  const selectedCanBeGoal = useMemo(() => {
+    if (!selectedNode || selectedNode.isHiddenFromViewer) return null;
+    if (selectedNode.status !== 'available' && selectedNode.status !== 'building') return null;
+    return {
+      id: selectedNode.id,
+      title: selectedNode.title,
+      isCurrentGoal: castle.goalNodeId === selectedNode.id,
+    };
+  }, [selectedNode, castle.goalNodeId]);
 
   const handleSelectNode = useCallback((node: DisplayCastleNode | null) => {
     setSelectedNodeId(node ? node.id : null);
@@ -158,7 +195,17 @@ export const CastleWorkspaceView: React.FC<CastleWorkspaceViewProps> = ({
         availableCount={counts.available}
         lockedCount={counts.locked}
         unknownCount={counts.unknown}
+        stalledCount={counts.stalled}
         isDm={isDm}
+        filter={filter}
+        onChangeFilter={setFilter}
+        goal={goalSummary}
+        selectedCanBeGoal={selectedCanBeGoal}
+        onSelectGoal={isDm ? onSetGoalNode : undefined}
+        onFocusNode={(nodeId) => {
+          setFilter('all');
+          setSelectedNodeId(nodeId);
+        }}
         onAdjustSilver={onAdjustSilver}
         onStepSupplyDie={isDm ? onStepSupplyDie : undefined}
         onAddNode={isDm ? () => handleAddRootOrChild() : undefined}
@@ -166,7 +213,7 @@ export const CastleWorkspaceView: React.FC<CastleWorkspaceViewProps> = ({
 
       <div className="relative flex min-h-0 flex-1 flex-col lg:flex-row">
         <CastleView
-          nodes={displayNodes}
+          nodes={filteredNodes}
           isDm={isDm}
           partySilver={castle.silver}
           selectedNodeId={selectedNodeId}
@@ -248,6 +295,20 @@ export const CastlePage: React.FC = () => {
     [isDm, playerSheetId, state.castle.silver, updateCampaign, updatePlayerSheet]
   );
 
+  const handleSetGoalNode = useCallback(
+    (nodeId: string | null) => {
+      if (!isDm) return;
+      void updateCampaign((prev) => ({
+        ...prev,
+        castle: {
+          ...prev.castle,
+          goalNodeId: nodeId,
+        },
+      }));
+    },
+    [isDm, updateCampaign]
+  );
+
   const handleStepSupplyDie = useCallback(
     (delta: -1 | 1) => {
       if (!isDm) return;
@@ -327,6 +388,7 @@ export const CastlePage: React.FC = () => {
       onSaveNode={handleSaveNode}
       onRestoreNode={isDm || playerSheetId ? handleRestoreNode : undefined}
       onToggleRequirement={isDm ? handleToggleRequirement : undefined}
+      onSetGoalNode={isDm ? handleSetGoalNode : undefined}
       onAddNode={handleAddNode}
       onDeleteNode={handleDeleteNode}
     />

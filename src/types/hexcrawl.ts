@@ -64,6 +64,8 @@ export interface HexMapData {
   radius: number;
   atmosphere: AtmospherePreset;
   partyHex: AxialCoord;
+  /** Últimos hexes percorridos pelo grupo (rastro visual da jornada no mapa 3D) */
+  trail?: AxialCoord[];
   regionMeta?: RegionMeta;
   hexes: HexTile[];
 }
