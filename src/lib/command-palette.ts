@@ -14,8 +14,8 @@ import { allTables } from './factory-tables';
 import { type ImprovNavRequest } from './improv-nav';
 import { diceLabel } from './roll-tables';
 import { OP2_QUICK_RULES, type QuickRuleEntry } from './op2-quick-rules';
-import { ELEMENTS } from './op2-rules';
-import type { AppTab, CampaignState, CardData, CastleNode, CharacterSheet, ElementType, HexTile, PointOfInterestEntry, RollTable, ThreatEntry, UserRole } from '../types';
+import { ELEMENTS, parseDieStep } from './op2-rules';
+import type { AppTab, CampaignState, CardData, CastleNode, CharacterSheet, DieStep, ElementType, HexTile, PointOfInterestEntry, RollTable, ThreatEntry, UserRole } from '../types';
 
 export type CommandCategory =
   | 'threat'
@@ -554,4 +554,56 @@ export function countMatchesByCategory(
     counts[m.item.category] += 1;
   }
   return counts;
+}
+
+export type PaletteSlashCommand =
+  | { kind: 'note'; text: string }
+  | { kind: 'roll'; dice: DieStep[]; dt?: number; raw: string }
+  | { kind: 'whisper'; targetSheetId: string; targetName: string; text: string };
+
+/**
+ * Interpreta comandos diretos na barra Cmd+K do Mestre:
+ * - `/nota <texto>` ou `/n <texto>` -> grava no diário da sessão
+ * - `/r d8+d6 [dt 10]` -> rolagem secreta rápida do Mestre
+ * - `/sussurro <pj> <texto>` ou `/w <pj> <texto>` -> envia sussurro privado
+ */
+export function parsePaletteSlashCommand(
+  query: string,
+  sheets: readonly CharacterSheet[]
+): PaletteSlashCommand | null {
+  const trimmed = query.trim();
+  if (!trimmed.startsWith('/')) return null;
+
+  const noteMatch = /^\/(?:nota|n)\s+(.+)$/i.exec(trimmed);
+  if (noteMatch) {
+    const text = noteMatch[1].trim();
+    return text ? { kind: 'note', text } : null;
+  }
+
+  const rollMatch = /^\/(?:rolar|r)\s+(.+)$/i.exec(trimmed);
+  if (rollMatch) {
+    const raw = rollMatch[1].trim();
+    const dtMatch = /\bdt\s*(\d{1,2})\b/i.exec(raw);
+    const dt = dtMatch ? Number.parseInt(dtMatch[1], 10) : undefined;
+    const diceMatches = raw.match(/\bd(?:4|6|8|10|12|20)\b/gi);
+    if (!diceMatches || diceMatches.length === 0) return null;
+    const dice = diceMatches.slice(0, 4).map((d) => parseDieStep(d, 'd6'));
+    return { kind: 'roll', dice, dt, raw };
+  }
+
+  const whisperMatch = /^\/(?:sussurro|s|w)\s+(\S+)\s+(.+)$/i.exec(trimmed);
+  if (whisperMatch) {
+    const needle = normalizeSearchText(whisperMatch[1]);
+    const text = whisperMatch[2].trim();
+    if (!needle || !text) return null;
+    const target = sheets.find(
+      (s) =>
+        normalizeSearchText(s.name).includes(needle) ||
+        (s.alias && normalizeSearchText(s.alias).includes(needle))
+    );
+    if (!target) return null;
+    return { kind: 'whisper', targetSheetId: target.id, targetName: target.name, text };
+  }
+
+  return null;
 }

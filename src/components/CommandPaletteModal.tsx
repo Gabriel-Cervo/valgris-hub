@@ -9,18 +9,29 @@ import { createPortal } from 'react-dom';
 import {
   ArrowLeft,
   ArrowUpRight,
+  Check,
+  Dices,
+  EyeOff,
+  FilePlus2,
+  MapPin,
+  MessageSquare,
   Search,
   ShieldAlert,
+  Swords,
   X,
 } from 'lucide-react';
+import { addThreatToEncounter } from '../features/dm/dm-utils';
 import { requestSheetSelection } from '../lib/hotkeys';
 import { requestImprov } from '../lib/improv-nav';
+import { executeOp2Roll } from '../lib/op2-rules';
+import { appendLog } from '../lib/session-log';
 import { useCampaign } from '../lib/store';
 import {
   CATEGORY_MAP,
   COMMAND_CATEGORIES,
   buildCommandPaletteItems,
   countMatchesByCategory,
+  parsePaletteSlashCommand,
   searchCommandPaletteItems,
   type CommandCategoryFilter,
   type CommandPaletteItem,
@@ -41,11 +52,13 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
   onClose,
   onSelectTab,
 }) => {
-  const { rawState, effectiveRole } = useCampaign();
+  const { rawState, effectiveRole, updateCampaign, appendRoll, sendWhisper } = useCampaign();
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<CommandCategoryFilter>('all');
   const [activeIndex, setActiveIndex] = useState(0);
   const [mobileShowPreview, setMobileShowPreview] = useState(false);
+  const [actionFeedback, setActionFeedback] = useState<string | null>(null);
+  const [quickWhisperText, setQuickWhisperText] = useState('');
 
   const inputRef = useRef<HTMLInputElement>(null);
   const activeOptionRef = useRef<HTMLButtonElement>(null);
@@ -56,6 +69,11 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
   const allItems = useMemo(
     () => (isDmActive && open ? buildCommandPaletteItems(rawState, effectiveRole) : []),
     [rawState, effectiveRole, isDmActive, open]
+  );
+
+  const slashCmd = useMemo(
+    () => (isDmActive && open ? parsePaletteSlashCommand(query, rawState.sheets) : null),
+    [isDmActive, open, query, rawState.sheets]
   );
 
   const results = useMemo(
@@ -76,6 +94,8 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
     setCategory('all');
     setActiveIndex(0);
     setMobileShowPreview(false);
+    setActionFeedback(null);
+    setQuickWhisperText('');
 
     const frame = window.requestAnimationFrame(() => {
       inputRef.current?.focus();
@@ -90,6 +110,111 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
   useEffect(() => {
     activeOptionRef.current?.scrollIntoView({ block: 'nearest' });
   }, [clampedIndex]);
+
+  const executeSlashCommand = useCallback(async () => {
+    if (!slashCmd) return;
+    if (slashCmd.kind === 'note') {
+      await updateCampaign((prev) =>
+        prev.dm ? { ...prev, dm: appendLog(prev.dm, 'caso', slashCmd.text) } : prev
+      );
+      setActionFeedback(`Nota salva no diário: “${slashCmd.text}”`);
+      setQuery('');
+      return;
+    }
+    if (slashCmd.kind === 'roll') {
+      const rolled = executeOp2Roll({
+        actorName: 'Mestre',
+        label: `Rolagem rápida (${slashCmd.dice.join(' + ')})`,
+        dice: slashCmd.dice,
+        dt: slashCmd.dt,
+        secret: true,
+      });
+      await appendRoll(rolled);
+      const vals = rolled.dice.map((d) => d.value).join('+');
+      const dtText = rolled.dt !== undefined ? ` · DT ${rolled.dt} ${rolled.success ? '✓' : '✗'}` : '';
+      setActionFeedback(
+        `Rolagem secreta: ${rolled.total} (${vals} · RA ${rolled.ra} / RB ${rolled.rb}${dtText})`
+      );
+      setQuery('');
+      return;
+    }
+    if (slashCmd.kind === 'whisper') {
+      const sent = await sendWhisper({
+        targetSheetId: slashCmd.targetSheetId,
+        kind: 'note',
+        text: slashCmd.text,
+      });
+      if (sent) {
+        setActionFeedback(`Sussurro enviado para ${slashCmd.targetName}.`);
+        setQuery('');
+      }
+    }
+  }, [slashCmd, updateCampaign, appendRoll, sendWhisper]);
+
+  const handleQuickAddThreat = useCallback(
+    async (item: CommandPaletteItem) => {
+      if (item.payload.kind !== 'threat') return;
+      const threat = item.payload.data;
+      await updateCampaign((prev) =>
+        prev.dm
+          ? {
+              ...prev,
+              dm: { ...prev.dm, encounter: addThreatToEncounter(prev.dm.encounter, threat, 1) },
+            }
+          : prev
+      );
+      setActionFeedback(`+1 ${threat.name} adicionado ao Encontro atual.`);
+    },
+    [updateCampaign]
+  );
+
+  const handleQuickAddPoi = useCallback(
+    async (item: CommandPaletteItem) => {
+      if (item.payload.kind !== 'poi') return;
+      const poi = item.payload.data;
+      await updateCampaign((prev) => {
+        if (!prev.dm) return prev;
+        const cur = prev.dm.encounter.poiIds ?? [];
+        if (cur.includes(poi.id)) return prev;
+        return {
+          ...prev,
+          dm: {
+            ...prev.dm,
+            encounter: { ...prev.dm.encounter, poiIds: [...cur, poi.id] },
+          },
+        };
+      });
+      setActionFeedback(`“${poi.name}” colocado na cena atual.`);
+    },
+    [updateCampaign]
+  );
+
+  const handleQuickBlindCheck = useCallback(
+    async (sheetId: string, sheetName: string) => {
+      const sent = await sendWhisper({
+        targetSheetId: sheetId,
+        kind: 'blind_roll',
+        skillHint: 'percepcao',
+        attrHint: 'mente',
+        text: 'O Mestre pediu uma rolagem secreta de Percepção.',
+      });
+      if (sent) setActionFeedback(`Rolagem cega (Percepção) pedida para ${sheetName}.`);
+    },
+    [sendWhisper]
+  );
+
+  const handleQuickSheetWhisper = useCallback(
+    async (sheetId: string, sheetName: string) => {
+      const text = quickWhisperText.trim();
+      if (!text) return;
+      const sent = await sendWhisper({ targetSheetId: sheetId, kind: 'note', text });
+      if (sent) {
+        setQuickWhisperText('');
+        setActionFeedback(`Sussurro enviado para ${sheetName}.`);
+      }
+    },
+    [quickWhisperText, sendWhisper]
+  );
 
   const handleNavigateToItem = useCallback(
     (item: CommandPaletteItem | null) => {
@@ -150,12 +275,19 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
         return;
       }
 
-      if (e.key === 'Enter' && document.activeElement === inputRef.current && selectedItem) {
-        e.preventDefault();
-        handleNavigateToItem(selectedItem);
+      if (e.key === 'Enter' && document.activeElement === inputRef.current) {
+        if (slashCmd) {
+          e.preventDefault();
+          void executeSlashCommand();
+          return;
+        }
+        if (selectedItem) {
+          e.preventDefault();
+          handleNavigateToItem(selectedItem);
+        }
       }
     },
-    [onClose, results.length, selectedItem, handleNavigateToItem]
+    [onClose, results.length, selectedItem, handleNavigateToItem, slashCmd, executeSlashCommand]
   );
 
   // BLOQUEIO ANTI-SPOILER: jamais renderiza para jogador ou DM em modo prévia
@@ -196,7 +328,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
             aria-controls="cmd-palette-listbox"
             aria-activedescendant={selectedItem ? `cmd-opt-${selectedItem.id}` : undefined}
             aria-label="Buscar ameaças, POIs, cartas, hexes, alas, PJs ou regras OP2"
-            placeholder="Buscar ameaças, POIs, cartas, hexes, alas, PJs ou regras OP2…"
+            placeholder="Buscar ou comandar: /nota …, /r d8+d6, /w <PJ> …"
             className="min-w-0 flex-1 bg-transparent font-typewriter text-[16px] text-z-paper placeholder:text-z-ink3 focus:outline-none"
           />
           {query ? (
@@ -226,6 +358,49 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
+
+        {/* Barra de ação direta (comando /nota, /r, /w ou feedback) */}
+        {slashCmd ? (
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b-[2px] border-z-app bg-surface px-4 py-2 sm:px-5">
+            <div className="flex min-w-0 items-center gap-2 font-typewriter text-[14px] text-z-paper">
+              {slashCmd.kind === 'note' ? <FilePlus2 className="h-4 w-4 shrink-0 text-z-app" aria-hidden="true" /> : null}
+              {slashCmd.kind === 'roll' ? <Dices className="h-4 w-4 shrink-0 text-z-app" aria-hidden="true" /> : null}
+              {slashCmd.kind === 'whisper' ? <MessageSquare className="h-4 w-4 shrink-0 text-z-app2" aria-hidden="true" /> : null}
+              <span className="truncate">
+                {slashCmd.kind === 'note' && `Gravar nota no diário: “${slashCmd.text}”`}
+                {slashCmd.kind === 'roll' &&
+                  `Rolar secreto: ${slashCmd.dice.join(' + ')}${slashCmd.dt ? ` · DT ${slashCmd.dt}` : ''}`}
+                {slashCmd.kind === 'whisper' && `Sussurrar para ${slashCmd.targetName}: “${slashCmd.text}”`}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => void executeSlashCommand()}
+              className="z-btn-primary ctl-sm shrink-0"
+            >
+              Executar (Enter)
+            </button>
+          </div>
+        ) : actionFeedback ? (
+          <div
+            role="status"
+            aria-live="polite"
+            className="flex items-center justify-between gap-2 border-b-[2px] border-z-rule bg-surface px-4 py-2 font-typewriter text-[13px] text-z-app sm:px-5"
+          >
+            <span className="inline-flex items-center gap-1.5">
+              <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
+              {actionFeedback}
+            </span>
+            <button
+              type="button"
+              onClick={() => setActionFeedback(null)}
+              aria-label="Dispensar confirmação"
+              className="z-btn-ghost p-1"
+            >
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </div>
+        ) : null}
 
         {/* Filtros por categoria */}
         <div
@@ -382,17 +557,87 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
                     <p className="mt-1 text-[13px] text-z-ink3">{selectedItem.subtitle}</p>
                   </div>
 
-                  {selectedItem.targetTab ? (
+                  <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+                    {selectedItem.payload.kind === 'threat' ? (
+                      <button
+                        type="button"
+                        onClick={() => void handleQuickAddThreat(selectedItem)}
+                        className="z-btn ctl-sm gap-1 border-z-app2 text-z-app2"
+                        title="Adicionar 1 instância desta ameaça ao encontro atual"
+                      >
+                        <Swords className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        <span>+1 Encontro</span>
+                      </button>
+                    ) : null}
+                    {selectedItem.payload.kind === 'poi' ? (
+                      <button
+                        type="button"
+                        onClick={() => void handleQuickAddPoi(selectedItem)}
+                        className="z-btn ctl-sm gap-1"
+                        title="Vincular este desafio à cena atual"
+                      >
+                        <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        <span>Pôr na cena</span>
+                      </button>
+                    ) : null}
+                    {selectedItem.targetTab ? (
+                      <button
+                        type="button"
+                        onClick={() => handleNavigateToItem(selectedItem)}
+                        className="z-btn-primary ctl-sm shrink-0"
+                      >
+                        <span>{selectedItem.targetTabLabel ?? 'Ir para aba'}</span>
+                        <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      </button>
+                    ) : null}
+                  </div>
+                </div>
+
+                {selectedItem.payload.kind === 'sheet' ? (
+                  <div className="flex flex-wrap items-center gap-2 border-b-[2px] border-z-rule bg-surface px-5 py-2.5">
+                    <input
+                      type="text"
+                      value={quickWhisperText}
+                      onChange={(e) => setQuickWhisperText(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' && selectedItem.payload.kind === 'sheet') {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          void handleQuickSheetWhisper(selectedItem.payload.data.id, selectedItem.payload.data.name);
+                        }
+                      }}
+                      placeholder={`Sussurro rápido para ${selectedItem.payload.data.name}…`}
+                      aria-label={`Sussurro rápido para ${selectedItem.payload.data.name}`}
+                      className="z-input min-w-[160px] flex-1 px-2.5 py-1 text-[13px]"
+                    />
                     <button
                       type="button"
-                      onClick={() => handleNavigateToItem(selectedItem)}
-                      className="z-btn-primary ctl-sm shrink-0"
+                      disabled={!quickWhisperText.trim()}
+                      onClick={() => {
+                        if (selectedItem.payload.kind === 'sheet') {
+                          void handleQuickSheetWhisper(selectedItem.payload.data.id, selectedItem.payload.data.name);
+                        }
+                      }}
+                      className="z-btn ctl-sm gap-1"
                     >
-                      <span>{selectedItem.targetTabLabel ?? 'Ir para aba'}</span>
-                      <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <MessageSquare className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <span>Sussurrar</span>
                     </button>
-                  ) : null}
-                </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (selectedItem.payload.kind === 'sheet') {
+                          void handleQuickBlindCheck(selectedItem.payload.data.id, selectedItem.payload.data.name);
+                        }
+                      }}
+                      className="z-btn ctl-sm gap-1 border-z-app2 text-z-app2"
+                      title="Pedir rolagem cega de Percepção"
+                    >
+                      <EyeOff className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <span>Cega</span>
+                    </button>
+                  </div>
+                ) : null}
 
                 <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
                   <QuickPeekContent item={selectedItem} />
