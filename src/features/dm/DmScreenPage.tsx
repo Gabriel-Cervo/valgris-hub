@@ -670,10 +670,43 @@ export const DmScreenPage: React.FC = () => {
       {feedbackOpen ? (
         <SessionFeedbackDialog
           rows={feedbackRows(sessionFeedback, state.sheets)}
+          savedWishes={dm.savedWishes ?? []}
           onRequest={async (sheetIds) => {
             const sent = await Promise.all(sheetIds.map((id) => sendWhisper(feedbackRequest(id))));
             return sent.every(Boolean);
           }}
+          onSaveWish={(who, text) =>
+            handleUpdateDm((prev) => {
+              const list = prev.savedWishes ?? [];
+              if (list.some((w) => w.who === who && w.text === text)) return prev;
+              return {
+                ...prev,
+                savedWishes: [
+                  {
+                    id: `wish-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+                    who,
+                    text,
+                    savedAt: new Date().toISOString(),
+                  },
+                  ...list,
+                ],
+              };
+            })
+          }
+          onToggleWishDone={(wishId) =>
+            handleUpdateDm((prev) => ({
+              ...prev,
+              savedWishes: (prev.savedWishes ?? []).map((w) =>
+                w.id === wishId ? { ...w, done: !w.done } : w
+              ),
+            }))
+          }
+          onDeleteWish={(wishId) =>
+            handleUpdateDm((prev) => ({
+              ...prev,
+              savedWishes: (prev.savedWishes ?? []).filter((w) => w.id !== wishId),
+            }))
+          }
           onClose={() => setFeedbackOpen(false)}
         />
       ) : null}

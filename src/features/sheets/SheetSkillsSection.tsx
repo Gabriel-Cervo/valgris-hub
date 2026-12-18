@@ -293,7 +293,7 @@ export const SheetSkillsSection: React.FC<SheetSkillsSectionProps> = ({
                     onClick={() => handleRollRow(row)}
                     aria-label={`Rolar ${row.label} agora`}
                     title={`Rolagem rápida: ${row.attrDie} + ${row.die}`}
-                    className="z-btn-ghost flex h-9 w-9 shrink-0 items-center justify-center p-0 text-z-ink3 hover:text-[var(--main)]"
+                    className="no-hit z-btn-ghost order-first flex min-h-[42px] w-8 shrink-0 items-center justify-center self-stretch p-0 text-z-ink3 hover:text-[var(--main)]"
                   >
                     <Dices className="h-4 w-4" aria-hidden="true" />
                   </button>
@@ -365,7 +365,7 @@ export const SheetSkillsSection: React.FC<SheetSkillsSectionProps> = ({
                 <div className="border-2 border-z-rule bg-z-black p-3">
                   <p className="font-anton text-[13px] uppercase text-z-ink3">Dados físicos na mesa</p>
                   <p className="mt-1 font-anton text-[20px] uppercase text-z-paper tabular-nums">
-                    {current.attrDie} ({current.attrLabel}) + {current.die} ({current.label})
+                    {current.attrLabel} {current.attrDie} + perícia {current.die}
                     {sheet.dreadDie ? ` · Pavor ${sheet.dreadDie}` : ''}
                   </p>
                   {(() => {

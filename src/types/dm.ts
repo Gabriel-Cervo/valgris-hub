@@ -339,12 +339,24 @@ export interface TimelineEntry {
   sourceFile?: string;
 }
 
+export interface SavedWish {
+  id: string;
+  who: string;
+  text: string;
+  savedAt: string;
+  done?: boolean;
+}
+
 export interface DmState {
   threats: ThreatEntry[];
   challenges: PointOfInterestEntry[];
   encounter: EncounterState;
   /** Cenas preparadas para carregar no encontro durante a sessão */
   savedScenes?: SavedScene[];
+  /** Desejos salvos do fim de sessão para guiar o preparo da próxima (só Mestre) */
+  savedWishes?: SavedWish[];
+  /** Contagem leve de holofote por PJ (`sheetId -> contagem`), só Mestre */
+  spotlight?: Record<string, number>;
   /** Mapa sheetId -> PIN configurado pelo DM (nunca exposto no público) */
   playerPins: Record<string, string>;
   sessionNotes: string;

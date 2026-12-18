@@ -149,17 +149,18 @@ export function sanitizeCastleNodeForPlayer(node: CastleNode): CastleNode {
  * Sanitiza todo o estado do Castelo de Valgris para jogadores.
  */
 export function sanitizeCastleForPlayer(castle: CastleState): CastleState {
+  const { goalNodeId, ...castleRest } = castle;
   const sanitizedNodes = castle.nodes.map(sanitizeCastleNodeForPlayer);
-  const goalNode = castle.goalNodeId
-    ? castle.nodes.find((n) => n.id === castle.goalNodeId)
+  const goalNode = goalNodeId
+    ? castle.nodes.find((n) => n.id === goalNodeId)
     : null;
   const visibleGoalId =
     goalNode && goalNode.status !== 'locked' && goalNode.status !== 'unknown'
       ? goalNode.id
       : null;
   return {
-    ...castle,
-    ...(visibleGoalId ? { goalNodeId: visibleGoalId } : { goalNodeId: null }),
+    ...castleRest,
+    ...(visibleGoalId ? { goalNodeId: visibleGoalId } : {}),
     nodes: sanitizedNodes,
     residents: castle.residents.map((r) => ({ ...r })),
     tarotArcana: castle.tarotArcana.map((a) => ({ ...a })),

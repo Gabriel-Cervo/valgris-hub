@@ -110,7 +110,7 @@ export const ImprovTab: React.FC<ImprovTabProps> = ({ state, dm, onUpdateDm, onU
       {section === 'viagem' ? <TravelPanel state={state} onUpdateState={onUpdateState} /> : null}
       {section === 'espolio' ? <LootPanel state={state} onUpdateState={onUpdateState} /> : null}
       {section === 'recap' ? <RecapPanel state={state} onUpdateState={onUpdateState} /> : null}
-      {section === 'atividade' ? <ActivityPanel state={state} /> : null}
+      {section === 'atividade' ? <ActivityPanel state={state} dm={dm} onUpdateDm={onUpdateDm} /> : null}
       {section === 'segredos' ? <SecretsPanel dm={dm} sheets={state.sheets} onUpdateDm={onUpdateDm} onSendWhisper={onSendWhisper} /> : null}
     </div>
   );

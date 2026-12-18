@@ -15,7 +15,10 @@ test.describe('menu lateral (desktop)', () => {
     const barra = page.getByRole('complementary', { name: 'Menu do app' });
     const expandir = barra.getByRole('button', { name: 'Expandir menu' });
     const outros = barra.getByRole('group', { name: 'Outros' });
-    await expect(outros.getByRole('button')).toHaveText(['Acessibilidade', /Buscar/]);
+    const textosOutros = await outros.getByRole('button').allTextContents();
+    expect(textosOutros[0]).toBe('Acessibilidade');
+    expect(textosOutros).toContain('Regras OP2');
+    expect(textosOutros[textosOutros.length - 1]).toMatch(/Buscar/);
     await barra.evaluate((el) => el.scrollTo(0, el.scrollHeight));
     const recolher = barra.getByRole('button', { name: 'Recolher menu' });
     await expect(recolher).toBeInViewport({ ratio: 1 });

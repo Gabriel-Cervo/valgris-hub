@@ -37,7 +37,7 @@ describe('Hexcrawl rastro e Castelo Meta da Base', () => {
 
     if (locked) {
       const pubLocked = sanitizeCastleForPlayer({ ...state.castle, goalNodeId: locked.id });
-      expect(pubLocked.goalNodeId).toBeNull();
+      expect(pubLocked.goalNodeId).toBeUndefined();
     }
     if (available) {
       const pubAvail = sanitizeCastleForPlayer({ ...state.castle, goalNodeId: available.id });
