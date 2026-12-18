@@ -8,7 +8,7 @@ import { NextSessionCard } from '../../components/NextSessionCard';
 import { applyPlayerSheetPatch } from '../../lib/sanitize';
 import { useCampaignState, useCampaignActions } from '../../lib/store';
 import { pickRecap } from '../../lib/recap';
-import type { CharacterSheet, DieStep, PlayerSheetPatch, RollResult } from '../../types';
+import type { CardData, CharacterSheet, DieStep, PlayerSheetPatch, RollResult } from '../../types';
 import { DiceRollerModal } from './DiceRollerModal';
 import { LesionTraumaModal, type Op2ModalMode } from './LesionTraumaModal';
 import { PartyVitalsBar } from './PartyVitalsBar';
@@ -189,6 +189,45 @@ export const SheetsPage: React.FC = () => {
       ...prev,
       sheets: prev.sheets.map((s) => (s.id === activeSheet.id ? updater(s) : s)),
     }));
+  };
+
+  const handleTransferCard = (card: CardData, targetSheetId: string | 'group') => {
+    if (!canEditStructural) return;
+    const prevSheets = state.sheets;
+    const prevCards = state.cards;
+    const fromId = activeSheet.id;
+    const targetName =
+      targetSheetId === 'group'
+        ? 'Grupo'
+        : state.sheets.find((s) => s.id === targetSheetId)?.name ?? 'outro PJ';
+    void updateCampaign((prev) => ({
+      ...prev,
+      cards: prev.cards.map((c) =>
+        c.id === card.id
+          ? {
+              ...c,
+              ownerSheetId: targetSheetId === 'group' ? null : targetSheetId,
+            }
+          : c
+      ),
+      sheets: prev.sheets.map((s) => {
+        if (s.id === fromId) {
+          return { ...s, assignedCardIds: s.assignedCardIds.filter((id) => id !== card.id) };
+        }
+        if (targetSheetId !== 'group' && s.id === targetSheetId) {
+          return {
+            ...s,
+            assignedCardIds: s.assignedCardIds.includes(card.id)
+              ? s.assignedCardIds
+              : [...s.assignedCardIds, card.id],
+          };
+        }
+        return s;
+      }),
+    }));
+    offerUndo(`${card.titulo} passada para ${targetName}.`, () => {
+      void updateCampaign((prev) => ({ ...prev, sheets: prevSheets, cards: prevCards }));
+    });
   };
 
   const handleOpenRoller = (draft?: DiceRollDraft) => {
@@ -449,11 +488,13 @@ export const SheetsPage: React.FC = () => {
             key={activeSheet.id}
             inSession={inSession}
             sheet={activeSheet}
+            partySheets={state.sheets}
             allCards={state.cards}
             personalCards={personalCards}
             ritualCards={ritualCards}
             canEditOperational={canEditOperational}
             canEditStructural={canEditStructural}
+            onTransferCard={handleTransferCard}
             latestRoll={latestSheetRoll}
             onUpdateOperational={handleUpdateOperational}
             onUpdateFullSheet={handleUpdateFullSheet}

@@ -1,9 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowDown, ArrowUp, Check, Edit3, Plus, Search, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, Check, Dices, Edit3, Plus, Search, X } from 'lucide-react';
 import { ATTRIBUTES, DIE_SIDES, DIE_STEPS, SKILLS } from '../../lib/op2-rules';
 import type { AttributeKey, CharacterSheet, DieStep, SkillId } from '../../types';
 import { normalizeSearchText } from '../../lib/text';
-import { buildSkillRollDraft, type DiceRollDraft } from './sheet-utils';
+import { buildSkillRollDraft, getSheetConditionReminders, type DiceRollDraft } from './sheet-utils';
 
 interface SheetSkillsSectionProps {
   sheet: CharacterSheet;
@@ -287,6 +287,18 @@ export const SheetSkillsSection: React.FC<SheetSkillsSectionProps> = ({
                   </span>
                 </button>
 
+                {!editingSkills ? (
+                  <button
+                    type="button"
+                    onClick={() => handleRollRow(row)}
+                    aria-label={`Rolar ${row.label} agora`}
+                    title={`Rolagem rápida: ${row.attrDie} + ${row.die}`}
+                    className="z-btn-ghost flex h-9 w-9 shrink-0 items-center justify-center p-0 text-z-ink3 hover:text-[var(--main)]"
+                  >
+                    <Dices className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                ) : null}
+
                 {canEditStructural && editingSkills ? (
                   row.specKind && !row.aptitude ? (
                     <button
@@ -350,9 +362,24 @@ export const SheetSkillsSection: React.FC<SheetSkillsSectionProps> = ({
                   {current.label}
                 </h3>
                 <p className="my-3 [overflow-wrap:anywhere]">{current.desc}</p>
-                <p>
-                  {current.attrLabel} {current.attrDie} + perícia {current.die}
-                </p>
+                <div className="border-2 border-z-rule bg-z-black p-3">
+                  <p className="font-anton text-[13px] uppercase text-z-ink3">Dados físicos na mesa</p>
+                  <p className="mt-1 font-anton text-[20px] uppercase text-z-paper tabular-nums">
+                    {current.attrDie} ({current.attrLabel}) + {current.die} ({current.label})
+                    {sheet.dreadDie ? ` · Pavor ${sheet.dreadDie}` : ''}
+                  </p>
+                  {(() => {
+                    const rem = getSheetConditionReminders(sheet);
+                    if (rem.totalCount === 0) return null;
+                    const first = rem.items[0];
+                    return (
+                      <p className="mt-1.5 font-typewriter text-[13px] text-z-app2">
+                        Atenção: {first.name}
+                        {first.effect ? ` — ${first.effect}` : ''}
+                      </p>
+                    );
+                  })()}
+                </div>
                 <div className="mt-4 flex flex-wrap gap-2">
                   <button
                     type="button"

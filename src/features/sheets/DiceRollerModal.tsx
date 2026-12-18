@@ -18,6 +18,7 @@ import type { CharacterSheet, DieStep, RollResult } from '../../types';
 import { DieGlyph } from './DieGlyph';
 import {
   applyStepModifierToPool,
+  evaluateAttackDamagePreview,
   formatRollForClipboard,
   getSheetConditionReminders,
   sidesToStep,
@@ -614,6 +615,32 @@ export const DiceRollerModal: React.FC<DiceRollerModalProps> = ({
                     </div>
                   </div>
                 </div>
+
+                {/* Encadeamento Ataque → Dano */}
+                {draft?.damageFormula && !result.isCritFailure ? (() => {
+                  const dmg = evaluateAttackDamagePreview(
+                    draft.damageFormula,
+                    result.ra,
+                    result.rb,
+                    Boolean(result.isCritSuccess)
+                  );
+                  return (
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 bg-z-paper px-3 py-2 text-z-black">
+                      <div>
+                        <span className="font-anton text-[13px] uppercase">Dano do ataque</span>
+                        <span className="ml-2 font-typewriter text-[14px]">({dmg.formula})</span>
+                        {dmg.critHint ? (
+                          <p className="font-typewriter text-[13px]">{dmg.critHint}</p>
+                        ) : null}
+                      </div>
+                      {dmg.computed !== null ? (
+                        <span className="font-anton text-[28px] leading-none tabular-nums">
+                          {dmg.computed}
+                        </span>
+                      ) : null}
+                    </div>
+                  );
+                })() : null}
 
                 {/* Status da DT, Críticos e Copiar */}
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[13px]">

@@ -82,6 +82,7 @@ function formatRollForStamp(roll: RollResult): StampDisplay {
 
 interface SheetFrontProps {
   sheet: CharacterSheet;
+  partySheets?: CharacterSheet[];
   allCards: CardData[];
   personalCards: CardData[];
   ritualCards: CardData[];
@@ -91,6 +92,7 @@ interface SheetFrontProps {
   latestRoll?: RollResult | null;
   onUpdateOperational: (patch: PlayerSheetPatch) => void;
   onUpdateFullSheet: (updater: (prev: CharacterSheet) => CharacterSheet) => void;
+  onTransferCard?: (card: CardData, targetSheetId: string | 'group') => void;
   onOpenRoller: (draft: DiceRollDraft) => void;
   onRollCommitted?: (entry: RollResult) => void;
   onOpenHistory?: () => void;
@@ -100,6 +102,7 @@ interface SheetFrontProps {
 
 export const SheetFront: React.FC<SheetFrontProps> = ({
   sheet,
+  partySheets,
   allCards,
   personalCards,
   ritualCards,
@@ -109,6 +112,7 @@ export const SheetFront: React.FC<SheetFrontProps> = ({
   latestRoll,
   onUpdateOperational,
   onUpdateFullSheet,
+  onTransferCard,
   onOpenRoller,
   onRollCommitted,
   onOpenHistory,
@@ -222,12 +226,14 @@ export const SheetFront: React.FC<SheetFrontProps> = ({
     <SheetEquipmentSection
       inSession={inSession}
       sheet={sheet}
+      partySheets={partySheets}
       allCards={allCards}
       personalCards={personalCards}
       canEditOperational={canEditOperational}
       canEditStructural={canEditStructural}
       open={collapsed.equipment}
       onToggleOpen={() => toggleSection('equipment')}
+      onTransferCard={onTransferCard}
       onUpdateOperational={onUpdateOperational}
       onUpdateFullSheet={onUpdateFullSheet}
       handleToggleCardCharge={handleToggleCardCharge}

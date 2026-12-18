@@ -8,6 +8,33 @@ export interface DiceRollDraft {
   critThreshold?: number;
   useDreadDie?: boolean;
   sourceNote?: string;
+  damageFormula?: string;
+}
+
+/** Calcula prévia numérica de dano OP2 quando a fórmula usa RA/RB (ex.: "RA + 2", "RB + 1", "RA"). */
+export function evaluateAttackDamagePreview(
+  formula: string,
+  ra: number,
+  rb: number,
+  isCritSuccess = false
+): { formula: string; computed: number | null; critHint?: string } {
+  const clean = formula.trim();
+  if (!clean) return { formula: '', computed: null };
+  const match = /^(RA|RB)\s*(?:([+-])\s*(\d+))?$/i.exec(clean);
+  if (!match) {
+    return {
+      formula: clean,
+      computed: null,
+      ...(isCritSuccess ? { critHint: 'Crítico: some os 2 maiores dados.' } : {}),
+    };
+  }
+  const base = match[1].toUpperCase() === 'RB' ? rb : ra;
+  const mod = match[3] ? Number.parseInt(match[3], 10) * (match[2] === '-' ? -1 : 1) : 0;
+  return {
+    formula: clean,
+    computed: Math.max(0, base + mod),
+    ...(isCritSuccess ? { critHint: 'Crítico: some as 2 maiores rolagens ao bônus.' } : {}),
+  };
 }
 
 /**
@@ -69,6 +96,7 @@ export function buildAttackRollDraft(sheet: CharacterSheet, attack: AttackEntry)
     critThreshold: hasCrit5 ? 5 : 6,
     useDreadDie: Boolean(sheet.dreadDie),
     sourceNote: attack.damageFormula ? `Dano: ${attack.damageFormula}` : undefined,
+    damageFormula: attack.damageFormula || undefined,
   };
 }
 

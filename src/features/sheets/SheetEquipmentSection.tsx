@@ -10,6 +10,7 @@ import { getCardChargesUsed, getCardMaxCharges } from './sheet-utils';
 
 interface SheetEquipmentSectionProps {
   sheet: CharacterSheet;
+  partySheets?: CharacterSheet[];
   allCards: CardData[];
   personalCards: CardData[];
   canEditOperational: boolean;
@@ -20,6 +21,7 @@ interface SheetEquipmentSectionProps {
   onToggleOpen?: () => void;
   onUpdateOperational: (patch: PlayerSheetPatch) => void;
   onUpdateFullSheet: (updater: (prev: CharacterSheet) => CharacterSheet) => void;
+  onTransferCard?: (card: CardData, targetSheetId: string | 'group') => void;
   handleToggleCardCharge: (card: CardData, pipIndex: number) => void;
 }
 
@@ -58,6 +60,7 @@ const ScaledCardFace: React.FC<{
  */
 export const SheetEquipmentSection: React.FC<SheetEquipmentSectionProps> = ({
   sheet,
+  partySheets = [],
   allCards,
   personalCards,
   canEditOperational,
@@ -67,6 +70,7 @@ export const SheetEquipmentSection: React.FC<SheetEquipmentSectionProps> = ({
   onToggleOpen,
   onUpdateOperational,
   onUpdateFullSheet,
+  onTransferCard,
   handleToggleCardCharge,
 }) => {
   const [hoverPreview, setHoverPreview] = useState<{
@@ -393,6 +397,39 @@ export const SheetEquipmentSection: React.FC<SheetEquipmentSectionProps> = ({
                     <span>Fechar</span>
                   </button>
                 </div>
+
+                {canEditStructural && onTransferCard && partySheets.length > 0 ? (
+                  <div className="z-panel flex w-full flex-wrap items-center justify-between gap-2 px-4 py-2 text-[13px]">
+                    <span className="font-typewriter text-z-ink3">Passar carta para:</span>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {partySheets
+                        .filter((other) => other.id !== sheet.id)
+                        .map((other) => (
+                          <button
+                            key={other.id}
+                            type="button"
+                            onClick={() => {
+                              onTransferCard(pinnedEntry.card, other.id);
+                              setPinnedCardId(null);
+                            }}
+                            className="z-btn ctl-sm"
+                          >
+                            {other.name}
+                          </button>
+                        ))}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onTransferCard(pinnedEntry.card, 'group');
+                          setPinnedCardId(null);
+                        }}
+                        className="z-btn ctl-sm border-z-app text-z-app"
+                      >
+                        Grupo
+                      </button>
+                    </div>
+                  </div>
+                ) : null}
               </div>
             </div>,
             document.body
