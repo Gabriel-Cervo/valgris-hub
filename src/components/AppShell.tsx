@@ -5,6 +5,7 @@ import {
   Moon,
   Star,
   ALargeSmall,
+  BookOpen,
   Castle,
   ChevronDown,
   Compass,
@@ -56,6 +57,7 @@ interface AppShellProps {
   activeTab: AppTab;
   onSelectTab: (tab: AppTab) => void;
   onOpenCommandPalette?: () => void;
+  onOpenQuickRules?: () => void;
   children: React.ReactNode;
 }
 
@@ -104,6 +106,7 @@ export const AppShell: React.FC<AppShellProps> = ({
   activeTab,
   onSelectTab,
   onOpenCommandPalette,
+  onOpenQuickRules,
   children,
 }) => {
   const {
@@ -507,6 +510,26 @@ export const AppShell: React.FC<AppShellProps> = ({
                 ) : null}
               </button>
             ) : null}
+            {onOpenQuickRules ? (
+              <button
+                type="button"
+                onClick={onOpenQuickRules}
+                aria-haspopup="dialog"
+                aria-label={collapsed ? 'Regras OP2' : undefined}
+                title={effectiveRole === 'dm' ? 'Consultar regras rápidas OP2' : 'Buscar regras rápidas OP2 (Cmd+K / Ctrl+K)'}
+                className="side-tool"
+              >
+                <BookOpen className="h-4 w-4 shrink-0" aria-hidden={true} />
+                {!collapsed ? (
+                  <>
+                    <span>Regras OP2</span>
+                    {effectiveRole !== 'dm' ? (
+                      <kbd className="ml-auto font-ui text-[13px] text-ink-muted">⌘K</kbd>
+                    ) : null}
+                  </>
+                ) : null}
+              </button>
+            ) : null}
             {effectiveRole === 'dm' && onOpenCommandPalette ? (
               <button
                 type="button"
@@ -699,6 +722,26 @@ export const AppShell: React.FC<AppShellProps> = ({
                 Improviso
               </button>
             ) : null}
+            {onOpenQuickRules ? (
+              <button
+                type="button"
+                onClick={onOpenQuickRules}
+                aria-haspopup="dialog"
+                aria-label={collapsed ? 'Regras OP2' : undefined}
+                title={effectiveRole === 'dm' ? 'Consultar regras rápidas OP2' : 'Buscar regras rápidas OP2 (Cmd+K / Ctrl+K)'}
+                className="side-tool"
+              >
+                <BookOpen className="h-4 w-4 shrink-0" aria-hidden={true} />
+                {!collapsed ? (
+                  <>
+                    <span>Regras OP2</span>
+                    {effectiveRole !== 'dm' ? (
+                      <kbd className="ml-auto font-ui text-[13px] text-ink-muted">⌘K</kbd>
+                    ) : null}
+                  </>
+                ) : null}
+              </button>
+            ) : null}
             {effectiveRole === 'dm' && onOpenCommandPalette ? (
               <button
                 type="button"
@@ -741,6 +784,20 @@ export const AppShell: React.FC<AppShellProps> = ({
               >
                 <KeyRound className="h-5 w-5 shrink-0" aria-hidden={true} />
                 Links e PINs
+              </button>
+            ) : null}
+            {onOpenQuickRules ? (
+              <button
+                type="button"
+                className="more-row"
+                aria-haspopup="dialog"
+                onClick={() => {
+                  setMoreOpen(false);
+                  onOpenQuickRules();
+                }}
+              >
+                <BookOpen className="h-5 w-5 shrink-0" aria-hidden={true} />
+                Regras OP2
               </button>
             ) : null}
             <button

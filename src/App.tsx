@@ -1,5 +1,6 @@
 import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { CommandPaletteModal } from './components/CommandPaletteModal';
+import { PlayerQuickRulesModal } from './components/PlayerQuickRulesModal';
 import { ShortcutsDialog } from './components/ShortcutsDialog';
 import { TAB_ORDER, isDmOnlyTab, setTabInUrl, tabFromUrl, useHotkeys } from './lib/hotkeys';
 import { AppShell } from './components/AppShell';
@@ -61,6 +62,7 @@ const ValgrisWorkspace: React.FC = () => {
   const [activeTab, setActiveTabState] = useState<AppTab>(() => tabFromUrl() ?? 'sheets');
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [quickRulesOpen, setQuickRulesOpen] = useState(false);
 
   const setActiveTab = useCallback((tab: AppTab) => {
     setActiveTabState(tab);
@@ -86,17 +88,21 @@ const ValgrisWorkspace: React.FC = () => {
     '?': () => setShortcutsOpen(true),
   });
 
-  // Cmd+K / Ctrl+K abre a Paleta de Comandos (exclusivo do Mestre)
+  // Cmd+K / Ctrl+K: Mestre abre Paleta completa; Jogador abre Regras Rápidas OP2 (zero spoilers)
   useEffect(() => {
     if (effectiveRole !== 'dm') {
       setPaletteOpen(false);
-      return;
     }
     const onKeyDown = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && !event.altKey && event.key.toLowerCase() === 'k') {
         event.preventDefault();
         setShortcutsOpen(false);
-        setPaletteOpen((prev) => !prev);
+        if (effectiveRole === 'dm') {
+          setQuickRulesOpen(false);
+          setPaletteOpen((prev) => !prev);
+        } else {
+          setQuickRulesOpen((prev) => !prev);
+        }
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -140,6 +146,11 @@ const ValgrisWorkspace: React.FC = () => {
       activeTab={activeTab}
       onSelectTab={setActiveTab}
       onOpenCommandPalette={effectiveRole === 'dm' ? openPalette : undefined}
+      onOpenQuickRules={() => {
+        setShortcutsOpen(false);
+        setPaletteOpen(false);
+        setQuickRulesOpen(true);
+      }}
     >
       {loading ? (
         <div className="flex min-h-[60dvh] items-center justify-center">
@@ -164,6 +175,7 @@ const ValgrisWorkspace: React.FC = () => {
           onSelectTab={setActiveTab}
         />
       ) : null}
+      <PlayerQuickRulesModal open={quickRulesOpen} onClose={() => setQuickRulesOpen(false)} />
     </AppShell>
   );
 };

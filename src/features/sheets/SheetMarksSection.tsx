@@ -1,7 +1,16 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
+import { ESSENTIAL_CONDITIONS } from '../../lib/op2-rules';
+import { normalizeSearchText } from '../../lib/text';
 import type { CharacterSheet, PlayerSheetPatch } from '../../types';
 import { restoreAt, useUndoToast } from '../../components/UndoToast';
+
+function resolveConditionRule(name: string, effect?: string): string {
+  if (effect?.trim()) return effect.trim();
+  const norm = normalizeSearchText(name);
+  const found = ESSENTIAL_CONDITIONS.find((c) => normalizeSearchText(c.name) === norm);
+  return found?.effect ?? 'Sem efeito detalhado registrado nesta marca.';
+}
 
 interface SheetMarksSectionProps {
   sheet: CharacterSheet;
@@ -23,6 +32,13 @@ export const SheetMarksSection: React.FC<SheetMarksSectionProps> = ({
   onCycleDread,
 }) => {
   const offerUndo = useUndoToast();
+  const [inspectedMark, setInspectedMark] = useState<{
+    kind: 'condition' | 'lesion' | 'trauma';
+    id: string;
+    name: string;
+    effect: string;
+    permanent?: boolean;
+  } | null>(null);
   const latestSheet = useRef(sheet);
   useEffect(() => {
     latestSheet.current = sheet;
@@ -53,77 +69,164 @@ export const SheetMarksSection: React.FC<SheetMarksSectionProps> = ({
       className="flex flex-wrap items-center gap-2.5 border-t-[3px] border-z-rule pt-4"
     >
       {/* Condições ativas: etiqueta --main */}
-      {sheet.conditions.map((item) => (
-        <span key={item.id} className="z-tag inline-flex items-center gap-1.5 text-[15px]">
-          <button
-            type="button"
-            onClick={() => onOpenOp2Modal('condition')}
-            title={item.effect || item.name}
-            className="bg-transparent p-0 text-inherit"
-          >
-            {item.name}
-          </button>
-          {canEditOperational ? (
+      {sheet.conditions.map((item) => {
+        const active = inspectedMark?.id === item.id;
+        return (
+          <span key={item.id} className="z-tag inline-flex items-center gap-1.5 text-[15px]">
             <button
               type="button"
-              onClick={() => handleRemoveMark('condition', item.id)}
-              aria-label={`Remover condição ${item.name}`}
-              className="no-hit inline-flex h-6 w-6 items-center justify-center bg-transparent p-0 text-inherit hover:opacity-70"
+              aria-expanded={active}
+              onClick={() =>
+                setInspectedMark(
+                  active
+                    ? null
+                    : {
+                        kind: 'condition',
+                        id: item.id,
+                        name: item.name,
+                        effect: resolveConditionRule(item.name, item.effect),
+                      }
+                )
+              }
+              title={item.effect || item.name}
+              className="bg-transparent p-0 text-inherit underline-offset-2 hover:underline"
             >
-              <X className="h-3.5 w-3.5" aria-hidden="true" />
+              {item.name}
             </button>
-          ) : null}
-        </span>
-      ))}
+            {canEditOperational ? (
+              <button
+                type="button"
+                onClick={() => handleRemoveMark('condition', item.id)}
+                aria-label={`Remover condição ${item.name}`}
+                className="no-hit inline-flex h-6 w-6 items-center justify-center bg-transparent p-0 text-inherit hover:opacity-70"
+              >
+                <X className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            ) : null}
+          </span>
+        );
+      })}
 
       {/* Lesões ativas: etiqueta branca */}
-      {sheet.lesions.map((item) => (
-        <span key={item.id} className="z-tag z-tag--paper inline-flex items-center gap-1.5 text-[15px]">
-          <button
-            type="button"
-            onClick={() => onOpenOp2Modal('lesion')}
-            title={item.effect || item.name}
-            className="bg-transparent p-0 text-inherit"
-          >
-            {item.name}
-            {item.permanent ? ' (perm.)' : ''}
-          </button>
-          {canEditOperational ? (
+      {sheet.lesions.map((item) => {
+        const active = inspectedMark?.id === item.id;
+        return (
+          <span key={item.id} className="z-tag z-tag--paper inline-flex items-center gap-1.5 text-[15px]">
             <button
               type="button"
-              onClick={() => handleRemoveMark('lesion', item.id)}
-              aria-label={`Remover lesão ${item.name}`}
-              className="no-hit inline-flex h-6 w-6 items-center justify-center bg-transparent p-0 text-inherit hover:opacity-70"
+              aria-expanded={active}
+              onClick={() =>
+                setInspectedMark(
+                  active
+                    ? null
+                    : {
+                        kind: 'lesion',
+                        id: item.id,
+                        name: item.name,
+                        effect: resolveConditionRule(item.name, item.effect),
+                        permanent: item.permanent,
+                      }
+                )
+              }
+              title={item.effect || item.name}
+              className="bg-transparent p-0 text-inherit underline-offset-2 hover:underline"
             >
-              <X className="h-3.5 w-3.5" aria-hidden="true" />
+              {item.name}
+              {item.permanent ? ' (perm.)' : ''}
             </button>
-          ) : null}
-        </span>
-      ))}
+            {canEditOperational ? (
+              <button
+                type="button"
+                onClick={() => handleRemoveMark('lesion', item.id)}
+                aria-label={`Remover lesão ${item.name}`}
+                className="no-hit inline-flex h-6 w-6 items-center justify-center bg-transparent p-0 text-inherit hover:opacity-70"
+              >
+                <X className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            ) : null}
+          </span>
+        );
+      })}
 
       {/* Traumas ativos: etiqueta só com borda */}
-      {sheet.traumas.map((item) => (
-        <span key={item.id} className="z-tag z-tag--outline inline-flex items-center gap-1.5 text-[15px]">
-          <button
-            type="button"
-            onClick={() => onOpenOp2Modal('trauma')}
-            title={item.effect || item.name}
-            className="bg-transparent p-0 text-inherit"
-          >
-            {item.name}
-          </button>
-          {canEditOperational ? (
+      {sheet.traumas.map((item) => {
+        const active = inspectedMark?.id === item.id;
+        return (
+          <span key={item.id} className="z-tag z-tag--outline inline-flex items-center gap-1.5 text-[15px]">
             <button
               type="button"
-              onClick={() => handleRemoveMark('trauma', item.id)}
-              aria-label={`Remover trauma ${item.name}`}
-              className="no-hit inline-flex h-6 w-6 items-center justify-center bg-transparent p-0 text-inherit hover:opacity-70"
+              aria-expanded={active}
+              onClick={() =>
+                setInspectedMark(
+                  active
+                    ? null
+                    : {
+                        kind: 'trauma',
+                        id: item.id,
+                        name: item.name,
+                        effect: resolveConditionRule(item.name, item.effect),
+                      }
+                )
+              }
+              title={item.effect || item.name}
+              className="bg-transparent p-0 text-inherit underline-offset-2 hover:underline"
             >
-              <X className="h-3.5 w-3.5" aria-hidden="true" />
+              {item.name}
             </button>
-          ) : null}
-        </span>
-      ))}
+            {canEditOperational ? (
+              <button
+                type="button"
+                onClick={() => handleRemoveMark('trauma', item.id)}
+                aria-label={`Remover trauma ${item.name}`}
+                className="no-hit inline-flex h-6 w-6 items-center justify-center bg-transparent p-0 text-inherit hover:opacity-70"
+              >
+                <X className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            ) : null}
+          </span>
+        );
+      })}
+
+      {inspectedMark ? (
+        <div
+          role="region"
+          aria-label={`Detalhes de ${inspectedMark.name}`}
+          className="w-full border-[2px] border-[var(--main)] bg-surface p-3"
+        >
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0">
+              <p className="font-anton text-[15px] uppercase text-z-paper">
+                {MARK_NOUN[inspectedMark.kind]} · {inspectedMark.name}
+                {inspectedMark.permanent ? ' (permanente)' : ''}
+              </p>
+              <p className="mt-1 font-typewriter text-[14px] leading-snug text-z-ink2">
+                {inspectedMark.effect}
+              </p>
+            </div>
+            <div className="flex shrink-0 items-center gap-1">
+              <button
+                type="button"
+                onClick={() => {
+                  const kind = inspectedMark.kind;
+                  setInspectedMark(null);
+                  onOpenOp2Modal(kind);
+                }}
+                className="z-btn ctl-sm"
+              >
+                Gerenciar
+              </button>
+              <button
+                type="button"
+                onClick={() => setInspectedMark(null)}
+                aria-label="Fechar detalhes da marca"
+                className="z-btn-ghost flex h-8 w-8 items-center justify-center p-0"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
 
       {[...sheet.conditions, ...sheet.lesions, ...sheet.traumas].map((mark) =>
         mark.effect ? (
