@@ -4,6 +4,7 @@ import {
   Dices,
   Eye,
   EyeOff,
+  Flame,
   Plus,
   SlidersHorizontal,
   Square,
@@ -11,7 +12,15 @@ import {
 } from 'lucide-react';
 import { COMBAT_PHASES, ELEMENTS, ESSENTIAL_CONDITIONS } from '../../../lib/op2-rules';
 import type { CombatPhase, EncounterState, NamedDescription, ThreatEntry } from '../../../types';
-import { addThreatToEncounter, adjustCombatantHp, toggleCombatantCondition } from '../dm-utils';
+import {
+  NARRATIVE_RANGE_BANDS,
+  addThreatToEncounter,
+  adjustCombatantHp,
+  applyBatchCombatantHp,
+  cycleCombatantRangeBand,
+  toggleCombatantCondition,
+  type BatchHpMode,
+} from '../dm-utils';
 import { SquarePipBar } from './SquarePipBar';
 
 interface FoesPanelProps {
@@ -37,6 +46,49 @@ export const FoesPanel: React.FC<FoesPanelProps> = ({
   const [secretRolls, setSecretRolls] = useState<boolean>(true);
   const [customConditionByCmb, setCustomConditionByCmb] = useState<Record<string, string>>({});
   const [expandedCmbId, setExpandedCmbId] = useState<string | null>(null);
+  const [condDuration, setCondDuration] = useState<number>(0);
+  const [batchOpen, setBatchOpen] = useState(false);
+  const [batchAmount, setBatchAmount] = useState('6');
+  const [batchModes, setBatchModes] = useState<Record<string, BatchHpMode>>({});
+
+  const toggleBatchTarget = (id: string) => {
+    setBatchModes((prev) => {
+      if (id in prev) {
+        const next = { ...prev };
+        delete next[id];
+        return next;
+      }
+      return { ...prev, [id]: 'full' };
+    });
+  };
+
+  const cycleBatchMode = (id: string) => {
+    setBatchModes((prev) => {
+      const cur = prev[id] ?? 'full';
+      const next: BatchHpMode = cur === 'full' ? 'half' : cur === 'half' ? 'heal' : 'full';
+      return { ...prev, [id]: next };
+    });
+  };
+
+  const selectAllLiving = () => {
+    const next: Record<string, BatchHpMode> = {};
+    for (const c of encounter.combatants) {
+      if (c.pvCurrent > 0) next[c.id] = 'full';
+    }
+    setBatchModes(next);
+  };
+
+  const applyBatch = () => {
+    const amount = Number.parseInt(batchAmount, 10);
+    if (!Number.isFinite(amount) || amount <= 0) return;
+    const targets = Object.entries(batchModes)
+      .filter(([id]) => encounter.combatants.some((c) => c.id === id))
+      .map(([id, mode]) => ({ id, mode }));
+    if (targets.length === 0) return;
+    onUpdateEncounter((prev) => applyBatchCombatantHp(prev, targets, amount));
+    setBatchModes({});
+    setBatchOpen(false);
+  };
 
   const threatById = useMemo(() => new Map(threats.map((t) => [t.id, t])), [threats]);
 
@@ -53,21 +105,112 @@ export const FoesPanel: React.FC<FoesPanelProps> = ({
           Oponentes ({encounter.combatants.length})
         </h2>
 
-        <button
-          type="button"
-          onClick={() => setSecretRolls((v) => !v)}
-          aria-pressed={secretRolls}
-          className={`z-btn ctl-sm gap-1.5 ${secretRolls ? 'is-active' : ''}`}
-          title="Define se rolagens rápidas dos oponentes ficam secretas ou visíveis aos jogadores"
-        >
-          {secretRolls ? (
-            <EyeOff className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          ) : (
-            <Eye className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          )}
-          <span>{secretRolls ? 'Rolagens secretas' : 'Rolagens públicas'}</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-1.5">
+          {encounter.combatants.length >= 2 ? (
+            <button
+              type="button"
+              onClick={() => {
+                setBatchOpen((v) => {
+                  const next = !v;
+                  if (next && Object.keys(batchModes).length === 0) selectAllLiving();
+                  return next;
+                });
+              }}
+              aria-pressed={batchOpen}
+              className={`z-btn ctl-sm gap-1.5 ${batchOpen ? 'is-active' : ''}`}
+              title="Aplicar dano em área ou cura em vários oponentes ao mesmo tempo"
+            >
+              <Flame className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>Em lote</span>
+            </button>
+          ) : null}
+          <button
+            type="button"
+            onClick={() => setSecretRolls((v) => !v)}
+            aria-pressed={secretRolls}
+            className={`z-btn ctl-sm gap-1.5 ${secretRolls ? 'is-active' : ''}`}
+            title="Define se rolagens rápidas dos oponentes ficam secretas ou visíveis aos jogadores"
+          >
+            {secretRolls ? (
+              <EyeOff className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            ) : (
+              <Eye className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            )}
+            <span>{secretRolls ? 'Rolagens secretas' : 'Rolagens públicas'}</span>
+          </button>
+        </div>
       </div>
+
+      {batchOpen && encounter.combatants.length > 0 ? (
+        <div className="mb-4 space-y-2.5 border-[2px] border-z-app2 bg-surface p-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="font-anton text-[14px] uppercase text-z-app2">
+              Dano em área / lote ({Object.keys(batchModes).length} alvos)
+            </span>
+            <button type="button" onClick={selectAllLiving} className="z-btn-ghost ctl-sm">
+              Todos vivos
+            </button>
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {encounter.combatants.map((c) => {
+              const mode = batchModes[c.id];
+              const selected = Boolean(mode);
+              const modeLabel = mode === 'half' ? '½' : mode === 'heal' ? '+Cura' : 'Cheio';
+              return (
+                <div key={c.id} className="inline-flex items-stretch border-2 border-z-rule bg-z-black">
+                  <button
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => toggleBatchTarget(c.id)}
+                    className={`px-2 py-1 font-anton text-[13px] uppercase ${
+                      selected ? 'bg-z-app2 text-z-black' : 'text-z-ink3 hover:text-z-paper'
+                    }`}
+                  >
+                    {c.name}
+                  </button>
+                  {selected ? (
+                    <button
+                      type="button"
+                      onClick={() => cycleBatchMode(c.id)}
+                      title="Alternar Cheio / Metade / Cura"
+                      className="border-l-2 border-z-rule px-2 py-1 font-typewriter text-[13px] text-z-paper hover:bg-surface-hover"
+                    >
+                      {modeLabel}
+                    </button>
+                  ) : null}
+                </div>
+              );
+            })}
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <input
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={999}
+              value={batchAmount}
+              onChange={(e) => setBatchAmount(e.target.value)}
+              aria-label="Valor de dano ou cura em lote"
+              className="z-input w-24 px-2.5 py-1 text-[16px] tabular-nums"
+            />
+            <button
+              type="button"
+              onClick={applyBatch}
+              disabled={Object.keys(batchModes).length === 0}
+              className="z-btn ctl-md border-z-app2 bg-z-app2 text-z-black"
+            >
+              Aplicar em lote
+            </button>
+            <button
+              type="button"
+              onClick={() => setBatchOpen(false)}
+              className="z-btn-ghost ctl-sm"
+            >
+              Fechar
+            </button>
+          </div>
+        </div>
+      ) : null}
 
       {/* Barra enxuta para adicionar criatura */}
       <div className="mb-4 flex flex-wrap items-center gap-2">
@@ -176,6 +319,16 @@ export const FoesPanel: React.FC<FoesPanelProps> = ({
                   <div className="flex shrink-0 items-center gap-1.5">
                     <button
                       type="button"
+                      onClick={() =>
+                        onUpdateEncounter((prev) => cycleCombatantRangeBand(prev, cmb.id))
+                      }
+                      title="Alternar faixa de distância narrativa (Teatro da Mente)"
+                      className={`z-btn ctl-sm ${cmb.rangeBand ? 'is-active' : ''}`}
+                    >
+                      {NARRATIVE_RANGE_BANDS.find((b) => b.id === cmb.rangeBand)?.label ?? 'Zona'}
+                    </button>
+                    <button
+                      type="button"
                       onClick={() => setExpandedCmbId(detailsOpen ? null : cmb.id)}
                       aria-expanded={detailsOpen}
                       className={`z-btn ctl-sm gap-1.5 ${detailsOpen ? 'is-active' : ''}`}
@@ -253,21 +406,35 @@ export const FoesPanel: React.FC<FoesPanelProps> = ({
                         <span>{atk.name}</span>
                       </button>
                     ))}
-                    {cmb.conditions.map((cond) => (
-                      <button
-                        key={cond}
-                        type="button"
-                        onClick={() =>
-                          onUpdateEncounter((prev) =>
-                            toggleCombatantCondition(prev, cmb.id, cond)
-                          )
-                        }
-                        className="z-tag--pink cursor-pointer"
-                        title="Clique para remover condição"
-                      >
-                        {cond} ×
-                      </button>
-                    ))}
+                    {cmb.conditions.map((cond) => {
+                      const rem = cmb.conditionDurations?.[cond];
+                      const durSuffix =
+                        rem === undefined ? '' : rem === 0 ? ' · expira!' : ` · ${rem}r`;
+                      return (
+                        <button
+                          key={cond}
+                          type="button"
+                          onClick={() =>
+                            onUpdateEncounter((prev) =>
+                              toggleCombatantCondition(prev, cmb.id, cond)
+                            )
+                          }
+                          className={`cursor-pointer ${
+                            rem === 0
+                              ? 'z-tag z-tag--pink border-2 border-z-paper'
+                              : 'z-tag--pink'
+                          }`}
+                          title={
+                            rem === 0
+                              ? 'Condição expira/pede teste nesta rodada — clique para remover'
+                              : 'Clique para remover condição'
+                          }
+                        >
+                          {cond}
+                          {durSuffix} ×
+                        </button>
+                      );
+                    })}
                   </div>
                 ) : null}
 
@@ -314,6 +481,26 @@ export const FoesPanel: React.FC<FoesPanelProps> = ({
                       />
                     </div>
 
+                    <div className="flex flex-wrap items-center gap-1.5 text-[13px]">
+                      <span className="font-typewriter text-z-ink3">Duração ao aplicar:</span>
+                      {[
+                        { val: 0, label: 'Cena' },
+                        { val: 1, label: '1 rod' },
+                        { val: 2, label: '2 rod' },
+                        { val: 3, label: '3 rod' },
+                      ].map((opt) => (
+                        <button
+                          key={opt.val}
+                          type="button"
+                          aria-pressed={condDuration === opt.val}
+                          onClick={() => setCondDuration(opt.val)}
+                          className={`z-btn ctl-sm ${condDuration === opt.val ? 'is-active' : ''}`}
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
+
                     <div className="flex flex-wrap gap-1.5">
                       {ESSENTIAL_CONDITIONS.map((ec) => {
                         const has = cmb.conditions.includes(ec.name);
@@ -324,7 +511,12 @@ export const FoesPanel: React.FC<FoesPanelProps> = ({
                             title={ec.effect}
                             onClick={() =>
                               onUpdateEncounter((prev) =>
-                                toggleCombatantCondition(prev, cmb.id, ec.name)
+                                toggleCombatantCondition(
+                                  prev,
+                                  cmb.id,
+                                  ec.name,
+                                  condDuration > 0 ? condDuration : null
+                                )
                               )
                             }
                             className={`z-btn ctl-sm ${has ? 'is-active' : ''}`}
@@ -353,7 +545,12 @@ export const FoesPanel: React.FC<FoesPanelProps> = ({
                         onClick={() => {
                           if (!customCond.trim()) return;
                           onUpdateEncounter((prev) =>
-                            toggleCombatantCondition(prev, cmb.id, customCond)
+                            toggleCombatantCondition(
+                              prev,
+                              cmb.id,
+                              customCond,
+                              condDuration > 0 ? condDuration : null
+                            )
                           );
                           setCustomConditionByCmb((prev) => ({ ...prev, [cmb.id]: '' }));
                         }}

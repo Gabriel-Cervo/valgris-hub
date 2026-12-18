@@ -2,7 +2,21 @@ import { clamp } from '../../../lib/math';
 import { newId } from '../../../lib/id';
 import { slugify } from '../../../lib/obsidian-parser';
 import { COMBAT_PHASES } from '../../../lib/op2-rules';
-import type { EncounterCombatant, EncounterState, ThreatEntry } from '../../../types';
+import type {
+  EncounterCombatant,
+  EncounterState,
+  NarrativeRangeBand,
+  ThreatEntry,
+} from '../../../types';
+
+export const NARRATIVE_RANGE_BANDS: readonly { id: NarrativeRangeBand; label: string }[] = [
+  { id: 'corpo-a-corpo', label: 'Corpo a corpo' },
+  { id: 'curto', label: 'Curto' },
+  { id: 'medio', label: 'Médio' },
+  { id: 'longo', label: 'Longo' },
+] as const;
+
+export type BatchHpMode = 'full' | 'half' | 'heal';
 
 /**
  * Adds one or more independent numbered instances of a ThreatEntry into the EncounterState.
@@ -85,11 +99,23 @@ export function advanceEncounterPhase(encounter: EncounterState): EncounterState
     currentPhase: COMBAT_PHASES[nextIdx].id,
     round: wrappedToNewRound ? encounter.round + 1 : encounter.round,
     combatants: wrappedToNewRound
-      ? encounter.combatants.map((c) => ({
-          ...c,
-          actedThisRound: false,
-          declaredPhase: null,
-        }))
+      ? encounter.combatants.map((c) => {
+          const nextDurations = c.conditionDurations
+            ? Object.fromEntries(
+                Object.entries(c.conditionDurations)
+                  .filter(([name]) => c.conditions.includes(name))
+                  .map(([name, rem]) => [name, Math.max(0, rem - 1)])
+              )
+            : undefined;
+          return {
+            ...c,
+            actedThisRound: false,
+            declaredPhase: null,
+            ...(nextDurations && Object.keys(nextDurations).length > 0
+              ? { conditionDurations: nextDurations }
+              : { conditionDurations: undefined }),
+          };
+        })
       : encounter.combatants,
   };
 }
@@ -112,7 +138,8 @@ export function adjustCombatantHp(
 export function toggleCombatantCondition(
   encounter: EncounterState,
   combatantId: string,
-  conditionName: string
+  conditionName: string,
+  durationRounds?: number | null
 ): EncounterState {
   const cleaned = conditionName.trim();
   if (!cleaned) return encounter;
@@ -121,12 +148,72 @@ export function toggleCombatantCondition(
     combatants: encounter.combatants.map((c) => {
       if (c.id !== combatantId) return c;
       const exists = c.conditions.includes(cleaned);
+      if (exists) {
+        const nextDur = c.conditionDurations ? { ...c.conditionDurations } : undefined;
+        if (nextDur) delete nextDur[cleaned];
+        return {
+          ...c,
+          conditions: c.conditions.filter((item) => item !== cleaned),
+          conditionDurations: nextDur && Object.keys(nextDur).length > 0 ? nextDur : undefined,
+        };
+      }
+      const nextDur =
+        durationRounds && durationRounds > 0
+          ? { ...(c.conditionDurations ?? {}), [cleaned]: Math.trunc(durationRounds) }
+          : c.conditionDurations;
       return {
         ...c,
-        conditions: exists
-          ? c.conditions.filter((item) => item !== cleaned)
-          : [...c.conditions, cleaned],
+        conditions: [...c.conditions, cleaned],
+        ...(nextDur ? { conditionDurations: nextDur } : {}),
       };
+    }),
+  };
+}
+
+/** Aplica dano (cheio ou metade) ou cura em vários combatentes numa única passada. */
+export function applyBatchCombatantHp(
+  encounter: EncounterState,
+  targets: Array<{ id: string; mode: BatchHpMode }>,
+  amount: number
+): EncounterState {
+  const cleanAmt = Math.max(0, Math.trunc(amount));
+  if (cleanAmt === 0 || targets.length === 0) return encounter;
+  const byId = new Map(targets.map((t) => [t.id, t.mode]));
+  return {
+    ...encounter,
+    combatants: encounter.combatants.map((c) => {
+      const mode = byId.get(c.id);
+      if (!mode) return c;
+      const delta =
+        mode === 'heal'
+          ? cleanAmt
+          : mode === 'half'
+            ? -Math.floor(cleanAmt / 2)
+            : -cleanAmt;
+      return { ...c, pvCurrent: clamp(c.pvCurrent + delta, 0, c.pvMax) };
+    }),
+  };
+}
+
+/** Alterna a faixa de distância narrativa do oponente (Teatro da Mente, sem grid). */
+export function cycleCombatantRangeBand(
+  encounter: EncounterState,
+  combatantId: string
+): EncounterState {
+  const order: Array<NarrativeRangeBand | undefined> = [
+    undefined,
+    'corpo-a-corpo',
+    'curto',
+    'medio',
+    'longo',
+  ];
+  return {
+    ...encounter,
+    combatants: encounter.combatants.map((c) => {
+      if (c.id !== combatantId) return c;
+      const idx = order.indexOf(c.rangeBand);
+      const next = order[(idx + 1) % order.length];
+      return { ...c, rangeBand: next };
     }),
   };
 }

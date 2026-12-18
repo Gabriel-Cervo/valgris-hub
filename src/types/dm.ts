@@ -83,6 +83,8 @@ export interface PointOfInterestEntry {
   sourceFile?: string;
 }
 
+export type NarrativeRangeBand = 'corpo-a-corpo' | 'curto' | 'medio' | 'longo';
+
 export interface EncounterCombatant {
   id: string;
   kind: 'pc' | 'threat';
@@ -97,6 +99,10 @@ export interface EncounterCombatant {
   declaredPhase: CombatPhase | null;
   actedThisRound: boolean;
   conditions: string[];
+  /** Rodadas restantes por condição (0 = expira/pede teste nesta rodada). */
+  conditionDurations?: Record<string, number>;
+  /** Faixa narrativa no Teatro da Mente (sem grid). */
+  rangeBand?: NarrativeRangeBand;
   notes?: string;
 }
 
