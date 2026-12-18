@@ -312,8 +312,10 @@ export const PrintDeckSheets: React.FC<PrintDeckSheetsProps> = ({
         const cellH = spec.heightMm + bleedPad * 2;
         const gridW = sheet.cols * cellW + (sheet.cols - 1) * pairGap;
         const gridH = sheet.rows * cellH;
-        const offsetX = (A4_WIDTH_MM - gridW) / 2;
-        const offsetY = (A4_HEIGHT_MM - gridH) / 2;
+        const duplexShiftX = sheet.kind === 'back' ? (settings.duplexOffsetX ?? 0) : 0;
+        const duplexShiftY = sheet.kind === 'back' ? (settings.duplexOffsetY ?? 0) : 0;
+        const offsetX = (A4_WIDTH_MM - gridW) / 2 + duplexShiftX;
+        const offsetY = (A4_HEIGHT_MM - gridH) / 2 + duplexShiftY;
 
         const isSleeveInspectingBack =
           settings.mode === 'sleeve' && sheet.kind === 'front' && previewSide === 'back';

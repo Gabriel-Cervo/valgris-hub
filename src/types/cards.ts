@@ -77,4 +77,9 @@ export interface PrintSettings {
   mode: PrintMode;
   cropMarks: boolean;
   bleed: boolean;
+  /** Calibração fina do verso no modo Duplex (em mm, -3..+3) para compensar desvio de impressora doméstica */
+  duplexOffsetX?: number;
+  duplexOffsetY?: number;
+  /** Modo econômico opcional (menos tinta em impressora caseira; padrão é A3 completo) */
+  inkSaver?: boolean;
 }

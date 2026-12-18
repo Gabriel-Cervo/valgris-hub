@@ -16,6 +16,7 @@ interface PrintableSheetA4Props {
   sheet: CharacterSheet;
   personalCards: CardData[];
   ritualCards: CardData[];
+  inkSaver?: boolean;
 }
 
 /**
@@ -28,6 +29,7 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
   sheet,
   personalCards,
   ritualCards,
+  inkSaver = false,
 }) => {
   const accent = profileAccent(sheet.profile);
 
@@ -71,7 +73,7 @@ export const PrintableSheetA4: React.FC<PrintableSheetA4Props> = ({
   const paCount = clamp(sheet.pa.max, 0, 10);
 
   return (
-    <div className="a4-preview-wrapper">
+    <div className={`a4-preview-wrapper${inkSaver ? ' print-ink-saver' : ''}`}>
       <div className="a4-scale-box">
         <article
           className="a4-sheet-zine"
@@ -136,6 +138,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
   ritualCards,
   onClose,
 }) => {
+  const [inkSaver, setInkSaver] = useState(false);
   useEscapeKey(onClose, open);
 
   if (!open) return null;
@@ -156,7 +159,16 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
             A4 paisagem em 2 páginas, frente e verso (ativa “Gráficos de segundo plano” no diálogo de impressão; sem notas secretas do Mestre).
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            aria-pressed={inkSaver}
+            onClick={() => setInkSaver((v) => !v)}
+            title="Converte fundo escuro para claro ao imprimir em casa (menos tinta; padrão A3 preservado)"
+            className={`z-btn ctl-lg ${inkSaver ? 'is-active' : ''}`}
+          >
+            Modo econômico
+          </button>
           <button
             type="button"
             onClick={() => window.print()}
@@ -181,6 +193,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
           sheet={sheet}
           personalCards={personalCards}
           ritualCards={ritualCards}
+          inkSaver={inkSaver}
         />
       </div>
     </div>

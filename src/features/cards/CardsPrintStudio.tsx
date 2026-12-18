@@ -1,4 +1,5 @@
 import { clamp } from '../../lib/math';
+import { readJson, writeJson } from '../../lib/storage';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useHotkeys } from '../../lib/hotkeys';
 import type { CampaignState, CardData, CardSize, CardType, ConditionCategory, ElementType, PrintSettings } from '../../types';
@@ -97,11 +98,24 @@ export const CardsPrintStudio: React.FC<CardsPrintStudioProps> = ({
     [campaignState]
   );
 
-  const [printSettings, setPrintSettings] = useState<PrintSettings>({
-    mode: 'sleeve',
-    cropMarks: true,
-    bleed: false,
+  const [printSettings, setPrintSettings] = useState<PrintSettings>(() => {
+    const savedOffset = readJson<{ x?: number; y?: number }>('valgris-hub:duplex-offset:v1', {});
+    return {
+      mode: 'sleeve',
+      cropMarks: true,
+      bleed: false,
+      duplexOffsetX: typeof savedOffset.x === 'number' ? clamp(savedOffset.x, -3, 3) : 0,
+      duplexOffsetY: typeof savedOffset.y === 'number' ? clamp(savedOffset.y, -3, 3) : 0,
+      inkSaver: false,
+    };
   });
+
+  useEffect(() => {
+    writeJson('valgris-hub:duplex-offset:v1', {
+      x: printSettings.duplexOffsetX ?? 0,
+      y: printSettings.duplexOffsetY ?? 0,
+    });
+  }, [printSettings.duplexOffsetX, printSettings.duplexOffsetY]);
   const [previewZoom, setPreviewZoom] = useState<number>(0.7);
   const [previewSide, setPreviewSide] = useState<'front' | 'back'>('front');
   const [sidebarOpen, setSidebarOpen] = useState<boolean>(true);
@@ -477,12 +491,16 @@ export const CardsPrintStudio: React.FC<CardsPrintStudioProps> = ({
           ) : null}
 
           {activeTab === 'castelo' && castleView === 'prancha' ? (
-            <CastleBaseBoardSheet base={baseBoardData} previewZoom={previewZoom} />
+            <div className={printSettings.inkSaver ? 'print-ink-saver' : undefined}>
+              <CastleBaseBoardSheet base={baseBoardData} previewZoom={previewZoom} />
+            </div>
           ) : null}
 
           {activeTab === 'castelo' && castleView === 'ambos' ? (
             <>
-              <CastleBaseBoardSheet base={baseBoardData} previewZoom={previewZoom} />
+              <div className={printSettings.inkSaver ? 'print-ink-saver' : undefined}>
+                <CastleBaseBoardSheet base={baseBoardData} previewZoom={previewZoom} />
+              </div>
               <PrintDeckSheets
                 cards={selectedTabCards}
                 size="tarot"

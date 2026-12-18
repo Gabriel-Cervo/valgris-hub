@@ -313,6 +313,66 @@ export const StudioToolbar: React.FC<StudioToolbarProps> = ({
             </button>
           ) : null}
 
+          {isDeckMode && printSettings.mode === 'duplex' ? (
+            <div
+              role="group"
+              aria-label="Calibração fina do verso em milímetros"
+              className="inline-flex flex-wrap items-center gap-1.5 border-[2px] border-z-rule bg-z-black px-2 py-1 font-typewriter text-[13px] text-z-ink2"
+              title="Compensa o desvio de 1–2 mm da impressora doméstica nas folhas de verso"
+            >
+              <span className="text-z-ink3">Verso</span>
+              {(
+                [
+                  ['duplexOffsetX', 'X'],
+                  ['duplexOffsetY', 'Y'],
+                ] as const
+              ).map(([field, axis]) => {
+                const val = printSettings[field] ?? 0;
+                const step = (delta: number) =>
+                  setPrintSettings((p) => {
+                    const next = Math.round(((p[field] ?? 0) + delta) * 2) / 2;
+                    return { ...p, [field]: Math.max(-3, Math.min(3, next)) };
+                  });
+                return (
+                  <span key={field} className="inline-flex items-center gap-1 tabular-nums">
+                    <span className="font-anton text-z-paper">{axis}</span>
+                    <button
+                      type="button"
+                      onClick={() => step(-0.5)}
+                      aria-label={`Deslocar verso ${axis} em menos 0,5 mm`}
+                      className="z-btn h-6 w-6 p-0 text-[12px]"
+                    >
+                      −
+                    </button>
+                    <span className="min-w-[3.2rem] text-center text-z-app">
+                      {val > 0 ? `+${val}` : val}mm
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => step(0.5)}
+                      aria-label={`Deslocar verso ${axis} em mais 0,5 mm`}
+                      className="z-btn h-6 w-6 p-0 text-[12px]"
+                    >
+                      +
+                    </button>
+                  </span>
+                );
+              })}
+            </div>
+          ) : null}
+
+          {activeTab === 'castelo' && (castleView === 'prancha' || castleView === 'ambos') ? (
+            <button
+              type="button"
+              onClick={() => setPrintSettings((p) => ({ ...p, inkSaver: !p.inkSaver }))}
+              aria-pressed={Boolean(printSettings.inkSaver)}
+              className={`z-btn ctl-sm ${printSettings.inkSaver ? 'is-active' : ''}`}
+              title="Inverte o fundo escuro da Prancha da Base para economizar tinta em impressora caseira"
+            >
+              Econômico
+            </button>
+          ) : null}
+
           {isDeckMode ? (
             <button
               type="button"
