@@ -35,10 +35,13 @@ export function describeSync(sync: SyncIndicator, saving: boolean): BadgeView | 
       : null;
   }
   if (sync.offline) {
+    const suffix = sync.pendingCount ? ` (${sync.pendingCount})` : '';
     return {
-      label: 'Sem internet',
+      label: `Sem internet${suffix}`,
       squareClass: 'border-2 border-dashed border-z-paper bg-transparent',
-      title: 'As mudanças ficam na tela e são enviadas quando a conexão voltar',
+      title: sync.pendingCount
+        ? `As ${sync.pendingCount} alterações pendentes ficam salvas no aparelho e sincronizam quando a conexão voltar`
+        : 'As mudanças ficam na tela e são enviadas quando a conexão voltar',
       urgent: true,
     };
   }

@@ -39,11 +39,26 @@ import {
 import { isFeedbackWhisper } from './session-feedback';
 import { MAX_LOCAL_WHISPERS } from './local-repository';
 import { GmSyncQueue, mergePlayerPatches, type SaveStatus } from './gm-sync';
+import {
+  clearDmCloudCache,
+  loadDmCloudCache,
+  loadPendingPlayerPatches,
+  loadPublicCloudCache,
+  saveDmCloudCache,
+  savePendingPlayerPatches,
+  savePublicCloudCache,
+} from './offline-cache';
 
 /** Estado de sincronização mostrado na barra superior. */
 export type SyncIndicator =
   | { kind: 'local' }
-  | { kind: 'online'; save: SaveStatus; connection: RealtimeStatus; offline: boolean };
+  | {
+      kind: 'online';
+      save: SaveStatus;
+      connection: RealtimeStatus;
+      offline: boolean;
+      pendingCount?: number;
+    };
 
 const PLAYER_PATCH_DELAY_MS = 400;
 
@@ -111,6 +126,7 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   );
   const gmQueueRef = useRef<GmSyncQueue | null>(null);
   const playerPatchesRef = useRef<Map<string, PlayerSheetPatch>>(new Map());
+  const [pendingPatchCount, setPendingPatchCount] = useState<number>(0);
   const playerTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -156,10 +172,33 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
       const repo = resolveRepository(cur);
       if (repo.kind === 'supabase') {
+        const storedPending = loadPendingPlayerPatches(cur.slug);
+        if (storedPending.size > 0 && cur.role === 'player') {
+          playerPatchesRef.current = storedPending;
+          setPendingPatchCount(storedPending.size);
+        }
+
+        const applyPending = (base: CampaignState): CampaignState => {
+          let out = base;
+          for (const [sid, patch] of playerPatchesRef.current.entries()) {
+            out = applyPlayerStatePatch(
+              {
+                ...out,
+                sheets: out.sheets.map((sh) => (sh.id === sid ? applyPlayerSheetPatch(sh, patch) : sh)),
+              },
+              sid,
+              patch
+            );
+          }
+          return out;
+        };
+
         try {
           if (cur.role === 'dm' && cur.gmSecret) {
             const gmData = await repo.readGmCampaign(cur.slug, cur.gmSecret);
             if (!cancelled && gmData) {
+              saveDmCloudCache(cur.slug, gmData);
+              savePublicCloudCache(cur.slug, gmData);
               setRawState(gmData);
               setLoading(false);
               return;
@@ -168,8 +207,11 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
           const pubData = await repo.readPublicCampaign(cur.slug);
           if (!cancelled && pubData) {
-            setRawState(pubData);
+            savePublicCloudCache(cur.slug, pubData);
+            const hydrated = cur.role === 'player' ? applyPending(pubData) : pubData;
+            setRawState(hydrated);
             if (cur.role === 'dm') {
+              clearDmCloudCache(cur.slug);
               const downgraded: AuthSession = {
                 ...cur,
                 role: 'player',
@@ -181,6 +223,9 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
               setNotice('Chave de Mestre inválida na nuvem; sessão aberta como Jogador.');
             }
             setLoading(false);
+            if (playerPatchesRef.current.size > 0 && navigator.onLine !== false) {
+              window.setTimeout(() => void flushPlayerPatchesRef.current(), 250);
+            }
             return;
           }
 
@@ -206,6 +251,20 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           }
         } catch (err) {
           if (!cancelled) {
+            const cached =
+              cur.role === 'dm' && cur.gmSecret
+                ? loadDmCloudCache(cur.slug) ?? loadPublicCloudCache(cur.slug)
+                : loadPublicCloudCache(cur.slug);
+            if (cached) {
+              const hydrated = cur.role === 'player' ? applyPending(cached) : cached;
+              setRawState(hydrated);
+              setOffline(true);
+              setNotice(
+                'Sem conexão com a nuvem — exibindo última cópia salva no aparelho. Suas mudanças sincronizam quando a rede voltar.'
+              );
+              setLoading(false);
+              return;
+            }
             setNotice(
               `Falha ao conectar ao Supabase (${err instanceof Error ? err.message : 'erro desconhecido'}). Operando em Modo Local.`
             );
@@ -267,6 +326,7 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           playerPatchesRef.current.size === 0 &&
           getRevision(data) >= getRevision(rawStateRef.current)
         ) {
+          savePublicCloudCache(cur.slug, data);
           setRawState(data);
         }
       },
@@ -289,6 +349,8 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       fetchLatest: () => supabaseRepository.readGmCampaign(slug, gmSecret),
       onState: (state) => {
         rawStateRef.current = state;
+        saveDmCloudCache(slug, state);
+        savePublicCloudCache(slug, state);
         setRawState(state);
       },
       onStatus: (status) => {
@@ -313,32 +375,60 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       playerTimerRef.current = null;
     }
     const cur = sessionRef.current;
+    if (playerPatchesRef.current.size === 0) {
+      setPendingPatchCount(0);
+      return;
+    }
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      savePendingPlayerPatches(cur.slug, playerPatchesRef.current);
+      setPendingPatchCount(playerPatchesRef.current.size);
+      setSaveStatus('pending');
+      return;
+    }
     const batch = [...playerPatchesRef.current.entries()];
     playerPatchesRef.current.clear();
-    if (batch.length === 0) return;
 
     setSaveStatus('saving');
     try {
-      for (const [sheetId, patch] of batch) {
-        const nextPublic = await supabaseRepository.patchPlayerSheet(
-          cur.slug,
-          sheetId,
-          cur.playerPin,
-          patch,
-          rawStateRef.current
-        );
-        const rsvp = patch.nextSessionRsvp;
-        const saved = nextPublic?.sheets.find((s) => s.id === sheetId)?.nextSessionRsvp;
-        if (rsvp && nextPublic && (saved?.at !== rsvp.at || saved.going !== rsvp.going)) {
-          // Banco sem a migração de presença ignora o campo em silêncio: avisa em vez de só desfazer o clique
-          setError('O servidor ainda não registra presença (falta aplicar a migração no Supabase).');
-        }
-        if (nextPublic && playerPatchesRef.current.size === 0) {
-          // Só adota a resposta do servidor se não houver cliques mais novos esperando
-          rawStateRef.current = nextPublic;
-          setRawState(nextPublic);
+      for (let i = 0; i < batch.length; i++) {
+        const [sheetId, patch] = batch[i];
+        try {
+          const nextPublic = await supabaseRepository.patchPlayerSheet(
+            cur.slug,
+            sheetId,
+            cur.playerPin,
+            patch,
+            rawStateRef.current
+          );
+          const rsvp = patch.nextSessionRsvp;
+          const saved = nextPublic?.sheets.find((s) => s.id === sheetId)?.nextSessionRsvp;
+          if (rsvp && nextPublic && (saved?.at !== rsvp.at || saved.going !== rsvp.going)) {
+            // Banco sem a migração de presença ignora o campo em silêncio: avisa em vez de só desfazer o clique
+            setError('O servidor ainda não registra presença (falta aplicar a migração no Supabase).');
+          }
+          if (nextPublic && playerPatchesRef.current.size === 0) {
+            // Só adota a resposta do servidor se não houver cliques mais novos esperando
+            rawStateRef.current = nextPublic;
+            savePublicCloudCache(cur.slug, nextPublic);
+            setRawState(nextPublic);
+          }
+        } catch (itemErr) {
+          // Reenfileira este item e os restantes para não perder cliques quando a rede oscilar
+          for (let j = i; j < batch.length; j++) {
+            const [remId, remPatch] = batch[j];
+            const newer = playerPatchesRef.current.get(remId);
+            playerPatchesRef.current.set(
+              remId,
+              newer ? mergePlayerPatches(remPatch, newer) : remPatch
+            );
+          }
+          savePendingPlayerPatches(cur.slug, playerPatchesRef.current);
+          setPendingPatchCount(playerPatchesRef.current.size);
+          throw itemErr;
         }
       }
+      savePendingPlayerPatches(cur.slug, playerPatchesRef.current);
+      setPendingPatchCount(playerPatchesRef.current.size);
       setSaveStatus(playerPatchesRef.current.size > 0 ? 'pending' : 'saved');
     } catch (err) {
       setSaveStatus('error');
@@ -346,9 +436,16 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }
   }, []);
 
+  const flushPlayerPatchesRef = useRef(flushPlayerPatches);
+  flushPlayerPatchesRef.current = flushPlayerPatches;
+
   // Sem internet e saída da página: mostra o aviso e grava o que estiver pendente antes de sair
   useEffect(() => {
-    const goOnline = () => setOffline(false);
+    const goOnline = () => {
+      setOffline(false);
+      void gmQueueRef.current?.flushNow();
+      void flushPlayerPatches();
+    };
     const goOffline = () => setOffline(true);
     const flushAll = () => {
       void gmQueueRef.current?.flushNow();
@@ -455,6 +552,9 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         sheetId,
         mergePlayerPatches(playerPatchesRef.current.get(sheetId), patch)
       );
+      savePendingPlayerPatches(cur.slug, playerPatchesRef.current);
+      setPendingPatchCount(playerPatchesRef.current.size);
+      savePublicCloudCache(cur.slug, rawStateRef.current);
       setSaveStatus('pending');
       if (playerTimerRef.current) clearTimeout(playerTimerRef.current);
       playerTimerRef.current = setTimeout(() => void flushPlayerPatches(), PLAYER_PATCH_DELAY_MS);
@@ -622,6 +722,7 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         playerPin: pin,
         previewAsPlayer: false,
       };
+      clearDmCloudCache(cur.slug);
       setSession(next);
       saveAuthSession(next);
       setRawState((prev) => sanitizeCampaign(prev));
@@ -752,9 +853,15 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const sync = useMemo<SyncIndicator>(
     () =>
       session.mode === 'supabase'
-        ? { kind: 'online', save: saveStatus, connection, offline }
+        ? {
+            kind: 'online',
+            save: saveStatus,
+            connection,
+            offline,
+            ...(pendingPatchCount > 0 ? { pendingCount: pendingPatchCount } : {}),
+          }
         : { kind: 'local' },
-    [session.mode, saveStatus, connection, offline]
+    [session.mode, saveStatus, connection, offline, pendingPatchCount]
   );
   const anySaving = saving || saveStatus === 'saving' || saveStatus === 'pending';
 
