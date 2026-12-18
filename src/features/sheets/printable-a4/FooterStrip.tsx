@@ -1,9 +1,18 @@
 import React from 'react';
+import { QrCodeSvg } from '../../../components/QrCodeSvg';
 import type { CharacterSheet } from '../../../types';
 
 interface FooterStripProps {
   sheet: CharacterSheet;
   accent: string;
+}
+
+function sheetLiveUrl(sheetId: string): string {
+  const origin =
+    typeof window !== 'undefined' && window.location.origin
+      ? window.location.origin
+      : 'https://valgris-hub.vercel.app';
+  return `${origin}/?view=player&sheet=${encodeURIComponent(sheetId)}`;
 }
 
 /** Rodapé: condições, lesões e traumas (em fluxo, nunca sobrepõe as colunas). */
@@ -136,6 +145,36 @@ export const FooterStrip: React.FC<FooterStripProps> = ({ sheet, accent }) => (
         >
           {sheet.traumas[1]?.name ?? ''}
         </div>
+      </div>
+
+      <div
+        style={{
+          flexShrink: 0,
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: '2px',
+          paddingLeft: '8px',
+          borderLeft: '2px solid #342d26',
+        }}
+      >
+        <QrCodeSvg
+          value={sheetLiveUrl(sheet.id)}
+          size={52}
+          label={`QR Code da ficha viva de ${sheet.name}`}
+        />
+        <span
+          style={{
+            fontFamily: 'var(--font-anton)',
+            fontSize: '9px',
+            letterSpacing: '0.06em',
+            textTransform: 'uppercase',
+            color: '#9b8f7b',
+          }}
+        >
+          ficha viva
+        </span>
       </div>
     </div>
 );

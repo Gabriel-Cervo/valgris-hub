@@ -8,12 +8,14 @@ import {
   EyeOff,
   KeyRound,
   Lock,
+  QrCode,
   RefreshCw,
   Shield,
   User,
   X,
 } from 'lucide-react';
 import { buildCampaignLinks, getOrCreateLocalGmSecret } from '../lib/auth';
+import { QrCodeSvg } from './QrCodeSvg';
 import { useCampaignState, useCampaignActions } from '../lib/store';
 import { isSupabaseConfigured } from '../lib/supabase';
 
@@ -36,6 +38,7 @@ export const AccessGate: React.FC<AccessGateProps> = ({ open, onClose }) => {
   const [busy, setBusy] = useState<boolean>(false);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [feedbackKind, setFeedbackKind] = useState<'info' | 'error'>('info');
+  const [qrTarget, setQrTarget] = useState<{ title: string; subtitle?: string; url: string } | null>(null);
 
   const playerPins = useMemo(() => rawState.dm?.playerPins ?? {}, [rawState.dm?.playerPins]);
 
@@ -297,6 +300,24 @@ export const AccessGate: React.FC<AccessGateProps> = ({ open, onClose }) => {
                 <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
+                    onClick={() =>
+                      setQrTarget((prev) =>
+                        prev?.url === links.generalPlayerUrl
+                          ? null
+                          : {
+                              title: 'Mesa (Jogadores)',
+                              subtitle: 'Aponte a câmera do celular para entrar na campanha',
+                              url: links.generalPlayerUrl,
+                            }
+                      )
+                    }
+                    className={`z-btn ctl-md gap-1.5 ${qrTarget?.url === links.generalPlayerUrl ? 'is-active' : ''}`}
+                  >
+                    <QrCode className="h-3.5 w-3.5 shrink-0" aria-hidden={true} />
+                    <span>QR da mesa</span>
+                  </button>
+                  <button
+                    type="button"
                     onClick={() => void resetFromVaultSnapshot()}
                     className="z-btn ctl-md gap-1.5"
                   >
@@ -359,6 +380,36 @@ export const AccessGate: React.FC<AccessGateProps> = ({ open, onClose }) => {
                 </p>
               </div>
 
+              {qrTarget ? (
+                <div className="mt-4 flex flex-col items-center gap-3 border-[3px] border-z-app bg-z-black p-4 text-center sm:flex-row sm:text-left">
+                  <QrCodeSvg
+                    value={qrTarget.url}
+                    size={168}
+                    label={`QR Code para ${qrTarget.title}`}
+                    className="shrink-0 border-[3px] border-z-paper"
+                  />
+                  <div className="min-w-0 flex-1 space-y-1.5">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <p className="font-anton text-[18px] uppercase text-z-app">{qrTarget.title}</p>
+                        {qrTarget.subtitle ? (
+                          <p className="font-typewriter text-[13px] text-z-ink2">{qrTarget.subtitle}</p>
+                        ) : null}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setQrTarget(null)}
+                        aria-label="Fechar QR Code"
+                        className="z-btn-ghost flex h-8 w-8 shrink-0 items-center justify-center p-0"
+                      >
+                        <X className="h-4 w-4" aria-hidden={true} />
+                      </button>
+                    </div>
+                    <p className="break-all font-typewriter text-[13px] text-z-ink3">{qrTarget.url}</p>
+                  </div>
+                </div>
+              ) : null}
+
               {/* Lista de PINs e Links por Jogador */}
               <div className="divide-y-[2px] divide-z-rule">
                 {links.playerLinks.map((pl) => {
@@ -393,6 +444,29 @@ export const AccessGate: React.FC<AccessGateProps> = ({ open, onClose }) => {
                             className="z-input w-28 py-1.5 pl-7 pr-2 text-[13px] tabular-nums"
                           />
                         </div>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setQrTarget((prev) =>
+                              prev?.url === pl.url
+                                ? null
+                                : {
+                                    title: pl.name,
+                                    subtitle: pl.hasPin
+                                      ? 'Abre direto a ficha já com o PIN aplicado'
+                                      : 'Abre direto a ficha deste personagem',
+                                    url: pl.url,
+                                  }
+                            )
+                          }
+                          aria-pressed={qrTarget?.url === pl.url}
+                          aria-label={`Mostrar QR Code de ${pl.name}`}
+                          title="Mostrar QR Code para escanear no celular"
+                          className={`z-btn ctl-md gap-1.5 ${qrTarget?.url === pl.url ? 'is-active' : ''}`}
+                        >
+                          <QrCode className="h-3.5 w-3.5 shrink-0" aria-hidden={true} />
+                          <span>QR</span>
+                        </button>
                         <button
                           type="button"
                           onClick={() => void copyText(pl.sheetId, pl.url)}

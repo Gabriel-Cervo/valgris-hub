@@ -1,5 +1,6 @@
 import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
-import { EyeOff, Eye } from 'lucide-react';
+import { EyeOff, Eye, QrCode } from 'lucide-react';
+import { QrCodeSvg } from '../../components/QrCodeSvg';
 import { buildDisplayModel } from '../../lib/display-view';
 import { useCampaignState } from '../../lib/store';
 
@@ -12,6 +13,11 @@ export const DisplayView: React.FC = () => {
   const { state, loading } = useCampaignState();
   const model = useMemo(() => buildDisplayModel(state), [state]);
   const [curtain, setCurtain] = useState(false);
+  const [showCurtainQr, setShowCurtainQr] = useState(false);
+  const tableJoinUrl = useMemo(() => {
+    if (typeof window === 'undefined') return '';
+    return `${window.location.origin}/`;
+  }, []);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -30,10 +36,27 @@ export const DisplayView: React.FC = () => {
       >
         <p className="font-gothic text-[clamp(48px,10vw,120px)] leading-none text-z-paper">{model.title}</p>
         <p className="font-typewriter text-[18px] text-z-ink3">um momento…</p>
-        <button type="button" onClick={() => setCurtain(false)} className="z-btn ctl-lg gap-2">
-          <Eye className="h-4 w-4 shrink-0" aria-hidden="true" />
-          Mostrar a mesa
-        </button>
+        {showCurtainQr && tableJoinUrl ? (
+          <div className="flex flex-col items-center gap-2 border-[3px] border-z-paper bg-surface p-4">
+            <QrCodeSvg value={tableJoinUrl} size={184} label="QR Code para entrar na mesa" />
+            <p className="font-typewriter text-[13px] text-z-ink2">Aponte a câmera para abrir sua ficha</p>
+          </div>
+        ) : null}
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <button type="button" onClick={() => setCurtain(false)} className="z-btn ctl-lg gap-2">
+            <Eye className="h-4 w-4 shrink-0" aria-hidden="true" />
+            Mostrar a mesa
+          </button>
+          <button
+            type="button"
+            aria-pressed={showCurtainQr}
+            onClick={() => setShowCurtainQr((v) => !v)}
+            className={`z-btn ctl-lg gap-2 ${showCurtainQr ? 'is-active' : ''}`}
+          >
+            <QrCode className="h-4 w-4 shrink-0" aria-hidden="true" />
+            {showCurtainQr ? 'Ocultar QR' : 'QR da mesa'}
+          </button>
+        </div>
       </main>
     );
   }
